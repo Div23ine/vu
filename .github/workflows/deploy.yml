@@ -167,13 +167,24 @@ jobs:
           echo "::add-mask::$VALUE"
           printf '%s' "$VALUE" | pnpm --filter @vunvault/edge exec \
             wrangler secret put EDGE_ORIGIN_SECRET --env "$ENVIRONMENT"
-      - name: Deploy the Worker
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ vars.CF_ACCOUNT_ID }}
-          workingDirectory: apps/edge
-          command: deploy --env ${{ env.ENVIRONMENT }}
+      - name: Deploy the Worker with the repository-pinned Wrangler
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          case "${ENVIRONMENT}" in
+            production)
+              pnpm --filter @vunvault/edge deploy:production
+              ;;
+            staging)
+              pnpm --filter @vunvault/edge deploy:staging
+              ;;
+            *)
+              echo "Unsupported edge deployment environment: ${ENVIRONMENT}" >&2
+              exit 1
+              ;;
+          esac
 
   deploy-web:
     name: deploy web (Cloudflare Workers)
