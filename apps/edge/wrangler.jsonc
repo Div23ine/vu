@@ -24,11 +24,11 @@
   "env": {
     "staging": {
       "vars": { "ORIGIN_HOST": "origin.staging.vunvault.com" },
-      "routes": [{ "pattern": "api.staging.vunvault.com", "custom_domain": true }],
+      "routes": [{ "pattern": "api.staging.vunvault.com/*", "zone_name": "vunvault.com" }],
     },
     "production": {
       "vars": { "ORIGIN_HOST": "origin.vunvault.com" },
-      "routes": [{ "pattern": "api.vunvault.com", "custom_domain": true }],
+      "routes": [{ "pattern": "api.vunvault.com/*", "zone_name": "vunvault.com" }],
     },
   },
 }
