@@ -100,6 +100,24 @@ jobs:
           retention-days: 3
           if-no-files-found: ignore
 
+  validate-edge-worker:
+    name: validate Cloudflare edge Worker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm install --frozen-lockfile
+      # Dry-run both environments with the exact Wrangler version pinned by
+      # the workspace lockfile. This validates config and bundles without
+      # Cloudflare credentials or changing a live Worker.
+      - name: Bundle staging Worker (dry run)
+        run: pnpm --filter @vunvault/edge exec wrangler deploy --dry-run --env staging
+      - name: Bundle production Worker (dry run)
+        run: pnpm --filter @vunvault/edge exec wrangler deploy --dry-run --env production
+
   verify-uamp-frontend:
     name: typecheck UAMP HQ frontend
     runs-on: ubuntu-24.04
