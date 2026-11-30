@@ -4,10 +4,10 @@
 
 | Workflow       | Trigger                                                                            | What it does                                                                                                                                                                                                                                                                                                                                                                         |
 | -------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ci.yml`       | PR, push to `main`                                                                 | `verify` (policy scripts → lint → typecheck), then in parallel `test` (all Vitest suites + coverage artifact + the `node --test` policy suites), `build` (Turbo builds + the web Worker through `@opennextjs/cloudflare --skipNextBuild`), `contracts` (the API route-table/audit conformance and the scan-worker isolation suites, named so a regression says which contract broke) |
+| `ci.yml`       | PR, push to `main`                                                                 | `verify` (policy scripts → lint → typecheck), then `test`, `build` (OpenNext web Worker), `validate-edge-worker` (staging + production Wrangler dry-runs), UAMP build/typecheck and contract conformance |
 | `iac.yml`      | PR/push touching `infra/**`, `docker/**`, `docker-bake.hcl`, `apps/scan-worker/**` | hadolint + `verify-dockerfiles` + `bake --print`; `helm lint`/`template` + kubeconform per chart; per-stack Terraform `fmt`/`validate`/tflint/checkov + `verify-terraform` + the egress drift gate                                                                                                                                                                                   |
 | `security.yml` | PR, push to `main`, weekly                                                         | gitleaks, CodeQL (`security-extended`), dependency-review (PRs), `pnpm audit --prod`, Trivy fs + misconfig (SARIF)                                                                                                                                                                                                                                                                   |
-| `cd.yml`       | push to `main` (staging) and version tags (production)                             | images → OCIR via bake, Helm deploys through bastion-forwarded kubeconfigs, Pages/Worker deploys, smoke tests                                                                                                                                                                                                                                                                        |
+| `deploy.yml`   | push to `main` (staging), manual dispatch (production)                            | images → OCIR via bake, Helm deploys through bastion-forwarded kubeconfigs, Cloudflare edge + OpenNext web Workers, smoke tests                                                                                                                                                                                                                                                                        |
 
 ## Required checks protecting `main`
 
@@ -36,7 +36,6 @@ Task 108, converts tags to SHAs weekly).
 - `actions/dependency-review-action`
 - `aquasecurity/trivy-action`
 - `oracle-actions/configure-oci-cli` (CD only — bastion + kubeconfig fetch)
-- `cloudflare/wrangler-action` (CD only — Pages/Worker deploys)
 - `docker/login-action` (release only — OCIR push)
 - `docker/setup-buildx-action` (release only)
 - `sigstore/cosign-installer` (release only — keyless signing)
