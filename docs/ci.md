@@ -11,7 +11,7 @@
 
 ## Required checks protecting `main`
 
-`verify`, `test`, `build`, `contracts`, `dockerfiles`, `helm`, `terraform (oci)`,
+`verify`, `test`, `build`, `validate-edge-worker`, `contracts`, `dockerfiles`, `helm`, `terraform (oci)`,
 `terraform (cloudflare)`, `gitleaks`, `codeql`, `audit`. Production deploys
 additionally require the `production` GitHub environment's reviewers.
 
