@@ -20,10 +20,8 @@ import {
   UampMonitorListQuery,
   UampMonitorListResponse,
   UampMonitorResponse,
-  UampMonitorSchema,
   UampStatusPageListResponse,
   UampStatusPageResponse,
-  UampStatusPageSchema,
   envelope,
 } from '@vunvault/contracts';
 
