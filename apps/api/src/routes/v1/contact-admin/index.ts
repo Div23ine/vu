@@ -14,6 +14,7 @@ import { audited } from '../../../audit/audited.js';
 import { asExecutor, type SqlExecutor } from '../../../audit/repo.js';
 import { SqlContactAdminRepo, type ContactAdminRepo } from './repo.js';
 import { ContactAdminService } from './service.js';
+import type { ClientListQueryParams, ContactListQueryParams } from './repo.js';
 
 /**
  * Admin contact inbox + client directory (Task 40f).
@@ -71,7 +72,7 @@ const contactAdminRoutes: FastifyPluginAsync<ContactAdminRoutesOptions> = async 
       // The Zod provider already validated AND transformed the query string
       // (`verifiedBlogger` arrives as a boolean) — re-parsing would feed the
       // output back into the input schema.
-      return serviceFor().listMessages(request.query);
+      return serviceFor().listMessages(request.query as ContactListQueryParams);
     },
   );
 
@@ -126,7 +127,7 @@ const contactAdminRoutes: FastifyPluginAsync<ContactAdminRoutesOptions> = async 
       schema: { querystring: ClientDirectoryQuery, response: { 200: ClientDirectoryResponse } },
     },
     async (request) => {
-      return serviceFor().listClients(request.query);
+      return serviceFor().listClients(request.query as ClientListQueryParams);
     },
   );
 };
