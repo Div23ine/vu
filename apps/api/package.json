@@ -33,7 +33,7 @@
     "fastify": "catalog:",
     "fastify-plugin": "^5.1.0",
     "fastify-raw-body": "^6.0.3",
-    "fastify-type-provider-zod": "^7.0.0",
+    "fastify-type-provider-zod": "^4.0.2",
     "ioredis": "^6.0.0",
     "jose": "^6.2.15",
     "oci-common": "^2.145.0",
