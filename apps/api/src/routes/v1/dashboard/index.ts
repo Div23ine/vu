@@ -109,7 +109,7 @@ const dashboardRoutes: FastifyPluginAsync<DashboardRoutesOptions> = async (fasti
             response: { 200: z.object({ data: response }) },
           },
         },
-        async (request) => ({ data: await readPanel(request.query) }),
+        (async (request) => ({ data: await readPanel(request.query) })) as never,
       );
       return;
     }
@@ -123,7 +123,7 @@ const dashboardRoutes: FastifyPluginAsync<DashboardRoutesOptions> = async (fasti
           response: { 200: response },
         },
       },
-      async (request) => readPanel(request.query),
+      (async (request) => readPanel(request.query)) as never,
     );
   }
 
