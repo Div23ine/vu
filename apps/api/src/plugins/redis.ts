@@ -12,7 +12,7 @@ import { memoryRedis, MEMORY_STORE_CAVEAT } from '../lib/memory-redis.js';
  * `rediss://` (Upstash, production) negotiates it, plain `redis://` (local
  * development, sandbox boot verification) does not.
  */
-export function redisOptionsFromUrl(url: string): RedisOptions {
+export function redisOptionsFromUrl(url: string): Omit<RedisOptions, 'retryStrategy'> {
   const parsed = new URL(url);
   return {
     host: parsed.hostname,
