@@ -29,6 +29,7 @@
     "@vunvault/db": "workspace:*",
     "@vunvault/lib": "workspace:*",
     "bullmq": "^6.4.1",
+    "drizzle-orm": "catalog:",
     "fastify": "catalog:",
     "fastify-plugin": "^5.1.0",
     "fastify-raw-body": "^6.0.3",
