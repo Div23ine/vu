@@ -1,5 +1,12 @@
 import { HttpError } from '../../../lib/http-error.js';
 import {
+  UampAlertRuleSchema,
+  UampCheckResultSchema,
+  UampIncidentSchema,
+  UampMonitorSchema,
+  UampStatusPageSchema,
+} from '@vunvault/contracts';
+import {
   DEFAULT_UAMP_ENTITLEMENTS,
   entitlementsForPlan,
   type UampEntitlements,
@@ -231,7 +238,7 @@ export class UampService {
 }
 
 export function toWireMonitor(row: MonitorRow) {
-  return {
+  return UampMonitorSchema.parse({
     id: row.id,
     orgId: row.orgId,
     createdBy: row.createdBy,
@@ -253,11 +260,11 @@ export function toWireMonitor(row: MonitorRow) {
     lastLatencyMs: row.lastLatencyMs,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
-  };
+  });
 }
 
 export function toWireIncident(row: IncidentRow) {
-  return {
+  return UampIncidentSchema.parse({
     id: row.id,
     orgId: row.orgId,
     monitorId: row.monitorId,
@@ -271,11 +278,11 @@ export function toWireIncident(row: IncidentRow) {
     failureCount: row.failureCount,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
-  };
+  });
 }
 
 export function toWireCheckResult(row: CheckResultRow) {
-  return {
+  return UampCheckResultSchema.parse({
     id: row.id,
     orgId: row.orgId,
     monitorId: row.monitorId,
@@ -287,11 +294,11 @@ export function toWireCheckResult(row: CheckResultRow) {
     responseSnippet: row.responseSnippet,
     checkedAt: row.checkedAt.toISOString(),
     createdAt: row.createdAt.toISOString(),
-  };
+  });
 }
 
 export function toWireStatusPage(row: StatusPageRow) {
-  return {
+  return UampStatusPageSchema.parse({
     id: row.id,
     orgId: row.orgId,
     name: row.name,
@@ -303,11 +310,11 @@ export function toWireStatusPage(row: StatusPageRow) {
     isActive: row.isActive,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
-  };
+  });
 }
 
 export function toWireAlertRule(row: AlertRuleRow) {
-  return {
+  return UampAlertRuleSchema.parse({
     id: row.id,
     orgId: row.orgId,
     monitorId: row.monitorId,
@@ -317,5 +324,5 @@ export function toWireAlertRule(row: AlertRuleRow) {
     failureThreshold: row.failureThreshold,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
-  };
+  });
 }
