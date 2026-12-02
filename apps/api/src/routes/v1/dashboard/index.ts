@@ -1,4 +1,4 @@
-import type { FastifyPluginAsync } from 'fastify';
+import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
 import fp from 'fastify-plugin';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
@@ -109,7 +109,7 @@ const dashboardRoutes: FastifyPluginAsync<DashboardRoutesOptions> = async (fasti
             response: { 200: z.object({ data: response }) },
           },
         },
-        (async (request) => ({ data: await readPanel(request.query) })) as never,
+        (async (request: FastifyRequest) => ({ data: await readPanel(request.query) })) as never,
       );
       return;
     }
@@ -123,7 +123,7 @@ const dashboardRoutes: FastifyPluginAsync<DashboardRoutesOptions> = async (fasti
           response: { 200: response },
         },
       },
-      (async (request) => readPanel(request.query)) as never,
+      (async (request: FastifyRequest) => readPanel(request.query)) as never,
     );
   }
 
