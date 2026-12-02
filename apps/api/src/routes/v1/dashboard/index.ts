@@ -1,4 +1,4 @@
-import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
+import type { FastifyPluginAsync } from 'fastify';
 import fp from 'fastify-plugin';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
@@ -88,8 +88,8 @@ const dashboardRoutes: FastifyPluginAsync<DashboardRoutesOptions> = async (fasti
     load: (service: DashboardService, limit: number | undefined) => Promise<T>,
     wrapped = true,
   ): void {
-    const readPanel = async (request: FastifyRequest): Promise<T> => {
-      const query = DashboardQuery.parse(request.query);
+    const readPanel = async (queryInput: unknown): Promise<T> => {
+      const query = DashboardQuery.parse(queryInput);
       const { data } = await readThrough(
         cacheFor(),
         query.limit === undefined ? name : name + ':' + query.limit,
@@ -109,7 +109,7 @@ const dashboardRoutes: FastifyPluginAsync<DashboardRoutesOptions> = async (fasti
             response: { 200: z.object({ data: response }) },
           },
         },
-        async (request: FastifyRequest) => ({ data: await readPanel(request) }),
+        async (request) => ({ data: await readPanel(request.query) }),
       );
       return;
     }
@@ -123,7 +123,7 @@ const dashboardRoutes: FastifyPluginAsync<DashboardRoutesOptions> = async (fasti
           response: { 200: response },
         },
       },
-      async (request: FastifyRequest) => readPanel(request),
+      async (request) => readPanel(request.query),
     );
   }
 
