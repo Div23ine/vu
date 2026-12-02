@@ -88,25 +88,42 @@ const dashboardRoutes: FastifyPluginAsync<DashboardRoutesOptions> = async (fasti
     load: (service: DashboardService, limit: number | undefined) => Promise<T>,
     wrapped = true,
   ): void {
+    const readPanel = async (request: FastifyRequest): Promise<T> => {
+      const query = DashboardQuery.parse(request.query);
+      const { data } = await readThrough(
+        cacheFor(),
+        query.limit === undefined ? name : name + ':' + query.limit,
+        () => load(serviceFor(), query.limit),
+        { refresh: query.refresh !== undefined, log: app.log },
+      );
+      return data;
+    };
+
+    if (wrapped) {
+      app.get(
+        path,
+        {
+          preHandler: guard,
+          schema: {
+            querystring: DashboardQuery,
+            response: { 200: z.object({ data: response }) },
+          },
+        },
+        async (request: FastifyRequest) => ({ data: await readPanel(request) }),
+      );
+      return;
+    }
+
     app.get(
       path,
       {
         preHandler: guard,
         schema: {
           querystring: DashboardQuery,
-          response: { 200: wrapped ? z.object({ data: response }) : response },
+          response: { 200: response },
         },
       },
-      async (request: FastifyRequest) => {
-        const query = DashboardQuery.parse(request.query);
-        const { data } = await readThrough(
-          cacheFor(),
-          query.limit === undefined ? name : `${name}:${query.limit}`,
-          () => load(serviceFor(), query.limit),
-          { refresh: query.refresh !== undefined, log: app.log },
-        );
-        return wrapped ? { data } : (data as never);
-      },
+      async (request: FastifyRequest) => readPanel(request),
     );
   }
 
