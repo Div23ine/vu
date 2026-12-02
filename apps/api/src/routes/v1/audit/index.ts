@@ -39,6 +39,20 @@ import { AuditReadService, RedisVerifyLock, type VerifyLock } from './service.js
 
 const VerifyBody = z.object({ incremental: z.boolean().optional() });
 
+type AuditVerifyResult = {
+  data: {
+    checkedFromSeq: number;
+    checkedToSeq: number;
+    entries: number;
+    mismatches: number;
+    firstMismatchSeq: number | null;
+    verifiedAt: string;
+  };
+  broken: boolean;
+  entries: number;
+  mismatches: number;
+};
+
 export interface AuditRoutesOptions {
   /** Test seams. */
   repo?: AuditReadRepo;
@@ -180,10 +194,7 @@ const auditRoutes: FastifyPluginAsync<AuditRoutesOptions> = async (fastify, opti
         },
       },
     },
-    audited<
-      FastifyRequest,
-      { data: unknown; broken: boolean; entries: number; mismatches: number }
-    >(
+    audited<FastifyRequest, AuditVerifyResult>(
       {
         eventType: 'CHAIN_VERIFIED',
         // A chain that does not verify is the worst thing this log can report, so
