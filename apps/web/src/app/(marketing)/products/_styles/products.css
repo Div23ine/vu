@@ -12,62 +12,71 @@
  */
 
 /* ——— Hero ——— */
-.hero-eyebrow {
-  display: inline-block;
-  padding: 7px 16px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--brand-strong);
-  background: var(--brand-tint);
-  border: 1px solid var(--brand-line);
-  border-radius: var(--r-full);
+/* `.btn-get-started` and `.hero-eyebrow` live in `vault.css`, imported by
+ * the marketing layout for every public page. */
+
+/* ——— Hero (the dark vault field) ——— */
+.vv-prod-hero {
+  position: relative;
+  overflow: clip;
+  padding-top: 3rem;
+  padding-bottom: 3.2rem;
+  background:
+    radial-gradient(120% 85% at 50% -10%, rgba(59, 153, 252, 0.13), transparent 55%),
+    linear-gradient(168deg, var(--dark) 0%, var(--dark-deep) 58%, var(--dark-abyss) 100%);
+  color: var(--slate-text);
 }
-.btn-get-started {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 16px 42px;
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--white);
-  background: var(--grad-brand);
-  border-radius: var(--r-full);
-  border: 1px solid rgba(59, 153, 252, 0.5);
-  box-shadow:
-    0 14px 34px -14px var(--brand-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition:
-    transform 0.25s var(--ease),
-    box-shadow 0.25s var(--ease),
-    filter 0.25s var(--ease);
+.vv-prod-hero-inner {
+  position: relative;
+  z-index: 2;
 }
-.btn-get-started::after {
-  content: '→';
-  font-size: 1rem;
-  transition: transform 0.25s var(--ease);
+.vv-prod-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
 }
-.btn-get-started:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.06);
-  box-shadow:
-    0 20px 44px -16px var(--brand-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+/* Circuit dots: dotted rows drifting slowly downward behind the copy — the
+ * products page's own texture, distinct from the grid and the radar. */
+.vv-prod-dots {
+  position: absolute;
+  inset: -60px 0 0 0;
+  background-image: radial-gradient(rgba(59, 153, 252, 0.22) 1px, transparent 1.4px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(90% 70% at 50% 15%, #000 20%, transparent 72%);
+  mask-image: radial-gradient(90% 70% at 50% 15%, #000 20%, transparent 72%);
+  animation: vv-prod-dots-drift 14s linear infinite;
 }
-.btn-get-started:hover::after {
-  transform: translateX(4px);
-}
-.btn-get-started:active {
-  transform: translateY(0) scale(0.98);
-}
-@media (max-width: 768px) {
-  .btn-get-started {
-    padding: 15px 34px;
-    font-size: 0.9rem;
+@keyframes vv-prod-dots-drift {
+  from {
+    background-position: 0 0;
   }
+  to {
+    background-position: 0 260px;
+  }
+}
+.vv-prod-hero-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 110px;
+  background: linear-gradient(to bottom, transparent, var(--paper));
+}
+/* The stat strip turns into a dark pane on the vault field. */
+.vv-prod-hero .vv-stat-strip {
+  background: rgba(10, 13, 18, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 50px -42px rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.vv-prod-hero .vv-stat-label {
+  color: var(--slate-muted);
+}
+.vv-prod-hero .vv-stat-value {
+  color: var(--brand);
+  text-shadow: 0 0 22px var(--brand-glow);
 }
 .btn-outline {
   display: inline-flex;
