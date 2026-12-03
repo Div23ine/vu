@@ -234,3 +234,16 @@ Do not say “all issues fixed” or “fully secure” unless that statement ca
 ## Working principle
 
 Be thorough, skeptical, conservative with data and infrastructure, and persistent about root causes. Protect the working tree and user data. Evidence outranks assumptions; verified behaviour outranks a green-looking diff.
+
+
+## Five-hour production test authorization
+
+For this audit, the user has authorized controlled interaction with live production for a maximum of five hours from mission start. At the start, record the start and hard-stop times in Africa/Lagos time. At the deadline, immediately stop all production browser/API/SSH/log activity, close production sessions, terminate only audit-owned processes/tunnels, and do not continue production work in the background. Continue local-only work if useful.
+
+Use only the user's designated existing test account. The user may provide credentials through a secure local prompt or approved secret mechanism; never place passwords, OTPs, cookies, tokens or recovery codes in repository files, commits, logs or reports. Do not create accounts or change roles without separate permission. If required access is missing, ask for it and continue independent work.
+
+Test realistic human journeys in the actual production UI: normal navigation, forms and corrections, validation, back/forward, refresh, login/logout, mobile and keyboard behaviour, interrupted/retried flows, and relevant double-click/repeated-submit cases. Verify requests, server responses and persisted outcomes. Use human-scale pacing; no load/stress tests, high-rate automation, broad crawling or uncontrolled loops. Keep production writes confined to the test account and clearly test-owned records; clean up only those records when safe. Never use real customer accounts/data.
+
+Narrow, read-only health checks and redacted logs are allowed. Never dump environment files, secrets, customer data or unfiltered logs. This authorization does not permit deployment/release, production migrations, DNS/infrastructure changes, credential changes, destructive actions, customer data changes, payments/refunds/transfers or real customer communications. Stop before any such action unless separately approved. If an action cannot be proven safe and confined to the test account, do not execute it.
+
+The five-hour limit is a hard cutoff. Do not begin a production test that cannot be safely stopped before the deadline. Report the exact cutoff, completed coverage and remaining blockers.
