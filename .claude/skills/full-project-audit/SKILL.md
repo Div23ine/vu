@@ -122,6 +122,72 @@ After repairs:
 
 Never claim a command, test, browser check, migration or integration was run unless it actually was. Record unavailable checks and environmental limitations.
 
+
+## Mandatory end-to-end test mandate
+
+This is not a code-reading-only audit. The mission is to establish, with executable evidence, whether the product's actual features work. Static inspection and a successful build are necessary but never sufficient.
+
+### Build a complete feature and component inventory
+
+Before testing, enumerate:
+
+- Every app and deployable service, route/page, protected route and important navigation path.
+- Every user-facing feature and journey, including forms, buttons, menus, dialogs, tabs, filters, search, uploads/downloads, authentication, consent/permission prompts, account/profile flows and admin actions that actually exist.
+- Every reusable interactive component and shared package with meaningful behaviour.
+- Every API route/HTTP method, auth mode, request schema, response contract and error path.
+- Every worker, queue consumer, scheduled task, webhook and integration.
+- Every important state transition: loading, empty, success, validation failure, permission denied, timeout, retry, offline/dependency failure and persisted-after-refresh state.
+
+Derive this inventory from source, route registries, API schemas/OpenAPI, navigation, contracts, tests and docs. Do not invent absent features. Maintain a test matrix mapping each item to its test method, environment, result and evidence. Test each distinct component/flow, not merely one representative page, unless a clearly documented shared implementation makes the coverage equivalent.
+
+### Required execution layers
+
+Use all applicable layers and record exact commands/results:
+
+1. Static: type checks, lint, formatting, dependency/policy checks, secret scanning if configured, and targeted code review.
+2. Unit: functions, hooks, utilities, validators, reducers, services and component logic.
+3. Integration: API handlers, database repositories, auth/authorization, queue handlers, storage and external-service adapters using isolated fixtures/mocks or test services.
+4. API contract: exercise every registered route and method with valid, invalid, unauthenticated, unauthorized, cross-tenant, missing-resource, duplicate/replayed and dependency-failure cases as applicable. Verify status codes, response bodies and side effects.
+5. Build: build every app, package and worker using the repository's actual scripts and supported environments. Do not stop at the root build if workspace apps have separate builds.
+6. Browser E2E: launch each relevant frontend and its required local/test dependencies; use Playwright or the existing browser automation. Navigate the real UI and interact with every inventoried user-facing feature/component. Verify server-confirmed outcomes and persistence after refresh, not just clicks or visual appearance.
+7. Runtime/operations: inspect service health, startup/build output and relevant redacted logs where access is available and authorized. Exercise worker execution and failure/retry behaviour in test mode.
+8. Regression: rerun focused tests after each fix, then the full relevant suite and all previously failing cases after repairs.
+
+If a test layer cannot run, state exactly why, which features it leaves unverified, and what access/dependency is missing. Do not silently substitute static inspection for runtime testing.
+
+### Browser access and real interaction
+
+- Use the browser automation capability actually available in the Claude Code environment (prefer the repository's Playwright setup). Confirm which browser/tool is installed and can be launched; do not merely say browser testing is possible.
+- Start local frontend and backend processes when needed, wait for health/readiness, then test the actual integrated application.
+- Test desktop and mobile-sized viewports, keyboard navigation, focus, validation, loading, error, success, disabled and permission states.
+- For every interactive control, verify the expected action, resulting UI, network/API call where relevant, server response and persisted state.
+- Inspect console/page errors, failed requests, unexpected redirects, CORS/cookie/session behaviour, response codes and screenshots. Investigate each relevant failure.
+- Specifically test consent and permission workflows end-to-end: prompt visibility, accept/deny/revoke where supported, persistence, callback/event delivery, backend receipt, retry/failure handling and behaviour after reload or a fresh session. For device-specific claims (including iPhone/iOS), use a real device/browser if available; otherwise use appropriate emulation as a limited check and clearly state that it does not prove behaviour on a physical iPhone.
+- Never mark a button, feature or component as working just because it renders or can be clicked. Confirm the expected observable outcome.
+
+### Backend and server diagnostics
+
+- Inspect backend architecture, start scripts, process manager configuration, health endpoints, build scripts and deployment topology before acting.
+- If authorized server/SSH or connected runtime access is genuinely available, inspect service status, resource/health information and relevant application logs. Search logs for startup failures, exceptions, rejected requests, timeouts, database/Redis connectivity, worker failures and integration errors. Redact tokens, passwords, cookies, personal data and connection strings; never dump whole environment files.
+- Inspect source and configuration to determine how the API is built and launched. Run the correct API build and tests locally or in an isolated test environment. Confirm startup and health checks there.
+- If the API runs on the same host as another service, identify process names, ports, directories and ownership before running commands. Do not kill, restart, overwrite or rebuild a live production process as part of a test.
+- Never change the existing production `.env` or reuse production credentials/data for local testing. Prefer a dedicated `.env.test`, temporary environment variables, local services, mocks or a disposable test database. If an environment override is necessary, create a clearly isolated file from documented variable names, keep all secret values out of output, and verify that database, Redis, storage and third-party endpoints point only to test resources before starting the process.
+- Do not copy production database URLs or credentials into local test files. Do not run migrations, seeders, destructive tests or write operations against production.
+- Read only the specific log ranges needed, redact sensitive content immediately, and never commit logs or environment files.
+- If only production server access exists, limit work to approved read-only diagnostics. Report which tests still require a safe staging/local environment.
+
+### Coverage and completion threshold
+
+A feature matrix must show each inventoried feature/component/API route and its status: passed, failed, blocked, not applicable or not tested, with a short evidence reference. The final report must distinguish:
+
+- Code inspected from code executed.
+- Component/unit tests from full user-journey E2E tests.
+- Local/test environment results from staging or production observations.
+- Simulated iOS/browser checks from physical-device checks.
+- A successful build from a working deployed/runtime feature.
+
+Continue fixing and rerunning tests until all safely testable inventory items pass or have a documented, evidence-backed blocker. Do not call the work complete while known failures remain untriaged. Never claim literally every possible behaviour was tested; state the exact coverage achieved and residual gaps.
+
 ## Phase 5 — Repeat the audit
 
 Do not stop when the first batch of fixes passes.
