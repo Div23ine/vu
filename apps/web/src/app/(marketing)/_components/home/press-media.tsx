@@ -14,15 +14,12 @@ export function PressMedia() {
   return (
     <section id="press-media" className="py-14 md:py-20 bg-paper border-t border-neutral-200/80">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="flex items-center gap-2">
-          <span className="h-[2px] w-6 bg-cyan-600 rounded-full" />
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-700">
-            PRESS &amp; MEDIA
-          </span>
+        <div className="vv-eyebrow" data-vv-reveal data-index="07">
+          PRESS &amp; MEDIA
         </div>
 
-        <div className="space-y-4 max-w-3xl">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-neutral-900 tracking-tight leading-[1.15]">
+        <div className="space-y-4 max-w-3xl" data-vv-reveal>
+          <h2 className="vv-headline text-3xl sm:text-4xl md:text-5xl font-extrabold text-neutral-900 leading-[1.15]">
             For journalists and partners
           </h2>
           <p className="text-neutral-600 text-base sm:text-lg leading-relaxed font-normal">
@@ -32,11 +29,14 @@ export function PressMedia() {
           </p>
         </div>
 
-        <div className="glass-card rounded-3xl p-6 sm:p-8 border border-neutral-200/90 relative overflow-hidden shadow-xs space-y-4">
+        <div
+          className="glass-card rounded-3xl p-6 sm:p-8 border border-neutral-200/90 relative overflow-hidden shadow-xs space-y-4"
+          data-vv-reveal
+        >
           <div className="absolute top-6 left-6 text-neutral-200/60 pointer-events-none">
             <Quote size={40} aria-hidden="true" />
           </div>
-          <blockquote className="relative z-10 text-neutral-800 text-sm sm:text-base md:text-lg font-medium leading-relaxed pl-4 border-l-4 border-indigo-600">
+          <blockquote className="relative z-10 text-neutral-800 text-sm sm:text-base md:text-lg font-medium leading-relaxed pl-4 border-l-4 border-brand">
             “The Minnesota attacks were not sophisticated, and that is exactly what makes them
             dangerous. Attackers simply found control systems left connected to the internet, often
             with default passwords. Every utility should treat perimeter security as mission
@@ -44,11 +44,14 @@ export function PressMedia() {
           </blockquote>
           <div className="pt-2 flex items-center justify-between text-xs text-neutral-500 font-mono">
             <span>— VUNVAULT Threat Intelligence Commentary</span>
-            <span className="text-cyan-700 font-bold">Featured in Global Tech Press</span>
+            <span className="text-brand-strong font-bold">Featured in Global Tech Press</span>
           </div>
         </div>
 
-        <div className="p-6 rounded-2xl bg-neutral-900 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div
+          className="p-6 rounded-2xl bg-neutral-900 text-white flex flex-col sm:flex-row items-center justify-between gap-4"
+          data-vv-reveal
+        >
           <div className="space-y-1 text-center sm:text-left">
             <h4 className="font-bold text-sm">Media Inquiries &amp; Interview Requests</h4>
             <p className="text-xs text-neutral-400">

@@ -14,7 +14,7 @@ export function ScannerCta() {
   return (
     <section id="free-scanner" className="vv-scan-cta-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="vv-scan-cta">
+        <div className="vv-scan-cta" data-vv-reveal>
           <div className="vv-scan-cta-glow" aria-hidden="true" />
           <div className="vv-scan-cta-body">
             <span className="vv-scan-cta-eyebrow">No cost · No commitment</span>

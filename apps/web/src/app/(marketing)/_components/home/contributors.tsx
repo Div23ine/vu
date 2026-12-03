@@ -70,13 +70,10 @@ export function Contributors() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <header className="contributors-header">
-          <div className="flex items-center gap-2">
-            <span className="h-[2px] w-6 bg-cyan-600 rounded-full" />
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-700">
-              CONTRIBUTORS
-            </span>
+          <div className="vv-eyebrow" data-index="08">
+            CONTRIBUTORS
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-neutral-900 tracking-tight leading-[1.15]">
+          <h2 className="vv-headline text-3xl sm:text-4xl md:text-5xl font-extrabold text-neutral-900 leading-[1.15]">
             The people behind the defense
           </h2>
           <p className="text-neutral-500 text-base sm:text-lg leading-relaxed max-w-2xl">
@@ -86,8 +83,13 @@ export function Contributors() {
         </header>
 
         <div className="contributors-grid">
-          {CONTRIBUTORS.map((contributor) => (
-            <article key={contributor.photo} className="contributor-card circular">
+          {CONTRIBUTORS.map((contributor, index) => (
+            <article
+              key={contributor.photo}
+              className="contributor-card circular"
+              data-vv-reveal
+              style={{ '--vv-delay': `${(index % 4) * 80}ms` } as React.CSSProperties}
+            >
               <div className="contributor-avatar-wrap">
                 <img
                   className="contributor-avatar"

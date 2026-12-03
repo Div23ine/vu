@@ -11,6 +11,11 @@ import '../../_styles/home-end.css';
  * company URLs the spec records on the About page . The
  * design's fourth icon-only sibling has no recorded destination anywhere
  * in the spec and is therefore omitted rather than invented.
+ *
+ * Redesign: the channel tiles carry the brand gradient instead of the
+ * off-brand indigo, the eyebrow is the mono voice, and each row reveals on
+ * scroll with a short stagger. Copy, destinations and the pulsing eyebrow
+ * cue are unchanged.
  */
 
 const SOCIALS = [
@@ -31,16 +36,22 @@ const SOCIALS = [
   },
 ] as const;
 
+const TILE =
+  'w-12 h-12 rounded-2xl text-white flex items-center justify-center font-bold shrink-0 shadow-xs transition-transform group-hover:scale-105';
+
 export function ContactStrip() {
   return (
     <section id="contact" className="py-14 md:py-20 bg-paper border-t border-neutral-200/80">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="space-y-3">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-600">
-            <span className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse" />
+        <div className="space-y-3" data-vv-reveal>
+          <div className="vv-eyebrow" data-index="09">
+            <span className="relative flex w-2 h-2" aria-hidden="true">
+              <span className="absolute inline-flex w-full h-full rounded-full opacity-60 animate-ping bg-brand" />
+              <span className="relative inline-flex w-2 h-2 rounded-full bg-brand animate-pulse" />
+            </span>
             Contact &amp; Partnerships
           </div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">
+          <h2 className="vv-headline text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">
             Get in Touch with VUNVAULT
           </h2>
           <p className="text-neutral-500 text-base sm:text-lg max-w-2xl leading-relaxed">
@@ -54,15 +65,17 @@ export function ContactStrip() {
             target="_blank"
             rel="noopener noreferrer"
             className="p-5 sm:p-6 rounded-2xl glass-card border border-neutral-200/80 hover:border-neutral-900 transition-all duration-200 flex items-center gap-5 group cursor-pointer"
+            data-vv-reveal
+            style={{ '--vv-delay': '90ms' } as React.CSSProperties}
           >
-            <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+            <div className={`${TILE} bg-grad-brand`}>
               <MessageCircle size={20} aria-hidden="true" />
             </div>
             <div className="space-y-0.5">
-              <div className="text-[11px] font-bold uppercase tracking-widest text-neutral-400">
+              <div className="text-[11px] font-bold uppercase tracking-widest text-neutral-400 font-mono">
                 WHATSAPP
               </div>
-              <div className="text-lg sm:text-xl font-extrabold text-neutral-900 group-hover:text-indigo-600 transition-colors font-mono">
+              <div className="text-lg sm:text-xl font-extrabold text-neutral-900 group-hover:text-brand-strong transition-colors font-mono">
                 +254 705 998 032
               </div>
             </div>
@@ -71,26 +84,32 @@ export function ContactStrip() {
           <a
             href="mailto:support@vunvault.com"
             className="p-5 sm:p-6 rounded-2xl glass-card border border-neutral-200/80 hover:border-neutral-900 transition-all duration-200 flex items-center gap-5 group cursor-pointer"
+            data-vv-reveal
+            style={{ '--vv-delay': '180ms' } as React.CSSProperties}
           >
-            <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+            <div className={`${TILE} bg-grad-brand`}>
               <Mail size={20} aria-hidden="true" />
             </div>
             <div className="space-y-0.5">
-              <div className="text-[11px] font-bold uppercase tracking-widest text-neutral-400">
+              <div className="text-[11px] font-bold uppercase tracking-widest text-neutral-400 font-mono">
                 EMAIL
               </div>
-              <div className="text-lg sm:text-xl font-extrabold text-neutral-900 group-hover:text-indigo-600 transition-colors font-mono">
+              <div className="text-lg sm:text-xl font-extrabold text-neutral-900 group-hover:text-brand-strong transition-colors font-mono">
                 info@vunvault.com
               </div>
             </div>
           </a>
 
-          <div className="p-5 sm:p-6 rounded-2xl glass-card border border-neutral-200/80 flex items-start gap-5">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold shrink-0 shadow-xs mt-0.5">
+          <div
+            className="p-5 sm:p-6 rounded-2xl glass-card border border-neutral-200/80 flex items-start gap-5"
+            data-vv-reveal
+            style={{ '--vv-delay': '270ms' } as React.CSSProperties}
+          >
+            <div className={`${TILE} bg-grad-brand mt-0.5`}>
               <MapPin size={20} aria-hidden="true" />
             </div>
             <div className="space-y-0.5">
-              <div className="text-[11px] font-bold uppercase tracking-widest text-neutral-400">
+              <div className="text-[11px] font-bold uppercase tracking-widest text-neutral-400 font-mono">
                 BASED IN
               </div>
               <div className="text-base sm:text-lg font-bold text-neutral-900 leading-snug">
@@ -99,7 +118,12 @@ export function ContactStrip() {
             </div>
           </div>
 
-          <div className="pt-4 flex items-center gap-3" aria-label="VUNVAULT social profiles">
+          <div
+            className="pt-4 flex items-center gap-3"
+            aria-label="VUNVAULT social profiles"
+            data-vv-reveal
+            style={{ '--vv-delay': '360ms' } as React.CSSProperties}
+          >
             {SOCIALS.map(({ href, label, Icon }) => (
               <a
                 key={href}
