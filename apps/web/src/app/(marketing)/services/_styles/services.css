@@ -24,84 +24,119 @@
  */
 
 /* ——— Hero ——— */
-.btn-get-started {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 16px 42px;
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--white);
-  background: var(--grad-brand);
-  border-radius: var(--r-full);
-  border: 1px solid rgba(59, 153, 252, 0.5);
-  box-shadow:
-    0 14px 34px -14px var(--brand-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition:
-    transform 0.25s var(--ease),
-    box-shadow 0.25s var(--ease),
-    filter 0.25s var(--ease);
-}
-.btn-get-started::after {
-  content: '→';
-  font-size: 1rem;
-  transition: transform 0.25s var(--ease);
-}
-.btn-get-started:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.06);
-  box-shadow:
-    0 20px 44px -16px var(--brand-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-.btn-get-started:hover::after {
-  transform: translateX(4px);
-}
-.btn-get-started:active {
-  transform: translateY(0) scale(0.98);
-}
-.btn-get-started:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
-}
-@media (max-width: 768px) {
-  .btn-get-started {
-    padding: 15px 34px;
-    font-size: 0.9rem;
-  }
-}
+/* `.btn-get-started` and `.hero-eyebrow` live in `vault.css`, imported by
+ * the marketing layout for every public page. */
 .vv-svc-hero {
   position: relative;
-  overflow: hidden;
-  padding: 3.5rem 0 2.5rem;
+  overflow: clip;
+  padding: 3.5rem 0 3rem;
   background:
-    radial-gradient(90% 80% at 50% -10%, rgba(59, 153, 252, 0.1), transparent 62%), var(--paper);
+    radial-gradient(120% 85% at 50% -10%, rgba(59, 153, 252, 0.12), transparent 55%),
+    linear-gradient(168deg, var(--dark) 0%, var(--dark-deep) 58%, var(--dark-abyss) 100%);
+  color: var(--slate-text);
 }
-.vv-svc-hero::after {
-  content: '';
+.vv-svc-hero-inner {
+  position: relative;
+  z-index: 2;
+}
+.vv-svc-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+/* The radar sweep: a rotating conic beam under a radial mask, centred just
+ * above the fold. One keyframe, GPU-cheap, collapsed by the global
+ * reduced-motion fallback. */
+.vv-svc-radar {
+  position: absolute;
+  top: -34%;
+  left: 50%;
+  width: 150%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  background: conic-gradient(
+    from 0deg,
+    rgba(59, 153, 252, 0) 0deg,
+    rgba(59, 153, 252, 0) 300deg,
+    rgba(59, 153, 252, 0.12) 350deg,
+    rgba(111, 182, 255, 0.28) 358deg,
+    rgba(59, 153, 252, 0) 360deg
+  );
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 72%);
+  mask-image: radial-gradient(closest-side, #000 30%, transparent 72%);
+  animation: vv-svc-radar-sweep 12s linear infinite;
+  opacity: 0.75;
+}
+@keyframes vv-svc-radar-sweep {
+  from {
+    transform: translateX(-50%) rotate(0deg);
+  }
+  to {
+    transform: translateX(-50%) rotate(360deg);
+  }
+}
+.vv-svc-hero-grid {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(to right, rgba(59, 153, 252, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(59, 153, 252, 0.07) 1px, transparent 1px);
+    linear-gradient(to right, rgba(59, 153, 252, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 153, 252, 0.08) 1px, transparent 1px);
   background-size: 54px 54px;
   -webkit-mask-image: radial-gradient(70% 60% at 50% 0%, #000 0%, transparent 76%);
   mask-image: radial-gradient(70% 60% at 50% 0%, #000 0%, transparent 76%);
-  pointer-events: none;
 }
-.vv-svc-hero > * {
-  position: relative;
-  z-index: 1;
+.vv-svc-hero-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 110px;
+  background: linear-gradient(to bottom, transparent, var(--paper));
+}
+.vv-svc-trust {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--slate-text);
+}
+/* Ghost CTA on the dark field — mirrors the About hero's ghost. */
+.vv-svc-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 15px 30px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--slate-text);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--r-full);
+  transition:
+    border-color 0.25s var(--ease),
+    color 0.25s var(--ease),
+    background-color 0.25s var(--ease),
+    transform 0.25s var(--ease);
+}
+.vv-svc-ghost:hover,
+.vv-svc-ghost:focus-visible {
+  color: var(--white);
+  border-color: rgba(111, 182, 255, 0.55);
+  background: rgba(59, 153, 252, 0.1);
+  transform: translateY(-2px);
+  outline: none;
+}
+.vv-svc-hero .vv-section-lede {
+  color: #9aa8ba;
 }
 .vv-kicker {
   display: inline-block;
   padding: 6px 15px;
+  font-family: var(--font-mono);
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.2em;
+  font-weight: 600;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--brand-strong);
   background: var(--brand-tint);
