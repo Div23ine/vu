@@ -247,3 +247,21 @@ Test realistic human journeys in the actual production UI: normal navigation, fo
 Narrow, read-only health checks and redacted logs are allowed. Never dump environment files, secrets, customer data or unfiltered logs. This authorization does not permit deployment/release, production migrations, DNS/infrastructure changes, credential changes, destructive actions, customer data changes, payments/refunds/transfers or real customer communications. Stop before any such action unless separately approved. If an action cannot be proven safe and confined to the test account, do not execute it.
 
 The five-hour limit is a hard cutoff. Do not begin a production test that cannot be safely stopped before the deadline. Report the exact cutoff, completed coverage and remaining blockers.
+
+## Autonomous execution — no unnecessary pauses
+
+The user wants this mission carried through to completion, not a plan, a partial audit, or a sequence of approval requests for routine engineering decisions.
+
+- Begin the work immediately. Do not wait for the user to approve ordinary read-only inspection, safe test execution, routine code fixes, regression tests, or documentation updates that are within this mission's scope.
+- Work continuously and independently through the inventory. Do not stop after the first error, first successful build, first set of fixes, or a progress update. After each issue, repair it where safe, rerun the relevant tests, update the coverage matrix, and move to the next item.
+- Do not ask the user to choose between routine technical approaches. Use repository conventions and the least risky complete solution; document the choice.
+- If a credential or test-account login is needed, request it once through a secure interactive mechanism. While waiting, continue all independent repository inspection, local tests, builds, code fixes, and test preparation. Never fabricate credentials or bypass authentication.
+- If a tool, browser, service, network connection, or dependency fails, diagnose and retry reasonably; then continue with independent work and record the precise blocked checks. Do not repeatedly retry an unchanged failure indefinitely.
+- Keep durable progress notes and the feature/test matrix in the working tree or task report so the mission can resume after a terminal/session interruption without repeating completed work. Do not store secrets in progress notes.
+- Use bounded batches and checkpoints so long-running commands do not silently stall. Monitor child processes, capture exit codes, and clean up only processes started by this audit.
+- Do not finish merely because the allotted production window ends. At the five-hour cutoff, stop production access exactly as required, then continue uninterrupted with local-only analysis, repairs, builds, tests, documentation and reporting until the non-production work is complete or a genuine blocker remains.
+- The five-hour production cutoff is not permission to stop the entire mission early, and it is not permission to extend production access. Never continue production requests in the background after the deadline.
+- Pause and ask the user only when a genuine external decision or authorization is required: missing test-account credentials, an action outside the granted scope, an irreversible/destructive operation, or a material ambiguity that cannot be resolved safely from repository evidence. Continue all unrelated safe work while waiting.
+- If the Claude Code session is about to hit a context, runtime, or tool limit, save a precise handoff: current phase, completed items, changed files, tests/results, running processes, blockers, and next exact actions. Do not claim the mission is complete. Resume from that handoff when execution can continue.
+
+The mission is complete only when the planned audit and repair passes have been carried through as far as the available environment allows, all known failures are fixed or explicitly dispositioned, relevant regression tests have been rerun, and a factual coverage report is ready.
