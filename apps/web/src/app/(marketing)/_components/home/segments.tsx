@@ -39,13 +39,13 @@ const SEGMENTS = [
 
 export function Segments() {
   return (
-    <section className="py-12 md:py-16 bg-paper">
+    <section className="py-12 md:py-20 bg-paper">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <div className="text-center max-w-2xl mx-auto space-y-2 mb-8">
-          <span className="text-xs font-bold uppercase tracking-wider text-cyan-600 bg-cyan-50 px-3 py-1 rounded-full border border-cyan-200">
+        <div className="text-center max-w-2xl mx-auto space-y-3 mb-10" data-vv-reveal>
+          <div className="vv-eyebrow justify-center" data-index="03">
             Tailored Defense Strategies
-          </span>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-neutral-900 tracking-tight">
+          </div>
+          <h2 className="vv-headline text-2xl sm:text-3xl md:text-4xl font-bold text-neutral-900 tracking-tight">
             How Can VUNVAULT Help You?
           </h2>
           <p className="text-neutral-500 text-sm md:text-base">
@@ -53,8 +53,14 @@ export function Segments() {
           </p>
         </div>
         <div className="vv-seg-grid">
-          {SEGMENTS.map((segment) => (
-            <Link key={segment.title} href={segment.href} className="vv-seg-card">
+          {SEGMENTS.map((segment, index) => (
+            <Link
+              key={segment.title}
+              href={segment.href}
+              className="vv-seg-card vv-bracket"
+              data-vv-reveal
+              style={{ '--vv-delay': `${index * 90}ms` } as React.CSSProperties}
+            >
               <div className="vv-seg-body">
                 <div className="vv-seg-top">
                   <h3 className="vv-seg-title">{segment.title}</h3>

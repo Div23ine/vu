@@ -59,13 +59,16 @@ export function InsightsGrid() {
   return (
     <section className="py-12 md:py-16 bg-paper border-y border-neutral-200/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10"
+          data-vv-reveal
+        >
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-500 mb-1">
-              <Newspaper size={14} aria-hidden="true" />
+            <div className="vv-eyebrow mb-2" data-index="02">
+              <Newspaper size={13} aria-hidden="true" />
               Latest Insights &amp; Intelligence
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-neutral-900 tracking-tight">
+            <h2 className="vv-headline text-2xl sm:text-3xl font-bold text-neutral-900 tracking-tight">
               From the VUNVAULT News &amp; Blog
             </h2>
           </div>

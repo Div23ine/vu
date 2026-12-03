@@ -21,12 +21,9 @@ export function QaSection() {
       className="py-14 md:py-20 bg-paper border-t border-neutral-200/80"
     >
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <header className="space-y-3">
-          <div className="flex items-center gap-2">
-            <span className="h-[2px] w-6 bg-cyan-600 rounded-full" />
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-700">
-              Q&amp;A
-            </span>
+        <header className="space-y-3" data-vv-reveal>
+          <div className="vv-eyebrow" data-index="06">
+            Q&amp;A
           </div>
           <h2
             id="qa-heading"
@@ -50,7 +47,7 @@ export function QaSection() {
                 {entry.q}
                 <span
                   aria-hidden="true"
-                  className="text-cyan-700 text-lg leading-none transition-transform group-open:rotate-45"
+                  className="text-brand-strong text-lg leading-none transition-transform group-open:rotate-45"
                 >
                   +
                 </span>
@@ -63,11 +60,11 @@ export function QaSection() {
         <p className="mt-8 text-xs leading-relaxed text-neutral-500">
           Prices settle in USD; local-currency figures anywhere on this site are display
           equivalents, and the amount shown at checkout is the amount charged. Ready to buy?{' '}
-          <Link className="font-bold text-cyan-700" href="/#pricing">
+          <Link className="font-bold text-brand-strong" href="/#pricing">
             See the plan grid
           </Link>{' '}
           or{' '}
-          <Link className="font-bold text-cyan-700" href="/contact">
+          <Link className="font-bold text-brand-strong" href="/contact">
             talk to a human
           </Link>
           .
