@@ -1,8 +1,8 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { cn } from '@vunvault/lib';
 import { isStaffRole } from '../../../lib/permissions';
 import { useSession } from '../../../lib/session';
 import { MobileMenu, type NavItem } from './mobile-menu';
@@ -23,6 +23,13 @@ import '../_styles/chrome.css';
  * route (`aria-current="page"`). The `Login` link is replaced by the session
  * profile chip when a session exists — and while the session query is still
  * loading, `Login` stays on screen so the row never shifts.
+ *
+ * Redesign notes: the row is quieter and sharper than the pill nav it
+ * replaces — links carry an animated underline that slides in from the left
+ * on hover and stays for the current route, the wordmark gains a little
+ * breathing room, and the bar itself reacts to scroll (`data-scrolled`)
+ * by firming up its border and picking up a hairline shadow. The logo block,
+ * labels, destinations and session behaviour are untouched.
  */
 
 export const NAV_ITEMS: readonly NavItem[] = [
@@ -33,10 +40,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Contact', href: '/contact' },
 ];
 
-const LINK_BASE =
-  'relative px-2.5 py-1 text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer rounded-full';
-const LINK_INACTIVE = 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100';
-const LINK_ACTIVE = 'text-neutral-900 font-bold bg-neutral-200/60';
+const LINK_BASE = 'nav-link';
 
 export function isActiveRoute(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -45,6 +49,18 @@ export function isActiveRoute(pathname: string, href: string): boolean {
 export function SiteHeader() {
   const pathname = usePathname() ?? '/';
   const { user, isLoading } = useSession();
+  const [scrolled, setScrolled] = useState(false);
+
+  // The bar firms up after the visitor scrolls: hairline border darkens, a
+  // soft shadow appears, the row tightens. One listener, passive, bound on
+  // mount; `prefers-reduced-motion` visitors get the same state changes — only
+  // the CSS transition between them is collapsed by the global fallback.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const showChip = !isLoading && user !== null;
   const profileHref =
@@ -52,14 +68,14 @@ export function SiteHeader() {
   const initial = user?.fullName.charAt(0).toUpperCase() ?? 'U';
 
   return (
-    <header className="sticky top-0 z-50 bg-paper/95 backdrop-blur-md border-b border-neutral-200/80 transition-all duration-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+    <header className="vv-site-header" data-scrolled={scrolled}>
+      <div className="vv-site-header-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex items-center gap-3 group shrink-0"
+          className="vv-brand group flex items-center gap-3 shrink-0"
           aria-label="VUNVAULT home"
         >
-          <span className="w-9 h-9 rounded-xl bg-black flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+          <span className="w-9 h-9 rounded-xl bg-black flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform duration-300">
             <img src="/brand/logo.svg" alt="VUNVAULT" className="w-6 h-6 object-contain" />
           </span>
           <span className="font-extrabold text-xl md:text-2xl tracking-wider text-neutral-900 group-hover:opacity-80 transition-opacity">
@@ -68,7 +84,7 @@ export function SiteHeader() {
         </Link>
 
         <nav
-          className="hidden md:flex items-center gap-2 md:gap-4 lg:gap-6 min-w-0 overflow-x-auto no-scrollbar py-1"
+          className="hidden md:flex items-center gap-5 lg:gap-7 min-w-0 overflow-x-auto no-scrollbar py-3"
           aria-label="Primary"
         >
           {NAV_ITEMS.map((item) => {
@@ -78,7 +94,7 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                className={cn(LINK_BASE, active ? LINK_ACTIVE : LINK_INACTIVE)}
+                className={LINK_BASE}
               >
                 {item.label}
               </Link>
@@ -92,7 +108,7 @@ export function SiteHeader() {
               <span className="nav-profile-label">Profile</span>
             </Link>
           ) : (
-            <Link href="/login" className={cn(LINK_BASE, LINK_INACTIVE)}>
+            <Link href="/login" className="nav-link nav-link--login">
               Login
             </Link>
           )}

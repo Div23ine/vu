@@ -91,11 +91,26 @@ export function SiteFooter({ variant }: SiteFooterProps) {
             <div className="pt-2 flex items-center gap-3">
               <span
                 className={cn(
-                  'inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full font-medium',
-                  dark ? 'bg-white/10 text-white/80' : 'text-neutral-600 bg-neutral-200/60',
+                  'inline-flex items-center gap-2 text-[11px] px-3 py-1.5 rounded-full font-semibold tracking-[0.14em] uppercase font-mono',
+                  dark
+                    ? 'bg-white/10 text-white/80 border border-white/15'
+                    : 'text-neutral-600 bg-white border border-neutral-200/80',
                 )}
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                <span className="relative flex w-2 h-2">
+                  <span
+                    className={cn(
+                      'absolute inline-flex w-full h-full rounded-full opacity-60 animate-ping',
+                      dark ? 'bg-emerald-400' : 'bg-emerald-500',
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      'relative inline-flex w-2 h-2 rounded-full',
+                      dark ? 'bg-emerald-400' : 'bg-emerald-500',
+                    )}
+                  />
+                </span>
                 System Operational
               </span>
             </div>
@@ -103,22 +118,33 @@ export function SiteFooter({ variant }: SiteFooterProps) {
 
           <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8">
             {columns.map((column) => (
-              <div key={column.title} className="space-y-3.5">
-                <h4 className={cn('text-xs font-bold tracking-wider uppercase', headingColor)}>
+              <div key={column.title} className="space-y-4">
+                <h4
+                  className={cn(
+                    'text-[11px] font-semibold tracking-[0.2em] uppercase font-mono',
+                    headingColor,
+                  )}
+                >
                   {column.title}
                 </h4>
-                <ul className={cn('space-y-2 text-sm', bodyColor)}>
+                <ul className={cn('space-y-2.5 text-sm', bodyColor)}>
                   {column.links.map((link) => (
                     <li key={link.label}>
                       {link.href !== undefined ? (
-                        <Link href={link.href} className={cn('transition-colors', linkHover)}>
+                        <Link
+                          href={link.href}
+                          className={cn('vv-foot-link transition-all duration-200', linkHover)}
+                        >
                           {link.label}
                         </Link>
                       ) : (
                         <button
                           type="button"
                           onClick={link.action === 'scanner' ? openScanner : undefined}
-                          className={cn('text-left cursor-pointer transition-colors', linkHover)}
+                          className={cn(
+                            'text-left cursor-pointer vv-foot-link transition-all duration-200',
+                            linkHover,
+                          )}
                         >
                           {link.label}
                         </button>
