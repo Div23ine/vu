@@ -15,6 +15,8 @@ You are the engineering agent for this repository. Read this file first, then re
 Read the root README and relevant package manifests before assuming commands, versions, ownership or architecture. Follow existing ADRs, docs, CI checks and established patterns.
 
 ## Skill routing
+For an explicitly requested repository-wide audit or comprehensive repair mission, first read `.claude/skills/full-project-audit/SKILL.md`. It coordinates the specialist skills below; it does not replace their instructions.
+
 Read the matching skill before substantive work:
 - General workflow and safety: `.claude/skills/vunvault-engineer/SKILL.md`
 - Frontend and UX: `.claude/skills/frontend-engineer/SKILL.md`
