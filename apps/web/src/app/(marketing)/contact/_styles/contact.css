@@ -18,67 +18,60 @@
  */
 
 /* ——— Hero buttons (reference) ——— */
-.hero-eyebrow {
-  display: inline-block;
-  padding: 7px 16px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--brand-strong);
-  background: var(--brand-tint);
-  border: 1px solid var(--brand-line);
-  border-radius: var(--r-full);
+/* `.btn-get-started` and `.hero-eyebrow` live in `vault.css`, imported by
+ * the marketing layout for every public page. */
+
+/* ——— Contact hero: the dark vault field with a cipher texture ——— */
+.vv-contact-hero {
+  position: relative;
+  overflow: clip;
+  padding: 3.2rem 0 3rem;
+  background:
+    radial-gradient(120% 85% at 50% -10%, rgba(59, 153, 252, 0.12), transparent 55%),
+    linear-gradient(168deg, var(--dark) 0%, var(--dark-deep) 58%, var(--dark-abyss) 100%);
+  color: var(--slate-text);
 }
-.btn-get-started {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 16px 42px;
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--white);
-  background: var(--grad-brand);
-  border-radius: var(--r-full);
-  border: 1px solid rgba(59, 153, 252, 0.5);
-  box-shadow:
-    0 14px 34px -14px var(--brand-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  cursor: pointer;
-  transition:
-    transform 0.25s var(--ease),
-    box-shadow 0.25s var(--ease),
-    filter 0.25s var(--ease);
+.vv-contact-hero-inner {
+  position: relative;
+  z-index: 2;
 }
-.btn-get-started::after {
-  content: '→';
-  font-size: 1rem;
-  transition: transform 0.25s var(--ease);
+.vv-contact-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
 }
-.btn-get-started:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.06);
-  box-shadow:
-    0 20px 44px -16px var(--brand-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+/* Cipher texture: fine diagonal hatching drifting slowly — the secure
+ * channel's own motif. Collapsed by the global reduced-motion fallback. */
+.vv-contact-cipher {
+  position: absolute;
+  inset: -60px 0 0 0;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(59, 153, 252, 0.06) 0px,
+    rgba(59, 153, 252, 0.06) 1px,
+    transparent 1px,
+    transparent 14px
+  );
+  -webkit-mask-image: radial-gradient(90% 75% at 50% 10%, #000 25%, transparent 75%);
+  mask-image: radial-gradient(90% 75% at 50% 10%, #000 25%, transparent 75%);
+  animation: vv-cipher-drift 18s linear infinite;
 }
-.btn-get-started:hover::after {
-  transform: translateX(4px);
-}
-.btn-get-started:active {
-  transform: translateY(0) scale(0.98);
-}
-.btn-get-started:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
-}
-@media (max-width: 768px) {
-  .btn-get-started {
-    padding: 15px 34px;
-    font-size: 0.9rem;
+@keyframes vv-cipher-drift {
+  from {
+    background-position: 0 0;
   }
+  to {
+    background-position: 336px 0;
+  }
+}
+.vv-contact-hero-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100px;
+  background: linear-gradient(to bottom, transparent, var(--paper));
 }
 .btn-get-started.vv-submit {
   padding: 14px 34px;
