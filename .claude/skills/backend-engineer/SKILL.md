@@ -18,3 +18,17 @@ Primary areas: `apps/api`, `apps/edge`, background workers and shared contracts.
 - Add tests for success, invalid input, unauthenticated/unauthorized access, cross-tenant access, missing records, dependency failures and race-sensitive cases.
 - Update OpenAPI/API docs and shared Zod contracts when behaviour changes.
 - Do not alter production environment configuration or secrets without explicit approval.
+
+## Runtime diagnostics and isolated API verification
+
+For comprehensive audit tasks:
+
+- Inspect the API's actual build/start/test scripts, process-manager configuration, health checks, runtime topology and structured logging before choosing commands.
+- Where authorized server access exists, inspect service status and targeted log ranges to diagnose startup, request, database, cache, worker and integration failures. Redact secrets, tokens, cookies, connection strings and personal data; never print or copy an entire environment file.
+- Build and start the API in a local or isolated test environment, then verify health and exercise its routes against test-only dependencies.
+- If the API shares a host with other services, identify the exact process, port, working directory and owner first. Never stop, restart or overwrite a live production process during testing.
+- Never edit or replace the production `.env`. Use a separate test environment file or temporary process environment, and verify every database/cache/storage/provider endpoint is test-only before starting the API.
+- Never point tests, migrations, seeders or write requests at production. Use a disposable test database and isolated storage/queues.
+- Verify every registered route and method with success, validation, authentication, authorization, tenant-isolation, missing-resource, duplicate/replay and dependency-failure cases where applicable.
+- If only production logs are accessible, perform read-only diagnosis and clearly identify the remaining tests that require a safe test environment.
+
