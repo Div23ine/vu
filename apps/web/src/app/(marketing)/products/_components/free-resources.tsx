@@ -60,15 +60,12 @@ export function FreeResourcesGrid({ tools }: { tools: readonly OpenTool[] }) {
         className="py-14 md:py-20 bg-paper border-t border-neutral-200/80"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="vv-sec-head">
+          <div className="vv-sec-head" data-vv-reveal>
             <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <span className="h-[2px] w-6 bg-emerald-500 rounded-full" />
-                <span className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">
-                  Free Resources
-                </span>
+              <div className="vv-eyebrow" data-index="02">
+                Free Resources
               </div>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-neutral-900 tracking-tight leading-[1.15]">
+              <h2 className="vv-headline text-3xl sm:text-4xl md:text-5xl font-extrabold text-neutral-900 leading-[1.15]">
                 Open tooling, free forever
               </h2>
               <p className="text-neutral-500 text-base sm:text-lg leading-relaxed max-w-2xl">
@@ -79,11 +76,16 @@ export function FreeResourcesGrid({ tools }: { tools: readonly OpenTool[] }) {
             </div>
           </div>
 
-          <div className="vv-free-grid">
-            {tools.map((tool) => {
+          <div className="vv-free-grid" data-vv-reveal>
+            {tools.map((tool, index) => {
               const Icon = ICONS[tool.icon] ?? Terminal;
               return (
-                <article key={tool.id} className="vv-free-card">
+                <article
+                  key={tool.id}
+                  className="vv-free-card vv-bracket"
+                  data-vv-reveal
+                  style={{ '--vv-delay': `${(index % 3) * 90}ms` } as React.CSSProperties}
+                >
                   <div className="vv-free-head">
                     <span className="vv-free-icon" aria-hidden="true">
                       <Icon size={20} />
