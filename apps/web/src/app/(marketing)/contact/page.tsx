@@ -26,7 +26,7 @@ export default function ContactPage() {
       <ContactHero />
       <section id="contact" className="py-10 md:py-14 bg-paper border-t border-neutral-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="vv-contact-grid">
+          <div className="vv-contact-grid" data-vv-reveal>
             <Suspense fallback={null}>
               <ContactForm />
             </Suspense>

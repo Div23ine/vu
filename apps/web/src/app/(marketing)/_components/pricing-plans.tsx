@@ -22,11 +22,11 @@ export function PricingPlans() {
     <section id="pricing" className="py-14 md:py-20 bg-paper border-t border-neutral-200/80">
       <span id="services-plans" className="anchor-offset" aria-hidden="true" />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="text-center max-w-2xl mx-auto space-y-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-cyan-600 bg-cyan-50 px-3.5 py-1 rounded-full border border-cyan-200">
+        <div className="text-center max-w-2xl mx-auto space-y-3" data-vv-reveal>
+          <div className="vv-eyebrow justify-center" data-index="05">
             Plans &amp; Pricing
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">
+          </div>
+          <h2 className="vv-headline text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">
             Accessible security pricing for African &amp; global tech
           </h2>
           <p className="text-neutral-500 text-sm md:text-base max-w-lg mx-auto">
@@ -36,10 +36,12 @@ export function PricingPlans() {
         </div>
 
         <div className="vv-plan-grid">
-          {PLANS.map((plan) => (
+          {PLANS.map((plan, index) => (
             <article
               key={plan.code}
               className={cn('vv-plan', plan.featured === true && 'vv-plan--featured')}
+              data-vv-reveal
+              style={{ '--vv-delay': `${index * 110}ms` } as React.CSSProperties}
             >
               <header className="vv-plan-head">
                 <h3 className="vv-plan-name">{plan.name}</h3>

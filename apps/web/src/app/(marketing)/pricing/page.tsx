@@ -80,14 +80,9 @@ export default async function PricingPage() {
   return (
     <section className="py-14 md:py-20 bg-paper">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <header className="max-w-3xl space-y-4">
-          <div className="flex items-center gap-2">
-            <span className="h-[2px] w-6 bg-cyan-600 rounded-full" />
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-700">
-              Pricing
-            </span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl md:5xl font-extrabold text-neutral-900 tracking-tight leading-[1.15]">
+        <header className="max-w-3xl space-y-4" data-vv-reveal>
+          <div className="vv-eyebrow">Pricing</div>
+          <h1 className="vv-headline text-3xl sm:text-4xl md:text-5xl font-extrabold text-neutral-900 leading-[1.15]">
             Security pricing without a sales call
           </h1>
           <p className="text-neutral-500 text-base sm:text-lg leading-relaxed">
@@ -96,7 +91,7 @@ export default async function PricingPage() {
           </p>
         </header>
 
-        <div className="mt-10">
+        <div className="mt-10" data-vv-reveal>
           {plans === null ? (
             <p className="text-neutral-500 text-sm">
               The plan catalogue is unreachable right now — email{' '}
@@ -107,7 +102,7 @@ export default async function PricingPage() {
           )}
         </div>
 
-        <section className="mt-16 max-w-3xl" aria-labelledby="pricing-faq">
+        <section className="mt-16 max-w-3xl" aria-labelledby="pricing-faq" data-vv-reveal>
           <h2 id="pricing-faq" className="text-2xl font-extrabold text-neutral-900">
             Questions buyers actually ask
           </h2>

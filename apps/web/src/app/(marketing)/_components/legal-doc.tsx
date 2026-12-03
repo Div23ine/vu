@@ -22,14 +22,9 @@ export function LegalDoc({ eyebrow, title, updated, version, intro, children }: 
   return (
     <section className="vv-legal-section py-14 md:py-20 bg-paper">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <header className="vv-legal-head">
-          <div className="flex items-center gap-2">
-            <span className="h-[2px] w-6 bg-cyan-600 rounded-full" />
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-700">
-              {eyebrow}
-            </span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-neutral-900 tracking-tight leading-[1.15]">
+        <header className="vv-legal-head" data-vv-reveal>
+          <div className="vv-eyebrow">{eyebrow}</div>
+          <h1 className="vv-headline text-3xl sm:text-4xl md:text-5xl font-extrabold text-neutral-900 leading-[1.15]">
             {title}
           </h1>
           <p className="vv-legal-meta">
@@ -37,7 +32,9 @@ export function LegalDoc({ eyebrow, title, updated, version, intro, children }: 
           </p>
           <div className="vv-legal-intro">{intro}</div>
         </header>
-        <div className="vv-legal-body">{children}</div>
+        <div className="vv-legal-body" data-vv-reveal>
+          {children}
+        </div>
       </div>
     </section>
   );
