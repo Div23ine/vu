@@ -12,5 +12,8 @@ These repository-local skills are intended for Claude Code. Start with the root 
 | `qa-browser-engineer` | Automated tests, Playwright and real browser verification |
 | `platform-engineer` | Cloudflare, CI/CD, runtime operations and deployment safety |
 | `debugging-engineer` | Evidence-led diagnosis and end-to-end incident resolution |
+| `full-project-audit` | Coordinate a repository-wide audit, prioritize verified findings, safely repair issues and verify the complete system |
+
+For a whole-repository audit or repair mission, load `full-project-audit/SKILL.md`. It coordinates the core and specialist skills above; it does not replace them.
 
 Skills are local files. Do not depend on a remote prompt repository or network fetch to load them. Use repository documentation and source as the authority for project-specific facts.
