@@ -109,16 +109,16 @@ export function ZeroDayWidget() {
   }, [flashingCve]);
 
   return (
-    <div className="glass-card rounded-3xl p-6 sm:p-8 border border-neutral-200/90 shadow-sm hover:shadow-md transition-all duration-300">
+    <div className="vv-panel-dark rounded-3xl p-6 sm:p-8">
       <div className="flex items-start gap-4 mb-6">
-        <div className="w-12 h-12 rounded-2xl bg-neutral-100 border border-neutral-200/80 flex items-center justify-center text-neutral-800 shadow-xs shrink-0">
+        <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-brand-soft shadow-xs shrink-0">
           <Radar size={22} aria-hidden="true" />
         </div>
         <div className="space-y-1">
-          <h3 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
+          <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
             Zero-Day Exploit Tracking Dashboard
           </h3>
-          <p className="text-neutral-500 text-sm leading-relaxed max-w-2xl">
+          <p className="text-slate-400 text-sm leading-relaxed max-w-2xl">
             Continuous coverage of past and active zero-days across cloud, endpoint, network, web,
             mobile and OT/ICS — with live exploitation status, CVSS severity and patch availability
             in one view.
@@ -126,7 +126,7 @@ export function ZeroDayWidget() {
         </div>
       </div>
 
-      <div className="rounded-2xl bg-neutral-900/95 text-neutral-100 p-4 sm:p-5 border border-neutral-800 shadow-2xl overflow-hidden font-sans">
+      <div className="rounded-2xl bg-neutral-950/95 text-neutral-100 p-4 sm:p-5 border border-white/10 shadow-2xl overflow-hidden font-sans">
         {/* Window chrome: brand, title, UTC clock, live badge, operator chip. */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-neutral-800 text-xs">
           <div className="flex items-center gap-3">

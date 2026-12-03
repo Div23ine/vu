@@ -58,34 +58,41 @@ export default function HomePage() {
       <InsightsGrid />
       <Segments />
 
-      <section className="py-12 md:py-20">
+      <section className="vv-band py-16 md:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-14 md:mb-18 space-y-3">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-neutral-900 tracking-tight">
+          <div className="text-center max-w-3xl mx-auto mb-14 md:mb-18 space-y-3" data-vv-reveal>
+            <div className="vv-eyebrow vv-eyebrow--dark justify-center" data-index="04">
+              Proactive Defense
+            </div>
+            <h2 className="vv-headline text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight">
               Proactive Security Ecosystem
             </h2>
-            <p className="text-neutral-500 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
+            <p className="text-slate-400 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
               Comprehensive tools designed to map, analyze, and secure your infrastructure
               seamlessly.
             </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 items-start">
-            <div className="lg:col-span-8 space-y-6 md:space-y-8">
+            <div className="lg:col-span-8 space-y-6 md:space-y-8" data-vv-reveal>
               <ZeroDayWidget />
             </div>
 
             <div className="lg:col-span-4 space-y-6 md:space-y-8">
-              <div className="glass-card rounded-3xl p-6 sm:p-8 border border-neutral-200/90 shadow-sm hover:shadow-md transition-all duration-300">
+              <div
+                className="vv-panel-dark rounded-3xl p-6 sm:p-8"
+                data-vv-reveal
+                style={{ '--vv-delay': '120ms' } as React.CSSProperties}
+              >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                   <div className="space-y-3 max-w-xl">
-                    <div className="w-12 h-12 rounded-2xl bg-neutral-100 border border-neutral-200/80 flex items-center justify-center text-neutral-800 shadow-xs">
+                    <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-brand-soft shadow-xs">
                       <LifeBuoy size={22} aria-hidden="true" />
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
+                    <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
                       Security Advisory
                     </h3>
-                    <p className="text-neutral-500 text-sm leading-relaxed">
+                    <p className="text-slate-400 text-sm leading-relaxed">
                       Expert guidance tailored to your risk profile. Actionable steps to remediate
                       identified vulnerabilities swiftly.
                     </p>
@@ -93,7 +100,7 @@ export default function HomePage() {
                   <div className="shrink-0 pt-2 sm:pt-0">
                     <Link
                       href="/contact"
-                      className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-900 hover:text-neutral-600 transition-colors group cursor-pointer"
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-brand-soft transition-colors group cursor-pointer"
                     >
                       <span>Get advice</span>
                       <ArrowRight
@@ -106,20 +113,24 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="glass-card rounded-3xl p-6 sm:p-8 border border-neutral-200/90 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between min-h-[580px]">
+              <div
+                className="vv-panel-dark rounded-3xl p-6 sm:p-8 flex flex-col justify-between min-h-[580px]"
+                data-vv-reveal
+                style={{ '--vv-delay': '220ms' } as React.CSSProperties}
+              >
                 <div className="space-y-4">
-                  <div className="w-12 h-12 rounded-2xl bg-neutral-100 border border-neutral-200/80 flex items-center justify-center text-neutral-800 shadow-xs">
+                  <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-brand-soft shadow-xs">
                     <Network size={22} aria-hidden="true" />
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
+                  <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
                     Network Mapping
                   </h3>
-                  <p className="text-neutral-500 text-sm leading-relaxed">
+                  <p className="text-slate-400 text-sm leading-relaxed">
                     Visualize your entire attack surface. Automatically discover exposed assets and
                     unmapped connections.
                   </p>
                 </div>
-                <div className="my-6 rounded-2xl bg-neutral-950/90 p-4 border border-neutral-800 shadow-inner relative overflow-hidden min-h-[260px] flex items-center justify-center">
+                <div className="my-6 rounded-2xl bg-black/40 p-4 border border-white/10 shadow-inner relative overflow-hidden min-h-[260px] flex items-center justify-center">
                   <div className="absolute inset-0 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:16px_16px] opacity-30" />
                   <Network size={56} aria-hidden="true" className="text-neutral-600" />
                   <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between text-[10px] text-neutral-400 bg-neutral-900/90 px-2.5 py-1 rounded border border-neutral-800">
@@ -132,7 +143,7 @@ export default function HomePage() {
                 <div>
                   <Link
                     href="/services"
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-900 hover:text-neutral-600 transition-colors group cursor-pointer"
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-brand-soft transition-colors group cursor-pointer"
                   >
                     <span>Explore mapping</span>
                     <ArrowRight
@@ -144,10 +155,14 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="relative rounded-3xl overflow-hidden shadow-lg group border border-neutral-200/80 min-h-[280px] md:min-h-[320px] flex items-end bg-neutral-900">
-                <div className="absolute inset-0 bg-gradient-to-t from-white/90 via-white/30 to-transparent" />
+              <div
+                className="relative rounded-3xl overflow-hidden shadow-lg group border border-white/10 min-h-[280px] md:min-h-[320px] flex items-end bg-neutral-900"
+                data-vv-reveal
+                style={{ '--vv-delay': '320ms' } as React.CSSProperties}
+              >
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-white/10 to-transparent" />
                 <div className="relative z-10 p-6 md:p-8">
-                  <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-neutral-900 tracking-tight">
+                  <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-white tracking-tight">
                     Soft Protection for Hard Data.
                   </h3>
                 </div>
