@@ -1,0 +1,497 @@
+/**
+ * VUNVAULT public-site design language — "Blueprint & Vault".
+ *
+ * This sheet is the single foundation for the `(marketing)` redesign, imported
+ * once by the marketing layout. It owns:
+ *
+ * 1. The motion system: scroll-reveal styles (`[data-vv-reveal]`) that are only
+ *    armed when JS is running (`html[data-vv-motion='on']`, set by
+ *    `<RevealRoot>`), so no-JS visitors, crawlers and jsdom tests always see
+ *    the final layout. The global reduced-motion fallback in
+ *    `@vunvault/ui`'s `motion.css` remains the safety net for every
+ *    animation below.
+ * 2. Consolidated chrome that was previously duplicated across per-page
+ *    sheets: the primary CTA (`.btn-get-started`), the hero eyebrow pill
+ *    (`.hero-eyebrow`) and the glass card (`.glass-card`) are defined ONCE
+ *    here; the per-page copies are retired as their sheets are reworked.
+ * 3. The signature motifs of the redesign: mono eyebrows with index numbers
+ *    (`.vv-eyebrow`, `.vv-index`), the "lock-on" corner brackets
+ *    (`.vv-bracket`), the dark vault band (`.vv-band`), hairline separators,
+ *    and the count-up stat styling used by `<CountUp>`.
+ *
+ * Token discipline is unchanged: every token-backed value uses `var(--token)`;
+ * one-off literals (the sheen white, band grid rgba tints) live in this file
+ * only — never in TSX.
+ */
+
+/* ---------------------------------------------------------------------------
+ * 1. Reveal system
+ *
+ * Arming:  <RevealRoot> sets `data-vv-motion='on'` on <html> only when
+ *          IntersectionObserver exists and the visitor has not asked for
+ *          reduced motion. Without that attribute every rule below is inert
+ *          and content is fully visible.
+ * Stagger: elements accept `style={{ '--vv-delay': '90ms' }}`; the delay rides
+ *          the same transition, so a stagger is zero extra keyframes.
+ * ------------------------------------------------------------------------ */
+html[data-vv-motion='on'] [data-vv-reveal] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.65s var(--ease-out),
+    transform 0.65s var(--ease-out);
+  transition-delay: var(--vv-delay, 0ms);
+}
+html[data-vv-motion='on'] [data-vv-reveal='fade'] {
+  transform: none;
+}
+html[data-vv-motion='on'] [data-vv-reveal='left'] {
+  transform: translateX(-26px);
+}
+html[data-vv-motion='on'] [data-vv-reveal='right'] {
+  transform: translateX(26px);
+}
+html[data-vv-motion='on'] [data-vv-reveal='zoom'] {
+  transform: scale(0.96);
+}
+html[data-vv-motion='on'] [data-vv-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * 2. Eyebrows — the mono voice
+ *
+ * `.hero-eyebrow` keeps its name (referenced across pages) but becomes the
+ * refined pill: JetBrains Mono, wide tracking, hairline brand border on a
+ * faint tint — a technical badge rather than a generic chip.
+ * `.vv-eyebrow` is the plain section eyebrow: a 20px brand dash, mono label,
+ * optional `.vv-index` number that rides the dash.
+ * ------------------------------------------------------------------------ */
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--brand-strong);
+  background: rgba(59, 153, 252, 0.07);
+  border: 1px solid rgba(59, 153, 252, 0.22);
+  border-radius: var(--r-full);
+  transition:
+    border-color 0.3s var(--ease),
+    background-color 0.3s var(--ease);
+}
+.hero-eyebrow:hover {
+  border-color: rgba(59, 153, 252, 0.45);
+  background: rgba(59, 153, 252, 0.1);
+}
+/* On the dark hero field the pill brightens a step: softer brand text, a
+ * lighter border and a touch more tint keep it legible over near-black. */
+.hero-section .hero-eyebrow,
+.vv-band .hero-eyebrow {
+  color: var(--brand-soft);
+  border-color: rgba(111, 182, 255, 0.35);
+  background: rgba(59, 153, 252, 0.12);
+}
+
+.vv-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--brand-strong);
+}
+/* The section index rides the ::before as CSS-generated text — decorative
+ * numbering that never lands in the DOM text tree, so queries and tests
+ * that match step numbers ('01', '02', …) cannot collide with it. */
+.vv-eyebrow[data-index]::before {
+  content: attr(data-index) ' / ';
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--ink-faint);
+  letter-spacing: 0.18em;
+}
+.vv-eyebrow:not([data-index])::before {
+  content: '';
+  width: 22px;
+  height: 2px;
+  background: var(--brand);
+  flex-shrink: 0;
+}
+.vv-eyebrow--dark {
+  color: var(--brand-soft);
+}
+.vv-eyebrow--dark:not([data-index])::before {
+  background: var(--brand-soft);
+}
+.vv-eyebrow--dark[data-index]::before {
+  color: var(--slate-muted);
+}
+
+/* ---------------------------------------------------------------------------
+ * 3. Primary and ghost CTAs
+ *
+ * `.btn-get-started` keeps its gradient and pill — both are identity — and
+ * gains a one-pass sheen sweep on hover and a slightly quicker arrow. The
+ * sheen is a ::before gradient strip translated across the button; it is
+ * painted once per hover, not looped.
+ * ------------------------------------------------------------------------ */
+.btn-get-started {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 42px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--white);
+  background: var(--grad-brand);
+  border-radius: var(--r-full);
+  border: 1px solid rgba(59, 153, 252, 0.5);
+  box-shadow:
+    0 14px 34px -14px var(--brand-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    filter 0.25s var(--ease);
+}
+.btn-get-started::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translateX(-120%) skewX(-12deg);
+  transition: transform 0.55s var(--ease-out);
+  pointer-events: none;
+}
+.btn-get-started::after {
+  content: '→';
+  font-size: 1rem;
+  transition: transform 0.25s var(--ease);
+}
+.btn-get-started:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 20px 44px -16px var(--brand-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.btn-get-started:hover::before {
+  transform: translateX(260%) skewX(-12deg);
+}
+.btn-get-started:hover::after {
+  transform: translateX(4px);
+}
+.btn-get-started:active {
+  transform: translateY(0) scale(0.98);
+}
+.btn-get-started:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Ghost companion: hairline on paper, ink fills on hover. */
+.btn-vault-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px 36px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--ink-faint);
+  border-radius: var(--r-full);
+  transition:
+    color 0.25s var(--ease),
+    background-color 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    transform 0.25s var(--ease);
+}
+.btn-vault-ghost:hover {
+  color: var(--white);
+  background: var(--ink);
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+.btn-vault-ghost:active {
+  transform: translateY(0) scale(0.98);
+}
+.btn-vault-ghost:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Dark-field ghost: the same pill in light ink for vault heroes. */
+.vv-ghost-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 15px 30px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--slate-text);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--r-full);
+  transition:
+    border-color 0.25s var(--ease),
+    color 0.25s var(--ease),
+    background-color 0.25s var(--ease),
+    transform 0.25s var(--ease);
+}
+.vv-ghost-dark:hover,
+.vv-ghost-dark:focus-visible {
+  color: var(--white);
+  border-color: rgba(111, 182, 255, 0.55);
+  background: rgba(59, 153, 252, 0.1);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * 4. Glass card (consolidated)
+ *
+ * Same contract as the per-page copies it replaces: frosted paper surface,
+ * hairline border, soft shadow. Refined: slightly cleaner blur, brand-tinted
+ * border, and a barely-there top highlight.
+ * ------------------------------------------------------------------------ */
+.glass-card {
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(12px) saturate(1.35);
+  -webkit-backdrop-filter: blur(12px) saturate(1.35);
+  border: 1px solid rgba(229, 229, 229, 0.9);
+  box-shadow:
+    0 18px 44px -38px rgba(10, 13, 18, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  border-radius: var(--r-2xl);
+}
+
+/* ---------------------------------------------------------------------------
+ * 5. Lock-on brackets
+ *
+ * The redesign's targeting motif. Applied to cards and tiles: on hover (or
+ * keyboard focus within), two corner brackets glide out from the top-left and
+ * bottom-right corners. Pure decoration — `pointer-events: none`, hidden from
+ * layout flow.
+ * ------------------------------------------------------------------------ */
+.vv-bracket {
+  position: relative;
+}
+.vv-bracket::before,
+.vv-bracket::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  opacity: 0;
+  pointer-events: none;
+  border: 0 solid var(--brand);
+  transition:
+    opacity 0.3s var(--ease-out),
+    transform 0.3s var(--ease-out);
+}
+.vv-bracket::before {
+  top: 6px;
+  left: 6px;
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+  transform: translate(8px, 8px);
+}
+.vv-bracket::after {
+  bottom: 6px;
+  right: 6px;
+  border-bottom-width: 1.5px;
+  border-right-width: 1.5px;
+  transform: translate(-8px, -8px);
+}
+.vv-bracket:hover::before,
+.vv-bracket:focus-within::before,
+.vv-bracket:hover::after,
+.vv-bracket:focus-within::after {
+  opacity: 0.9;
+  transform: translate(0, 0);
+}
+
+/* ---------------------------------------------------------------------------
+ * 6. The vault band
+ *
+ * A full-bleed dark moment: near-black gradient, a blueprint grid that fades
+ * from the top, and a soft brand glow. Sections opt in with `.vv-band`; the
+ * grid and glow are pseudo-elements so content markup stays clean.
+ * ------------------------------------------------------------------------ */
+.vv-band {
+  position: relative;
+  background: linear-gradient(165deg, var(--dark) 0%, var(--dark-deep) 100%);
+  color: var(--slate-text);
+  overflow: hidden;
+}
+.vv-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(59, 153, 252, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 153, 252, 0.09) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 10%, transparent 70%);
+  mask-image: radial-gradient(120% 90% at 50% 0%, #000 10%, transparent 70%);
+  pointer-events: none;
+}
+.vv-band > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Dark surface card for content sitting inside a vault band: a translucent
+ * white pane over the band's gradient, hairline border, soft inner light. */
+.vv-panel-dark {
+  background: rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 24px 60px -46px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition:
+    border-color 0.3s var(--ease),
+    background-color 0.3s var(--ease);
+}
+.vv-panel-dark:hover {
+  border-color: rgba(59, 153, 252, 0.28);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ---------------------------------------------------------------------------
+ * 7. Count-up stats
+ *
+ * `<CountUp>` animates the visible span; the accessible final value rides an
+ * `aria-label` on the wrapper so assistive tech never hears the animation.
+ * ------------------------------------------------------------------------ */
+.vv-stat-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------------------
+ * 8. Hairline separator with center diamond
+ *
+ * A quiet way to end a section before the next: 1px line, small rotated
+ * square at its midpoint.
+ * ------------------------------------------------------------------------ */
+.vv-sep {
+  position: relative;
+  height: 1px;
+  background: var(--line);
+  border: 0;
+  margin-inline: auto;
+}
+.vv-sep::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--paper);
+  border: 1px solid var(--ink-faint);
+}
+
+/* ---------------------------------------------------------------------------
+ * 9. Display headline helper
+ *
+ * Opt-in tighter display treatment for large headings (tracking, balance).
+ * ------------------------------------------------------------------------ */
+.vv-headline {
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------------------------
+ * 9. Entrance choreography
+ *
+ * `.hero-enter` starts hidden and rises into place; headline lines rise
+ * through overflow masks so the type feels set rather than faded. Any page's
+ * first screen can use these — they run once on load, no JS, no gate.
+ * ------------------------------------------------------------------------ */
+@keyframes vv-enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes vv-enter-mask {
+  from {
+    transform: translateY(115%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes vv-aurora-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translateX(-50%) scale(1.06);
+  }
+}
+.hero-enter {
+  opacity: 0;
+  animation: vv-enter-up 0.7s var(--ease-out) both;
+}
+.hero-line {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.05em;
+}
+.hero-line-inner {
+  display: inline-block;
+  transform: translateY(115%);
+  animation: vv-enter-mask 0.8s 0.26s var(--ease-out) both;
+}
+.hero-line:nth-child(2) .hero-line-inner {
+  animation-delay: 0.4s;
+}
+
+/* ---------------------------------------------------------------------------
+ * 10. Reduced motion
+ *
+ * The global fallback in `@vunvault/ui` already collapses animations and
+ * transitions. The reveal system never arms under reduced motion (see
+ * `<RevealRoot>`), so nothing here hides content either. The sheen strip and
+ * brackets degrade to static styling through that same fallback.
+ * ------------------------------------------------------------------------ */
