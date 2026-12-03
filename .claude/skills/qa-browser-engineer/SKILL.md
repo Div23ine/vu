@@ -25,3 +25,19 @@ The goal is to verify that the application actually works, not merely that it co
 
 ## Report
 List commands, browser/version, target environment, routes, viewports, observed results and screenshot locations. Separate tests that passed from tests skipped or blocked. A successful build is not proof that the browser workflow works. Never state that you visually inspected a page unless a browser actually rendered it.
+
+## Exhaustive feature/component coverage
+
+For a full-project test mission, do not stop after smoke-testing the homepage or a few happy paths.
+
+- Derive a route/page and interactive-component inventory from the actual application source.
+- Create a coverage matrix for every page, feature and interactive component, and map each to one or more executable tests.
+- Exercise every meaningful control and state transition: click/tap, keyboard operation, form validation, loading, success, failure, disabled state, authorization boundary and persistence after refresh, as applicable.
+- Test complete journeys across frontend → API → persistence → response/UI, not isolated screenshots alone.
+- Exercise API/network failures, expired sessions, rejected permissions, empty results, duplicate submissions, slow responses and retry behaviour where relevant.
+- Test all applicable viewport breakpoints, with particular attention to mobile layouts and touch interaction.
+- Verify consent/permission prompts and callbacks end-to-end, including whether the backend receives and records the expected event. For iOS/iPhone-specific reports, use a physical iPhone when available; browser emulation is only partial evidence and must be labelled as such.
+- Capture evidence for failures and important success states. Record route, viewport, browser version, test account/fixture type, relevant request/response status and screenshot path without exposing personal data or secrets.
+- A control is not verified merely because it is visible or clickable; confirm the actual expected outcome and any server-side effect.
+- Report every feature not exercised and why. Do not describe a smoke test as comprehensive coverage.
+
