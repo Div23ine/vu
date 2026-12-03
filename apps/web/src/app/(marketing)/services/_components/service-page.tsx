@@ -26,20 +26,15 @@ export function ServicePage({ content }: { content: ServicePageContent }) {
   return (
     <section className="py-14 md:py-20 bg-paper">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        <header className="space-y-4">
-          <div className="flex items-center gap-2">
-            <span className="h-[2px] w-6 bg-cyan-600 rounded-full" />
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-700">
-              {content.eyebrow}
-            </span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-neutral-900 tracking-tight leading-[1.15]">
+        <header className="space-y-4" data-vv-reveal>
+          <div className="vv-eyebrow">{content.eyebrow}</div>
+          <h1 className="vv-headline text-3xl sm:text-4xl md:text-5xl font-extrabold text-neutral-900 leading-[1.15]">
             {content.title}
           </h1>
           <p className="text-neutral-500 text-base sm:text-lg leading-relaxed">{content.intro}</p>
         </header>
 
-        <section aria-labelledby="scope">
+        <section aria-labelledby="scope" data-vv-reveal>
           <h2 id="scope" className="text-xl font-extrabold text-neutral-900">
             What is tested
           </h2>
@@ -63,7 +58,7 @@ export function ServicePage({ content }: { content: ServicePageContent }) {
           </table>
         </section>
 
-        <section aria-labelledby="deliverables">
+        <section aria-labelledby="deliverables" data-vv-reveal>
           <h2 id="deliverables" className="text-xl font-extrabold text-neutral-900">
             What you receive
           </h2>
@@ -77,7 +72,7 @@ export function ServicePage({ content }: { content: ServicePageContent }) {
           </p>
         </section>
 
-        <section aria-labelledby="frameworks">
+        <section aria-labelledby="frameworks" data-vv-reveal>
           <h2 id="frameworks" className="text-xl font-extrabold text-neutral-900">
             Frameworks we map findings to
           </h2>
@@ -91,6 +86,7 @@ export function ServicePage({ content }: { content: ServicePageContent }) {
         <section
           aria-labelledby="sample-finding"
           className="rounded-2xl border border-neutral-200 bg-white p-6"
+          data-vv-reveal
         >
           <h2 id="sample-finding" className="text-xl font-extrabold text-neutral-900">
             A redacted sample finding

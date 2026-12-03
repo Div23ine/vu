@@ -50,7 +50,7 @@ export function CoreServices() {
   return (
     <section id="core-services" className="vv-svc-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="text-center max-w-2xl mx-auto space-y-3">
+        <div className="text-center max-w-2xl mx-auto space-y-3" data-vv-reveal>
           <span className="vv-kicker">Core Security Services</span>
           <h2 className="vv-section-title">Everything we test, and why it matters</h2>
           <p className="vv-section-lede">
@@ -60,8 +60,13 @@ export function CoreServices() {
         </div>
 
         <div className="vv-svc-grid">
-          {SERVICES.map((service) => (
-            <article key={service.title} className="vv-svc-card">
+          {SERVICES.map((service, index) => (
+            <article
+              key={service.title}
+              className="vv-svc-card vv-bracket"
+              data-vv-reveal
+              style={{ '--vv-delay': `${(index % 3) * 100}ms` } as React.CSSProperties}
+            >
               <span className="vv-svc-icon" aria-hidden="true">
                 <service.Icon size={22} />
               </span>
