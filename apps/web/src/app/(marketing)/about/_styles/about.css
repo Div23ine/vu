@@ -21,101 +21,66 @@
  */
 
 /* ——— Hero ——— */
-.hero-eyebrow {
-  display: inline-block;
-  padding: 7px 16px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--brand-strong);
-  background: var(--brand-tint);
-  border: 1px solid var(--brand-line);
-  border-radius: var(--r-full);
-}
-.btn-get-started {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 16px 42px;
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--white);
-  background: var(--grad-brand);
-  border-radius: var(--r-full);
-  border: 1px solid rgba(59, 153, 252, 0.5);
-  box-shadow:
-    0 14px 34px -14px var(--brand-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition:
-    transform 0.25s var(--ease),
-    box-shadow 0.25s var(--ease),
-    filter 0.25s var(--ease);
-}
-.btn-get-started::after {
-  content: '→';
-  font-size: 1rem;
-  transition: transform 0.25s var(--ease);
-}
-.btn-get-started:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.06);
-  box-shadow:
-    0 20px 44px -16px var(--brand-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-.btn-get-started:hover::after {
-  transform: translateX(4px);
-}
-.btn-get-started:active {
-  transform: translateY(0) scale(0.98);
-}
-/* Authored: keyboard focus. */
-.btn-get-started:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
-}
-@media (max-width: 768px) {
-  .btn-get-started {
-    padding: 15px 34px;
-    font-size: 0.9rem;
-  }
-}
+/* `.hero-eyebrow` and `.btn-get-started` live in `vault.css`, imported by
+ * the marketing layout for every public page — this sheet no longer
+ * duplicates them. The hero below is the About page's dark vault moment. */
 .vv-h1 {
   font-size: clamp(2.05rem, 5.4vw, 3.6rem);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.08;
-  color: var(--ink);
-}
-.vv-lead {
-  font-size: clamp(1rem, 1.5vw, 1.14rem);
-  line-height: 1.72;
-  color: var(--ink-muted);
+  color: var(--white);
+  text-wrap: balance;
 }
 .vv-hero {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   padding-top: 3.4rem;
   padding-bottom: 3rem;
+  background:
+    radial-gradient(120% 85% at 50% -10%, rgba(59, 153, 252, 0.13), transparent 55%),
+    linear-gradient(168deg, var(--dark) 0%, var(--dark-deep) 58%, var(--dark-abyss) 100%);
+  color: var(--slate-text);
 }
-.vv-hero::before {
-  content: '';
+.vv-hero-bg {
   position: absolute;
-  top: -30%;
-  left: 50%;
-  width: min(880px, 120%);
-  height: 620px;
-  transform: translateX(-50%);
-  background: radial-gradient(closest-side, rgba(59, 153, 252, 0.16), transparent 72%);
-  filter: blur(70px);
+  inset: 0;
+  z-index: 1;
   pointer-events: none;
+}
+.vv-hero-aurora {
+  position: absolute;
+  top: -18%;
+  left: 50%;
+  width: 72%;
+  height: 55%;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(59, 153, 252, 0.2), transparent 72%);
+  filter: blur(70px);
+  opacity: 0.75;
+  animation: vv-aurora-breathe 9s ease-in-out infinite;
+}
+.vv-hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(59, 153, 252, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 153, 252, 0.08) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(100% 80% at 50% 20%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(100% 80% at 50% 20%, #000 20%, transparent 75%);
+}
+.vv-hero-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+  background: linear-gradient(to bottom, transparent, var(--paper));
 }
 .vv-hero-inner {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 .vv-hero-actions {
   display: flex;
@@ -125,6 +90,8 @@
   gap: 14px;
   padding-top: 10px;
 }
+/* Ghost companion on the dark field: hairline pane that fills with light ink
+ * on hover — the inverse of vault.css's paper ghost. */
 .vv-btn-ghost {
   display: inline-flex;
   align-items: center;
@@ -132,20 +99,24 @@
   padding: 15px 30px;
   font-size: 0.88rem;
   font-weight: 700;
-  color: var(--ink);
-  background: var(--white);
-  border: 1px solid var(--line);
+  color: var(--slate-text);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: var(--r-full);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   transition:
     border-color 0.25s var(--ease),
     color 0.25s var(--ease),
+    background-color 0.25s var(--ease),
     transform 0.25s var(--ease),
     box-shadow 0.25s var(--ease);
 }
 .vv-btn-ghost:hover,
 .vv-btn-ghost:focus-visible {
-  color: var(--brand-strong);
-  border-color: var(--brand-line);
+  color: var(--white);
+  border-color: rgba(111, 182, 255, 0.55);
+  background: rgba(59, 153, 252, 0.1);
   transform: translateY(-2px);
   box-shadow: 0 18px 36px -26px var(--brand-glow);
   outline: none;
@@ -157,13 +128,13 @@
   margin-top: 3rem;
   border-radius: var(--r-xl);
   overflow: hidden;
-  background: var(--line-soft);
-  border: 1px solid var(--line-soft);
-  box-shadow: 0 24px 50px -42px rgba(10, 13, 18, 0.5);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 50px -42px rgba(0, 0, 0, 0.9);
 }
 .vv-stat {
   padding: 22px 20px;
-  background: var(--white);
+  background: rgba(10, 13, 18, 0.6);
   text-align: center;
 }
 .vv-stat-value {
@@ -172,7 +143,8 @@
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1;
-  color: var(--brand-strong);
+  color: var(--brand);
+  text-shadow: 0 0 22px var(--brand-glow);
 }
 .vv-stat-label {
   display: block;
@@ -181,7 +153,7 @@
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--ink-faint);
+  color: var(--slate-muted);
 }
 @media (max-width: 760px) {
   .vv-stat-strip {
@@ -240,22 +212,10 @@
     padding-bottom: 2.6rem;
   }
 }
-.vv-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--brand-strong);
-}
-.vv-eyebrow::before {
-  content: '';
-  width: 24px;
-  height: 2px;
-  border-radius: var(--r-full);
-  background: var(--brand);
+/* `.vv-eyebrow` lives in `vault.css` (mono voice, data-index numbering);
+ * this sheet no longer re-declares it. */
+.vv-hero .vv-lead {
+  color: #9aa8ba;
 }
 
 /* ——— Mission & Vision ——— */
