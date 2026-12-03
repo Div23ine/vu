@@ -1,93 +1,118 @@
 /**
- * Home hero + CVE ticker stylesheet , reproduced from the
- * design's CSS. Every value with a design token uses `var(--token)`
- * (`--grad-brand`, `--dark-abyss`, `--slate-muted`, `--font-mono`,
- * `--r-full`, `--r-lg`, `--r-2xl`, `--white`, `--brand`, `--brand-glow`,
- * `--brand-tint`, `--brand-line`, `--ok`, `--ease` …); one-off literals
- * without tokens (the dark panel's mid gradient stop `#0c1119`, the status
- * pill's mint `#8ef0c1`, metric-label slate `#7d8b9e`, the ok-tints and
- * inlay shadows) stay inside this file only — never in TSX. The SVG
- * illustration's own colours live in `network-map.tsx` under the spec's
- * artwork exception.
+ * Home hero + CVE ticker stylesheet.
+ *
+ * The hero is the site's first dark moment: a full-bleed near-black field
+ * ("the vault interior") with a blueprint grid, a soft brand aurora and a
+ * horizon that fades back into the paper page. On it, the entrance
+ * choreography runs — eyebrow, two masked headline lines, lead, CTA, panel —
+ * each a `.hero-enter` step with an increasing delay. Pure CSS: no loading
+ * gate, no JS timing; the global reduced-motion fallback in
+ * `@vunvault/ui`'s `motion.css` collapses every step to its final frame.
+ *
+ * `.hero-eyebrow` and `.btn-get-started` now live in `vault.css` (imported
+ * by the marketing layout); this file no longer re-declares them.
+ *
+ * Every token-backed value uses `var(--token)` (`--grad-brand`,
+ * `--dark-abyss`, `--slate-muted`, `--font-mono`, `--r-full`, `--r-lg`,
+ * `--r-2xl`, `--white`, `--brand`, `--brand-glow`, `--brand-tint`,
+ * `--brand-line`, `--ok`, `--ease` …); one-off literals without tokens (the
+ * dark panel's mid gradient stop `#0c1119`, the status pill's mint `#8ef0c1`,
+ * metric-label slate `#7d8b9e`, the inlay shadows) stay inside this file
+ * only — never in TSX. The canvas illustration's own palette lives in
+ * `hero-canvas.tsx` under the artwork exception.
  *
  * `--ticker-bg` is the design's own navy, intentionally NOT a design
- * token — per the spec it is the only new hex literal this task adds to
- * a stylesheet.
+ * token — per the spec it is the only new hex literal this stylesheet adds.
  *
- * Reduced motion: the global fallback in `@vunvault/ui`'s `motion.css`
- * collapses every animation/transition below (single frame, layout intact);
- * the ticker additionally gets an explicit block at the bottom — no marquee,
- * and the strip becomes horizontally scrollable instead.
+ * Reduced motion: the global fallback collapses every animation/transition
+ * (single frame, layout intact); the ticker additionally gets an explicit
+ * block at the bottom — no marquee, and the strip becomes horizontally
+ * scrollable instead.
  */
 
 :root {
   --ticker-bg: #0a1931;
 }
 
+/* ---------------------------------------------------------------------------
+ * 1. The vault section
+ * ------------------------------------------------------------------------ */
+.hero-section {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(120% 85% at 50% -10%, rgba(59, 153, 252, 0.14), transparent 55%),
+    linear-gradient(168deg, var(--dark) 0%, var(--dark-deep) 58%, var(--dark-abyss) 100%);
+  color: var(--slate-text);
+}
+.hero-section-content {
+  position: relative;
+  z-index: 2;
+}
+.hero-section-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.hero-aurora {
+  position: absolute;
+  top: -18%;
+  left: 50%;
+  width: 72%;
+  height: 55%;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(59, 153, 252, 0.22), transparent 72%);
+  filter: blur(70px);
+  opacity: 0.75;
+  animation: vv-aurora-breathe 9s ease-in-out infinite;
+}
+.hero-section-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(59, 153, 252, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 153, 252, 0.08) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(100% 80% at 50% 20%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(100% 80% at 50% 20%, #000 20%, transparent 75%);
+}
+/* The horizon: the dark field eases back into the paper page. */
+.hero-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 140px;
+  background: linear-gradient(to bottom, transparent, var(--paper));
+}
+
+/* ---------------------------------------------------------------------------
+ * 2. Entrance choreography
+ *
+ * `.hero-enter`, `.hero-line` and their keyframes live in `vault.css`
+ * (imported by the marketing layout) so every page's first screen can use
+ * the same entrance language. This section is intentionally empty of them.
+ * ------------------------------------------------------------------------ */
+
+.hero-title {
+  color: var(--white);
+}
+.hero-title-accent {
+  color: var(--brand);
+  text-shadow: 0 0 32px var(--brand-glow);
+}
+
+/* ---------------------------------------------------------------------------
+ * 3. The Live Attack Surface panel
+ * ------------------------------------------------------------------------ */
 .glass-pill {
-  background: rgba(255, 255, 255, 0.62);
+  background: rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(10px) saturate(1.4);
   -webkit-backdrop-filter: blur(10px) saturate(1.4);
-  border: 1px solid rgba(59, 153, 252, 0.2);
-  box-shadow: 0 4px 16px rgba(10, 13, 18, 0.06);
+  border: 1px solid rgba(59, 153, 252, 0.22);
+  box-shadow: 0 4px 16px rgba(10, 13, 18, 0.35);
   border-radius: var(--r-full);
-}
-
-.hero-eyebrow {
-  display: inline-block;
-  padding: 7px 16px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--brand-strong);
-  background: var(--brand-tint);
-  border: 1px solid var(--brand-line);
-  border-radius: var(--r-full);
-}
-
-.btn-get-started {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 16px 42px;
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--white);
-  background: var(--grad-brand);
-  border-radius: var(--r-full);
-  border: 1px solid rgba(59, 153, 252, 0.5);
-  box-shadow:
-    0 14px 34px -14px var(--brand-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition:
-    transform 0.25s var(--ease),
-    box-shadow 0.25s var(--ease),
-    filter 0.25s var(--ease);
-}
-.btn-get-started::after {
-  content: '→';
-  font-size: 1rem;
-  transition: transform 0.25s var(--ease);
-}
-.btn-get-started:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.06);
-  box-shadow:
-    0 20px 44px -16px var(--brand-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-.btn-get-started:hover::after {
-  transform: translateX(4px);
-}
-.btn-get-started:active {
-  transform: translateY(0) scale(0.98);
-}
-.btn-get-started:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
 }
 
 .hero-visual {
@@ -98,10 +123,10 @@
   border-radius: var(--r-2xl);
   background:
     radial-gradient(120% 90% at 12% 0%, rgba(59, 153, 252, 0.16), transparent 55%),
-    linear-gradient(160deg, var(--dark) 0%, #0c1119 52%, var(--dark-abyss) 100%);
-  border: 1px solid rgba(59, 153, 252, 0.24);
+    linear-gradient(160deg, var(--dark-2) 0%, #0c1119 52%, var(--dark-abyss) 100%);
+  border: 1px solid rgba(59, 153, 252, 0.26);
   box-shadow:
-    0 40px 90px -40px rgba(0, 0, 0, 0.75),
+    0 40px 90px -40px rgba(0, 0, 0, 0.8),
     0 0 0 1px rgba(255, 255, 255, 0.03) inset;
   transform-style: preserve-3d;
   transition:
@@ -151,8 +176,9 @@
   margin-bottom: 26px;
 }
 .hero-visual-eyebrow {
+  font-family: var(--font-mono);
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--brand);
@@ -169,8 +195,9 @@
   align-items: center;
   gap: 9px;
   padding: 8px 16px;
+  font-family: var(--font-mono);
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #8ef0c1;
@@ -201,14 +228,23 @@
 .hero-visual-stage {
   position: relative;
   border-radius: var(--r-lg);
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(59, 153, 252, 0.14);
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(59, 153, 252, 0.16);
   overflow: hidden;
 }
-.hero-network {
+
+/* The stage keeps the original illustration's 900×420 shape; the SVG and the
+ * canvas overlay share it, so the upgrade never resizes the panel. */
+.hero-canvas-wrap {
+  position: relative;
   width: 100%;
-  height: auto;
-  max-height: clamp(280px, 42vw, 460px);
+  aspect-ratio: 900 / 420;
+}
+.hero-network {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   display: block;
 }
 .hero-network text {
@@ -242,6 +278,14 @@
 .hero-node:nth-child(6) circle:first-child {
   animation-delay: 2s;
 }
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+}
 .hero-scanline {
   position: absolute;
   left: 0;
@@ -266,6 +310,7 @@
   gap: 6px;
 }
 .hero-metric-label {
+  font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -307,10 +352,6 @@
   .hero-metric:last-child {
     grid-column: span 2;
   }
-  .btn-get-started {
-    padding: 15px 34px;
-    font-size: 0.9rem;
-  }
 }
 @media (max-width: 420px) {
   .hero-visual-foot {
@@ -320,6 +361,10 @@
     grid-column: auto;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * 4. CVE ticker (shared with the blog page)
+ * ------------------------------------------------------------------------ */
 
 /* The marquee utility: an earlier iteration already ships `--animate-vv-marquee` (and the
  * `vv-marquee` keyframe); this maps the design's class name onto it. */

@@ -167,6 +167,85 @@
   }
 }
 
+/* ——— Attack-surface timeline (authored for the redesign) ———
+ *
+ * A hairline rail connects three mono-numbered nodes; each step lights its
+ * node on hover and leans its text forward — the editorial counterpart of
+ * the section's old stacked list. */
+.vv-as-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-block: 6px;
+  list-style: none;
+  margin: 0;
+}
+.vv-as-timeline::before {
+  content: '';
+  position: absolute;
+  top: 28px;
+  bottom: 28px;
+  left: 27px;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--line), var(--brand-line), var(--line));
+}
+.vv-as-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 20px 14px 20px 8px;
+  border-radius: var(--r-md);
+  transition: background-color 0.25s var(--ease);
+}
+.vv-as-step:hover {
+  background: rgba(59, 153, 252, 0.05);
+}
+.vv-as-node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 auto;
+}
+.vv-as-node-ring {
+  position: absolute;
+  inset: 6px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  transition:
+    border-color 0.3s var(--ease),
+    box-shadow 0.3s var(--ease);
+}
+.vv-as-node-core {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+  transition: color 0.3s var(--ease);
+}
+.vv-as-step:hover .vv-as-node-ring {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 5px rgba(59, 153, 252, 0.1);
+}
+.vv-as-step:hover .vv-as-node-core {
+  color: var(--brand-strong);
+}
+.vv-as-text {
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  transition: color 0.25s var(--ease);
+}
+.vv-as-step:hover .vv-as-text {
+  color: var(--ink);
+}
+
 /* ——— Organisation segments (reference) ——— */
 .vv-seg-grid {
   display: grid;
