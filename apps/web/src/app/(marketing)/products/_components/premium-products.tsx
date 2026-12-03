@@ -88,15 +88,12 @@ export function PremiumProducts() {
         className="py-14 md:py-20 bg-paper border-t border-neutral-200/80"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="vv-sec-head">
+          <div className="vv-sec-head" data-vv-reveal>
             <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <span className="h-[2px] w-6 bg-cyan-600 rounded-full" />
-                <span className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-700">
-                  Premium Products
-                </span>
+              <div className="vv-eyebrow" data-index="01">
+                Premium Products
               </div>
-              <h2 className="text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">
+              <h2 className="vv-headline text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">
                 Licensed tooling for professional engagements
               </h2>
               <p className="text-neutral-500 text-sm md:text-base max-w-2xl leading-relaxed">
@@ -107,7 +104,7 @@ export function PremiumProducts() {
             {isLoading ? null : <span className="vv-prod-badge">{total} Products</span>}
           </div>
 
-          <div className="vv-prod-grid">
+          <div className="vv-prod-grid" data-vv-reveal>
             {isLoading
               ? [0, 1, 2, 3, 4, 5].map((slot) => (
                   <Skeleton key={slot} className="h-[420px] rounded-[20px]" />
