@@ -28,7 +28,7 @@ For comprehensive audit tasks:
 - Build and start the API in a local or isolated test environment, then verify health and exercise its routes against test-only dependencies.
 - If the API shares a host with other services, identify the exact process, port, working directory and owner first. Never stop, restart or overwrite a live production process during testing.
 - Never edit or replace the production `.env`. Use a separate test environment file or temporary process environment, and verify every database/cache/storage/provider endpoint is test-only before starting the API.
-- Never point tests, migrations, seeders or write requests at production. Use a disposable test database and isolated storage/queues.
+- Never point migrations, seeders, destructive tests or general automated write suites at production. For the current user-authorized five-hour audit only, narrowly scoped API checks may use the designated test account and test-owned records, at human-scale rates, under `.claude/skills/full-project-audit/SKILL.md`. Do not touch real customer data. Use disposable test dependencies for all other tests.
 - Verify every registered route and method with success, validation, authentication, authorization, tenant-isolation, missing-resource, duplicate/replay and dependency-failure cases where applicable.
 - If only production logs are accessible, perform read-only diagnosis and clearly identify the remaining tests that require a safe test environment.
 
