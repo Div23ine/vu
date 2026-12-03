@@ -43,3 +43,8 @@ For cross-cutting tasks, read all relevant skills. These files are the local sou
 
 ## Completion report
 Summarise: root cause; files changed; implementation; tests and commands with outcomes; browser checks and evidence; security considerations; remaining risks; deployment/migration steps requiring approval. Separate verified facts from assumptions.
+
+
+## Current audit: limited production authorization
+
+For the current full-project audit only, the user explicitly authorizes controlled production testing for up to five hours from mission start, using their designated existing test account. Follow `.claude/skills/full-project-audit/SKILL.md` for the exact cutoff, realistic human-paced E2E testing, credential handling and prohibited actions. This is a narrow exception to the general production restriction: it permits safe test-account journeys and read-only diagnostics only. It does not authorize deployment, migrations, infrastructure/DNS changes, credential changes, destructive actions, real customer data changes, money movement or real customer communications. Record the start and hard-stop times in Africa/Lagos time; stop all production interaction at the five-hour deadline and close audit-owned sessions/processes.
