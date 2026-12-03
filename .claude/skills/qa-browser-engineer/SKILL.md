@@ -41,3 +41,8 @@ For a full-project test mission, do not stop after smoke-testing the homepage or
 - A control is not verified merely because it is visible or clickable; confirm the actual expected outcome and any server-side effect.
 - Report every feature not exercised and why. Do not describe a smoke test as comprehensive coverage.
 
+
+
+## Production E2E scope for the current five-hour audit
+
+The user has authorized controlled production testing for up to five hours from mission start. Follow `.claude/skills/full-project-audit/SKILL.md` for the hard cutoff and safeguards. Use only the user's designated existing test account, with credentials entered through a secure local prompt/secret mechanism, never committed or logged. Exercise realistic user journeys (navigation, forms, corrections, validation, refresh, back/forward, login/logout, mobile/keyboard behaviour, interrupted/retried flows, and relevant double-click/repeated-submit cases). Confirm network/API results and persisted state. Keep pacing human-scale; no load/stress tests, uncontrolled loops, real customer accounts/data, payments, real outbound messages or destructive actions. Stop all production interaction at the five-hour deadline and close audit-owned sessions/processes.
