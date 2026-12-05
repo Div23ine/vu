@@ -95,6 +95,10 @@ test('consent sheet fits dynamic WebKit viewport in portrait and short landscape
     await page.goto('/');
     const dialog = page.getByRole('dialog', { name: 'We value your privacy' });
     await expect(dialog).toBeVisible();
+    await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
+      'content',
+      /viewport-fit=cover/,
+    );
 
     const metrics = await page.locator('.vv-consent-card').evaluate((element) => {
       const rect = element.getBoundingClientRect();
