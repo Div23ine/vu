@@ -151,3 +151,12 @@ The following mitigations were added after the source audit:
 - **IOS-06 WebKit coverage:** Playwright now defines Desktop Safari/WebKit and iPhone 13/WebKit-emulation projects. CI installs the WebKit browser alongside Chromium. Added WebKit-only responsive checks for the cookie-consent dialog and login form at 320, 360, 375, 390 and 414 CSS-pixel widths.
 
 **Important verification status:** these code and test changes were committed to the implementation branch, but the test suite, typecheck, build, Playwright WebKit suite, and CI have not yet been executed in a local/CI runtime by this audit. The iPhone 13 Playwright project is browser emulation, not physical iOS Safari. IOS-02 and IOS-03 should therefore be treated as mitigated in source but not yet runtime-verified. Physical iPhone/iPad validation remains outstanding. IOS-01 (consent modal focus management) and IOS-04 (dynamic viewport sizing) remain open for a separate targeted fix/verification.
+
+
+### CI result for the implementation PR
+
+GitHub Actions was triggered for PR #91, but the workflow did not reach lint, typecheck, unit tests, or Playwright. Multiple jobs failed during `pnpm install --frozen-lockfile` with:
+
+`ERR_PNPM_LOCKFILE_CONFIG_MISMATCH` — the current `catalogs` configuration does not match the value stored in `pnpm-lock.yaml`.
+
+The browser-test job was skipped as a consequence. This is a repository dependency/lockfile consistency blocker, not a test failure in the iOS changes. The lockfile was not changed as part of this compatibility patch. Refreshing and reviewing `pnpm-lock.yaml` with the repository's intended pnpm/catalog configuration is required before CI can validate these changes.
