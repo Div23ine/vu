@@ -140,3 +140,14 @@ A physical iPhone (iOS version) and iPad (iPadOS version) are required to close 
 ---
 
 **Final audit conclusion:** VUNVAULT's web architecture and responsive styling are promising for iOS Safari, and there is no source-level reason to label it inherently incompatible. However, the repository currently has no WebKit E2E coverage, the PWA install path is incomplete, and several browser-specific interactions need physical-device validation. The defensible status is **Not yet verified**, not “iOS compatible — verified.”
+
+
+## Implementation follow-up (branch: `fix/ios-compatibility`)
+
+The following mitigations were added after the source audit:
+
+- **IOS-02 OTP AutoFill:** the first OTP input is now the sole `autocomplete="one-time-code"` field and permits a six-character native insertion. The component distributes a multi-digit insertion across the six visual slots. Added component tests for full-code AutoFill, partial insertion, non-digit filtering, and ordinary one-digit entry.
+- **IOS-03 Blob downloads:** invoice/CSV and scan-log Blob URLs are no longer revoked synchronously. Revocation is deferred for 60 seconds to allow Safari time to consume the URL. Added a timer-based unit test for the billing download helper and changed the PDF test to assert that revocation is not immediate.
+- **IOS-06 WebKit coverage:** Playwright now defines Desktop Safari/WebKit and iPhone 13/WebKit-emulation projects. CI installs the WebKit browser alongside Chromium. Added WebKit-only responsive checks for the cookie-consent dialog and login form at 320, 360, 375, 390 and 414 CSS-pixel widths.
+
+**Important verification status:** these code and test changes were committed to the implementation branch, but the test suite, typecheck, build, Playwright WebKit suite, and CI have not yet been executed in a local/CI runtime by this audit. The iPhone 13 Playwright project is browser emulation, not physical iOS Safari. IOS-02 and IOS-03 should therefore be treated as mitigated in source but not yet runtime-verified. Physical iPhone/iPad validation remains outstanding. IOS-01 (consent modal focus management) and IOS-04 (dynamic viewport sizing) remain open for a separate targeted fix/verification.
