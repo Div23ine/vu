@@ -30,6 +30,17 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      // Playwright WebKit is a useful Safari-engine regression signal, but it
+      // is not the same runtime as Safari on a physical iPhone or iPad.
+      name: 'webkit-desktop',
+      use: { ...devices['Desktop Safari'] },
+    },
+    {
+      // Mobile viewport/touch emulation on WebKit; not physical iOS Safari.
+      name: 'webkit-iphone',
+      use: { ...devices['iPhone 13'] },
+    },
   ],
   webServer: {
     // Generate the worker using MSW's supported CLI. pnpm's isolated
