@@ -90,7 +90,7 @@ fi
 say "Installing frontend and its workspace dependencies"
 pnpm install --filter web... --no-frozen-lockfile
 
-TS_VERSION="$(pnpm --filter web exec tsc -- --version 2>/dev/null | tail -n1 | awk '{print $NF}')"
+TS_VERSION="$(pnpm --filter web exec tsc --version 2>/dev/null | tail -n1 | awk '{print $NF}')"
 [[ "$TS_VERSION" == "5.9.3" ]] || die "Expected frontend TypeScript 5.9.3, found '$TS_VERSION'."
 
 SITE_URL="http://localhost:3000"
