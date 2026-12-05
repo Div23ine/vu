@@ -174,3 +174,6 @@ The remaining source-level issues and the CI install blocker have now been addre
 **Verification status:** GitHub Actions has been triggered for the updated branch head. At the time this note was added, the latest CI, CodeQL and security runs were queued; there is no passing result to report yet. The code changes and new tests have not been executed in a local runtime by this source-editing session. The previous CI attempt's catalog mismatch is addressed at the source/config level, but only a successful frozen install and subsequent CI jobs can confirm it.
 
 **Still requires physical Apple hardware:** actual iPhone/iPad Safari session and cookie persistence, SMS OTP AutoFill, native download hand-off, file/photo picker and upload, VoiceOver behavior, and Safari browser-chrome/keyboard interactions. Playwright's iPhone-sized WebKit project remains emulation, not a physical iOS device.
+
+
+The iOS safe-area follow-up also sets Next.js `viewportFit: 'cover'` in the root viewport metadata so the CSS `env(safe-area-inset-*)` values can be applied on devices that expose the display cutout/home-indicator areas. The WebKit E2E viewport test now asserts that the generated viewport metadata includes `viewport-fit=cover`.
