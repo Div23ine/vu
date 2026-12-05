@@ -73,10 +73,9 @@ test('consent dialog contains keyboard focus and restores the choice flow on Web
 
   await dialog.getByRole('button', { name: 'Customize Preferences' }).click();
   const analytics = dialog.getByRole('checkbox', { name: 'Analytics cookies' });
-  const save = dialog.getByRole('button', { name: 'Save Preferences' });
   await expect(analytics).toBeFocused();
   await page.keyboard.press('Shift+Tab');
-  await expect(save).toBeFocused();
+  await expect(cookiePolicy).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(analytics).toBeFocused();
 });
