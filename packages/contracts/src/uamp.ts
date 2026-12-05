@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { envelope, paginated, PageQuery, Uuid } from './common.js';
+import { envelope, paginated, PageQuery, Uuid } from './common';
 import {
   UampAlertChannelSchema,
   UampAiInvestigationStatusSchema,
@@ -10,7 +10,7 @@ import {
   UampMonitorStatusSchema,
   UampMonitorTypeSchema,
   UampStatusPageVisibilitySchema,
-} from './enums.js';
+} from './enums';
 
 /**
  * UAMP wire contracts — monitors, checks, incidents, status pages, AI.
