@@ -93,7 +93,12 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** Hidden `<a download>` + object URL, revoked right after the click. */
+/** Keep a Blob URL alive long enough for Safari to consume a download click. */
+export const BLOB_URL_REVOKE_DELAY_MS = 60_000;
+
+export function revokeBlobUrlAfterDownload(url: string): void {
+  window.setTimeout(() => URL.revokeObjectURL(url), BLOB_URL_REVOKE_DELAY_MS);
+}
 export function triggerBlobDownload(blob: Blob, filename: string): void {
   if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return;
   const url = URL.createObjectURL(blob);
@@ -104,7 +109,9 @@ export function triggerBlobDownload(blob: Blob, filename: string): void {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+  // iOS Safari may begin consuming the Blob URL after the click handler returns.
+  // Revoking synchronously can race that hand-off and produce an empty download.
+  revokeBlobUrlAfterDownload(url);
 }
 
 export interface PdfDownloadOptions {
