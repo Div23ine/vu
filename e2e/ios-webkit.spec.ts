@@ -20,12 +20,12 @@ test('marketing consent remains visible and usable at narrow phone widths', asyn
     const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
       document: document.documentElement.scrollWidth,
-      panel: document.querySelector<HTMLElement>('.vv-consent-card')?.getBoundingClientRect(),
+      panelRight: document.querySelector<HTMLElement>('.vv-consent-card')?.getBoundingClientRect().right,
     }));
     expect(dimensions.document, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(
       dimensions.viewport + 1,
     );
-    expect(dimensions.panel?.right ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(width + 1);
+    expect(dimensions.panelRight ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(width + 1);
     expect(await consent.getByRole('button', { name: 'Accept All' }).isVisible()).toBe(true);
     expect(await consent.getByRole('button', { name: 'Essential Only' }).isVisible()).toBe(true);
   }
