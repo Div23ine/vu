@@ -46,7 +46,7 @@
     "jsdom": "^31.0.0",
     "msw": "^2.15.0",
     "tailwindcss": "catalog:",
-    "typescript": "catalog:",
+    "typescript": "5.9.3",
     "vitest": "catalog:",
     "wrangler": "^4.158.0"
   },
