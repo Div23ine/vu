@@ -85,11 +85,11 @@ describe('ConsentBanner — mount rules', () => {
     });
 
     const analytics = screen.getByLabelText('Analytics cookies');
-    const save = screen.getByRole('button', { name: 'Save Preferences' });
+    const cookiePolicy = screen.getByRole('link', { name: 'Cookie Policy' });
     expect(document.activeElement).toBe(analytics);
 
     fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
-    expect(document.activeElement).toBe(save);
+    expect(document.activeElement).toBe(cookiePolicy);
 
     fireEvent.keyDown(document, { key: 'Tab' });
     expect(document.activeElement).toBe(analytics);
