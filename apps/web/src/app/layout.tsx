@@ -132,6 +132,7 @@ export const metadata: Metadata = {
  */
 export const viewport: Viewport = {
   themeColor: tokens.color.paper,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
