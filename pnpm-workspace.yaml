@@ -3,7 +3,7 @@ packages:
   - 'packages/*'
 
 catalog:
-  typescript: ~7.0.2
+  typescript: ~5.9.3
   zod: ^3.25.76
   react: ^19.3.1
   react-dom: ^19.3.1
@@ -53,11 +53,11 @@ allowBuilds:
   # Denied, deliberately.
 
   # msw's postinstall copies mockServiceWorker.js into apps/web/public/ (via the
-  # `msw.workerDirectory` config). That directory is copied wholesale into
+  # msw.workerDirectory config). That directory is copied wholesale into
   # .open-next/assets, and src/middleware.ts excludes the script from its matcher
   # — so an auto-created worker script would be published on the production
   # origin with no CSP, and next.config.ts refuses a production build when the
   # file is present. Regenerating it on every install would therefore break CI's
-  # `cf:build`. Creating it stays an explicit act:
+  # cf:build. Creating it stays an explicit act:
   #   pnpm --filter web exec msw init public --save
   msw: false
