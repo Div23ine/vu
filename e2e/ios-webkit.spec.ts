@@ -52,3 +52,62 @@ test('login form remains reachable without horizontal overflow on WebKit', async
     );
   }
 });
+
+test('consent dialog contains keyboard focus and restores the choice flow on WebKit', async ({
+  page,
+}, testInfo) => {
+  test.skip(!testInfo.project.name.startsWith('webkit'), 'WebKit-only compatibility check');
+  failOnPageErrors(page);
+  await page.goto('/');
+
+  const dialog = page.getByRole('dialog', { name: 'We value your privacy' });
+  const accept = dialog.getByRole('button', { name: 'Accept All' });
+  const cookiePolicy = dialog.getByRole('link', { name: 'Cookie Policy' });
+
+  await expect(dialog).toBeVisible();
+  await expect(accept).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(cookiePolicy).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(accept).toBeFocused();
+
+  await dialog.getByRole('button', { name: 'Customize Preferences' }).click();
+  const analytics = dialog.getByRole('checkbox', { name: 'Analytics cookies' });
+  const save = dialog.getByRole('button', { name: 'Save Preferences' });
+  await expect(analytics).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(save).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(analytics).toBeFocused();
+});
+
+test('consent sheet fits dynamic WebKit viewport in portrait and short landscape', async ({
+  page,
+}, testInfo) => {
+  test.skip(!testInfo.project.name.startsWith('webkit'), 'WebKit-only compatibility check');
+  failOnPageErrors(page);
+
+  for (const viewport of [
+    { width: 375, height: 812 },
+    { width: 414, height: 896 },
+    { width: 568, height: 320 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const dialog = page.getByRole('dialog', { name: 'We value your privacy' });
+    await expect(dialog).toBeVisible();
+
+    const metrics = await page.locator('.vv-consent-card').evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        supportsDvh: CSS.supports('height: 100dvh'),
+        viewportHeight: window.innerHeight,
+        cardHeight: rect.height,
+        maxHeight: getComputedStyle(element).maxHeight,
+      };
+    });
+    expect(metrics.supportsDvh).toBe(true);
+    expect(metrics.cardHeight).toBeLessThanOrEqual(metrics.viewportHeight + 1);
+    expect(metrics.maxHeight).not.toBe('none');
+  }
+});
