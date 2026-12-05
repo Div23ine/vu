@@ -31,7 +31,7 @@
     "bullmq": "^6.4.1",
     "drizzle-orm": "catalog:",
     "fastify": "catalog:",
-    "fastify-plugin": "^5.1.0",
+    "fastify-plugin": "^6.0.1",
     "fastify-raw-body": "^6.0.3",
     "fastify-type-provider-zod": "^4.0.2",
     "ioredis": "^6.0.0",
