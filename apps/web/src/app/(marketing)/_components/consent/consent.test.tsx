@@ -64,6 +64,54 @@ describe('ConsentBanner — mount rules', () => {
     expect(document.body).toHaveClass('vv-consent-open');
   });
 
+  it('traps Tab and Shift+Tab inside the modal dialog', () => {
+    renderBanner();
+    const accept = screen.getByRole('button', { name: 'Accept All' });
+    const cookiePolicy = screen.getByRole('link', { name: 'Cookie Policy' });
+
+    expect(document.activeElement).toBe(accept);
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(cookiePolicy);
+
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(document.activeElement).toBe(accept);
+  });
+
+  it('keeps focus within the visible preferences panel after it opens', async () => {
+    renderBanner();
+    fireEvent.click(screen.getByRole('button', { name: 'Customize Preferences' }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+
+    const analytics = screen.getByLabelText('Analytics cookies');
+    const save = screen.getByRole('button', { name: 'Save Preferences' });
+    expect(document.activeElement).toBe(analytics);
+
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(save);
+
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(document.activeElement).toBe(analytics);
+  });
+
+  it('restores focus to the invoking element after a saved choice closes the dialog', async () => {
+    const trigger = document.createElement('button');
+    trigger.textContent = 'Open privacy settings';
+    document.body.append(trigger);
+    trigger.focus();
+
+    renderBanner();
+    fireEvent.click(screen.getByRole('button', { name: 'Essential Only' }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(410);
+    });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    trigger.remove();
+  });
+
   it('returns when the stored decision predates the current policy version', async () => {
     // A terms/privacy development bumps CONSENT_POLICY_VERSION; an older
     // cookie value no longer matches, so the banner asks again.
