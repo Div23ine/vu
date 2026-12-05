@@ -17,6 +17,7 @@ FRONTEND_PID="$LOG_DIR/frontend.pid"
 TUNNEL_PID="$LOG_DIR/cloudflared.pid"
 TUNNEL_LOG="$LOG_DIR/cloudflared.log"
 FRONTEND_LOG="$LOG_DIR/frontend.log"
+API_BACKUP_POINTER="$LOG_DIR/api-env-backup.path"
 API_BACKUP_PREFIX="$API_ENV.backup-frontend-only-"
 
 say() { printf '\n[%s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
@@ -44,10 +45,12 @@ if [[ "$MODE" == "stop" ]]; then
   stop_frontend
   stop_tunnel
 
-  latest_backup="$(ls -t "$API_ENV".backup-frontend-only-* 2>/dev/null | head -n1 || true)"
-  if [[ -n "$latest_backup" && -f "$latest_backup" ]]; then
-    cp "$latest_backup" "$API_ENV"
-    say "Restored production API environment from $latest_backup"
+  saved_backup=""
+  [[ -f "$API_BACKUP_POINTER" ]] && saved_backup="$(cat "$API_BACKUP_POINTER")"
+  if [[ -n "$saved_backup" && -f "$saved_backup" ]]; then
+    cp "$saved_backup" "$API_ENV"
+    rm -f "$API_BACKUP_POINTER"
+    say "Restored production API environment from $saved_backup"
     if pm2 describe server >/dev/null 2>&1 && [[ -d "$API_DIR" ]]; then
       pm2 restart server --update-env
     else
@@ -74,6 +77,10 @@ NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
 [[ "$(pnpm --version)" == "12.11.2" ]] || die "pnpm 12.11.2 is required; found $(pnpm --version)."
 
 mkdir -p "$LOG_DIR"
+
+if curl -fsS --max-time 2 http://127.0.0.1:3000 >/dev/null 2>&1; then
+  die "Port 3000 is already serving a site. Stop it before starting this clone."
+fi
 
 if [[ "$MODE" == "tunnel" ]]; then
   command -v cloudflared >/dev/null 2>&1 || die "cloudflared is required for tunnel mode."
@@ -109,7 +116,9 @@ if [[ "$MODE" == "tunnel" ]]; then
   [[ -n "$SITE_URL" ]] || { tail -n 60 "$TUNNEL_LOG"; die "Could not obtain a Cloudflare Quick Tunnel URL."; }
 
   say "Backing up production API environment"
-  cp "$API_ENV" "$API_BACKUP_PREFIX$(date +%Y%m%d-%H%M%S)"
+  BACKUP_PATH="$API_BACKUP_PREFIX$(date +%Y%m%d-%H%M%S)"
+  cp "$API_ENV" "$BACKUP_PATH"
+  printf "%s\\n" "$BACKUP_PATH" > "$API_BACKUP_POINTER"
 
   say "Adding tunnel origin to production API WEB_ORIGIN (preserving other origins)"
   python3 - "$API_ENV" "$SITE_URL" <<'PY'
@@ -148,10 +157,6 @@ EOF
 if [[ "$MODE" == "tunnel" ]]; then
   say "Restarting the confirmed production API process to load CORS allow-list"
   pm2 restart server --update-env
-fi
-
-if curl -fsS --max-time 2 http://127.0.0.1:3000 >/dev/null 2>&1; then
-  die "Port 3000 is already serving a site. Stop it before starting this clone."
 fi
 
 say "Starting frontend on port 3000"
