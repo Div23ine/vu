@@ -11,6 +11,7 @@ import { createQueryClient } from '@vunvault/lib';
 import { useToastStore } from '@vunvault/ui';
 import { server } from '../../../../mocks/server';
 import { usePayDialogStore } from '../../../../lib/pay-dialog-store';
+import { BLOB_URL_REVOKE_DELAY_MS, revokeBlobUrlAfterDownload } from './_hooks/use-billing';
 import { SubscriptionCard } from './_components/subscription-card';
 import { PaymentMethodCard } from './_components/payment-method-card';
 import { InvoiceTable } from './_components/invoice-table';
@@ -203,7 +204,7 @@ describe('Billing — invoice table', () => {
     await waitFor(() => expect(usePayDialogStore.getState().invoice?.id).toBe(SEPTEMBER.id));
   });
 
-  it('Download PDF streams the endpoint into a revoked blob download', async () => {
+  it('Download PDF streams the endpoint and defers Blob URL revocation for Safari', async () => {
     server.use(
       http.get('*/api/v1/billing/invoices/:id/pdf', ({ params }) => {
         pdfHits += 1;
@@ -220,7 +221,21 @@ describe('Billing — invoice table', () => {
     await waitFor(() => expect(pdfHits).toBe(1));
     await waitFor(() => expect(downloads).toEqual([`VV-INV-2026-0902.pdf`]));
     expect(createObjectURL).toHaveBeenCalledTimes(1);
-    expect(revokeObjectURL).toHaveBeenCalledWith('blob:mock');
+    expect(revokeObjectURL).not.toHaveBeenCalled();
+  });
+
+  it('keeps a download Blob URL alive for the Safari hand-off window', () => {
+    vi.useFakeTimers();
+    try {
+      revokeBlobUrlAfterDownload('blob:deferred');
+      expect(revokeObjectURL).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(BLOB_URL_REVOKE_DELAY_MS - 1);
+      expect(revokeObjectURL).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(revokeObjectURL).toHaveBeenCalledWith('blob:deferred');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('retries a 202 generating answer after 3 s (fake timers), toasting once', async () => {
