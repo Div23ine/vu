@@ -9,8 +9,8 @@ import { defineConfig, devices } from '@playwright/test';
  * handlers the unit tests use. No database, no API process, no providers —
  * and no fixture data that the contracts do not already pin.
  *
- * CI-gated: the `e2e` job in ci.yml installs Chromium and runs this; locally
- * `pnpm exec playwright test` works the same way.
+ * CI installs Chromium and WebKit. The WebKit desktop and iPhone-sized projects
+ * are Safari-engine regression coverage, not physical iOS Safari.
  */
 export default defineConfig({
   testDir: './e2e',
@@ -29,6 +29,17 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      // Playwright WebKit is a useful Safari-engine regression signal, but it
+      // is not the same runtime as Safari on a physical iPhone or iPad.
+      name: 'webkit-desktop',
+      use: { ...devices['Desktop Safari'] },
+    },
+    {
+      // Mobile viewport/touch emulation on WebKit; not physical iOS Safari.
+      name: 'webkit-iphone',
+      use: { ...devices['iPhone 13'] },
     },
   ],
   webServer: {
