@@ -156,7 +156,7 @@ export default function HomePage() {
               </div>
 
               <div
-                className="relative rounded-3xl overflow-hidden shadow-lg group border border-white/10 min-h-[280px] md:min-h-[320px] flex items-end bg-neutral-900"
+                className="vv-photo-feature relative rounded-3xl overflow-hidden shadow-lg group border border-white/10 min-h-[280px] md:min-h-[320px] flex items-end bg-neutral-900"
                 data-vv-reveal
                 style={{ '--vv-delay': '320ms' } as React.CSSProperties}
               >
