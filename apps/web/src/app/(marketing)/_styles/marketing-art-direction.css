@@ -241,3 +241,20 @@
   .vv-marketing-shell .vv-product-card,
   .vv-marketing-shell .vv-service-card { transition: none; }
 }
+
+/* Homepage editorial photograph: Pexels #17489163, Panumas Nikhomkhai (free-use). */
+.vv-marketing-shell .vv-photo-feature {
+  background-image:
+    linear-gradient(0deg, rgba(2, 11, 23, .94) 0%, rgba(4, 21, 41, .28) 62%, rgba(4, 21, 41, .08) 100%),
+    url("https://images.pexels.com/photos/17489163/pexels-photo-17489163.jpeg?auto=compress&cs=tinysrgb&w=1600");
+  background-size: cover;
+  background-position: center 42%;
+  border-color: rgba(121, 194, 255, .32);
+  box-shadow: 0 28px 70px -42px rgba(4, 21, 41, .82);
+}
+.vv-marketing-shell .vv-photo-feature > div:first-child {
+  background: linear-gradient(0deg, rgba(2, 11, 23, .88), rgba(4, 21, 41, .04));
+}
+.vv-marketing-shell .vv-photo-feature h3 {
+  text-shadow: 0 3px 24px rgba(0, 0, 0, .7);
+}
