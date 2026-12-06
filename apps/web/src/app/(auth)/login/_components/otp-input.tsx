@@ -4,24 +4,12 @@ import { useRef } from 'react';
 import { cn } from '@vunvault/lib';
 import '../../_styles/auth.css';
 
-/**
- * Six-box OTP input (an earlier iteration, reused by an earlier iteration).
- *
- * The design's UX, ported: digits only, auto-advance on entry, Backspace
- * on an empty box moves back (and clears the previous), arrow keys move
- * focus, and pasting a run of digits fills as many boxes as it has digits —
- * completing the sixth fires `onComplete` exactly once (guarded while a
- * verification is pending by the caller disabling the boxes).
- *
- * No test-OTP scaffolding, no console logging, no browser storage.
- */
-
 export const OTP_LENGTH = 6;
 
 export interface OtpInputProps {
   digits: string[];
   onChange(digits: string[]): void;
-  /** Fired when the sixth digit lands (typing or paste). */
+  /** Fired when the sixth digit lands (typing, paste, or native OTP AutoFill). */
   onComplete(code: string): void;
   state?: 'idle' | 'error' | 'ok';
   disabled?: boolean;
@@ -42,17 +30,29 @@ export function OtpInput({
 
   const commit = (next: string[]) => {
     onChange(next);
-    if (next.every((digit) => digit !== '')) {
+    if (next.length === OTP_LENGTH && next.every((digit) => digit !== '')) {
       onComplete(next.join(''));
     }
   };
 
   const handleChange = (index: number, raw: string) => {
-    const digit = raw.replace(/\D/g, '').slice(-1);
+    const entered = raw.replace(/\D/g, '').slice(0, OTP_LENGTH - index);
+    if (entered.length === 0) {
+      const next = [...digits];
+      next[index] = '';
+      commit(next);
+      return;
+    }
+
+    // iOS Safari's one-time-code AutoFill may insert the entire SMS code into
+    // the focused input. Distribute every inserted digit instead of retaining
+    // only the last character as the previous segmented implementation did.
     const next = [...digits];
-    next[index] = digit;
+    for (let offset = 0; offset < entered.length; offset += 1) {
+      next[index + offset] = entered[offset] as string;
+    }
     commit(next);
-    if (digit !== '' && index < OTP_LENGTH - 1) focusBox(index + 1);
+    focusBox(Math.min(index + entered.length, OTP_LENGTH - 1));
   };
 
   const handleKeyDown = (index: number, event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -83,10 +83,10 @@ export function OtpInput({
 
   const handlePaste = (index: number, event: React.ClipboardEvent<HTMLInputElement>) => {
     event.preventDefault();
-    const pasted = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, OTP_LENGTH);
+    const pasted = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, OTP_LENGTH - index);
     if (pasted === '') return;
     const next = [...digits];
-    for (let offset = 0; offset < pasted.length && index + offset < OTP_LENGTH; offset += 1) {
+    for (let offset = 0; offset < pasted.length; offset += 1) {
       next[index + offset] = pasted[offset] as string;
     }
     commit(next);
@@ -102,8 +102,7 @@ export function OtpInput({
     >
       {digits.map((digit, index) => (
         <input
-          key={index} // Fixed six slots — index keys are correct here.
-
+          key={index}
           ref={(element) => {
             boxes.current[index] = element;
           }}
@@ -115,9 +114,9 @@ export function OtpInput({
           )}
           type="text"
           inputMode="numeric"
-          maxLength={1}
-          autoComplete="one-time-code"
-          aria-label={`Digit ${index + 1}`}
+          maxLength={index === 0 ? OTP_LENGTH : 1}
+          autoComplete={index === 0 ? 'one-time-code' : 'off'}
+          aria-label={index === 0 ? 'Verification code' : `Digit ${index + 1}`}
           value={digit}
           disabled={disabled}
           onChange={(event) => handleChange(index, event.target.value)}
