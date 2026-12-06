@@ -49,7 +49,8 @@ export function logTextOf(lines: readonly { seq: number; ts: string; msg: string
   return lines.map((line) => `[${line.ts}] ${line.msg}`).join('\n');
 }
 
-/** Hidden `<a download>` + object URL, revoked right after the click. */
+/** Keep the Blob URL alive while Safari hands the download to the browser. */
+const BLOB_URL_REVOKE_DELAY_MS = 60_000;
 function triggerBlobDownload(blob: Blob, filename: string): void {
   if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return;
   const url = URL.createObjectURL(blob);
@@ -60,7 +61,8 @@ function triggerBlobDownload(blob: Blob, filename: string): void {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+  // Safari may consume the Blob URL after the click handler returns.
+  window.setTimeout(() => URL.revokeObjectURL(url), BLOB_URL_REVOKE_DELAY_MS);
 }
 
 const CONFIRM_COPY = {
