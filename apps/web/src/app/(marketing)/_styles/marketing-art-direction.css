@@ -258,3 +258,309 @@
 .vv-marketing-shell .vv-photo-feature h3 {
   text-shadow: 0 3px 24px rgba(0, 0, 0, .7);
 }
+
+
+/* -------------------------------------------------------------------------
+   Full public-site finish: editorial surfaces, catalogue cards, forms and
+   long-form sections. Kept inside the marketing shell so app/dashboard UI is
+   deliberately unaffected. All text and page structure remain source-owned.
+   ---------------------------------------------------------------------- */
+
+.vv-marketing-shell main {
+  background: #f4f8fc;
+}
+
+.vv-marketing-shell main > section:not(.hero-section):not(.vv-hero):not(.vv-svc-hero):not(.vv-prod-hero):not(.vv-contact-hero):not(.vv-blog-hero):not(.vv-band) {
+  position: relative;
+}
+
+.vv-marketing-shell main > section.bg-paper,
+.vv-marketing-shell main > section.bg-white {
+  background:
+    radial-gradient(ellipse at 92% 0%, rgba(68,166,250,.075), transparent 32%),
+    linear-gradient(180deg, #fbfdff 0%, #f1f6fb 100%);
+}
+
+.vv-marketing-shell .vv-headline,
+.vv-marketing-shell .vv-h1,
+.vv-marketing-shell main h2 {
+  text-wrap: balance;
+  letter-spacing: -.035em;
+}
+
+.vv-marketing-shell .vv-lead,
+.vv-marketing-shell .vv-section-lede {
+  color: #c4d6e8;
+}
+
+.vv-marketing-shell .vv-stat-strip {
+  border-color: rgba(121,194,255,.22);
+  background: linear-gradient(135deg, rgba(8,35,62,.82), rgba(2,11,23,.76));
+  box-shadow: 0 28px 70px -48px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter: blur(18px);
+}
+
+.vv-marketing-shell .vv-stat {
+  border-color: rgba(121,194,255,.16);
+}
+
+.vv-marketing-shell .vv-stat-label {
+  color: #a7bfd6;
+}
+
+.vv-marketing-shell .vv-panel-dark,
+.vv-marketing-shell .glass-card,
+.vv-marketing-shell .vv-product-card,
+.vv-marketing-shell .vv-service-card,
+.vv-marketing-shell .vv-contact-card,
+.vv-marketing-shell .vv-article-card,
+.vv-marketing-shell .vv-seg-card {
+  border-radius: 22px;
+}
+
+.vv-marketing-shell .glass-card {
+  background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(241,247,253,.9));
+  border-color: rgba(68,166,250,.2);
+  box-shadow: 0 18px 50px -38px rgba(4,21,41,.48), inset 0 1px 0 #fff;
+}
+
+.vv-marketing-shell .vv-article-card,
+.vv-marketing-shell .vv-seg-card {
+  border-color: rgba(68,166,250,.2);
+  box-shadow: 0 18px 48px -38px rgba(4,21,41,.42);
+}
+
+.vv-marketing-shell .vv-article-card:hover,
+.vv-marketing-shell .vv-seg-card:hover,
+.vv-marketing-shell .glass-card:hover {
+  border-color: rgba(68,166,250,.48);
+  box-shadow: 0 28px 58px -38px rgba(4,21,41,.5);
+}
+
+.vv-marketing-shell .vv-article-thumb {
+  background: #08233e;
+}
+
+.vv-marketing-shell .vv-article-thumb img {
+  transition: transform .65s cubic-bezier(.2,.7,.2,1), filter .65s ease;
+}
+
+.vv-marketing-shell .vv-article-card:hover .vv-article-thumb img {
+  transform: scale(1.045);
+  filter: saturate(1.08);
+}
+
+.vv-marketing-shell .vv-article-title,
+.vv-marketing-shell .vv-seg-title {
+  color: #102b45;
+}
+
+.vv-marketing-shell .vv-article-meta,
+.vv-marketing-shell .vv-article-excerpt,
+.vv-marketing-shell .vv-seg-text {
+  color: #58718a;
+}
+
+.vv-marketing-shell .vv-seg-tag {
+  color: #24577f;
+  background: #eaf4fd;
+  border-color: #cfe5f8;
+}
+
+.vv-marketing-shell .vv-seg-arrow {
+  color: #1767a9;
+  background: #e6f2fc;
+}
+
+.vv-marketing-shell .vv-as-step:hover {
+  background: rgba(68,166,250,.075);
+}
+
+.vv-marketing-shell .vv-as-node-ring {
+  background: #f5f9fd;
+  border-color: #c7dced;
+}
+
+.vv-marketing-shell .vv-as-node-core {
+  color: #276a9f;
+}
+
+.vv-marketing-shell .vv-eyebrow {
+  letter-spacing: .19em;
+}
+
+.vv-marketing-shell .vv-bracket {
+  border-color: rgba(68,166,250,.45);
+}
+
+.vv-marketing-shell .vv-photo-feature {
+  isolation: isolate;
+  background-color: #041529;
+}
+
+.vv-marketing-shell .vv-photo-feature::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(4,21,41,.16), transparent 52%, rgba(68,166,250,.16));
+  mix-blend-mode: screen;
+}
+
+.vv-marketing-shell .vv-photo-feature > div:first-child {
+  z-index: 1;
+}
+
+.vv-marketing-shell .vv-photo-feature > div:last-child {
+  position: relative;
+  z-index: 2;
+}
+
+/* Pricing: retain the live plan selector and its currency controls. */
+.vv-marketing-shell main section[aria-labelledby="pricing-faq"] {
+  padding: clamp(22px, 4vw, 42px);
+  border: 1px solid #d8e7f4;
+  border-radius: 26px;
+  background: linear-gradient(145deg, #fff, #f0f6fc);
+  box-shadow: 0 24px 60px -48px rgba(4,21,41,.42);
+}
+
+.vv-marketing-shell main section[aria-labelledby="pricing-faq"] h2 {
+  color: #0a2946;
+}
+
+.vv-marketing-shell main section[aria-labelledby="pricing-faq"] dt {
+  color: #163b5b;
+}
+
+.vv-marketing-shell main section[aria-labelledby="pricing-faq"] dd {
+  color: #58718a;
+}
+
+.vv-marketing-shell input:not([type="checkbox"]):not([type="radio"]),
+.vv-marketing-shell textarea,
+.vv-marketing-shell select {
+  border-color: #cbddec;
+  background-color: rgba(255,255,255,.96);
+  color: #102b45;
+  box-shadow: 0 4px 14px -12px rgba(4,21,41,.4);
+}
+
+.vv-marketing-shell input:not([type="checkbox"]):not([type="radio"]):focus,
+.vv-marketing-shell textarea:focus,
+.vv-marketing-shell select:focus {
+  border-color: #44a6fa;
+  box-shadow: 0 0 0 4px rgba(68,166,250,.13);
+}
+
+.vv-marketing-shell .vv-contact-grid {
+  gap: clamp(22px, 4vw, 44px);
+}
+
+.vv-marketing-shell .vv-contact-grid .glass-card {
+  border-radius: 24px;
+}
+
+.vv-marketing-shell .vv-contact-grid label {
+  color: #24445f;
+}
+
+.vv-marketing-shell .vv-band {
+  position: relative;
+  overflow: hidden;
+}
+
+.vv-marketing-shell .vv-band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .32;
+  background: radial-gradient(ellipse at 50% 110%, rgba(68,166,250,.2), transparent 55%);
+}
+
+.vv-marketing-shell .vv-band > div {
+  position: relative;
+  z-index: 1;
+}
+
+.vv-marketing-shell .vv-site-footer {
+  background:
+    radial-gradient(ellipse at 78% 0%, rgba(68,166,250,.13), transparent 35%),
+    linear-gradient(145deg, #08233e 0%, #041529 58%, #020b17 100%);
+  border-top: 1px solid rgba(68,166,250,.24);
+}
+
+.vv-marketing-shell .vv-site-footer a:hover {
+  color: #9bd2ff;
+}
+
+.vv-marketing-shell .vv-site-footer,
+.vv-marketing-shell .vv-site-footer p {
+  color: #a9bfd3;
+}
+
+.vv-marketing-shell .vv-site-footer h2,
+.vv-marketing-shell .vv-site-footer h3 {
+  color: #f2f8ff;
+}
+
+.vv-marketing-shell .cve-strip {
+  border-color: rgba(68,166,250,.24);
+  background: linear-gradient(90deg, #061426, #0b2b49, #061426);
+}
+
+.vv-marketing-shell .vv-blog-controls input {
+  color: #f5faff;
+}
+
+.vv-marketing-shell .vv-blog-controls input::placeholder {
+  color: #9bb1c7;
+}
+
+.vv-marketing-shell .vv-blog-search {
+  border-color: rgba(121,194,255,.34);
+  background: rgba(2,11,23,.56);
+  box-shadow: 0 16px 42px -30px rgba(0,0,0,.8);
+}
+
+.vv-marketing-shell .vv-blog-counter {
+  color: #b8cde0;
+}
+
+.vv-marketing-shell .vv-blog-hero .vv-blog-title {
+  text-wrap: balance;
+}
+
+.vv-marketing-shell .vv-blog-hero .vv-blog-sub {
+  color: #c4d6e8;
+}
+
+.vv-marketing-shell .vv-site-header .btn-get-started {
+  color: #041529;
+}
+
+.vv-marketing-shell a,
+.vv-marketing-shell button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 768px) {
+  .vv-marketing-shell .vv-stat-strip {
+    backdrop-filter: blur(12px);
+  }
+  .vv-marketing-shell main section[aria-labelledby="pricing-faq"] {
+    border-radius: 20px;
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vv-marketing-shell .vv-article-thumb img,
+  .vv-marketing-shell .vv-article-card,
+  .vv-marketing-shell .vv-seg-card,
+  .vv-marketing-shell .glass-card {
+    transition: none !important;
+  }
+}
