@@ -56,7 +56,7 @@ const studioRoutes: FastifyPluginAsync<StudioRoutesOptions> = async (fastify, op
     return new StudioService({
       repo: repoFor(executor),
       draftAuditLog,
-      storage: options.storage ?? (app.hasDecorator('storage') ? app.storage : undefined),
+      storage: options.storage ?? (app.hasDecorator('mediaStorage') ? app.mediaStorage : app.hasDecorator('storage') ? app.storage : undefined),
       notify:
         options.notify ??
         (app.hasDecorator('notify')
