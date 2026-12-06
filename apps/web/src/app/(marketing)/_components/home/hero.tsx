@@ -1,5 +1,7 @@
 import { HERO_METRICS } from './home-data';
 import { HeroCanvas } from './hero-canvas';
+import { HeroDepth } from './hero-depth';
+import '../../_styles/hero-depth.css';
 import '../../_styles/hero.css';
 
 /**
@@ -89,6 +91,7 @@ export function Hero() {
 
               <div className="hero-visual-stage">
                 <HeroCanvas />
+                <HeroDepth />
                 <span className="hero-scanline" aria-hidden="true" />
               </div>
 
