@@ -60,7 +60,10 @@
   position: relative;
   width: min(660px, 100%);
   max-height: min(88vh, 760px);
+  max-height: min(88dvh, 760px);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 30px 30px 26px;
   border-radius: var(--r-2xl);
   background:
@@ -400,6 +403,7 @@
     padding: 24px 20px 20px;
     border-radius: var(--r-xl);
     max-height: 92vh;
+    max-height: 92dvh;
   }
   .vv-pref {
     flex-direction: column;
@@ -427,6 +431,9 @@
   .vv-consent-card {
     width: 100%;
     max-height: 88vh;
+    max-height: 88dvh;
+    padding: 24px max(20px, env(safe-area-inset-right))
+      calc(20px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
     border-radius: var(--r-xl) var(--r-xl) 0 0;
     border-bottom: 0;
   }
