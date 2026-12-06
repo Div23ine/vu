@@ -4,6 +4,7 @@ import { ScannerDialog } from './_components/scanner/scanner-dialog';
 import { SiteFooter } from './_components/site-footer';
 import { SiteHeader } from './_components/site-header';
 import './_styles/vault.css';
+import './_styles/marketing-art-direction.css';
 
 /**
  * `(marketing)` — the public site: `/`, `/about`, `/services`, `/products`,
@@ -25,7 +26,7 @@ import './_styles/vault.css';
  */
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-paper text-neutral-900 flex flex-col">
+    <div className="vv-marketing-shell min-h-screen bg-paper text-neutral-900 flex flex-col">
       <RevealRoot />
       <SiteHeader />
       <main className="flex-1">{children}</main>
