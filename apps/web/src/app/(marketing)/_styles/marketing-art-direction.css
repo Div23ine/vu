@@ -564,3 +564,39 @@
     transition: none !important;
   }
 }
+
+
+/* Final cascade corrections: the footer is a direct layout child, and the
+   blog search intentionally remains a dark-field control. */
+.vv-marketing-shell > footer {
+  background:
+    radial-gradient(ellipse at 78% 0%, rgba(68,166,250,.13), transparent 35%),
+    linear-gradient(145deg, #08233e 0%, #041529 58%, #020b17 100%);
+  border-top: 1px solid rgba(68,166,250,.24);
+  color: #a9bfd3;
+}
+
+.vv-marketing-shell > footer h4,
+.vv-marketing-shell > footer a,
+.vv-marketing-shell > footer button {
+  color: #c4d6e8;
+}
+
+.vv-marketing-shell > footer a:hover,
+.vv-marketing-shell > footer button:hover {
+  color: #9bd2ff;
+}
+
+.vv-marketing-shell > footer p {
+  color: #a9bfd3;
+}
+
+.vv-marketing-shell .vv-blog-search input {
+  color: #f5faff;
+  background: rgba(2,11,23,.56);
+  border-color: rgba(121,194,255,.34);
+}
+
+.vv-marketing-shell .vv-blog-search input::placeholder {
+  color: #9bb1c7;
+}
