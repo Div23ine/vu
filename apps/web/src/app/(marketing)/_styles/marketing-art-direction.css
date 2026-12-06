@@ -1,0 +1,243 @@
+/*
+ * VUNVAULT public marketing art direction.
+ * Visual-only layer: existing copy, data, routes and interactions are untouched.
+ * Brand colour is sampled from the existing logo.svg (#44a6fa); deep navy
+ * surfaces echo the logo's #08233e / #041529 shading.
+ *
+ * Decorative photography: Pexels free-use images.
+ * 17489163 (Panumas Nikhomkhai), 17323801 (Panumas Nikhomkhai),
+ * 5480781 (Brett Sayles), 37605913 (Panumas Nikhomkhai).
+ */
+
+.vv-marketing-shell {
+  --brand: #44a6fa;
+  --brand-strong: #4693d1;
+  --brand-soft: #9bd2ff;
+  --brand-tint: rgba(68, 166, 250, .13);
+  --brand-line: rgba(68, 166, 250, .32);
+  --brand-glow: rgba(68, 166, 250, .42);
+  --dark: #061426;
+  --dark-2: #08233e;
+  --dark-3: #10365b;
+  --dark-deep: #041529;
+  --dark-abyss: #020b17;
+  --paper: #f6f9fd;
+  --line: #dbe7f2;
+  --line-soft: rgba(219, 231, 242, .82);
+  background: var(--paper);
+  color: #10243a;
+}
+
+.vv-marketing-shell ::selection {
+  color: #041529;
+  background: rgba(68, 166, 250, .34);
+}
+
+.vv-marketing-shell .vv-site-header {
+  background: rgba(246, 249, 253, .88);
+  border-bottom-color: rgba(68, 166, 250, .18);
+}
+.vv-marketing-shell .vv-site-header[data-scrolled='true'] {
+  box-shadow: 0 12px 36px -26px rgba(4, 21, 41, .55);
+}
+.vv-marketing-shell .vv-brand > span:first-child {
+  background: #041529;
+  box-shadow: 0 8px 22px rgba(4, 21, 41, .2), 0 0 0 1px rgba(68, 166, 250, .3);
+}
+.vv-marketing-shell .nav-link[aria-current='page'] { color: #1767a9; }
+.vv-marketing-shell .nav-link::after { background: #44a6fa; }
+.vv-marketing-shell .hamburger { border-color: rgba(68, 166, 250, .24); }
+.vv-marketing-shell .mobile-menu {
+  background: linear-gradient(150deg, #08233e, #020b17 78%);
+  border-color: rgba(68, 166, 250, .25);
+}
+
+.vv-marketing-shell .hero-section,
+.vv-marketing-shell .vv-hero,
+.vv-marketing-shell .vv-svc-hero,
+.vv-marketing-shell .vv-prod-hero,
+.vv-marketing-shell .vv-contact-hero,
+.vv-marketing-shell .vv-blog-hero {
+  isolation: isolate;
+  background-color: #041529;
+  background-image:
+    radial-gradient(ellipse at 78% 22%, rgba(68, 166, 250, .22), transparent 34%),
+    radial-gradient(ellipse at 12% 90%, rgba(8, 35, 62, .8), transparent 42%),
+    linear-gradient(135deg, #08233e 0%, #041529 54%, #020b17 100%);
+  color: #f5faff;
+}
+.vv-marketing-shell .hero-section::before,
+.vv-marketing-shell .vv-hero::before,
+.vv-marketing-shell .vv-svc-hero::before,
+.vv-marketing-shell .vv-prod-hero::before,
+.vv-marketing-shell .vv-contact-hero::before,
+.vv-marketing-shell .vv-blog-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .2;
+  background-image:
+    linear-gradient(rgba(155, 210, 255, .14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(155, 210, 255, .14) 1px, transparent 1px);
+  background-size: 54px 54px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 35%, #000 5%, transparent 76%);
+  mask-image: radial-gradient(ellipse at 50% 35%, #000 5%, transparent 76%);
+}
+
+/* Real photography is layered beneath the existing content and 3D artwork. */
+.vv-marketing-shell .vv-svc-hero {
+  background-image:
+    linear-gradient(90deg, rgba(4, 21, 41, .97) 0%, rgba(4, 21, 41, .84) 48%, rgba(4, 21, 41, .54) 100%),
+    url("https://images.pexels.com/photos/17323801/pexels-photo-17323801.jpeg?auto=compress&cs=tinysrgb&w=2000");
+  background-position: center, center 42%;
+  background-size: cover;
+}
+.vv-marketing-shell .vv-hero {
+  background-image:
+    linear-gradient(90deg, rgba(4, 21, 41, .97) 0%, rgba(4, 21, 41, .84) 55%, rgba(4, 21, 41, .58) 100%),
+    url("https://images.pexels.com/photos/5480781/pexels-photo-5480781.jpeg?auto=compress&cs=tinysrgb&w=2000");
+  background-position: center, center;
+  background-size: cover;
+}
+.vv-marketing-shell .vv-contact-hero {
+  background-image:
+    linear-gradient(90deg, rgba(4, 21, 41, .96), rgba(4, 21, 41, .72)),
+    url("https://images.pexels.com/photos/17489163/pexels-photo-17489163.jpeg?auto=compress&cs=tinysrgb&w=2000");
+  background-position: center, center 48%;
+  background-size: cover;
+}
+.vv-marketing-shell .vv-blog-hero {
+  background-image:
+    linear-gradient(90deg, rgba(4, 21, 41, .96), rgba(4, 21, 41, .76)),
+    url("https://images.pexels.com/photos/37605913/pexels-photo-37605913.jpeg?auto=compress&cs=tinysrgb&w=2000");
+  background-position: center, center;
+  background-size: cover;
+}
+.vv-marketing-shell .vv-prod-hero {
+  background-image:
+    linear-gradient(90deg, rgba(4, 21, 41, .96), rgba(4, 21, 41, .76)),
+    url("https://images.pexels.com/photos/17489163/pexels-photo-17489163.jpeg?auto=compress&cs=tinysrgb&w=2000");
+  background-position: center, center 45%;
+  background-size: cover;
+}
+
+.vv-marketing-shell .hero-section-grid,
+.vv-marketing-shell .vv-hero-grid,
+.vv-marketing-shell .vv-svc-hero-grid,
+.vv-marketing-shell .vv-prod-dots,
+.vv-marketing-shell .vv-contact-cipher,
+.vv-marketing-shell .vv-blog-signal {
+  opacity: .48;
+}
+.vv-marketing-shell .hero-aurora,
+.vv-marketing-shell .vv-hero-aurora {
+  background: radial-gradient(closest-side, rgba(68, 166, 250, .36), transparent 74%);
+}
+.vv-marketing-shell .hero-title-accent,
+.vv-marketing-shell .hero-metric-value,
+.vv-marketing-shell .vv-stat-value {
+  color: #79c2ff;
+  text-shadow: 0 0 28px rgba(68, 166, 250, .38);
+}
+.vv-marketing-shell .hero-visual {
+  border-color: rgba(121, 194, 255, .42);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(68, 166, 250, .18), transparent 62%),
+    linear-gradient(145deg, rgba(8, 35, 62, .96), rgba(2, 11, 23, .98));
+  box-shadow: 0 42px 110px -48px rgba(0, 0, 0, .92), 0 0 0 1px rgba(68, 166, 250, .1) inset;
+}
+.vv-marketing-shell .hero-visual-stage {
+  background: rgba(2, 11, 23, .56);
+  border-color: rgba(68, 166, 250, .24);
+}
+.vv-marketing-shell .hero-depth__core {
+  background:
+    radial-gradient(circle at 28% 22%, #fff 0 1%, #d5efff 4%, transparent 20%),
+    radial-gradient(circle at 34% 28%, #d0ecff 0%, #68b8f5 15%, #1764a0 42%, #041529 72%);
+  box-shadow: inset -24px -28px 42px rgba(0,0,0,.72), inset 12px 10px 22px rgba(255,255,255,.38), 0 0 38px rgba(68,166,250,.48), 0 0 110px rgba(68,166,250,.28);
+}
+.vv-marketing-shell .hero-depth__orbit { border-color: rgba(121, 194, 255, .54); }
+.vv-marketing-shell .hero-depth__satellite,
+.vv-marketing-shell .hero-depth__node { background: radial-gradient(circle at 30% 25%, #fff, #79c2ff 42%, #1764a0 100%); }
+
+.vv-marketing-shell .vv-band {
+  background:
+    radial-gradient(ellipse at 82% 14%, rgba(68, 166, 250, .18), transparent 36%),
+    linear-gradient(145deg, #08233e, #041529 62%, #020b17);
+}
+.vv-marketing-shell .vv-band::before {
+  background-image:
+    linear-gradient(to right, rgba(121, 194, 255, .1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(121, 194, 255, .1) 1px, transparent 1px);
+}
+.vv-marketing-shell .vv-panel-dark,
+.vv-marketing-shell .glass-card {
+  border-color: rgba(68, 166, 250, .2);
+  box-shadow: 0 24px 65px -48px rgba(4, 21, 41, .8), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.vv-marketing-shell .vv-panel-dark:hover { border-color: rgba(121, 194, 255, .5); }
+.vv-marketing-shell .vv-bracket::before,
+.vv-marketing-shell .vv-bracket::after { border-color: #44a6fa; }
+
+.vv-marketing-shell .btn-get-started {
+  background: linear-gradient(120deg, #79c2ff 0%, #44a6fa 46%, #2479c5 100%);
+  color: #041529;
+  border-color: rgba(183, 224, 255, .65);
+  box-shadow: 0 16px 38px -16px rgba(68, 166, 250, .68), inset 0 1px 0 rgba(255,255,255,.65);
+}
+.vv-marketing-shell .btn-get-started:hover { filter: brightness(1.08); }
+.vv-marketing-shell .btn-vault-ghost:hover,
+.vv-marketing-shell .vv-ghost-dark:hover,
+.vv-marketing-shell .vv-svc-ghost:hover {
+  border-color: rgba(121, 194, 255, .72);
+  background: rgba(68, 166, 250, .13);
+}
+.vv-marketing-shell .hero-eyebrow,
+.vv-marketing-shell .vv-eyebrow {
+  color: #9bd2ff;
+}
+.vv-marketing-shell .hero-eyebrow {
+  border-color: rgba(121, 194, 255, .38);
+  background: rgba(68, 166, 250, .12);
+}
+.vv-marketing-shell .vv-sep::after { background: var(--paper); }
+
+.vv-marketing-shell .vv-seg-card,
+.vv-marketing-shell .vv-as-step,
+.vv-marketing-shell .vv-product-card,
+.vv-marketing-shell .vv-service-card,
+.vv-marketing-shell .vv-contact-card {
+  transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease, border-color .35s ease;
+}
+.vv-marketing-shell .vv-seg-card:hover,
+.vv-marketing-shell .vv-product-card:hover,
+.vv-marketing-shell .vv-service-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 55px -38px rgba(4, 21, 41, .55);
+  border-color: rgba(68, 166, 250, .42);
+}
+.vv-marketing-shell a:focus-visible,
+.vv-marketing-shell button:focus-visible,
+.vv-marketing-shell input:focus-visible,
+.vv-marketing-shell textarea:focus-visible,
+.vv-marketing-shell select:focus-visible {
+  outline-color: #44a6fa;
+  outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+  .vv-marketing-shell .vv-hero,
+  .vv-marketing-shell .vv-svc-hero,
+  .vv-marketing-shell .vv-prod-hero,
+  .vv-marketing-shell .vv-contact-hero,
+  .vv-marketing-shell .vv-blog-hero {
+    background-position: center, 58% center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vv-marketing-shell .vv-seg-card,
+  .vv-marketing-shell .vv-product-card,
+  .vv-marketing-shell .vv-service-card { transition: none; }
+}
