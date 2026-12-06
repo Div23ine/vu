@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import Link from 'next/link';
 import { CONSENT_ACCEPT_ALL, CONSENT_ESSENTIAL_ONLY } from '@vunvault/contracts';
 import type { ContactCategories } from '@vunvault/contracts';
@@ -26,10 +27,9 @@ import '../../_styles/consent.css';
  * `{ kind: "warn", title: "Could not save your choice", message: "Please try
  * again." }` — a network failure stays undecided.
  *
- * The markup's `aria-modal="true"` is kept verbatim even though the behaviour
- * note calls the dialog non-modal: no focus trap is specified and Escape must
- * not close it, so the banner is an alert-style choice prompt — disclosed in
- * the task report.
+ * The dialog is modal: Tab/Shift+Tab remain inside it, focus moves into the
+ * active preferences panel, and focus returns to the invoking element after
+ * a saved decision closes the dialog. Escape does not dismiss a required choice.
  */
 
 type Prefs = ContactCategories;
@@ -68,6 +68,8 @@ function ConsentDialog() {
   const [prefs, setPrefs] = useState<Prefs>({ ...CONSENT_ESSENTIAL_ONLY });
   const [announcement, setAnnouncement] = useState('');
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
   const acceptRef = useRef<HTMLButtonElement>(null);
   const customizeRef = useRef<HTMLButtonElement>(null);
   const firstSwitchRef = useRef<HTMLInputElement>(null);
@@ -82,6 +84,8 @@ function ConsentDialog() {
   // then flip `is-visible` on the next tick so the CSS transition actually runs.
   useEffect(() => {
     if (!shown) return;
+    previouslyFocusedRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.body.classList.add('vv-consent-open');
     acceptRef.current?.focus({ preventScroll: true });
     const flip = setTimeout(() => setVisibleClass(true), 20);
@@ -97,6 +101,54 @@ function ConsentDialog() {
     }, LEAVE_MS);
     return () => clearTimeout(timer);
   }, [leaving]);
+
+  // A modal dialog must contain sequential keyboard focus. Recompute the
+  // focusable elements whenever the quick-choice/preferences view changes.
+  useEffect(() => {
+    if (!shown || gone) return;
+
+    const getFocusable = () => {
+      const root = dialogRef.current;
+      if (!root) return [];
+      return Array.from(
+        root.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.closest('[hidden]') === null);
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const focusable = getFocusable();
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialogRef.current?.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !dialogRef.current?.contains(active))) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && (active === last || !dialogRef.current?.contains(active))) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [shown, gone, panelOpen]);
+
+  // Return keyboard/screen-reader users to the control that opened the
+  // consent prompt once a saved decision has finished its exit transition.
+  useEffect(() => {
+    if (!gone) return;
+    const previous = previouslyFocusedRef.current;
+    if (previous?.isConnected) previous.focus({ preventScroll: true });
+  }, [gone]);
 
   const submit = useCallback(
     async (categories: Prefs) => {
@@ -143,6 +195,8 @@ function ConsentDialog() {
     <div
       className={cn('vv-consent', visibleClass && 'is-visible', leaving && 'is-leaving')}
       id="vv-consent"
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="vv-consent-title"
