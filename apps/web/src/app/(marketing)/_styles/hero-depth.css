@@ -26,8 +26,7 @@
 
 .hero-depth__scene {
   position: relative;
-  width: min(58vw, 440px);
-  min-width: 260px;
+  width: min(42vw, 390px);
   aspect-ratio: 1;
   transform-style: preserve-3d;
   transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
@@ -169,14 +168,14 @@
 }
 
 @media (max-width: 768px) {
-  .hero-depth__scene { width: min(70vw, 340px); min-width: 220px; }
+  .hero-depth__scene { width: min(42vw, 320px); }
   .hero-depth__readout { font-size: 8px; letter-spacing: .12em; }
   .hero-depth__readout--top { top: 12px; left: 12px; }
   .hero-depth__readout--bottom { right: 12px; bottom: 12px; }
   .hero-depth__core { inset: 27%; }
 }
 @media (max-width: 420px) {
-  .hero-depth__scene { width: 245px; min-width: 0; }
+  .hero-depth__scene { width: min(42vw, 176px); }
   .hero-depth__readout--bottom { gap: 6px; }
   .hero-depth__readout-line { width: 16px; }
 }
