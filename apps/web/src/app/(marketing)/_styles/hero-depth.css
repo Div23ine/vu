@@ -7,7 +7,7 @@
   place-items: center;
   overflow: hidden;
   perspective: 1100px;
-  pointer-events: auto;
+  pointer-events: none;
   isolation: isolate;
   --tilt-x: 0deg;
   --tilt-y: 0deg;
