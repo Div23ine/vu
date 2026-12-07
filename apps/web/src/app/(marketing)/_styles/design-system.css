@@ -946,6 +946,14 @@ a.gx-frame:hover img,
   }
 }
 @media (max-width: 767px) {
+  /* The 390px row cannot fit mark + wordmark + solid CTA + hamburger without
+   * overlap; the hero and the mobile sheet both carry the scan action. */
+  .gx-header-actions .gx-btn--solid {
+    display: none;
+  }
+  .gx-brand-word {
+    font-size: 0.94rem;
+  }
   .gx-hero-content {
     padding-top: 132px;
   }
