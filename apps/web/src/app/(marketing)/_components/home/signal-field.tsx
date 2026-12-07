@@ -293,7 +293,7 @@ export function SignalField() {
           // The particle mass resolves into a sculpted security shield.
           // Its shoulders stay broad while the lower field tapers to a point;
           // depth gives the emblem a machined, three-dimensional profile.
-                    const shieldT = clamp01((g.y + 1) / 1.72);
+          const shieldT = clamp01((g.y + 1) / 1.72);
           const shieldWidth = 0.035 + 0.82 * Math.pow(shieldT, 0.72);
           const shieldX = g.x * shieldWidth;
           const shieldY = g.y * 1.12;
