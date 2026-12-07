@@ -3,6 +3,7 @@ import { ScannerDialog } from './_components/scanner/scanner-dialog';
 import { SiteFooter } from './_components/site-footer';
 import { SiteHeader } from './_components/site-header';
 import './_styles/design-system.css';
+import './_styles/trust-led.css';
 
 /**
  * `(marketing)` — the public site: `/`, `/products`, `/services`, `/pricing`,
