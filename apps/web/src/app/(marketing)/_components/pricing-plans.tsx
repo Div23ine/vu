@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { Check } from 'lucide-react';
 import { cn, formatUsdWhole } from '@vunvault/lib';
 import { PLANS, PLANS_FOOTNOTE } from './pricing-data';
-import '../../_styles/design-system.css';
-import '../../_styles/home.css';
+import '../_styles/design-system.css';
+import '../_styles/home.css';
 
 /**
  * Plans & pricing — data-driven from `pricing-data.ts`, reused by the

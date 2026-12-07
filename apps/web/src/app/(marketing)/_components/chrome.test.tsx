@@ -8,16 +8,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from '@vunvault/lib';
 import { mockClientSession, mockStaffSession } from '../../../mocks/handlers/auth';
 import { server } from '../../../mocks/server';
-import { OPEN_SCANNER_EVENT, SiteFooter } from './site-footer';
-import { SiteHeader } from './site-header';
-import type { FooterVariant } from './footer-data';
+import { SiteFooter } from './site-footer';
+import { NAV_ITEMS, SiteHeader, isActiveRoute } from './site-header';
+import { openScanner, SCANNER_EVENT } from './scanner/open-scanner';
+import { FOOTER_COLUMNS } from './footer-data';
 
 /**
- * Marketing chrome tests .
+ * Marketing chrome tests — second generation.
  *
- * `next/navigation` is mocked to a settable pathname so the active-route and
- * footer-variant behaviour can be exercised without a router. Sessions come
- * from the MSW fixture handlers (401 by default = anonymous).
+ * `next/navigation` is mocked to a settable pathname so the active-route
+ * behaviour can be exercised without a router. Sessions come from the MSW
+ * fixture handlers (401 by default = anonymous). The chrome contract under
+ * test: the data-driven nav, the session-aware login chip, the mobile
+ * sheet's a11y wiring, the footer's single column set with only published
+ * destinations, and the scanner event that every "Run a free scan" control
+ * dispatches.
  */
 
 const routeState = vi.hoisted(() => ({ pathname: '/' }));
@@ -39,26 +44,14 @@ beforeEach(() => {
 });
 
 describe('SiteHeader', () => {
-  it('renders the six primary nav links with the verbatim labels', () => {
+  it('renders the primary nav links with the verbatim labels and destinations', () => {
     renderInProviders(<SiteHeader />);
     const primary = screen.getByRole('navigation', { name: 'Primary' });
     const links = within(primary).getAllByRole('link');
-    expect(links.map((link) => link.textContent)).toEqual([
-      'About Us',
-      'Services',
-      'Blog',
-      'Products',
-      'Contact',
-      'Login',
-    ]);
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/about',
-      '/services',
-      '/blog',
-      '/products',
-      '/contact',
-      '/login',
-    ]);
+    expect(links.map((link) => link.textContent)).toEqual(NAV_ITEMS.map((item) => item.label));
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      NAV_ITEMS.map((item) => item.href),
+    );
   });
 
   it('marks the current route with aria-current="page"', () => {
@@ -69,9 +62,20 @@ describe('SiteHeader', () => {
       'aria-current',
       'page',
     );
-    expect(within(primary).getByRole('link', { name: 'About Us' })).not.toHaveAttribute(
+    expect(within(primary).getByRole('link', { name: 'About' })).not.toHaveAttribute(
       'aria-current',
     );
+  });
+
+  it('keeps the primary action out of the nav and offers the scanner beside it', async () => {
+    const spy = vi.fn();
+    window.addEventListener(SCANNER_EVENT, spy);
+    renderInProviders(<SiteHeader />);
+    // The action is a button (opens the scanner dialog), worded like the
+    // hero's and the footer's.
+    await userEvent.click(screen.getByRole('button', { name: 'Run a free scan' }));
+    expect(spy).toHaveBeenCalledTimes(1);
+    window.removeEventListener(SCANNER_EVENT, spy);
   });
 
   it('replaces Login with the profile chip once a client session resolves', async () => {
@@ -79,13 +83,14 @@ describe('SiteHeader', () => {
       http.get('*/api/v1/auth/session', () => HttpResponse.json({ data: mockClientSession })),
     );
     renderInProviders(<SiteHeader />);
-    const primary = screen.getByRole('navigation', { name: 'Primary' });
 
     // While loading, the Login link stays — no layout shift.
-    expect(within(primary).getByRole('link', { name: 'Login' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Client login' })).toBeInTheDocument();
 
-    await waitFor(() => expect(within(primary).queryByRole('link', { name: 'Login' })).toBeNull());
-    const chip = within(primary).getByRole('link', { name: 'Profile' });
+    await waitFor(() =>
+      expect(screen.queryByRole('link', { name: 'Client login' })).toBeNull(),
+    );
+    const chip = screen.getByRole('link', { name: /Signed in as Jane Wanjiru/ });
     expect(chip).toHaveAttribute('href', '/portal/profile');
     expect(chip).toHaveTextContent('J'); // first letter of "Jane Wanjiru"
   });
@@ -95,138 +100,146 @@ describe('SiteHeader', () => {
       http.get('*/api/v1/auth/session', () => HttpResponse.json({ data: mockStaffSession })),
     );
     renderInProviders(<SiteHeader />);
-    const primary = screen.getByRole('navigation', { name: 'Primary' });
     await waitFor(() =>
-      expect(within(primary).getByRole('link', { name: 'Profile' })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: /Signed in as/ })).toHaveAttribute(
         'href',
         '/admin/profile',
       ),
     );
-    expect(within(primary).getByRole('link', { name: 'Profile' })).toHaveTextContent('D');
   });
 });
 
-describe('MobileMenu', () => {
-  it('mirrors the nav items plus the Login CTA in the drawer', () => {
-    renderInProviders(<SiteHeader />);
-    const drawer = screen.getByRole('navigation', { name: 'Mobile' });
-    expect(
-      within(drawer)
-        .getAllByRole('link')
-        .map((link) => link.textContent),
-    ).toEqual(['About Us', 'Services', 'Blog', 'Products', 'Contact', 'Login']);
+describe('isActiveRoute', () => {
+  it('matches the exact route and route prefixes, not loose substrings', () => {
+    expect(isActiveRoute('/products', '/products')).toBe(true);
+    expect(isActiveRoute('/products/something', '/products')).toBe(true);
+    expect(isActiveRoute('/productsx', '/products')).toBe(false);
+    expect(isActiveRoute('/', '/products')).toBe(false);
   });
+});
 
-  it('toggles aria-expanded with the drawer state, and Escape closes it', async () => {
+describe('MobileMenu (the mobile sheet)', () => {
+  it('toggles aria-expanded with the sheet state, and Escape closes it', async () => {
     const user = userEvent.setup();
     renderInProviders(<SiteHeader />);
-    const toggle = screen.getByRole('button', { name: 'Toggle navigation menu' });
-    const drawer = document.getElementById('mobile-menu');
+    const toggle = screen.getByRole('button', { name: 'Open menu' });
 
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(toggle).toHaveAttribute('aria-controls', 'mobile-menu');
-    expect(drawer).not.toHaveClass('is-open');
+    expect(toggle).toHaveAttribute('aria-controls', 'gx-mobile-sheet');
 
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(toggle).toHaveClass('is-active');
-    expect(drawer).toHaveClass('is-open');
+    const sheet = screen.getByRole('dialog', { name: 'Site menu' });
+    expect(sheet).toBeInTheDocument();
     expect(document.body.classList.contains('nav-open')).toBe(true);
+
+    // The sheet mirrors the nav items.
+    const sheetNav = within(sheet).getByRole('navigation', { name: 'Mobile' });
+    expect(
+      within(sheetNav)
+        .getAllByRole('link')
+        .map((link) => link.textContent?.replace(/\d{2}$/, '')),
+    ).toEqual(NAV_ITEMS.map((item) => item.label));
 
     await user.keyboard('{Escape}');
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(drawer).not.toHaveClass('is-open');
+    expect(screen.queryByRole('dialog', { name: 'Site menu' })).toBeNull();
     expect(document.body.classList.contains('nav-open')).toBe(false);
+  });
+
+  it('offers the scanner action and the session link at the foot of the sheet', async () => {
+    const user = userEvent.setup();
+    const spy = vi.fn();
+    window.addEventListener(SCANNER_EVENT, spy);
+    renderInProviders(<SiteHeader />);
+    await user.click(screen.getByRole('button', { name: 'Open menu' }));
+    await user.click(within(screen.getByRole('dialog', { name: 'Site menu' })).getByRole('button', { name: 'Run a free scan' }));
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog', { name: 'Site menu' })).toBeNull();
+    window.removeEventListener(SCANNER_EVENT, spy);
   });
 });
 
 describe('SiteFooter', () => {
-  const HEADINGS: Record<FooterVariant, string[]> = {
-    home: ['Resources', 'Company', 'Solutions', 'Tools'],
-    company: ['Company', 'Services', 'Resources', 'Legal'],
-    products: ['Resources', 'Company', 'Solutions', 'Products'],
-    contact: ['Resources', 'Company', 'Solutions', 'Tools'],
-  };
-
-  for (const [variant, headings] of Object.entries(HEADINGS) as [FooterVariant, string[]][]) {
-    it(`renders the ${variant} variant's column headings and the copyright`, () => {
-      render(<SiteFooter variant={variant} />);
-      for (const heading of headings) {
-        expect(screen.getByRole('heading', { level: 4, name: heading })).toBeInTheDocument();
-      }
-      expect(screen.getByText('© 2026 VUNVAULT. All rights reserved.')).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'Top' })).toHaveAttribute('href', '/');
-      expect(screen.getByRole('button', { name: 'Scroll to top' })).toBeInTheDocument();
-    });
-  }
-
-  it('derives the variant from the route when none is passed', () => {
-    routeState.pathname = '/contact';
+  it('renders the single column set and the copyright', () => {
     render(<SiteFooter />);
-    const footer = document.querySelector('footer');
-    expect(footer).toHaveClass('bg-dark', 'text-white', 'border-white/10');
+    for (const column of FOOTER_COLUMNS) {
+      expect(screen.getByRole('heading', { level: 3, name: column.title })).toBeInTheDocument();
+    }
+    expect(screen.getByText(/© 2026 VUNVAULT\. All rights reserved\./)).toBeInTheDocument();
   });
 
-  it('maps footer labels onto published routes, anchors and coming-soon paths', () => {
-    render(<SiteFooter variant="home" />);
-    expect(screen.getByRole('link', { name: 'News' })).toHaveAttribute('href', '/blog');
-    expect(screen.getByRole('link', { name: 'About Us' })).toHaveAttribute('href', '/about');
-    expect(screen.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
-    expect(screen.getByRole('link', { name: 'Pricing & Plans' })).toHaveAttribute(
+  it('maps footer labels onto published routes only', () => {
+    render(<SiteFooter />);
+    expect(screen.getByRole('link', { name: 'Products' })).toHaveAttribute('href', '/products');
+    expect(screen.getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', '/pricing');
+    expect(screen.getByRole('link', { name: 'About us' })).toHaveAttribute('href', '/about');
+    expect(screen.getByRole('link', { name: 'Penetration testing' })).toHaveAttribute(
       'href',
-      '/services#pricing',
+      '/services/penetration-testing',
     );
-    expect(screen.getByRole('link', { name: 'Request a Report' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'SACCO & fintech compliance' })).toHaveAttribute(
+      'href',
+      '/services/sacco-compliance',
+    );
+    expect(screen.getByRole('link', { name: 'M-Pesa API security' })).toHaveAttribute(
+      'href',
+      '/services/mpesa-api-security',
+    );
+    expect(screen.getByRole('link', { name: 'Request a report' })).toHaveAttribute(
       'href',
       '/contact#contact-form',
     );
-    // Published legal and section anchors.
-    expect(screen.getByRole('link', { name: 'Support' })).toHaveAttribute('href', '/contact');
-    expect(screen.getByRole('link', { name: 'Small Business' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Client portal' })).toHaveAttribute(
       'href',
-      '/services#core-services',
+      '/portal',
     );
-    // Not built yet: the path still renders, and the unknown-route flow
-    // answers it with the coming-soon banner + waitlist.
-    for (const [label, href] of [
-      ['Careers', '/careers'],
-      ['Templates', '/templates'],
-      ['Breach Watch', '/breach-watch'],
-    ] as const) {
-      expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', href);
+    // No placeholder destinations: the retired labels are gone.
+    for (const retired of ['Careers', 'Templates', 'Breach Watch', 'News']) {
+      expect(screen.queryByRole('link', { name: retired })).toBeNull();
     }
   });
 
   it('links the legal column to the published policy pages', () => {
-    render(<SiteFooter variant="company" />);
-    expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute(
+    render(<SiteFooter />);
+    expect(screen.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute(
       'href',
       '/privacy',
     );
-    expect(screen.getByRole('link', { name: 'Terms of Service' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Terms of service' })).toHaveAttribute(
       'href',
       '/terms',
     );
-    expect(screen.getByRole('link', { name: 'Cookie Policy' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Cookie policy' })).toHaveAttribute(
       'href',
       '/cookie-policy',
     );
-    expect(screen.getByRole('link', { name: 'Responsible Disclosure' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Responsible disclosure' })).toHaveAttribute(
       'href',
       '/responsible-disclosure',
     );
-    expect(screen.getByRole('link', { name: 'Press Office' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Press office' })).toHaveAttribute(
       'href',
       'mailto:press@vunvault.com',
     );
   });
 
-  it(`dispatches ${OPEN_SCANNER_EVENT} from Free Security Scan`, async () => {
+  it(`dispatches ${SCANNER_EVENT} from Free Security Scan`, async () => {
     const spy = vi.fn();
-    window.addEventListener(OPEN_SCANNER_EVENT, spy);
-    render(<SiteFooter variant="home" />);
-    await userEvent.click(screen.getByRole('button', { name: 'Free Security Scan' }));
+    window.addEventListener(SCANNER_EVENT, spy);
+    render(<SiteFooter />);
+    await userEvent.click(screen.getByRole('button', { name: 'Free security scan' }));
     expect(spy).toHaveBeenCalledTimes(1);
-    window.removeEventListener(OPEN_SCANNER_EVENT, spy);
+    window.removeEventListener(SCANNER_EVENT, spy);
+  });
+});
+
+describe('openScanner helper', () => {
+  it('dispatches the scanner event on window', () => {
+    const spy = vi.fn();
+    window.addEventListener(SCANNER_EVENT, spy);
+    openScanner();
+    expect(spy).toHaveBeenCalledTimes(1);
+    window.removeEventListener(SCANNER_EVENT, spy);
   });
 });
