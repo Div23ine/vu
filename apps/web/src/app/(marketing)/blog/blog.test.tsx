@@ -70,8 +70,10 @@ describe('BlogPage', () => {
     ]);
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
 
-    // The ticker frames the page .
-    expect(screen.getAllByText('CVE-2026-9122').length).toBeGreaterThan(0);
+    // The CVE ticker that used to frame the page is retired with the second
+    // generation — the blog's own published posts are the honest version of
+    // the same idea.
+    expect(screen.queryByText('CVE-2026-9122')).toBeNull();
   });
 
   it('features the CRITICAL item as the highest-priority report', async () => {

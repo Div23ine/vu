@@ -199,25 +199,18 @@ describe('ProductsPage assembly', () => {
     try {
       renderWithProviders(await ProductsPage());
       expect(
-        screen.getByRole('heading', { level: 1, name: 'Security Tooling Built For Operators' }),
+        screen.getByRole('heading', { level: 1, name: 'One platform. Every engagement.' }),
       ).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'Explore Catalog' })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: 'See licensed tools' })).toHaveAttribute(
         'href',
-        '#catalog',
+        '/products#catalog',
       );
-      expect(screen.getByRole('link', { name: 'Free Tools' })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: /Open the free shelf/ })).toHaveAttribute(
         'href',
-        '#free-tools',
+        '/products#free-tools',
       );
-      for (const [label, value] of [
-        ['Tools Shipped', '24'],
-        ['Free Resources', '12'],
-        ['Active Operators', '3,180'],
-        ['Mean Patch Time', '1.2s'],
-      ] as const) {
-        expect(screen.getAllByText(label).length).toBeGreaterThan(0);
-        expect(screen.getByText(value)).toBeInTheDocument();
-      }
+      // The four-stat fixture strip (tools shipped, active operators) is
+      // retired with the second generation: no numbers the page does not earn.
       await waitFor(() =>
         expect(document.querySelectorAll('article.vv-prod-card')).toHaveLength(6),
       );
