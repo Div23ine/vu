@@ -1,15 +1,16 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
-import '../../_styles/home-mid.css';
+import { ArrowUpRight } from 'lucide-react';
+import '../../_styles/design-system.css';
+import '../../_styles/home.css';
 
 /**
- * Organisation segments — "Tailored Defense Strategies".
+ * Who runs on VUNVAULT — the audience router.
  *
- * The design's cards were anchors without a real destination; the
- * catalog routes the first three to `/services#pricing` and the SOC card to
- * `/services`. Copy, tags and arrows are verbatim. Server component.
+ * Copy is verbatim from the published segments; each card routes to the
+ * pricing block on the services page (or the services index for the SOC
+ * card), exactly as the previous version did. The link is the whole card:
+ * it lifts, its border brightens, nothing tilts.
  */
-
 const SEGMENTS = [
   {
     title: 'I run a Small Business',
@@ -39,37 +40,25 @@ const SEGMENTS = [
 
 export function Segments() {
   return (
-    <section className="py-12 md:py-20 bg-paper">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <div className="text-center max-w-2xl mx-auto space-y-3 mb-10" data-vv-reveal>
-          <div className="vv-eyebrow justify-center" data-index="03">
-            Tailored Defense Strategies
-          </div>
-          <h2 className="vv-headline text-2xl sm:text-3xl md:text-4xl font-bold text-neutral-900 tracking-tight">
-            How Can VUNVAULT Help You?
-          </h2>
-          <p className="text-neutral-500 text-sm md:text-base">
-            Select your organization type for customized vulnerability assessments.
+    <section className="gx-section" id="segments" aria-labelledby="segments-heading">
+      <div className="gx-wrap">
+        <div className="gx-section-head">
+          <p className="gx-eyebrow" data-index="04">
+            Who it is for
           </p>
+          <h2 id="segments-heading" className="gx-h2">
+            Built for the teams that can’t afford a breach.
+          </h2>
         </div>
-        <div className="vv-seg-grid">
-          {SEGMENTS.map((segment, index) => (
-            <Link
-              key={segment.title}
-              href={segment.href}
-              className="vv-seg-card vv-bracket"
-              data-vv-reveal
-              style={{ '--vv-delay': `${index * 90}ms` } as React.CSSProperties}
-            >
-              <div className="vv-seg-body">
-                <div className="vv-seg-top">
-                  <h3 className="vv-seg-title">{segment.title}</h3>
-                  <span className="vv-seg-tag">{segment.tag}</span>
-                </div>
-                <p className="vv-seg-text">{segment.text}</p>
-              </div>
-              <span className="vv-seg-arrow" aria-hidden="true">
-                <ArrowRight size={18} />
+        <div className="gx-duo-grid gx-duo-grid--4">
+          {SEGMENTS.map((segment) => (
+            <Link key={segment.title} href={segment.href} className="gx-card gx-seg gx-card--link">
+              <span className="gx-tag">{segment.tag}</span>
+              <span className="gx-h3">{segment.title}</span>
+              <span className="gx-body">{segment.text}</span>
+              <span className="gx-link gx-seg-go">
+                <span className="gx-link-label">Match my track</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
               </span>
             </Link>
           ))}
