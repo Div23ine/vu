@@ -1,6 +1,4 @@
 import Link from 'next/link';
-import { ShieldCheck } from 'lucide-react';
-import { openScanner } from '../scanner/open-scanner';
 import '../../_styles/design-system.css';
 import '../../_styles/home.css';
 
@@ -24,43 +22,28 @@ export function Hero() {
               <span>Security you can</span>
             </span>{' '}
             <span className="gx-enter-mask" style={{ '--gx-delay': '260ms' } as React.CSSProperties}>
-              <span>
-                before <span className="gx-accent">they do.</span>
-              </span>
+              <span><span className="gx-accent">trust.</span> Built on proof.</span>
             </span>
           </h1>
-          <p
-            className="gx-lead gx-enter"
-            style={{ '--gx-delay': '460ms' } as React.CSSProperties}
-          >
-            We help organisations understand their exposure, strengthen critical systems and make confident security decisions. Clear assessments, verified findings and practical guidance — delivered by people who take your trust seriously.
+          <p className="gx-lead gx-enter" style={{ '--gx-delay': '460ms' } as React.CSSProperties}>
+            We help organisations understand their exposure, strengthen critical systems and make
+            confident security decisions. Clear assessments, verified findings and practical
+            guidance — delivered by people who take your trust seriously.
           </p>
-          <div
-            className="gx-hero-actions gx-enter"
-            style={{ '--gx-delay': '580ms' } as React.CSSProperties}
-          >
-            <button
-              type="button"
-              className="gx-btn gx-btn--solid gx-btn--lg"
-              data-vv-open-scanner
-              onClick={openScanner}
-            >
-              <ShieldCheck size={17} aria-hidden="true" />
+          <div className="gx-hero-actions gx-enter" style={{ '--gx-delay': '580ms' } as React.CSSProperties}>
+            <Link href="/services" className="gx-btn gx-btn--solid gx-btn--lg">
               Explore our services
-            </button>
-            <Link href="/products" className="gx-btn gx-btn--ghost gx-btn--lg">
+            </Link>
+            <Link href="/contact" className="gx-btn gx-btn--ghost gx-btn--lg">
               Speak with our team
             </Link>
           </div>
         </div>
 
-        <dl
-          className="gx-facts gx-enter"
-          style={{ '--gx-delay': '700ms' } as React.CSSProperties}
-        >
+        <dl className="gx-facts gx-enter" style={{ '--gx-delay': '700ms' } as React.CSSProperties}>
           <div className="gx-fact">
             <dt>Begin with clarity</dt>
-            <dd>Understand your external exposure</dd>
+            <dd>Understand your security posture</dd>
           </div>
           <div className="gx-fact">
             <dt>Our approach</dt>
