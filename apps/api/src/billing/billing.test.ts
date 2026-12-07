@@ -410,6 +410,35 @@ describe('StripeClient', () => {
     expect((clientError as ProviderError).code).toBe('stripe_402');
   });
 
+  it('recovers a refund after a timeout retry returns the existing-reference conflict', async () => {
+    const calls: Array<{ url: string; init: RequestInit }> = [];
+    const fetchImpl = (async (url: string, init: RequestInit) => {
+      calls.push({ url, init });
+      if (url.endsWith('/refund')) {
+        return new Response(JSON.stringify({ status: false, message: 'reference already exists' }), { status: 409 });
+      }
+      return new Response(JSON.stringify({
+        data: [{
+          id: 123,
+          reference: 'vvrefund_attempt001_1',
+          amount: 100000,
+          currency: 'USD',
+          status: 'pending',
+        }],
+      }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const client = new PaystackClient({ secretKey: SECRET, fetchImpl });
+    await expect(client.refund({
+      transaction: 'txn_ref_1',
+      amountUsdCents: 100000,
+      reference: 'vvrefund_attempt001_1',
+    })).resolves.toEqual({ id: '123', status: 'pending' });
+    expect(calls.map((call) => call.url)).toEqual([
+      'https://api.paystack.co/refund',
+      'https://api.paystack.co/refund?reference=vvrefund_attempt001_1',
+    ]);
+  });
+
   describe('verifyWebhook', () => {
     const body = Buffer.from(
       JSON.stringify({
@@ -511,7 +540,7 @@ describe('PaystackClient', () => {
     const headers = call?.init.headers as Record<string, string>;
     expect(headers.Authorization).toBe(`Bearer ${SECRET}`);
     expect(headers['Content-Type']).toBe('application/json');
-    expect(headers['Idempotency-Key']).toBe('ref-1');
+    expect(headers['Idempotency-Key']).toBeUndefined();
     const payload = JSON.parse(call?.init.body as string) as Record<string, unknown>;
     expect(payload.currency).toBe('USD');
     expect(payload.amount).toBe(250000);
