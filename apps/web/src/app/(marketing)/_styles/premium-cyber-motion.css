@@ -235,6 +235,38 @@
 }
 @keyframes vv-line-progress { from { width:42%; } to { width:88%; } }
 
+/* Scroll choreography: the floating instruments peel away as the sculpture becomes a scan. */
+.gx-shell .vv-cinematic-hero .vv-glass-panel {
+  --vv-panel-progress: var(--vv-scene-progress, .5);
+  opacity: clamp(0, calc(1.85 - var(--vv-panel-progress) * 2.05), 1);
+  translate: 0 calc(var(--vv-panel-progress) * -76px);
+  scale: calc(1 - var(--vv-panel-progress) * .12);
+  transition: opacity 900ms ease, translate 1200ms cubic-bezier(.16,1,.3,1), scale 1200ms cubic-bezier(.16,1,.3,1);
+}
+.gx-shell .vv-cinematic-hero .vv-glass-panel--surface {
+  translate: calc(var(--vv-panel-progress) * 52px) calc(var(--vv-panel-progress) * -94px);
+}
+.gx-shell .vv-cinematic-hero .vv-glass-panel--signal {
+  translate: calc(var(--vv-panel-progress) * -34px) calc(var(--vv-panel-progress) * -118px);
+}
+.gx-shell .vv-cinematic-hero .vv-glass-panel--response {
+  translate: calc(var(--vv-panel-progress) * 28px) calc(var(--vv-panel-progress) * -66px);
+}
+.gx-shell .vv-cinematic-hero .vv-particle-caption {
+  transition: opacity 700ms ease, letter-spacing 1100ms ease;
+  opacity: clamp(0, calc(1.4 - var(--vv-scene-progress, .5) * 1.5), 1);
+  letter-spacing: calc(.2em + var(--vv-scene-progress, .5) * .08em);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gx-shell .vv-cinematic-hero .vv-glass-panel,
+  .gx-shell .vv-cinematic-hero .vv-particle-caption {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: 1 !important;
+    transition: none !important;
+  }
+}
+
 @media (max-width:1100px) {
   .gx-shell .vv-cinematic-hero .vv-glass-panel { width:178px; }
   .gx-shell .vv-cinematic-hero .vv-glass-panel--surface { right:4%; }
