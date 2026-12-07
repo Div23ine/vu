@@ -3,8 +3,8 @@ import '../../_styles/design-system.css';
 import '../../_styles/home.css';
 
 /**
- * Home hero — a calm, confidence-led introduction to VUNVAULT.
- * The first screen prioritises clarity, proof and a direct path to an assessment.
+ * Home hero — the VUNVAULT promise in one clear statement.
+ * Product claims remain grounded in the existing assessment and advisory offer.
  */
 export function Hero() {
   return (
@@ -15,43 +15,43 @@ export function Hero() {
       <div className="gx-hero-content gx-wrap">
         <div className="gx-hero-copy">
           <p className="gx-eyebrow gx-enter" style={{ '--gx-delay': '60ms' } as React.CSSProperties}>
-            Independent cybersecurity expertise
+            Cybersecurity, built around evidence
           </p>
           <h1 id="hero-heading" className="gx-h1">
             <span className="gx-enter-mask" style={{ '--gx-delay': '140ms' } as React.CSSProperties}>
-              <span>Security you can</span>
+              <span>Know your exposure.</span>
             </span>{' '}
             <span className="gx-enter-mask" style={{ '--gx-delay': '260ms' } as React.CSSProperties}>
-              <span><span className="gx-accent">trust.</span> Built on proof.</span>
+              <span><span className="gx-accent">Strengthen</span> what matters.</span>
             </span>
           </h1>
           <p className="gx-lead gx-enter" style={{ '--gx-delay': '460ms' } as React.CSSProperties}>
-            We help organisations understand their exposure, strengthen critical systems and make
-            confident security decisions. Clear assessments, verified findings and practical
-            guidance — delivered by people who take your trust seriously.
+            VUNVAULT helps organisations identify security weaknesses, understand real-world risk
+            and make informed decisions. Get clear assessments, verified findings and practical
+            guidance from a team focused on protecting the systems your work depends on.
           </p>
           <div className="gx-hero-actions gx-enter" style={{ '--gx-delay': '580ms' } as React.CSSProperties}>
             <Link href="/services" className="gx-btn gx-btn--solid gx-btn--lg">
               Explore our services
             </Link>
             <Link href="/contact" className="gx-btn gx-btn--ghost gx-btn--lg">
-              Speak with our team
+              Talk to our team
             </Link>
           </div>
         </div>
 
         <dl className="gx-facts gx-enter" style={{ '--gx-delay': '700ms' } as React.CSSProperties}>
           <div className="gx-fact">
-            <dt>Begin with clarity</dt>
+            <dt>Start with clarity</dt>
             <dd>Understand your security posture</dd>
           </div>
           <div className="gx-fact">
-            <dt>Our approach</dt>
+            <dt>Our method</dt>
             <dd>Assess · Improve · Verify</dd>
           </div>
           <div className="gx-fact">
-            <dt>Our commitment</dt>
-            <dd>Straight answers. Responsible security.</dd>
+            <dt>Our standard</dt>
+            <dd>Clear findings. Responsible security.</dd>
           </div>
         </dl>
       </div>

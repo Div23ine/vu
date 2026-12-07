@@ -13,27 +13,11 @@ import { JsonLd } from '../../lib/json-ld';
 import { faqJsonLd } from '../../lib/seo';
 import { HOME_QA } from './_components/qa-data';
 
-/**
- * The public homepage — trust-led, clear and evidence-first.
- *
- * The page introduces VUNVAULT, explains the platform and services, shows how
- * engagements work, and gives prospective clients clear ways to evaluate and
- * contact the team. The retired assemblies — the CVE ticker,
- * the attack-surface mapping, the insights grid, the press row and the
- * "live telemetry" widgets — presented fixture data as a live feed; the
- * rebuild drops them rather than dressing them up, which is the honest move.
- *
- * The FAQPage graph at the top mirrors the visible `HOME_QA` entries below:
- * structured data that does not match visible content is a spam signal, so
- * this line and `QaSection` stay wired together.
- */
-
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
-  // `absolute` opts out of the root layout's `%s — VUNVAULT` template.
-  title: { absolute: 'VUNVAULT — Security you can trust' },
+  title: { absolute: 'VUNVAULT — Cybersecurity, made clear' },
   description:
-    'Independent cybersecurity assessments, practical security guidance and verified findings that help organisations protect critical systems with confidence.',
+    'Understand your security exposure, strengthen critical systems and make confident decisions with independent cybersecurity assessments and practical guidance from VUNVAULT.',
 };
 
 export default function HomePage() {
