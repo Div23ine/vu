@@ -29,15 +29,17 @@ const paymentsPlugin: FastifyPluginAsync<PaymentsPluginOptions> = async (app, op
   }
 
   const secrets = options.secrets ?? app.secrets;
-  const [stripeKey, stripeWebhookSecret, paystackKey] = await Promise.all([
+  const [stripeKey, stripeWebhookSecret, paystackKey, paystackWebhookSecret] = await Promise.all([
     secrets.get('STRIPE_SECRET_KEY'),
     secrets.get('STRIPE_WEBHOOK_SECRET'),
     secrets.get('PAYSTACK_SECRET_KEY'),
+    // Optional during migration from the deprecated X-Paystack-Signature header.
+    secrets.get('PAYSTACK_WEBHOOK_SECRET').catch(() => undefined),
   ]);
 
   app.decorate('payments', {
     stripe: new StripeClient({ secretKey: stripeKey, webhookSecret: stripeWebhookSecret }),
-    paystack: new PaystackClient({ secretKey: paystackKey }),
+    paystack: new PaystackClient({ secretKey: paystackKey, webhookSecret: paystackWebhookSecret }),
   });
 };
 
