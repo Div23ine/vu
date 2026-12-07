@@ -42,7 +42,7 @@
 .vv-particle-caption {
   position: absolute;
   z-index: 1;
-  color: rgba(177, 197, 226, .42);
+  color: rgba(145, 255, 159, .48);
   font: 500 8px/1.4 var(--font-mono);
   letter-spacing: .2em;
 }
@@ -113,4 +113,21 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .vv-particle-canvas { opacity: .8; }
+}
+
+/* Slow atmospheric sweep over the particle sculpture. */
+.gx-shell .vv-cinematic-hero .gx-hero-ground::before {
+  content: '';
+  position: absolute;
+  inset: -30% -15%;
+  pointer-events: none;
+  background: radial-gradient(ellipse 32% 26% at 74% 48%, rgba(65,255,105,.14), transparent 72%);
+  animation: vv-hero-ambient 12s ease-in-out infinite alternate;
+}
+@keyframes vv-hero-ambient {
+  from { transform: translate3d(-5%,4%,0) scale(.88); opacity:.48; }
+  to { transform: translate3d(4%,-3%,0) scale(1.18); opacity:1; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .gx-shell .vv-cinematic-hero .gx-hero-ground::before { animation:none; }
 }

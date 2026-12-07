@@ -25,6 +25,8 @@ export function CinematicMotion({ children }: { children: ReactNode }) {
         const progress = Math.max(0, Math.min(1, (viewport - rect.top) / (viewport + rect.height)));
         section.style.setProperty('--vv-scene-progress', progress.toFixed(3));
         section.style.setProperty('--vv-scene-drift', String((progress - 0.5) * -22) + 'px');
+        section.style.setProperty('--vv-scene-glow-x', String(82 - progress * 28) + '%');
+        section.style.setProperty('--vv-scene-glow-opacity', String(0.12 + progress * 0.16));
       }
     };
     const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(update); };
@@ -42,6 +44,8 @@ export function CinematicMotion({ children }: { children: ReactNode }) {
         section.classList.remove('vv-scene-visible');
         section.style.removeProperty('--vv-scene-progress');
         section.style.removeProperty('--vv-scene-drift');
+        section.style.removeProperty('--vv-scene-glow-x');
+        section.style.removeProperty('--vv-scene-glow-opacity');
       });
     };
   }, []);

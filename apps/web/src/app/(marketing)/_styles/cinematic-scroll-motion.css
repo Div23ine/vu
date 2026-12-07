@@ -1,7 +1,7 @@
 /** Scroll-driven motion system for the public homepage. */
 .gx-shell .vv-cinematic-page { position:relative; isolation:isolate; overflow:clip; }
-.gx-shell .vv-cinematic-page > section { position:relative; isolation:isolate; --vv-scene-progress:.5; --vv-scene-drift:0px; }
-.gx-shell .vv-cinematic-page > section::before { content:''; position:absolute; z-index:-1; inset:0; pointer-events:none; opacity:calc(.12 + var(--vv-scene-progress) * .16); background:radial-gradient(ellipse 42% 54% at calc(82% - var(--vv-scene-progress) * 28%) 48%,rgba(35,255,116,.12),transparent 72%); }
+.gx-shell .vv-cinematic-page > section { position:relative; isolation:isolate; --vv-scene-progress:.5; --vv-scene-drift:0px; --vv-scene-glow-x:68%; --vv-scene-glow-opacity:.2; }
+.gx-shell .vv-cinematic-page > section::before { content:''; position:absolute; z-index:-1; inset:0; pointer-events:none; opacity:var(--vv-scene-glow-opacity); background:radial-gradient(ellipse 42% 54% at var(--vv-scene-glow-x) 48%,rgba(35,255,116,.12),transparent 72%); }
 .gx-shell [data-vv-motion-ready='true'] > section > .gx-wrap, .gx-shell [data-vv-motion-ready='true'] > section > .gx-section-inner { opacity:0; transform:translate3d(0,44px,0) scale(.985); filter:blur(5px); transition:opacity 950ms cubic-bezier(.2,.7,.2,1),transform 1100ms cubic-bezier(.16,1,.3,1),filter 950ms ease; will-change:opacity,transform,filter; }
 .gx-shell [data-vv-motion-ready='true'] > section.vv-scene-visible > .gx-wrap, .gx-shell [data-vv-motion-ready='true'] > section.vv-scene-visible > .gx-section-inner { opacity:1; transform:translate3d(0,0,0) scale(1); filter:blur(0); }
 .gx-shell .vv-cinematic-page .gx-split-visual, .gx-shell .vv-cinematic-page .gx-platform-photo { transform:translate3d(0,var(--vv-scene-drift),0); will-change:transform; transition:transform 1100ms cubic-bezier(.16,1,.3,1); }
