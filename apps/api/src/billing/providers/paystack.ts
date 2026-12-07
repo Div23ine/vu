@@ -94,13 +94,32 @@ export class PaystackClient {
     /** Stable 8–64 character reference; Paystack deduplicates retries by this value. */
     reference: string;
   }): Promise<{ id: string; status: string }> {
-    const result = await this.request<{ data: { id: string; status: string } }>('/refund', {
-      transaction: input.transaction,
-      amount: input.amountUsdCents,
-      currency: PAYSTACK_CURRENCY,
-      reference: input.reference,
-    });
-    return { id: result.data.id, status: result.data.status };
+    try {
+      const result = await this.request<{ data: { id: string | number; status: string } }>('/refund', {
+        transaction: input.transaction,
+        amount: input.amountUsdCents,
+        currency: PAYSTACK_CURRENCY,
+        reference: input.reference,
+      });
+      return { id: String(result.data.id), status: result.data.status };
+    } catch (error) {
+      // A timeout can happen after Paystack created the refund. Reusing the same
+      // reference then returns 409; fetch that refund instead of treating it as a
+      // failed payout or issuing a second one.
+      if ((error as { code?: string }).code !== 'paystack_409') throw error;
+      const existing = await this.request<{
+        data: Array<{ id: string | number; reference: string; amount: number; currency: string; status: string }>;
+      }>(`/refund?reference=${encodeURIComponent(input.reference)}`, undefined, 'GET');
+      const match = existing.data.find((refund) =>
+        refund.reference === input.reference &&
+        refund.amount === input.amountUsdCents &&
+        refund.currency.toUpperCase() === PAYSTACK_CURRENCY
+      );
+      if (match === undefined) {
+        throw new ProviderError('refund_reference_conflict', 'Paystack already used this refund reference for a different refund');
+      }
+      return { id: String(match.id), status: match.status };
+    }
   }
 
   /**
