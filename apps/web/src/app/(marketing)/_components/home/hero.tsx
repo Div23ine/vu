@@ -1,111 +1,90 @@
-import { HERO_METRICS } from './home-data';
-import { HeroCanvas } from './hero-canvas';
-import { HeroDepth } from './hero-depth';
-import '../../_styles/hero-depth.css';
-import '../../_styles/hero.css';
+import Link from 'next/link';
+import { ShieldCheck } from 'lucide-react';
+import { openScanner } from '../scanner/open-scanner';
+import { VaultCanvas } from './vault-canvas';
+import '../../_styles/design-system.css';
+import '../../_styles/home.css';
 
 /**
  * Home hero — the vault entrance.
  *
- * The section is the site's first dark moment: a full-bleed near-black field
- * with a blueprint grid and a soft brand aurora, carrying the same headline,
- * lead, CTA and Live Attack Surface panel as before. The panel's interior
- * upgrades to `<HeroCanvas>` — an interactive, pointer-responsive
- * constellation that keeps the original illustration as its fallback.
+ * One screen, nothing else visible at load: the vault lattice renders behind
+ * the copy (`VaultCanvas`, the page's one visual effect), the ground carries
+ * the deep radial light and the seam grid, and the type arrives once — word
+ * masks for the headline, a fade-up for everything after. The primary action
+ * is word-for-word the header's and footer's `Run a free scan`; the secondary
+ * leads to the platform page.
  *
- * Entrance choreography is pure CSS (`hero.css`): eyebrow, then the two
- * headline lines through overflow masks, then the lead, CTA and panel — each
- * a `hero-enter` step with an increasing `animation-delay`. There is no
- * loading gate; content is server-rendered and the animations simply land on
- * it. The global reduced-motion block collapses every step to its final
- * frame. The `Get Started` CTA still targets the `#get-started` anchor that
- * follows the assembled home sections.
+ * The fact strip under the CTAs is the first screen's hard facts — the free
+ * scan, the three engagement tracks and where the team sits. No invented
+ * numbers: every fact is a published VUNVAULT fact.
  */
 export function Hero() {
   return (
-    <section className="hero-section" aria-labelledby="hero-heading">
-      <div className="hero-section-bg" aria-hidden="true">
-        <div className="hero-aurora" />
-        <div className="hero-section-grid" />
-        <div className="hero-horizon" />
-      </div>
+    <section className="gx-hero" aria-labelledby="hero-heading">
+      <div className="gx-hero-ground" aria-hidden="true" />
+      <VaultCanvas />
+      <div className="gx-hero-fade" aria-hidden="true" />
 
-      <div className="hero-section-content max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20 md:pt-24 md:pb-28">
-        <div className="text-center max-w-4xl mx-auto space-y-6">
-          <span className="hero-eyebrow hero-enter" style={{ animationDelay: '0.1s' }}>
-            Africa-rooted · Worldwide defense
-          </span>
-          <h1
-            id="hero-heading"
-            className="hero-title text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight leading-[1.08]"
-          >
-            <span className="hero-line">
-              <span className="hero-line-inner">We Find The Cracks</span>
-            </span>
-            {/* The space keeps the heading's accessible name joined:
-                "We Find The Cracks Before They Do". */}{' '}
-            <span className="hero-line">
-              <span className="hero-line-inner">
-                Before <span className="hero-title-accent">They Do</span>
+      <div className="gx-hero-content gx-wrap">
+        <div className="gx-hero-copy">
+          <p className="gx-eyebrow gx-enter" style={{ '--gx-delay': '60ms' } as React.CSSProperties}>
+            VUNVAULT · Security operations
+          </p>
+          <h1 id="hero-heading" className="gx-h1">
+            <span className="gx-enter-mask" style={{ '--gx-delay': '140ms' } as React.CSSProperties}>
+              <span>We find the cracks</span>
+            </span>{' '}
+            <span className="gx-enter-mask" style={{ '--gx-delay': '260ms' } as React.CSSProperties}>
+              <span>
+                before <span className="gx-accent">they do.</span>
               </span>
             </span>
           </h1>
           <p
-            className="hero-enter text-lg sm:text-xl text-neutral-400 font-normal max-w-2xl mx-auto leading-relaxed"
-            style={{ animationDelay: '0.55s' }}
+            className="gx-lead gx-enter"
+            style={{ '--gx-delay': '460ms' } as React.CSSProperties}
           >
-            Advanced vulnerability management through intelligent automation and proactive defense
-            strategies.
+            Penetration testing, continuous attack-surface monitoring and compliance-ready
+            reporting — run by the eight-person team behind VUNVAULT, for fintechs, SACCOs and
+            enterprises at home in Africa and abroad.
           </p>
           <div
-            className="hero-enter flex items-center justify-center pt-4"
-            style={{ animationDelay: '0.7s' }}
+            className="gx-hero-actions gx-enter"
+            style={{ '--gx-delay': '580ms' } as React.CSSProperties}
           >
-            <a href="#get-started" className="btn-get-started">
-              Get Started
-            </a>
+            <button
+              type="button"
+              className="gx-btn gx-btn--solid gx-btn--lg"
+              data-vv-open-scanner
+              onClick={openScanner}
+            >
+              <ShieldCheck size={17} aria-hidden="true" />
+              Run a free scan
+            </button>
+            <Link href="/products" className="gx-btn gx-btn--ghost gx-btn--lg">
+              See the platform
+            </Link>
           </div>
         </div>
 
-        <div
-          className="hero-enter mt-14 md:mt-18 max-w-5xl mx-auto"
-          style={{ animationDelay: '0.9s' }}
+        <dl
+          className="gx-facts gx-enter"
+          style={{ '--gx-delay': '700ms' } as React.CSSProperties}
         >
-          <div className="hero-visual">
-            <div className="hero-visual-glow" aria-hidden="true" />
-            <div className="hero-grid" aria-hidden="true" />
-            <div className="hero-visual-inner">
-              <div className="hero-visual-head">
-                <div>
-                  <div className="hero-visual-eyebrow">VUNVAULT</div>
-                  <h2 className="hero-visual-title">Live Attack Surface</h2>
-                </div>
-                <div className="glass-pill hero-status">
-                  <span className="hero-status-dot" aria-hidden="true">
-                    <span />
-                    <span />
-                  </span>
-                  <span>SYSTEM STATUS: SECURE</span>
-                </div>
-              </div>
-
-              <div className="hero-visual-stage">
-                <HeroCanvas />
-                <HeroDepth />
-                <span className="hero-scanline" aria-hidden="true" />
-              </div>
-
-              <div className="hero-visual-foot">
-                {HERO_METRICS.map((metric) => (
-                  <div key={metric.label} className="hero-metric">
-                    <span className="hero-metric-label">{metric.label}</span>
-                    <span className="hero-metric-value">{metric.value}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+          <div className="gx-fact">
+            <dt>Start here</dt>
+            <dd>Free external scan, no signup</dd>
           </div>
-        </div>
+          <div className="gx-fact">
+            <dt>Three tracks</dt>
+            <dd>Testing · Compliance · M-Pesa API</dd>
+          </div>
+          <div className="gx-fact">
+            <dt>Where we sit</dt>
+            <dd>Africa-rooted, worldwide defence</dd>
+          </div>
+        </dl>
       </div>
     </section>
   );
