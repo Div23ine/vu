@@ -78,7 +78,7 @@ export function ParticleField() {
       const columnPhase = smooth(scrollProgress / 0.58);
       const breakPhase = smooth((scrollProgress - 0.48) / 0.52);
       const morph = columnPhase;
-      const projected: Array<{ x: number; y: number; z: number; size: number; hue: number; alpha: number }> = [];
+      const projected: Array<{ x: number; y: number; z: number; size: number; hue: number; alpha: number; phase: number }> = [];
 
       for (const point of points) {
         const drift = reducedMotion ? 0 : Math.sin(time * 1.7 + point.phase) * 0.018;
@@ -112,9 +112,13 @@ export function ParticleField() {
           z: depth,
           size: point.size * perspective,
           hue: point.hue,
+          phase: point.phase,
           alpha: Math.max(0.012, Math.min(0.96, (0.38 + (depth + 1) * 0.28) * (1 - breakPhase * (0.2 + Math.abs(Math.sin(point.phase * 1.9)) * 0.42)))),
         });
       }
+
+      // Draw far particles first so near particles naturally sit above them.
+      projected.sort((a, b) => a.z - b.z);
 
       const visibleNodes = projected.slice(0, nodes.length);
       for (let i = 0; i < visibleNodes.length; i += 1) {
@@ -138,13 +142,12 @@ export function ParticleField() {
         const trailStrength = Math.min(1, breakPhase * 1.8);
         for (let i = 0; i < projected.length; i += 7) {
           const p = projected[i];
-          const source = points[i];
           const length = 5 + trailStrength * (12 + (i % 5) * 4);
           context.strokeStyle = `rgba(104,255,139,${trailStrength * p.alpha * 0.24})`;
           context.lineWidth = 0.55 + trailStrength * 0.45;
           context.beginPath();
           context.moveTo(p.x, p.y);
-          context.lineTo(p.x - Math.cos(source.phase + time) * length, p.y - Math.sin(source.phase + time) * length);
+          context.lineTo(p.x - Math.cos(p.phase + time) * length, p.y - Math.sin(p.phase + time) * length);
           context.stroke();
         }
       }
