@@ -203,7 +203,7 @@ function providerHttp() {
     if (target.endsWith('/refunds')) {
       return jsonResponse(200, { id: 're_test_1', status: 'succeeded' });
     }
-    return jsonResponse(200, { status: true, data: { id: 'prf_test_1' } });
+    return jsonResponse(200, { status: true, data: { id: 'prf_test_1', status: 'processed' } });
   }) as unknown as typeof fetch;
 
   const payments: PaymentProviders = {
@@ -373,7 +373,7 @@ function refund(body: Record<string, unknown> = {}, attemptId = ATTEMPT_A) {
 // -------------------------------------------------------------------- refunds
 
 describe('POST /api/v1/admin/payments/:attemptId/refund', () => {
-  it('refunds the whole payment, voids the invoice and audits it', async () => {
+  it('requests a full refund and waits for the provider webhook before changing the ledger', async () => {
     const response = await refund();
 
     expect(response.statusCode).toBe(200);
@@ -381,7 +381,8 @@ describe('POST /api/v1/admin/payments/:attemptId/refund', () => {
       data: {
         attemptId: ATTEMPT_A,
         refundedUsdCents: USD_CENTS,
-        totalRefundedUsdCents: USD_CENTS,
+        totalRefundedUsdCents: 0,
+        providerStatus: 'succeeded',
       },
     });
 
@@ -394,25 +395,16 @@ describe('POST /api/v1/admin/payments/:attemptId/refund', () => {
     expect(fields.get('amount')).toBe('249900');
     expect((call as HttpCall).headers['Idempotency-Key']).toBe(`refund:${ATTEMPT_A}:1`);
 
-    // One ledger entry: refunds out, the same clearing account credited back.
-    expect(harness.ledger).toHaveLength(1);
-    const entry = harness.ledger[0] as LedgerEntryInput;
-    expect(entry.kind).toBe('refund');
-    expect(entry.idempotencyKey).toBe(`refund:${ATTEMPT_A}:1`);
-    expect(entry.createdBy).toBe(STAFF_ID);
-    expect(entry.lines).toEqual([
-      { accountCode: 'refunds', direction: 'debit', amountUsdCents: USD_CENTS },
-      { accountCode: 'cash_stripe_clearing', direction: 'credit', amountUsdCents: USD_CENTS },
-    ]);
-
-    // Fully refunded: the invoice is void, not "paid".
-    expect(harness.repo.invoiceStatus[INVOICE_A]).toBe('void');
+    // The provider accepted the request, but only its signed completion webhook
+    // may post the refund entry and void the invoice.
+    expect(harness.ledger).toHaveLength(0);
+    expect(harness.repo.invoiceStatus[INVOICE_A]).toBeUndefined();
 
     const audit = harness.audits.find((row) => row.eventType === 'REFUND_ISSUED');
-    expect(audit?.message).toBe(`$2499.00 refunded on VV-INV-2026-0841 — ${REASON}`);
+    expect(audit?.message).toBe(`Refund requested: $2499.00 on VV-INV-2026-0841 — ${REASON} (provider: succeeded)`);
     expect(audit?.subject).toBe(ATTEMPT_A);
     expect(audit?.actorLabel).toBe('e.reed');
-    expect(audit?.details).toMatchObject({ totalRefundedUsdCents: USD_CENTS });
+    expect(audit?.details).toMatchObject({ totalRefundedUsdCents: 0, providerStatus: 'succeeded' });
   });
 
   it('keeps a partially refunded invoice paid', async () => {
@@ -422,31 +414,28 @@ describe('POST /api/v1/admin/payments/:attemptId/refund', () => {
       data: {
         attemptId: ATTEMPT_A,
         refundedUsdCents: 100_000,
-        totalRefundedUsdCents: 100_000,
+        totalRefundedUsdCents: 0,
+        providerStatus: 'succeeded',
       },
     });
+    expect(harness.ledger).toHaveLength(0);
     expect(harness.repo.invoiceStatus[INVOICE_A]).toBeUndefined();
   });
 
-  it('numbers each refund, so the second one gets its own key', async () => {
+  it('uses the next refund sequence only after a previous refund is confirmed', async () => {
     await refund({ amountUsdCents: 100_000 });
+    // Simulate the signed provider webhook having posted the first partial refund.
+    harness.repo.refunds = [{ attemptId: ATTEMPT_A, amountUsdCents: 100_000 }];
     const second = await refund({ amountUsdCents: 50_000 });
 
     expect(second.statusCode).toBe(200);
-    expect((second.json() as { data: { totalRefundedUsdCents: number } }).data).toMatchObject({
+    expect((second.json() as { data: { totalRefundedUsdCents: number; providerStatus: string } }).data).toMatchObject({
       refundedUsdCents: 50_000,
-      totalRefundedUsdCents: 150_000,
+      totalRefundedUsdCents: 100_000,
+      providerStatus: 'succeeded',
     });
-    expect(harness.ledger.map((entry) => entry.idempotencyKey)).toEqual([
-      `refund:${ATTEMPT_A}:1`,
-      `refund:${ATTEMPT_A}:2`,
-    ]);
+    expect(harness.ledger).toHaveLength(0);
     expect(harness.repo.invoiceStatus[INVOICE_A]).toBeUndefined();
-
-    // The remainder voids it.
-    const third = await refund({ amountUsdCents: 99_900 });
-    expect(third.statusCode).toBe(200);
-    expect(harness.repo.invoiceStatus[INVOICE_A]).toBe('void');
   });
 
   it('refuses a refund above what is left of the payment', async () => {
@@ -524,9 +513,8 @@ describe('POST /api/v1/admin/payments/:attemptId/refund', () => {
       currency: 'USD',
       reference: `vvrefund_${ATTEMPT_A.replace(/-/g, '')}_1`,
     });
-    expect((harness.ledger[0] as LedgerEntryInput).lines?.[1]).toMatchObject({
-      accountCode: 'cash_paystack_clearing',
-    });
+    expect(response.json()).toMatchObject({ data: { providerStatus: 'processed', totalRefundedUsdCents: 0 } });
+    expect(harness.ledger).toHaveLength(0);
   });
 });
 
