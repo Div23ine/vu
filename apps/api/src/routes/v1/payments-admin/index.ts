@@ -143,6 +143,7 @@ const paymentsAdminRoutes: FastifyPluginAsync<PaymentsAdminRoutesOptions> = asyn
             attemptId: result.attemptId,
             refundedUsdCents: result.refundedUsdCents,
             totalRefundedUsdCents: result.totalRefundedUsdCents,
+            providerStatus: result.providerStatus,
           },
           invoiceNumber: result.invoiceNumber,
         };
