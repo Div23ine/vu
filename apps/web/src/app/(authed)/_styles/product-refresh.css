@@ -1,0 +1,120 @@
+/**
+ * Authenticated product surfaces — unified VUNVAULT application language.
+ * Scoped to the portal and Command Center shells; auth and onboarding flows
+ * retain their own dedicated presentation and all behaviour remains untouched.
+ */
+.vv-product-shell {
+  --brand: #2f83ca;
+  --brand-strong: #216aa9;
+  --brand-soft: #9bcfff;
+  --brand-tint: rgba(47, 131, 202, .09);
+  --brand-line: rgba(47, 131, 202, .26);
+  --brand-glow: rgba(47, 131, 202, .2);
+  --paper: #f4f7fb;
+  --white: #fff;
+  --ink: #10243b;
+  --ink-soft: #526a82;
+  --ink-muted: #6d8298;
+  --ink-faint: #8799aa;
+  --line: #dce5ef;
+  --line-soft: #e8eef4;
+  --dark: #0b1c30;
+  --dark-deep: #081728;
+  background: #f4f7fb;
+  color: #10243b;
+  min-height: 100vh;
+}
+.vv-product-shell > header.sticky {
+  background: rgba(9, 27, 46, .97);
+  border-color: rgba(196, 218, 239, .14);
+  box-shadow: 0 8px 28px rgba(9, 27, 46, .08);
+}
+.vv-product-shell > header.sticky a,
+.vv-product-shell > header.sticky .text-neutral-900,
+.vv-product-shell > header.sticky .text-neutral-600 { color: #eaf3fb; }
+.vv-product-shell > header.sticky nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
+.vv-product-shell > header.sticky nav a[aria-current="page"] {
+  color: #a9d5ff;
+  background: rgba(143,200,255,.12);
+  box-shadow: inset 0 0 0 1px rgba(143,200,255,.18);
+}
+.vv-product-shell .vbb-navcta {
+  color: #071a2d;
+  background: #9bcfff;
+  border: 1px solid #9bcfff;
+  border-radius: 9px;
+  box-shadow: none;
+}
+.vv-product-shell .vbb-navcta:hover { background: #c0e2ff; border-color: #c0e2ff; filter: none; }
+.vv-product-shell .hamburger { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.2); }
+.vv-product-shell .hamburger-bar { background: #edf5fc; }
+.vv-product-shell .mobile-menu {
+  background: #0b1c30;
+  border-color: rgba(196,218,239,.16);
+}
+.vv-product-shell .mobile-menu-list li + li { border-color: rgba(255,255,255,.09); }
+.vv-product-shell .mobile-menu-list a,
+.vv-product-shell .mobile-menu-list button { color: #d6e4f1; }
+.vv-product-shell .mobile-menu-login { color: #071a2d !important; background: #9bcfff; }
+
+/* Shared page rhythm and editorial headings. */
+.vv-product-shell main { background: #f4f7fb; }
+.vv-product-shell main h1,
+.vv-product-shell main h2 { letter-spacing: -.035em; }
+.vv-product-shell main .text-neutral-900 { color: #10243b; }
+.vv-product-shell main .text-neutral-600 { color: #526a82; }
+.vv-product-shell main .text-neutral-500 { color: #667d94; }
+.vv-product-shell .vps-card,
+.vv-product-shell .vps-summary-card,
+.vv-product-shell .adm-card,
+.vv-product-shell .adm-kpi {
+  border-color: #dce5ef;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(16,36,59,.045);
+}
+.vv-product-shell .vps-card:hover,
+.vv-product-shell .adm-kpi:hover {
+  border-color: #b7d1e9;
+  box-shadow: 0 18px 38px rgba(16,36,59,.08);
+}
+.vv-product-shell .vps-summary-card { background: #fff; }
+.vv-product-shell .vps-table-wrap,
+.vv-product-shell .adm-card { background: #fff; border-radius: 14px; }
+.vv-product-shell .vps-table-wrap thead th {
+  color: #d5e3f0;
+  background: #10243b;
+  border-bottom-color: rgba(143,200,255,.25);
+}
+.vv-product-shell .vps-table-wrap tbody tr:nth-child(even) { background: #f8fafd; }
+.vv-product-shell .vps-table-wrap tbody tr:hover { background: #edf5fc; }
+.vv-product-shell .adm-page-head { border-bottom-color: #dce5ef; }
+.vv-product-shell .adm-page-title { color: #10243b; font-weight: 700; }
+.vv-product-shell .adm-page-sub { color: #60768c; }
+.vv-product-shell .adm-btn { border-radius: 9px; }
+.vv-product-shell .adm-btn-primary {
+  color: #071a2d;
+  background: #9bcfff;
+  border-color: #9bcfff;
+  box-shadow: none;
+}
+.vv-product-shell .adm-btn-primary:hover { background: #b9ddfb; border-color: #b9ddfb; filter: none; }
+.vv-product-shell .adm-btn-dark { background: #10243b; border-color: #10243b; }
+.vv-product-shell .adm-btn-ghost { background: #fff; border-color: #d5e0ea; }
+.vv-product-shell .adm-brand-tile { border-radius: 10px; background: #10243b; border-color: rgba(143,200,255,.35); box-shadow: none; }
+.vv-product-shell .adm-brand-name { color: #10243b; letter-spacing: .12em; }
+.vv-product-shell .adm-brand-sub { color: #2f83ca; }
+.vv-product-shell .adm-nav a[aria-current="page"] { background: #eaf3fb; color: #216aa9; box-shadow: inset 0 0 0 1px #c8dced; }
+.vv-product-shell .adm-footer { background: #edf2f7; border-color: #dce5ef; }
+.vv-product-shell .adm-footer-meta dd { color: #526a82; }
+.vv-product-shell .adm-footer-bottom { border-color: #dce5ef; color: #70849a; }
+
+.vv-product-shell :focus-visible { outline-color: #2f83ca; outline-offset: 3px; }
+@media (max-width: 640px) {
+  .vv-product-shell .vps-card { padding: 20px; }
+  .vv-product-shell .adm-main { padding-top: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vv-product-shell *,
+  .vv-product-shell *::before,
+  .vv-product-shell *::after { scroll-behavior: auto !important; }
+}
