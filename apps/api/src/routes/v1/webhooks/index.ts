@@ -8,6 +8,7 @@ import type { Tx } from '../../../plugins/db.js';
 import { HttpError } from '../../../lib/http-error.js';
 import { LedgerService } from '../../../billing/ledger.js';
 import { SqlPaymentsRepo, type PaymentsRepo } from '../payments-admin/repo.js';
+import { SqlOrdersRepo, type OrdersRepo } from '../orders/repo.js';
 import { SYSTEM_ACTOR, WebhookService, type WebhookEvent } from './service.js';
 
 /**
@@ -30,6 +31,8 @@ export interface WebhooksRoutesOptions {
   repo?: PaymentsRepo;
   ledger?: Pick<LedgerService, 'post'>;
   service?: WebhookService;
+  /** Test seam for the guest-order branch of Paystack charge notifications. */
+  guestOrders?: Pick<OrdersRepo, 'findGuestOrder' | 'fulfillGuestOrder' | 'failGuestOrder'>;
 }
 
 function headerValue(value: string | string[] | undefined): string | undefined {
@@ -61,6 +64,7 @@ const webhooksRoutes: FastifyPluginAsync<WebhooksRoutesOptions> = async (fastify
           }
         : undefined,
       log: app.log,
+      guestOrders: options.guestOrders ?? (executor === undefined ? undefined : new SqlOrdersRepo(executor)),
     });
   }
 
