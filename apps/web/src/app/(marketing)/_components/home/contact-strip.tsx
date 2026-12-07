@@ -1,10 +1,14 @@
 import { Github, Linkedin, MapPin, MessageCircle, Twitter } from 'lucide-react';
 import { EmailChannel } from './email-channel';
+import { VaultMorph } from './vault-morph';
 import '../../_styles/design-system.css';
 import '../../_styles/home.css';
 
 /**
- * Contact & partnerships — the direct channels.
+ * Contact & partnerships — the closing scene.
+ *
+ * The vault morph drifts behind the channels (illustrative artwork, not live
+ * data): the same azure grain field, closing the film the hero opened.
  *
  * Destinations preserved verbatim from the published site: the WhatsApp deep
  * link, the mailto (displayed address `info@vunvault.com`, href
@@ -41,8 +45,15 @@ const CHANNELS = [
 
 export function ContactStrip() {
   return (
-    <section id="contact" className="gx-section gx-section--tight" aria-labelledby="contact-heading">
-      <div className="gx-wrap">
+    <section
+      id="contact"
+      className="gx-section gx-section--tight vv-contact-scene"
+      aria-labelledby="contact-heading"
+    >
+      <div className="vv-morph-stage" aria-hidden="true">
+        <VaultMorph />
+      </div>
+      <div className="gx-wrap vv-contact-content">
         <div className="gx-section-head">
           <p className="gx-eyebrow" data-index="09">
             Contact & partnerships
@@ -61,7 +72,9 @@ export function ContactStrip() {
             <a
               key={label}
               href={href}
-              {...(href.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              {...(href.startsWith('https://')
+                ? { target: '_blank', rel: 'noopener noreferrer' }
+                : {})}
               className="gx-card gx-channel gx-card--link"
             >
               <span className="gx-channel-tile" aria-hidden="true">

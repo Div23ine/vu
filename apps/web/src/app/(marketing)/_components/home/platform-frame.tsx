@@ -4,20 +4,25 @@ import '../../_styles/design-system.css';
 import '../../_styles/home.css';
 
 /**
- * The platform — the product shown whole.
+ * The platform — the product shown whole, as the vault scan.
  *
- * The client portal is where every engagement is delivered: scans, findings,
- * advisories, licences and billing. The app frame below is an illustrative
- * interface preview built from the portal's information architecture. Its
- * sample findings demonstrate the report layout; they are not presented as a
- * live customer record. The photograph carries the room the platform runs for.
+ * The hero's fly-through condenses into the scan beam; this section receives
+ * it: the beam drops in behind the portal frame (a decorative CSS column
+ * with the amber base pool — the warm note from the hero carried forward),
+ * the app frame wears HUD corner ticks and a sweeping scan line, and the
+ * illustrative report inside reads like the scan card it is. The sample
+ * findings demonstrate the report layout; they are not presented as a live
+ * customer record.
  *
- * Severities use the shared severity tokens from `@vunvault/ui`; the frame is
- * decoration-free where the portal is quiet.
+ * Severities use the shared severity tokens from `@vunvault/ui`.
  */
 export function PlatformFrame() {
   return (
-    <section className="gx-section" id="platform" aria-labelledby="platform-heading">
+    <section
+      className="gx-section vv-platform-scene"
+      id="platform"
+      aria-labelledby="platform-heading"
+    >
       <div className="gx-wrap">
         <div className="gx-split">
           <div className="gx-split-copy">
@@ -50,18 +55,28 @@ export function PlatformFrame() {
             </div>
           </div>
 
-          <figure className="gx-split-visual gx-figure">
-            <div className="gx-appframe gx-ticks">
+          <figure className="gx-split-visual gx-figure vv-scan-figure">
+            <div className="vv-beam" aria-hidden="true">
+              <i className="vv-beam-core" />
+              <i className="vv-beam-pool" />
+            </div>
+            <div className="gx-appframe vv-appframe">
               <div className="gx-appframe-bar">
                 <span className="gx-appframe-dot" />
                 <span className="gx-appframe-dot" />
                 <span className="gx-appframe-dot" />
-                <span className="gx-appframe-title">portal.vunvault.com · illustrative preview</span>
+                <span className="gx-appframe-title">
+                  portal.vunvault.com · illustrative preview
+                </span>
+                <span className="vv-appframe-status gx-mono" aria-hidden="true">
+                  SCAN ACTIVE
+                </span>
               </div>
-              <div className="gx-appframe-body">
+              <div className="gx-appframe-body vv-appframe-body">
+                <div className="vv-appframe-scan" aria-hidden="true" />
                 <div className="gx-frame-head">
                   <div>
-                    <p className="gx-mono">ENGAGEMENT 2026-014 · External & API</p>
+                    <p className="gx-mono">ENGAGEMENT 2026-014 · External &amp; API</p>
                     <h3 className="gx-h3">Scan report — complete</h3>
                   </div>
                   <span className="gx-state-chip gx-state-chip--ok">Re-test scheduled</span>
@@ -99,7 +114,9 @@ export function PlatformFrame() {
                   </tbody>
                 </table>
                 <div className="gx-frame-foot gx-mono">
-                  <span>Manual validation: every finding reproduced</span>
+                  <span className="vv-verified">
+                    <i aria-hidden="true" /> Manual validation: every finding reproduced
+                  </span>
                   <span>Report delivery: encrypted</span>
                 </div>
               </div>

@@ -1,0 +1,764 @@
+/**
+ * VUNVAULT cinematic system — the homepage's motion layer.
+ *
+ * One sheet, one story: the exposure field. It composes on top of the shared
+ * `design-system.css` foundation (whose tokens are derived from the logo
+ * fills: azure #44a6fa / #4693d1 signal on the deep navy ground) and is
+ * imported once by the `(marketing)` layout. Only homepage-specific rules
+ * live here; content, links and behaviour come from the components and the
+ * shared sheets.
+ *
+ * The motion language (recreated from the supplied reference film):
+ *   - the hero copy enters per-word blur-in and exits with a fast blur-rise
+ *     as the hero's scroll track runs;
+ *   - every scene reveals with a staggered blur-rise instead of flat fades;
+ *   - the track cards arrive out of depth (a slight perspective tilt);
+ *   - the platform frame is a scan card: corner ticks, a sweeping scan line,
+ *     the beam from the hero landing behind it, amber only at the beam base;
+ *   - the engagement chapters blur in behind a faint helix column;
+ *   - the closing contact scene drifts on the vault morph canvas.
+ *
+ * Engineering notes:
+ *   - entrance animations on cards animate opacity/filter only — never
+ *     `transform` — so the shared hover lift keeps working after the
+ *     entrance fills (the one deliberate exception, track depth, carries a
+ *     scoped hover restore);
+ *   - container-level rises (grids, split visuals) use transitions;
+ *   - every reveal is gated behind `[data-vv-motion-ready]`, which only
+ *     exists while JS runs: no-JS visitors see the finished page;
+ *   - `prefers-reduced-motion` collapses everything below to its final
+ *     frame.
+ */
+
+/* ---------------------------------------------------------------------------
+ * 0. Tokens + page shell
+ * ------------------------------------------------------------------------ */
+.vv-cinematic-page {
+  /* The one tertiary accent — warm amber, used sparingly: the beam's base
+   * pool, the verified tick, the featured plan's edge, the HUD pulse. It
+   * complements the logo azure without competing with it. */
+  --vv-amber: #f2b23e;
+  --vv-amber-dim: rgba(242, 178, 62, 0.55);
+  --vv-amber-pool: rgba(242, 178, 62, 0.16);
+  --vv-azure-glow: rgba(68, 166, 250, 0.5);
+  --vv-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+.vv-cinematic-page > section {
+  position: relative;
+  isolation: isolate;
+  --vv-p: 0.5;
+  --vv-scrub: 0;
+}
+
+/* A quiet scene light that follows each section's travel — the film's
+ * continuity, always from the same azure family, never animated itself. */
+.vv-cinematic-page > section::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: calc(0.45 + var(--vv-p) * 0.55);
+  background: radial-gradient(46% 52% at 74% 30%, rgba(68, 166, 250, 0.085), transparent 72%);
+}
+
+/* ---------------------------------------------------------------------------
+ * 1. The hero — sticky stage on a scroll track
+ * ------------------------------------------------------------------------ */
+.vv-cinematic-hero {
+  display: block;
+  min-height: 0;
+  height: 172svh; /* a 100svh stage + a 72svh scrub track */
+}
+
+.vv-hero-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.vv-hero-signal {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.vv-signal-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* HUD labels — the film's corner telemetry. Decorative, mono, letterspaced. */
+.vv-hud {
+  position: absolute;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gx-faint);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.vv-hud--tr {
+  top: 92px;
+  right: var(--gx-gutter);
+}
+.vv-hud--bl {
+  bottom: 26px;
+  left: var(--gx-gutter);
+}
+.vv-hud-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vv-amber);
+  box-shadow: 0 0 10px var(--vv-amber-dim);
+  animation: vv-hud-pulse 2.6s ease-in-out infinite;
+}
+@keyframes vv-hud-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* The scroll cue — it leaves with the copy as the dive begins. */
+.vv-scroll-cue {
+  position: absolute;
+  z-index: 4;
+  left: var(--gx-gutter);
+  bottom: 74px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  pointer-events: none;
+}
+.vv-scroll-cue-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gx-faint);
+}
+.vv-scroll-cue-track {
+  position: relative;
+  width: 1px;
+  height: 42px;
+  background: var(--gx-line);
+  overflow: hidden;
+}
+.vv-scroll-cue-runner {
+  position: absolute;
+  left: 0;
+  top: -40%;
+  width: 1px;
+  height: 40%;
+  background: linear-gradient(to bottom, transparent, var(--gx-azure));
+  animation: vv-cue-run 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes vv-cue-run {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(280%);
+  }
+}
+
+/* The headline — bigger, two weights, per-word blur-in. The copy column
+ * widens for it (the reference's staggered headline owns the hero width);
+ * the lead keeps its own measure. */
+.vv-h1 {
+  font-size: clamp(2.9rem, 7vw, 5.3rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.vv-cinematic-hero .gx-hero-copy {
+  max-width: min(1080px, 100%);
+}
+.vv-cinematic-hero .gx-lead {
+  max-width: 640px;
+}
+.vv-cinematic-hero .gx-hero-content {
+  padding-top: 148px;
+}
+.vv-h1-line {
+  display: block;
+  font-weight: 600;
+}
+.vv-h1-line--light {
+  font-weight: 300;
+}
+.vv-word {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(12px);
+  transform: translateY(0.28em);
+  animation: vv-word-in 900ms var(--vv-reveal) both;
+  animation-delay: calc(160ms + var(--w) * 85ms);
+  will-change: filter, transform, opacity;
+}
+.vv-word--accent {
+  color: var(--gx-azure-soft);
+}
+@keyframes vv-word-in {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(0.28em);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+/* The copy exit — a fast blur-rise out, driven by the hero scrub. The
+ * reference's grammar: the text is gone within the first third of the dive,
+ * before the camera reaches the mass. */
+.vv-cinematic-page[data-vv-motion-ready] .vv-hero-stage .gx-hero-content {
+  transform: translateY(calc(var(--vv-scrub) * -120px)) scale(calc(1 - var(--vv-scrub) * 0.06));
+  opacity: calc(1 - var(--vv-scrub) * 2.8);
+  filter: blur(calc(var(--vv-scrub) * 16px));
+  will-change: transform, opacity, filter;
+}
+.vv-cinematic-page[data-vv-motion-ready] .vv-hero-stage .vv-scroll-cue {
+  opacity: calc(1 - var(--vv-scrub) * 5);
+}
+
+/* ---------------------------------------------------------------------------
+ * 2. Scene reveals — one grammar for every section
+ * ------------------------------------------------------------------------ */
+
+/* The section body rises as a whole (transitions end clean; no fill state). */
+.vv-cinematic-page[data-vv-motion-ready] > section > .gx-wrap {
+  opacity: 0;
+  transform: translate3d(0, 38px, 0);
+  filter: blur(6px);
+  transition:
+    opacity 820ms var(--vv-reveal),
+    transform 950ms var(--vv-reveal),
+    filter 820ms ease-out;
+}
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview > .gx-wrap {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  filter: blur(0);
+}
+
+/* Cards fade and sharpen with a stagger — opacity/filter only, so the shared
+ * hover lift (a transform) keeps answering the pointer after the fill. */
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview .gx-card,
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview .gx-panel,
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview .gx-team-card,
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview .gx-qa-item {
+  opacity: 0;
+  filter: blur(5px);
+  animation: vv-fade-in 720ms var(--vv-reveal) both;
+}
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(1).gx-card,
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(1).gx-team-card,
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(1).gx-qa-item {
+  animation-delay: 120ms;
+}
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(2).gx-card,
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(2).gx-team-card,
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(2).gx-qa-item {
+  animation-delay: 205ms;
+}
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(3).gx-card,
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(3).gx-team-card,
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(3).gx-qa-item {
+  animation-delay: 290ms;
+}
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(4).gx-card,
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(4).gx-team-card,
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(4).gx-qa-item {
+  animation-delay: 375ms;
+}
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(5).gx-team-card,
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(5).gx-qa-item {
+  animation-delay: 460ms;
+}
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(6).gx-team-card,
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(6).gx-qa-item {
+  animation-delay: 545ms;
+}
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(7).gx-team-card,
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(7).gx-qa-item {
+  animation-delay: 630ms;
+}
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview :nth-child(8).gx-team-card {
+  animation-delay: 715ms;
+}
+@keyframes vv-fade-in {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+/* The track cards arrive out of depth — the reference's tilted glass panels.
+ * This entrance animates transform, so the shared hover lift is restored
+ * with a scoped important (important author declarations outrank animation
+ * fills in the cascade). */
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview .gx-track-grid {
+  perspective: 1300px;
+}
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview .gx-track-grid .gx-card {
+  opacity: 0;
+  filter: blur(9px);
+  animation: vv-depth-in 980ms var(--vv-reveal) both;
+}
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview .gx-track-grid :nth-child(1).gx-card {
+  animation-delay: 140ms;
+}
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview .gx-track-grid :nth-child(2).gx-card {
+  animation-delay: 290ms;
+}
+.vv-cinematic-page[data-vv-motion-ready] > section.vv-inview .gx-track-grid :nth-child(3).gx-card {
+  animation-delay: 440ms;
+}
+@keyframes vv-depth-in {
+  from {
+    opacity: 0;
+    filter: blur(9px);
+    transform: translate3d(0, 46px, -80px) rotateY(12deg);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) rotateY(0deg);
+  }
+}
+.vv-cinematic-page .gx-track:hover,
+.vv-cinematic-page .gx-track:focus-visible {
+  transform: translateY(-2px) !important;
+}
+
+/* The split visual drifts at its own rate — quiet parallax, transforms only. */
+.vv-cinematic-page[data-vv-motion-ready] > section .gx-split-visual,
+.vv-cinematic-page[data-vv-motion-ready] > section .gx-platform-photo {
+  transform: translate3d(0, calc((0.5 - var(--vv-p)) * 26px), 0);
+  will-change: transform;
+}
+
+/* The engagement chapters blur in as the meter walks; `is-read` marks every
+ * chapter the visitor has already passed (reversible by design). */
+.vv-cinematic-page[data-vv-motion-ready] .gx-chapter {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 700ms var(--vv-reveal),
+    filter 700ms ease-out,
+    transform 700ms var(--vv-reveal);
+}
+.vv-cinematic-page[data-vv-motion-ready] .gx-chapter.is-read {
+  opacity: 1;
+  filter: blur(0);
+  transform: translate3d(0, 0, 0);
+}
+
+/* ---------------------------------------------------------------------------
+ * 3. The platform scene — beam + scan card
+ * ------------------------------------------------------------------------ */
+.vv-platform-scene {
+  overflow: clip;
+}
+
+.vv-scan-figure {
+  position: relative;
+}
+
+/* HUD corner brackets — the scan-card frame, from the reference's face-scan
+ * card: they sit OUTSIDE the clipped app frame, on the figure. */
+.vv-scan-figure::before,
+.vv-scan-figure::after {
+  content: '';
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  box-shadow: 0 0 10px rgba(68, 166, 250, 0.35);
+}
+.vv-scan-figure::before {
+  top: -9px;
+  left: -9px;
+  border-top: 2px solid var(--gx-azure-soft);
+  border-left: 2px solid var(--gx-azure-soft);
+}
+.vv-scan-figure::after {
+  bottom: -9px;
+  right: -9px;
+  border-bottom: 2px solid var(--gx-azure-soft);
+  border-right: 2px solid var(--gx-azure-soft);
+}
+
+/* The beam the hero condensed into, landing behind the portal frame. */
+.vv-beam {
+  position: absolute;
+  z-index: -1;
+  top: -14%;
+  bottom: 6%;
+  left: 50%;
+  width: 120px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(68, 166, 250, 0) 0%,
+    rgba(133, 195, 255, 0.14) 22%,
+    rgba(68, 166, 250, 0.2) 64%,
+    rgba(70, 147, 209, 0.05) 100%
+  );
+  filter: blur(26px);
+  mask-image: linear-gradient(to right, transparent, #000 35%, #000 65%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 35%, #000 65%, transparent);
+}
+.vv-beam-core {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to bottom,
+    rgba(133, 195, 255, 0),
+    rgba(133, 195, 255, 0.5) 26%,
+    rgba(68, 166, 250, 0.42) 70%,
+    rgba(70, 147, 209, 0)
+  );
+  animation: vv-beam-breathe 4.2s ease-in-out infinite;
+}
+.vv-beam-pool {
+  position: absolute;
+  bottom: -3%;
+  left: 50%;
+  width: 150px;
+  height: 54px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--vv-amber-pool), transparent 92%);
+}
+@keyframes vv-beam-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* The scan status chip in the frame's title bar. */
+.vv-appframe-status {
+  margin-left: auto;
+  color: var(--gx-azure-soft);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.vv-appframe-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gx-azure);
+  box-shadow: 0 0 8px var(--vv-azure-glow);
+  animation: vv-hud-pulse 1.8s ease-in-out infinite;
+}
+
+/* The scan line sweeping the report card. */
+.vv-appframe-body {
+  position: relative;
+}
+.vv-appframe-scan {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 20%;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(68, 166, 250, 0) 0%,
+    rgba(68, 166, 250, 0.05) 78%,
+    rgba(133, 195, 255, 0.16) 99%,
+    rgba(133, 195, 255, 0) 100%
+  );
+}
+.vv-cinematic-page[data-vv-motion-ready] .vv-appframe-scan {
+  opacity: 1;
+  animation: vv-scan-sweep 5.2s cubic-bezier(0.45, 0, 0.4, 1) infinite;
+}
+@keyframes vv-scan-sweep {
+  0% {
+    transform: translateY(-24%);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(500%);
+    opacity: 0;
+  }
+}
+
+/* The verified tick — the amber note, on the one line that earns it. */
+.vv-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.vv-verified i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--vv-amber);
+  box-shadow: 0 0 9px var(--vv-amber-dim);
+  flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * 4. The process scene — the helix column
+ * ------------------------------------------------------------------------ */
+.vv-process-scene {
+  overflow: clip;
+}
+.vv-helix {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  right: max(4%, calc(50% - 640px));
+  width: 200px;
+  pointer-events: none;
+  opacity: 0.5;
+}
+.vv-helix svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.vv-helix-path {
+  fill: none;
+  stroke: rgba(68, 166, 250, 0.3);
+  stroke-width: 1;
+  stroke-dasharray: 5 9;
+}
+.vv-helix-path--b {
+  stroke: rgba(133, 195, 255, 0.18);
+}
+.vv-helix-axis {
+  stroke: rgba(154, 199, 255, 0.1);
+  stroke-width: 1;
+  stroke-dasharray: 2 14;
+}
+.vv-cinematic-page[data-vv-motion-ready] .vv-helix-path--a {
+  animation: vv-helix-flow 9s linear infinite;
+}
+.vv-cinematic-page[data-vv-motion-ready] .vv-helix-path--b {
+  animation: vv-helix-flow 12s linear infinite reverse;
+}
+@keyframes vv-helix-flow {
+  to {
+    stroke-dashoffset: -140;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * 5. The closing scene — the vault morph behind the channels
+ * ------------------------------------------------------------------------ */
+.vv-contact-scene {
+  overflow: clip;
+}
+.vv-morph-stage {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  mask-image: radial-gradient(
+    58% 62% at 50% 42%,
+    #000 0%,
+    rgba(0, 0, 0, 0.85) 45%,
+    transparent 78%
+  );
+  -webkit-mask-image: radial-gradient(
+    58% 62% at 50% 42%,
+    #000 0%,
+    rgba(0, 0, 0, 0.85) 45%,
+    transparent 78%
+  );
+}
+.vv-morph-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0.85;
+}
+.vv-contact-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* The featured plan carries the amber edge — one premium note per grid. */
+.vv-cinematic-page .gx-plan--featured {
+  border-top: 1px solid var(--vv-amber-dim);
+  box-shadow:
+    0 24px 70px -50px rgba(0, 0, 0, 0.9),
+    0 0 44px -18px rgba(242, 178, 62, 0.22);
+}
+
+/* ---------------------------------------------------------------------------
+ * 6. Responsive — the composed narrow state
+ * ------------------------------------------------------------------------ */
+@media (max-width: 1023px) {
+  .vv-cinematic-hero {
+    height: 152svh;
+  }
+  .vv-hud--tr {
+    display: none;
+  }
+  .vv-helix {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  /* The mobile hero is a composed narrow state: the stage stops pinning
+   * and the section flows naturally — the copy can never be squeezed out
+   * from under the fixed header, and the film still plays over a shorter
+   * scrub track. */
+  .vv-cinematic-hero {
+    height: auto;
+  }
+  .vv-hero-stage {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+  }
+  .vv-cinematic-hero .gx-hero-content {
+    padding-top: 112px;
+    padding-bottom: 48px;
+  }
+  .vv-cinematic-hero .gx-hero-copy {
+    max-width: 100%;
+  }
+  .vv-h1 {
+    font-size: clamp(2.3rem, 8.6vw, 3.1rem);
+    line-height: 1.08;
+  }
+  .vv-hud--bl {
+    bottom: 18px;
+  }
+  .vv-scroll-cue {
+    display: none; /* the cue is a luxury of wide stages */
+  }
+  .vv-cinematic-page[data-vv-motion-ready] .vv-hero-stage .gx-hero-content {
+    transform: translateY(calc(var(--vv-scrub) * -64px));
+    filter: blur(calc(var(--vv-scrub) * 10px));
+  }
+  .vv-beam {
+    width: 90px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * 7. Reduced motion — the finished frame, everywhere
+ * ------------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .vv-cinematic-hero {
+    height: auto; /* a single stage; no scrub track */
+  }
+  .vv-hero-stage {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+  }
+  .vv-word {
+    animation: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+  .vv-hud-dot,
+  .vv-scroll-cue-runner,
+  .vv-beam-core,
+  .vv-appframe-status::before,
+  .vv-cinematic-page .vv-helix-path--a,
+  .vv-cinematic-page .vv-helix-path--b,
+  .vv-cinematic-page .vv-appframe-scan {
+    animation: none !important;
+  }
+  .vv-appframe-scan {
+    display: none;
+  }
+  .vv-cinematic-page[data-vv-motion-ready] .vv-hero-stage .gx-hero-content,
+  .vv-cinematic-page[data-vv-motion-ready] > section .gx-split-visual,
+  .vv-cinematic-page[data-vv-motion-ready] > section .gx-platform-photo {
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+  .vv-cinematic-page[data-vv-motion-ready] .vv-hero-stage .vv-scroll-cue {
+    opacity: 0.7;
+  }
+  .vv-cinematic-page[data-vv-motion-ready] > section > .gx-wrap {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+  .vv-cinematic-page[data-vv-motion-ready] > section.vv-inview .gx-card,
+  .vv-cinematic-page[data-vv-motion-ready] > section.vv-inview .gx-panel,
+  .vv-cinematic-page[data-vv-motion-ready] > section.vv-inview .gx-team-card,
+  .vv-cinematic-page[data-vv-motion-ready] > section.vv-inview .gx-qa-item {
+    animation: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+  .vv-cinematic-page[data-vv-motion-ready] .gx-chapter {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .vv-cinematic-page .gx-track:hover,
+  .vv-cinematic-page .gx-track:focus-visible {
+    transform: none !important;
+  }
+}

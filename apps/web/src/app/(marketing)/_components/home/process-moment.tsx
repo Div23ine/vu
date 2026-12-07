@@ -66,16 +66,24 @@ export function ProcessMoment() {
     const steps = Array.from(meter.querySelectorAll<HTMLElement>('[data-step]'));
     const chapters = Array.from(section.querySelectorAll<HTMLElement>('[data-chapter]'));
     if (steps.length === 0 || chapters.length === 0) return;
-    // jsdom (and very old browsers) have no IntersectionObserver: the meter
-    // then simply stays on its first step — the chapters are plain rows and
-    // never depend on the observer to be readable.
-    if (typeof IntersectionObserver === 'undefined') return;
 
     const setActive = (index: number) => {
       steps.forEach((step, i) => {
         step.classList.toggle('is-active', i === index);
       });
+      // Every chapter the visitor has passed stays read — reversible by design.
+      chapters.forEach((chapter, i) => {
+        chapter.classList.toggle('is-read', i <= index);
+      });
     };
+
+    // jsdom (and very old browsers) have no IntersectionObserver: the meter
+    // then simply stays on its first step — the chapters are plain rows and
+    // never depend on the observer to be readable.
+    if (typeof IntersectionObserver === 'undefined') {
+      chapters.forEach((chapter) => chapter.classList.add('is-read'));
+      return () => chapters.forEach((chapter) => chapter.classList.remove('is-read'));
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -89,11 +97,32 @@ export function ProcessMoment() {
     );
     chapters.forEach((chapter) => observer.observe(chapter));
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      chapters.forEach((chapter) => chapter.classList.remove('is-read'));
+    };
   }, []);
 
   return (
-    <section className="gx-section gx-moment" id="process" ref={sectionRef} aria-labelledby="process-heading">
+    <section
+      className="gx-section gx-moment vv-process-scene"
+      id="process"
+      ref={sectionRef}
+      aria-labelledby="process-heading"
+    >
+      <div className="vv-helix" aria-hidden="true">
+        <svg viewBox="0 0 240 720" preserveAspectRatio="none" focusable="false">
+          <path
+            className="vv-helix-path vv-helix-path--a"
+            d="M120,0 C60,90 180,150 120,240 C60,330 180,390 120,480 C60,570 180,630 120,720"
+          />
+          <path
+            className="vv-helix-path vv-helix-path--b"
+            d="M120,0 C180,90 60,150 120,240 C180,330 60,390 120,480 C180,570 60,630 120,720"
+          />
+          <line className="vv-helix-axis" x1="120" y1="0" x2="120" y2="720" />
+        </svg>
+      </div>
       <div className="gx-wrap gx-moment-grid">
         <div className="gx-moment-rail">
           <p className="gx-eyebrow">Inside an engagement</p>
@@ -101,8 +130,8 @@ export function ProcessMoment() {
             How an engagement runs
           </h2>
           <p className="gx-body">
-            The same shape every time — scoped, evidenced, reported and closed. This is what you
-            are buying, end to end.
+            The same shape every time — scoped, evidenced, reported and closed. This is what you are
+            buying, end to end.
           </p>
           <div className="gx-meter" ref={meterRef} aria-hidden="true">
             {ENGAGEMENT_CHAPTERS.map((chapter, index) => (
