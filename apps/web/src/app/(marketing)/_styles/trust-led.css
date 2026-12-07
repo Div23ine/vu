@@ -1,0 +1,168 @@
+/**
+ * VUNVAULT trust-led premium public direction.
+ *
+ * This layer intentionally replaces the dark vault/futurist art direction
+ * with a calm, editorial enterprise-security experience. It only styles the
+ * public marketing shell; authenticated product surfaces remain untouched.
+ */
+.gx-shell {
+  --gx-void: #f5f8fc;
+  --gx-abyss: #edf2f8;
+  --gx-navy: #10243d;
+  --gx-panel: #ffffff;
+  --gx-panel-solid: #ffffff;
+  --gx-panel-strong: #f1f6fc;
+  --gx-azure: #2676bd;
+  --gx-azure-deep: #185b98;
+  --gx-azure-soft: #286da8;
+  --gx-azure-ink: #ffffff;
+  --gx-tint: rgba(38, 118, 189, 0.08);
+  --gx-line: #dce5ef;
+  --gx-line-strong: #b9cadb;
+  --gx-ink: #13283f;
+  --gx-mist: #52677e;
+  --gx-faint: #73869a;
+  --paper: #f5f8fc;
+  --ink: #13283f;
+  --ink-soft: #52677e;
+  --ink-muted: #52677e;
+  --ink-faint: #73869a;
+  --line: #dce5ef;
+  --line-soft: #e7edf4;
+  --line-dark: #dce5ef;
+  --table-head: #f1f5f9;
+  --brand: #2676bd;
+  --brand-strong: #185b98;
+  --brand-soft: #286da8;
+  --brand-tint: rgba(38, 118, 189, 0.08);
+  --brand-line: rgba(38, 118, 189, 0.28);
+  --brand-glow: transparent;
+  background: #f5f8fc;
+  color: #13283f;
+}
+.gx-shell ::selection { background: #cfe5fa; color: #10243d; }
+.gx-shell .gx-section { padding-block: clamp(76px, 10vh, 124px); }
+.gx-shell .gx-h1,
+.gx-shell .gx-h2,
+.gx-shell .gx-h3 { color: #13283f; }
+.gx-shell .gx-lead,
+.gx-shell .gx-body { color: #52677e; }
+.gx-shell .gx-eyebrow { color: #286da8; }
+.gx-shell .gx-eyebrow::before { background: #286da8; }
+.gx-shell .gx-accent { color: #2676bd; }
+.gx-shell .gx-hero {
+  min-height: min(850px, 100svh);
+  justify-content: center;
+  padding-top: 112px;
+  padding-bottom: 72px;
+  background: #f5f8fc;
+}
+.gx-shell .gx-hero-ground {
+  background:
+    radial-gradient(ellipse at 82% 38%, rgba(95, 157, 211, 0.15), transparent 42%),
+    linear-gradient(115deg, #f8fbff 0%, #f1f6fb 58%, #e8f0f8 100%);
+}
+.gx-shell .gx-hero-ground::after {
+  opacity: .22;
+  background-image:
+    linear-gradient(to right, rgba(35, 83, 128, .07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(35, 83, 128, .07) 1px, transparent 1px);
+}
+.gx-shell .gx-hero-fade {
+  background: linear-gradient(180deg, transparent 55%, rgba(245,248,252,.7) 100%);
+}
+.gx-shell .gx-hero-content { width: min(100% - 2 * var(--gx-gutter), 1240px); }
+.gx-shell .gx-hero-copy { max-width: 790px; }
+.gx-shell .gx-h1 {
+  font-size: clamp(3rem, 7vw, 5.6rem);
+  line-height: 1.02;
+  letter-spacing: -.055em;
+  font-weight: 600;
+}
+.gx-shell .gx-btn { border-radius: 7px; box-shadow: none; }
+.gx-shell .gx-btn--solid {
+  color: #fff;
+  background: #173b5f;
+  border-color: #173b5f;
+}
+.gx-shell .gx-btn--solid:hover { background: #24577f; filter: none; box-shadow: none; }
+.gx-shell .gx-btn--ghost {
+  color: #173b5f;
+  background: #fff;
+  border-color: #c8d5e2;
+}
+.gx-shell .gx-btn--ghost:hover {
+  color: #173b5f;
+  background: #f0f6fc;
+  border-color: #8eabc7;
+}
+.gx-shell .gx-link { color: #216cae; }
+.gx-shell .gx-panel,
+.gx-shell .gx-card {
+  background: #fff;
+  border: 1px solid #dce5ef;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(24, 54, 83, .045);
+}
+.gx-shell .gx-card--link:hover,
+.gx-shell a.gx-card:hover,
+.gx-shell .gx-card:has(a:hover) {
+  background: #fff;
+  border-color: #b9cadb;
+  box-shadow: 0 14px 34px rgba(24, 54, 83, .09);
+  transform: translateY(-2px);
+}
+.gx-shell .gx-header { background: rgba(248, 251, 255, .9); border-bottom: 1px solid #dce5ef; }
+.gx-shell .gx-header.is-scrolled {
+  background: rgba(255,255,255,.94);
+  border-bottom-color: #dce5ef;
+  box-shadow: 0 4px 18px rgba(24,54,83,.045);
+}
+.gx-shell .gx-brand,
+.gx-shell .gx-brand-word { color: #13283f; }
+.gx-shell .gx-nav-link,
+.gx-shell .gx-login-link { color: #52677e; }
+.gx-shell .gx-nav-link:hover,
+.gx-shell .gx-login-link:hover { color: #173b5f; background: #edf4fb; }
+.gx-shell .gx-nav-link[aria-current='page'] { color: #216cae; }
+.gx-shell .gx-menu-btn { color: #173b5f; background: #fff; border-color: #c8d5e2; }
+.gx-shell .gx-sheet { background: rgba(248,251,255,.985); }
+.gx-shell .gx-sheet-link { color: #13283f; border-color: #dce5ef; }
+.gx-shell .gx-footer { background: #10243d; border-top: 0; color: #f5f8fc; }
+.gx-shell .gx-footer .gx-close-title,
+.gx-shell .gx-footer .gx-brand,
+.gx-shell .gx-footer .gx-brand-word { color: #f5f8fc; }
+.gx-shell .gx-footer .gx-footer-col h3 { color: #91a9c1; }
+.gx-shell .gx-footer .gx-footer-col a,
+.gx-shell .gx-footer .gx-footer-col button { color: #c0cfdd; }
+.gx-shell .gx-footer .gx-footer-col a:hover,
+.gx-shell .gx-footer .gx-footer-col button:hover { color: #fff; }
+.gx-shell .gx-footer .gx-footer-bottom { color: #91a9c1; border-color: rgba(255,255,255,.14); }
+.gx-shell .gx-footer .gx-footer-legal a { color: #91a9c1; }
+.gx-shell .gx-footer .gx-footer-legal a:hover { color: #fff; }
+.gx-shell .gx-footer .gx-close,
+.gx-shell .gx-footer .gx-footer-cols { border-color: rgba(255,255,255,.14); }
+.gx-shell .gx-tag,
+.gx-shell .gx-mono { color: #73869a; }
+.gx-shell .gx-appframe {
+  background: #fff;
+  border: 1px solid #dce5ef;
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(24,54,83,.12);
+}
+.gx-shell .gx-appframe-bar,
+.gx-shell .gx-appframe-body { background: #fff; color: #13283f; }
+.gx-shell .gx-appframe-bar { border-bottom: 1px solid #e7edf4; }
+.gx-shell .gx-findings th { background: #f1f5f9; color: #52677e; }
+.gx-shell .gx-findings td { border-color: #e7edf4; color: #52677e; }
+.gx-shell .gx-frame-foot { border-top-color: #e7edf4; }
+.gx-shell .gx-hero-canvas { display: none; }
+@media (max-width: 760px) {
+  .gx-shell .gx-hero { min-height: 760px; padding-top: 116px; padding-bottom: 48px; }
+  .gx-shell .gx-h1 { font-size: clamp(2.65rem, 12vw, 4rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gx-shell *,
+  .gx-shell *::before,
+  .gx-shell *::after { scroll-behavior: auto !important; }
+}
