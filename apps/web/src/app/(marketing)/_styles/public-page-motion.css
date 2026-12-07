@@ -1,0 +1,30 @@
+/**
+ * Shared public-page motion.
+ * Kept separate from the homepage's cinematic system so each page can use
+ * restrained reveals without inheriting the homepage's scroll choreography.
+ */
+.gx-shell main[data-vv-public-motion-ready] [data-vv-public-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  filter: blur(5px);
+  transition:
+    opacity 680ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 760ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 680ms ease-out;
+}
+
+.gx-shell main[data-vv-public-motion-ready] [data-vv-public-reveal].vv-public-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  filter: blur(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gx-shell main[data-vv-public-motion-ready] [data-vv-public-reveal],
+  .gx-shell main[data-vv-public-motion-ready] [data-vv-public-reveal].vv-public-visible {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+}
