@@ -471,9 +471,8 @@ export class WebhookService {
   /**
    * Post a refund entry and void the invoice when nothing is left.
    *
-   * Shared by the webhook reconciliation and `RefundService`. It does NOT audit:
-   * the caller does, because the actor differs — `system` for a refund the
-   * provider reported, the named member of staff for one issued here.
+   * Called only after a signed provider event confirms the refund. It does NOT
+   * audit; the caller appends the system-actor audit record in the same transaction.
    */
   async postRefund(
     executor: SqlExecutor,
