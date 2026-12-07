@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { tokens } from '@vunvault/ui';
 import { env } from '../env';
-import { inter, jetbrainsMono } from '../lib/fonts';
+import { instrumentSans, jetbrainsMono, sora } from '../lib/fonts';
 import { JsonLd } from '../lib/json-ld';
 import {
   BRAND_ASSETS,
@@ -131,12 +131,15 @@ export const metadata: Metadata = {
  * test there fails if it drifts from `tokens.css`.
  */
 export const viewport: Viewport = {
-  themeColor: tokens.color.paper,
+  themeColor: tokens.color.dark,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable} font-sans`}>
+    <html
+      lang="en"
+      className={`${sora.variable} ${instrumentSans.variable} ${jetbrainsMono.variable} font-sans`}
+    >
       <body className="min-h-screen bg-paper text-neutral-900 antialiased">
         {/*
           Entity graph: one Organization node and one WebSite node referencing it,

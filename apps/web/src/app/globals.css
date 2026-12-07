@@ -12,13 +12,16 @@
  *
  * The `@theme inline` block comes AFTER the import on purpose. It remaps:
  *
- * - `--font-sans` onto the self-hosted Inter variable, so every `font-sans`
- *   utility in the app and in the component library resolves to the same face.
+ * - `--font-display` onto the self-hosted Sora variable, so every display
+ *   headline (and the `font-display` utility) resolves to the same face.
+ * - `--font-sans` onto the self-hosted Instrument Sans variable, so every
+ *   `font-sans` utility in the app and in the component library resolves to
+ *   the same face.
  * - `--font-mono` onto the self-hosted JetBrains Mono variable, so mono
  *   accents (eyebrows, telemetry, metrics, terminal copy) keep their weight
  *   and rhythm on every platform instead of falling to whatever the OS ships.
  *
- * Both variables are attached to `<html>` by `lib/fonts.ts` via
+ * All three variables are attached to `<html>` by `lib/fonts.ts` via
  * `next/font`; with no runtime fetch from a third-party font CDN.
  */
 /* apps/web/src/app/globals.css */
@@ -28,7 +31,8 @@
 @source '../../../../packages/ui/src';
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --font-mono:
     var(--font-jbmono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
     'Courier New', monospace;
