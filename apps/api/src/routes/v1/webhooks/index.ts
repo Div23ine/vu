@@ -97,9 +97,11 @@ const webhooksRoutes: FastifyPluginAsync<WebhooksRoutesOptions> = async (fastify
     request: FastifyRequest,
     reply: FastifyReply,
     provider: 'stripe' | 'paystack',
-    signatureHeader: string,
+    signatureHeaders: string[],
   ): Promise<{ received: true }> {
-    const signature = headerValue(request.headers[signatureHeader]);
+    const signature = signatureHeaders
+      .map((name) => headerValue(request.headers[name]))
+      .find((value): value is string => value !== undefined);
     const verifier = serviceFor();
 
     let event: WebhookEvent;
@@ -122,11 +124,11 @@ const webhooksRoutes: FastifyPluginAsync<WebhooksRoutesOptions> = async (fastify
   }
 
   const stripeHandler = async (request: FastifyRequest, reply: FastifyReply) =>
-    receive(request, reply, 'stripe', 'stripe-signature');
+    receive(request, reply, 'stripe', ['stripe-signature']);
   (stripeHandler as unknown as Record<symbol, boolean>)[AUDITED] = true;
 
   const paystackHandler = async (request: FastifyRequest, reply: FastifyReply) =>
-    receive(request, reply, 'paystack', 'x-paystack-signature');
+    receive(request, reply, 'paystack', ['paystack-signature', 'x-paystack-signature']);
   (paystackHandler as unknown as Record<symbol, boolean>)[AUDITED] = true;
 
   app.post('/webhooks/stripe', {
