@@ -20,7 +20,7 @@ export function CinematicMotion({ children }: { children: ReactNode }) {
     const update = () => {
       frame = 0;
       const viewport = Math.max(window.innerHeight, 1);
-      for (const section of sections) {
+      sections.forEach((section, index) => {
         const rect = section.getBoundingClientRect();
         const progress = Math.max(0, Math.min(1, (viewport - rect.top) / (viewport + rect.height)));
         section.style.setProperty('--vv-scene-progress', progress.toFixed(3));
@@ -39,7 +39,7 @@ export function CinematicMotion({ children }: { children: ReactNode }) {
           const exit = Math.max(0, Math.min(1, (viewport - previousRect.bottom) / (viewport * 0.72)));
           previous.style.setProperty('--vv-scene-exit', exit.toFixed(3));
         }
-      }
+      });
     };
     const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(update); };
     update();

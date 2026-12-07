@@ -1,4 +1,5 @@
-import { Github, Linkedin, Mail, MapPin, MessageCircle, Twitter } from 'lucide-react';
+import { Github, Linkedin, MapPin, MessageCircle, Twitter } from 'lucide-react';
+import { EmailChannel } from './email-channel';
 import '../../_styles/design-system.css';
 import '../../_styles/home.css';
 
@@ -36,12 +37,6 @@ const CHANNELS = [
     display: '+254 705 998 032',
     Icon: MessageCircle,
   },
-  {
-    href: 'mailto:support@vunvault.com',
-    label: 'Email',
-    display: 'info@vunvault.com',
-    Icon: Mail,
-  },
 ] as const;
 
 export function ContactStrip() {
@@ -78,6 +73,7 @@ export function ContactStrip() {
               </span>
             </a>
           ))}
+          <EmailChannel />
           <div className="gx-card gx-channel">
             <span className="gx-channel-tile" aria-hidden="true">
               <MapPin size={19} />
