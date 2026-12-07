@@ -876,6 +876,18 @@ describe('a refund the provider reports', () => {
     expect(harness.audits).toHaveLength(0);
   });
 
+  it('ignores a refund webhook reported in a non-USD currency', async () => {
+    seedRefundable();
+    const body = stripeEvent(
+      'charge.refunded',
+      { id: 'ch_1', payment_intent: INTENT_ID, amount_refunded: 50_000, currency: 'ngn' },
+      'evt_refund_non_usd',
+    );
+    await sendStripe(body, stripeSignature(body));
+    expect(harness.ledger).toHaveLength(0);
+    expect(harness.repo.invoiceStatus[INVOICE_A]).toBeUndefined();
+  });
+
   it('ignores a reported refund larger than the payment', async () => {
     seedRefundable();
     const body = stripeEvent(
