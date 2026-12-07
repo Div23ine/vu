@@ -809,6 +809,30 @@ describe('a refund the provider reports', () => {
     expect(harness.audits[0]?.actorLabel).toBe('system');
   });
 
+  it('posts only the delta when Stripe reports cumulative partial refunds', async () => {
+    seedRefundable();
+    const first = stripeEvent(
+      'charge.refunded',
+      { id: 'ch_1', payment_intent: INTENT_ID, amount_refunded: 50_000, currency: 'usd' },
+      'evt_refund_partial_1',
+    );
+    await sendStripe(first, stripeSignature(first));
+    expect(harness.ledger).toHaveLength(1);
+    expect((harness.ledger[0] as LedgerEntryInput).lines?.[0].amountUsdCents).toBe(50_000);
+
+    // The first signed event is now reflected in the persisted ledger balance.
+    harness.repo.refunds = [{ attemptId: ATTEMPT_A, amountUsdCents: 50_000 }];
+    const second = stripeEvent(
+      'charge.refunded',
+      { id: 'ch_1', payment_intent: INTENT_ID, amount_refunded: 100_000, currency: 'usd' },
+      'evt_refund_partial_2',
+    );
+    await sendStripe(second, stripeSignature(second));
+    expect(harness.ledger).toHaveLength(2);
+    expect((harness.ledger[1] as LedgerEntryInput).lines?.[0].amountUsdCents).toBe(50_000);
+    expect(harness.repo.invoiceStatus[INVOICE_A]).toBeUndefined();
+  });
+
   it('does nothing when the refund was already issued here', async () => {
     seedRefundable();
     harness.repo.refunds = [{ attemptId: ATTEMPT_A, amountUsdCents: USD_CENTS }];
@@ -838,6 +862,7 @@ describe('a refund the provider reports', () => {
   it('reconciles a Paystack refund by transaction reference', async () => {
     seedCaptured({ provider: 'paystack', providerReference: PAYSTACK_REFERENCE });
     const body = paystackEvent('refund.processed', {
+      id: 'paystack_refund_1',
       transaction: { reference: PAYSTACK_REFERENCE },
       amount: 50_000,
       status: 'refunded',
@@ -849,5 +874,20 @@ describe('a refund the provider reports', () => {
     expect(entry.lines?.[1]).toMatchObject({ accountCode: 'cash_paystack_clearing' });
     // A partial refund leaves the invoice alone.
     expect(harness.repo.invoiceStatus[INVOICE_A]).toBeUndefined();
+
+    // A second Paystack refund for the same transaction has a distinct refund id
+    // and is not mistaken for a replay of the first notification.
+    harness.repo.refunds = [{ attemptId: ATTEMPT_A, amountUsdCents: 50_000 }];
+    const secondBody = paystackEvent('refund.processed', {
+      id: 'paystack_refund_2',
+      transaction: { reference: PAYSTACK_REFERENCE },
+      amount: 25_000,
+      status: 'refunded',
+    });
+    const second = await sendPaystack(secondBody, paystackSignature(secondBody));
+    expect(second.statusCode).toBe(200);
+    expect(harness.ledger).toHaveLength(2);
+    expect((harness.ledger[1] as LedgerEntryInput).idempotencyKey).toBe(`refund:${ATTEMPT_A}:2`);
+    expect((harness.ledger[1] as LedgerEntryInput).lines?.[0].amountUsdCents).toBe(25_000);
   });
 });
