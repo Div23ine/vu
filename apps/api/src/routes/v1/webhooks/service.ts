@@ -161,7 +161,13 @@ export class WebhookService {
     const type = typeof body.event === 'string' ? body.event : '';
     const data = (body.data ?? {}) as Record<string, unknown>;
     const reference = readReference(data, 'paystack');
-    const id = typeof body.id === 'string' ? body.id : `${type}:${reference}`;
+    const providerObjectId = data.id;
+    const id =
+      typeof body.id === 'string'
+        ? body.id
+        : type === 'refund.processed' && (typeof providerObjectId === 'string' || typeof providerObjectId === 'number')
+          ? `${type}:${providerObjectId}`
+          : `${type}:${reference}`;
     return { id, type, payload: data };
   }
 
@@ -414,10 +420,9 @@ export class WebhookService {
   // -------------------------------------------------------------- refunds
 
   /**
-   * A refund the provider reports. Refunds issued through `RefundService` already
-   * have their ledger entry, so this is idempotent: when an entry exists the event
-   * changes nothing. A refund made directly in the provider dashboard is posted
-   * here, because the ledger has to describe reality.
+   * Only a provider-confirmed refund event changes the ledger. Stripe reports the
+   * cumulative amount refunded on a charge, while Paystack reports one refund per
+   * `refund.processed` event; calculate the delta accordingly.
    */
   private async refundReconciled(
     executor: SqlExecutor,
@@ -431,31 +436,33 @@ export class WebhookService {
       return { kind: 'ignored', type: event.type };
     }
 
-    const existing = await this.repo.refundCount(attempt.id);
-    if (existing > 0) return { kind: 'ignored', type: event.type };
-
-    const amount = readAmount(event.payload, provider, 'refunded');
-    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > attempt.usdCents) {
+    const alreadyRefunded = await this.repo.refundedUsdCents(attempt.id);
+    const reportedAmount = readAmount(event.payload, provider, 'refunded');
+    const amount = provider === 'stripe' ? reportedAmount - alreadyRefunded : reportedAmount;
+    const remaining = attempt.usdCents - alreadyRefunded;
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > remaining) {
       this.warn(`refund webhook reported an unusable amount for ${attempt.txnCode}`);
       return { kind: 'ignored', type: event.type };
     }
 
+    const sequence = (await this.repo.refundCount(attempt.id)) + 1;
     const { totalRefundedUsdCents } = await this.postRefund(
       executor,
       attempt,
       amount,
-      refundKey(attempt.id, 1),
+      refundKey(attempt.id, sequence),
       null,
     );
     await this.audit.append(executor, {
       eventType: 'REFUND_ISSUED',
       actor: SYSTEM_ACTOR,
       subject: attempt.id,
-      message: `$${usd(amount)} refunded on ${attempt.invoiceNumber} — reported by ${provider}`,
+      message: `${usd(amount)} refund completed on ${attempt.invoiceNumber} — confirmed by ${provider}`,
       details: {
         provider: attempt.provider,
         usdCents: amount,
         totalRefundedUsdCents,
+        providerEventId: event.id,
       },
     });
     return { kind: 'refund_reconciled', attemptId: attempt.id, usdCents: amount };
