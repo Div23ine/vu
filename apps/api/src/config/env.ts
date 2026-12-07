@@ -87,8 +87,6 @@ export const EnvSchema = z
     // Object storage (Cloudflare R2, S3-compatible). Credentials are secrets.
     R2_ACCOUNT_ID: z.string().min(1),
     R2_BUCKET: z.string().min(1),
-    /** Dedicated public bucket for browser-uploaded media (avatars and Studio images). */
-    R2_PUBLIC_BUCKET: z.string().min(1).optional(),
     /** Public base URL the CDN serves avatar objects from. */
     R2_PUBLIC_BASE_URL: z.string().url(),
 
