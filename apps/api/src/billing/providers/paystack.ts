@@ -195,9 +195,8 @@ export class PaystackClient {
     const init: RequestInit = { method, headers };
     if (body !== undefined) {
       headers['Content-Type'] = 'application/json';
-      // The reference doubles as the idempotency key: Paystack deduplicates on it.
-      const reference = (body as { reference?: string }).reference;
-      if (reference !== undefined) headers['Idempotency-Key'] = reference;
+      // Paystack uses the transaction/refund `reference` field in the JSON body;
+      // refund retries are deduplicated by that provider-side reference.
       init.body = JSON.stringify(body);
     }
 
