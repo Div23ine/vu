@@ -19,6 +19,7 @@ describe('buildCsp', () => {
     expect(csp).toContain('https://challenges.cloudflare.com');
     expect(csp).toContain("style-src 'self' 'unsafe-inline'");
     expect(csp).toContain("img-src 'self' data: blob: https://assets.vunvault.test");
+    expect(csp).toContain('https://*.r2.dev');
     expect(csp).toContain("font-src 'self'");
     expect(csp).toContain('https://*.r2.cloudflarestorage.com');
     expect(csp).toContain(
