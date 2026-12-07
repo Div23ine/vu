@@ -63,7 +63,7 @@ export function Hero() {
               Explore our services <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
             <Link href="/contact" className="gx-btn gx-btn--ghost gx-btn--lg">
-              Talk to our team
+              Speak with our team
             </Link>
           </div>
         </div>

@@ -6,6 +6,10 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from '@vunvault/lib';
+vi.mock('./_components/home/particle-field', () => ({
+  ParticleField: () => <div data-testid="particle-field" />,
+}));
+
 import HomePage from './page';
 
 // The scanner dialog opens from the hero; the assembly renders without it.
@@ -21,12 +25,12 @@ vi.mock('next/navigation', () => ({
  * Renders the whole page and pins what the assembly is actually about: the
  * section ORDER (hero → platform → tracks → the engagement moment → who it
  * is for → toolbox → team → pricing → Q&A → contact), the honesty rules
- * (no fixture "live" widgets, no CVE ticker), the single visual effect, and
+ * (no fixture "live" widgets, no CVE ticker), the cinematic particle visual, and
  * unique element ids across every section.
  */
 
 const EXPECTED_H1_H2_SEQUENCE = [
-  'Security you can trust. Built on proof.',
+  'See the threats. Secure what matters.',
   'A clearer view of your security.',
   'Three ways in. One standard of proof.',
   'How an engagement runs',

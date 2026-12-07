@@ -23,13 +23,15 @@ export function CinematicMotion({ children }: { children: ReactNode }) {
     const sections = Array.from(home.querySelectorAll<HTMLElement>(':scope > section'));
     if (!sections.length) return;
 
+    const motionPreference = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+    if (!motionPreference || motionPreference.matches) return;
+
     root.dataset.vvMotionReady = 'true';
     sections.forEach((section, index) => {
       section.dataset.vvScene = String(index + 1).padStart(2, '0');
     });
-
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (media.matches) return;
 
     sections.forEach((section) => {
       gsap.fromTo(

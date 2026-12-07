@@ -186,10 +186,12 @@ export function ParticleField() {
   const [active, setActive] = useState(true);
 
   useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updateMotion = () => setReducedMotion(media.matches);
+    const media = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+    const updateMotion = () => setReducedMotion(media?.matches ?? false);
     updateMotion();
-    media.addEventListener('change', updateMotion);
+    media?.addEventListener('change', updateMotion);
 
     const hero = document.querySelector('.vv-cinematic-hero');
     const observer = hero && 'IntersectionObserver' in window
@@ -201,7 +203,7 @@ export function ParticleField() {
     if (hero && observer) observer.observe(hero);
 
     return () => {
-      media.removeEventListener('change', updateMotion);
+      media?.removeEventListener('change', updateMotion);
       observer?.disconnect();
     };
   }, []);
