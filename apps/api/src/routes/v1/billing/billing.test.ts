@@ -161,11 +161,14 @@ function fakePaystack() {
         channel: 'card',
         authorization: {
           authorization_code: 'AUTH_xyz',
+          reusable: true,
+          channel: 'card',
           card_type: 'mastercard',
           last4: '8899',
           exp_month: '12',
           exp_year: '2028',
         },
+        customer: { email: 'billing@acmefintech.co.ke', customer_code: 'CUS_acme' },
       };
     },
   } as unknown as PaystackClient;
@@ -392,6 +395,7 @@ describe('payment method update', () => {
       expYear: 2028,
     });
     expect(repo.methods[0]?.providerPaymentMethodId).toBe('AUTH_xyz');
+    expect(repo.paystackCustomerCode).toBe('CUS_acme');
     // The transaction reference is not stored.
     expect(JSON.stringify(repo.methods[0])).not.toContain('txn_ref_1');
   });
