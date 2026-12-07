@@ -14,12 +14,11 @@ import { faqJsonLd } from '../../lib/seo';
 import { HOME_QA } from './_components/qa-data';
 
 /**
- * The home route — the second generation, assembled from zero.
+ * The public homepage — trust-led, clear and evidence-first.
  *
- * The page is one argument, told in screens: the vault hero → the platform
- * shown whole → the three engagement tracks → how an engagement runs (the
- * page's one scroll moment) → who it is for → the free toolbox → the team →
- * pricing → the buyer Q&A → contact. The retired assemblies — the CVE ticker,
+ * The page introduces VUNVAULT, explains the platform and services, shows how
+ * engagements work, and gives prospective clients clear ways to evaluate and
+ * contact the team. The retired assemblies — the CVE ticker,
  * the attack-surface mapping, the insights grid, the press row and the
  * "live telemetry" widgets — presented fixture data as a live feed; the
  * rebuild drops them rather than dressing them up, which is the honest move.
@@ -32,9 +31,9 @@ import { HOME_QA } from './_components/qa-data';
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
   // `absolute` opts out of the root layout's `%s — VUNVAULT` template.
-  title: { absolute: 'VUNVAULT — We find the cracks before they do' },
+  title: { absolute: 'VUNVAULT — Security you can trust' },
   description:
-    'Penetration testing, continuous attack-surface monitoring and compliance-ready reporting — run by the VUNVAULT team for fintechs, SACCOs and enterprises.',
+    'Independent cybersecurity assessments, practical security guidance and verified findings that help organisations protect critical systems with confidence.',
 };
 
 export default function HomePage() {
