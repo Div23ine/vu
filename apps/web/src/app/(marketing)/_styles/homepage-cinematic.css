@@ -266,6 +266,24 @@
   mask-image: radial-gradient(ellipse at 56% 48%, #000 44%, rgba(0,0,0,.8) 64%, transparent 92%);
 }
 .vv-particle-stage canvas { display: block; width: 100%; height: 100%; }
+.vv-particle-stage::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 8%;
+  right: 8%;
+  top: 12%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(185,225,255,.75), rgba(214,183,122,.45), transparent);
+  box-shadow: 0 0 18px rgba(68,166,250,.35);
+  animation: vv-scan-sweep 7.5s cubic-bezier(.45,0,.35,1) infinite;
+}
+@keyframes vv-scan-sweep {
+  0%, 100% { transform: translateY(0); opacity: 0; }
+  12%, 78% { opacity: .7; }
+  52% { transform: translateY(58vh); opacity: .34; }
+}
 .vv-particle-stage::after {
   content: "";
   position: absolute;

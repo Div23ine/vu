@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import gsap from 'gsap';
@@ -123,8 +123,8 @@ function ParticleSculpture({ reducedMotion }: { reducedMotion: boolean }) {
     [],
   );
 
-  const group = useMemo(() => ({ current: null as THREE.Group | null }), []);
-  const spin = useMemo(() => ({ current: null as THREE.Group | null }), []);
+  const group = useRef<THREE.Group>(null);
+  const spin = useRef<THREE.Group>(null);
 
   useFrame((state, delta) => {
     if (!reducedMotion) {
@@ -137,7 +137,8 @@ function ParticleSculpture({ reducedMotion }: { reducedMotion: boolean }) {
   });
 
   useGSAP(() => {
-    if (reducedMotion || !group.current || !material.uniforms.uMorph) return;
+    const particleGroup = group.current;
+    if (reducedMotion || !particleGroup || !material.uniforms.uMorph) return;
     gsap.registerPlugin(ScrollTrigger);
     const hero = document.querySelector('.vv-cinematic-hero');
     if (!hero) return;
@@ -154,9 +155,9 @@ function ParticleSculpture({ reducedMotion }: { reducedMotion: boolean }) {
 
     timeline
       .to(material.uniforms.uMorph, { value: 1, ease: 'none' }, 0)
-      .to(group.current.position, { x: 1.22, y: 0.24, z: -0.45, ease: 'none' }, 0)
-      .to(group.current.scale, { x: 0.76, y: 0.76, z: 0.76, ease: 'none' }, 0)
-      .to(group.current.rotation, { y: 0.85, x: 0.24, ease: 'none' }, 0);
+      .to(particleGroup.position, { x: 1.22, y: 0.24, z: -0.45, ease: 'none' }, 0)
+      .to(particleGroup.scale, { x: 0.76, y: 0.76, z: 0.76, ease: 'none' }, 0)
+      .to(particleGroup.rotation, { y: 0.85, x: 0.24, ease: 'none' }, 0);
   }, { dependencies: [reducedMotion], revertOnUpdate: true });
 
   return (
