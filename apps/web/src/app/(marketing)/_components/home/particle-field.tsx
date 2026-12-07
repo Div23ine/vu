@@ -1,241 +1,208 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 
-type Point = { x: number; y: number; z: number; size: number; hue: number; phase: number };
+const vertexShader = `
+  attribute float aPhase;
+  attribute float aSize;
+  varying vec3 vColor;
+  varying float vAlpha;
+  uniform float uTime;
+  uniform float uMorph;
 
-function makePoints(count: number): Point[] {
-  const points: Point[] = [];
-  const golden = Math.PI * (3 - Math.sqrt(5));
+  void main() {
+    vec3 p = position;
+    float angle = atan(p.z, p.x) + p.y * 2.35 + uTime * 0.075;
+    float radial = 0.18 + length(p.xz) * 0.52;
+    vec3 column = vec3(cos(angle) * radial, p.y * 1.72, sin(angle) * radial);
+    vec3 stream = vec3(
+      cos(aPhase + p.y * 1.7) * (0.28 + abs(p.y) * 0.72),
+      p.y * 1.94 + sin(aPhase * 2.0) * 0.11,
+      sin(aPhase + p.y * 1.7) * (0.28 + abs(p.y) * 0.72)
+    );
+
+    float columnMix = smoothstep(0.0, 0.62, uMorph) * 0.78;
+    float streamMix = smoothstep(0.48, 1.0, uMorph);
+    p = mix(p, column, columnMix);
+    p = mix(p, stream, streamMix);
+    p += normalize(p + vec3(0.001)) * sin(uTime * 1.35 + aPhase) * 0.012;
+
+    vec4 viewPosition = modelViewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * viewPosition;
+    gl_PointSize = aSize * (19.0 / max(1.0, -viewPosition.z));
+    vColor = color;
+    vAlpha = 0.94 - streamMix * 0.28;
+  }
+`;
+
+const fragmentShader = `
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    float distanceToCenter = length(gl_PointCoord - vec2(0.5));
+    float core = 1.0 - smoothstep(0.06, 0.34, distanceToCenter);
+    float halo = 1.0 - smoothstep(0.12, 0.5, distanceToCenter);
+    float alpha = (core * 0.88 + halo * 0.22) * vAlpha;
+    if (alpha < 0.012) discard;
+    gl_FragColor = vec4(vColor, alpha);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+
+function createParticleGeometry() {
+  const count = 1580;
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const phases = new Float32Array(count);
+  const sizes = new Float32Array(count);
+  const blue = new THREE.Color('#44a6fa');
+  const ice = new THREE.Color('#b9e1ff');
+  const champagne = new THREE.Color('#d6b77a');
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+
+  const random = (value: number) => {
+    const n = Math.sin(value * 127.1 + 311.7) * 43758.5453;
+    return n - Math.floor(n);
+  };
+
   for (let i = 0; i < count; i += 1) {
     const y = 1 - (i / (count - 1)) * 2;
     const radius = Math.sqrt(1 - y * y);
-    const theta = golden * i;
+    const theta = goldenAngle * i;
     const x = Math.cos(theta) * radius;
     const z = Math.sin(theta) * radius;
-    const cleft = Math.exp(-Math.pow(x * 5.2, 2)) * 0.2;
-    const folds = 1 + 0.075 * Math.sin(theta * 5 + y * 11) + 0.045 * Math.cos(theta * 9 - y * 7);
-    points.push({
-      x: x * (1 - cleft) * folds * (1 + 0.12 * Math.sin(y * 5)),
-      y: y * folds,
-      z: z * folds,
-      size: 0.55 + Math.random() * 1.35,
-      hue: 112 + Math.random() * 38,
-      phase: Math.random() * Math.PI * 2,
-    });
+    const cleft = 1 - 0.2 * Math.exp(-Math.pow(x * 4.8, 2));
+    const folds = 1 + 0.085 * Math.sin(theta * 5 + y * 11) + 0.045 * Math.cos(theta * 9 - y * 7);
+    const index = i * 3;
+
+    positions[index] = x * 1.48 * cleft * folds * (1 + 0.08 * Math.sin(y * 5));
+    positions[index + 1] = y * 1.86 * folds;
+    positions[index + 2] = z * 1.18 * folds;
+
+    const accent = i % 13 === 0 ? 0.76 : i % 5 === 0 ? 0.2 : random(i) * 0.1;
+    const color = blue.clone().lerp(i % 13 === 0 ? champagne : ice, accent);
+    colors[index] = color.r;
+    colors[index + 1] = color.g;
+    colors[index + 2] = color.b;
+    phases[i] = random(i + 19) * Math.PI * 2;
+    sizes[i] = 1.1 + random(i + 83) * 2.2;
   }
-  return points;
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geometry.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1));
+  geometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+function ParticleSculpture({ reducedMotion }: { reducedMotion: boolean }) {
+  const geometry = useMemo(createParticleGeometry, []);
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uMorph: { value: 0 },
+        },
+        vertexShader,
+        fragmentShader,
+        transparent: true,
+        depthWrite: false,
+        vertexColors: true,
+        blending: THREE.AdditiveBlending,
+      }),
+    [],
+  );
+
+  const group = useMemo(() => ({ current: null as THREE.Group | null }), []);
+  const spin = useMemo(() => ({ current: null as THREE.Group | null }), []);
+
+  useFrame((state, delta) => {
+    if (!reducedMotion) {
+      material.uniforms.uTime.value = state.clock.elapsedTime;
+      if (spin.current) {
+        spin.current.rotation.y += Math.min(delta, 0.04) * 0.055;
+        spin.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.16) * 0.055;
+      }
+    }
+  });
+
+  useGSAP(() => {
+    if (reducedMotion || !group.current || !material.uniforms.uMorph) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const hero = document.querySelector('.vv-cinematic-hero');
+    if (!hero) return;
+
+    const timeline = gsap.timeline({
+      scrollTrigger: {
+        trigger: hero,
+        start: 'top top',
+        end: 'bottom top',
+        scrub: 1.15,
+        invalidateOnRefresh: true,
+      },
+    });
+
+    timeline
+      .to(material.uniforms.uMorph, { value: 1, ease: 'none' }, 0)
+      .to(group.current.position, { x: 1.22, y: 0.24, z: -0.45, ease: 'none' }, 0)
+      .to(group.current.scale, { x: 0.76, y: 0.76, z: 0.76, ease: 'none' }, 0)
+      .to(group.current.rotation, { y: 0.85, x: 0.24, ease: 'none' }, 0);
+  }, { dependencies: [reducedMotion], revertOnUpdate: true });
+
+  return (
+    <group ref={group}>
+      <group ref={spin}>
+        <points geometry={geometry} frustumCulled={false} material={material} />
+        <mesh rotation={[0.72, 0.12, -0.3]}>
+          <torusGeometry args={[2.16, 0.0035, 5, 180]} />
+          <meshBasicMaterial color="#44a6fa" transparent opacity={0.3} />
+        </mesh>
+        <mesh rotation={[1.1, -0.34, 0.18]}>
+          <torusGeometry args={[2.36, 0.0022, 4, 180]} />
+          <meshBasicMaterial color="#d6b77a" transparent opacity={0.2} />
+        </mesh>
+        <mesh rotation={[0.18, 0.62, 0.7]}>
+          <torusGeometry args={[1.92, 0.002, 4, 160]} />
+          <meshBasicMaterial color="#a9d9ff" transparent opacity={0.16} />
+        </mesh>
+      </group>
+    </group>
+  );
 }
 
 export function ParticleField() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const context = canvas?.getContext('2d', { alpha: true });
-    if (!canvas || !context) return;
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const points = makePoints(1700);
-    const nodes = points.slice(0, 330);
-    let width = 0;
-    let height = 0;
-    let frame = 0;
-    let animation = 0;
-    let pointerX = 0;
-    let pointerY = 0;
-    let scrollProgress = 0;
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.7);
-      width = rect.width;
-      height = rect.height;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      context.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    const onPointer = (event: PointerEvent) => {
-      pointerX = (event.clientX / Math.max(window.innerWidth, 1) - 0.5) * 0.22;
-      pointerY = (event.clientY / Math.max(window.innerHeight, 1) - 0.5) * 0.18;
-    };
-    const onScroll = () => {
-      const rect = canvas.getBoundingClientRect();
-      scrollProgress = Math.max(0, Math.min(1, -rect.top / Math.max(rect.height, 1)));
-    };
-
-    const draw = () => {
-      frame += 1;
-      context.clearRect(0, 0, width, height);
-      const time = reducedMotion ? 0 : frame * 0.003;
-      const scale = Math.min(width * 0.34, height * 0.48);
-      const centerX = width * 0.66;
-      const centerY = height * 0.49;
-      const rotation = time * 0.23 + scrollProgress * 0.65;
-      const tilt = -0.12 + pointerY + scrollProgress * 0.16;
-      const smooth = (value: number) => { const t = Math.max(0, Math.min(1, value)); return t * t * (3 - 2 * t); };
-      const columnPhase = smooth(scrollProgress / 0.58);
-      const breakPhase = smooth((scrollProgress - 0.48) / 0.52);
-      const morph = columnPhase;
-      const projected: Array<{ x: number; y: number; z: number; size: number; hue: number; alpha: number; phase: number }> = [];
-
-      for (const point of points) {
-        const drift = reducedMotion ? 0 : Math.sin(time * 1.7 + point.phase) * 0.018;
-        const ripple = reducedMotion ? 0 : Math.sin(time * 1.25 + point.phase * 2.4) * 0.012;
-        const orbitBend = reducedMotion ? 0 : Math.cos(time * 0.72 + point.phase) * 0.018;
-        // The sphere twists into a vertical neural column, then breaks into outward streams.
-        const angle = Math.atan2(point.z, point.x) + point.y * 2.7 + time * 0.12;
-        const radial = 0.16 + Math.sqrt(point.x * point.x + point.z * point.z) * 0.34;
-        const columnX = Math.cos(angle) * radial + point.x * 0.08;
-        const columnY = point.y * 1.72;
-        const columnZ = Math.sin(angle) * radial;
-        const streamAngle = point.phase + point.y * 1.9;
-        const streamRadius = 0.18 + Math.abs(point.y) * 0.58 + (point.size / 2) * 0.18;
-        const streamX = Math.cos(streamAngle) * streamRadius + point.x * 0.34;
-        const streamY = point.y * 1.92 + Math.sin(point.phase * 2) * 0.12;
-        const streamZ = Math.sin(streamAngle) * streamRadius + point.z * 0.34;
-        const formedX = point.x + (columnX - point.x) * columnPhase;
-        const formedY = point.y + (columnY - point.y) * columnPhase;
-        const formedZ = point.z + (columnZ - point.z) * columnPhase;
-        const px = (formedX + (streamX - formedX) * breakPhase) * (1 + drift + ripple) + Math.cos(point.phase * 1.7) * breakPhase * 0.08;
-        const py = (formedY + (streamY - formedY) * breakPhase) * (1 + drift) + Math.sin(point.phase * 1.3) * breakPhase * 0.07;
-        const pz = (formedZ + (streamZ - formedZ) * breakPhase) * (1 + drift + orbitBend);
-        const rx = px * Math.cos(rotation) - pz * Math.sin(rotation);
-        const rz = px * Math.sin(rotation) + pz * Math.cos(rotation);
-        const ry = py * Math.cos(tilt) - rz * Math.sin(tilt);
-        const depth = py * Math.sin(tilt) + rz * Math.cos(tilt);
-        const perspective = 2.65 / (2.65 - depth * 0.55);
-        projected.push({
-          x: centerX + (rx + pointerX) * scale * perspective,
-          y: centerY + (ry + pointerY) * scale * perspective,
-          z: depth,
-          size: point.size * perspective,
-          hue: point.hue,
-          phase: point.phase,
-          alpha: Math.max(0.012, Math.min(0.96, (0.38 + (depth + 1) * 0.28) * (1 - breakPhase * (0.2 + Math.abs(Math.sin(point.phase * 1.9)) * 0.42)))),
-        });
-      }
-
-      // Draw far particles first so near particles naturally sit above them.
-      projected.sort((a, b) => a.z - b.z);
-
-      const visibleNodes = projected.slice(0, nodes.length);
-      for (let i = 0; i < visibleNodes.length; i += 1) {
-        const a = visibleNodes[i];
-        for (let j = i + 1; j < Math.min(i + 15, visibleNodes.length); j += 1) {
-          const b = visibleNodes[j];
-          const distance = Math.hypot(a.x - b.x, a.y - b.y);
-          if (distance < scale * 0.12) {
-            context.strokeStyle = `rgba(105, 255, 126, ${(1 - distance / (scale * 0.12)) * 0.105 * a.alpha})`;
-            context.lineWidth = 0.55;
-            context.beginPath();
-            context.moveTo(a.x, a.y);
-            context.lineTo(b.x, b.y);
-            context.stroke();
-          }
-        }
-      }
-
-      // Fine streaks trail the particles as the vertical form fractures into streams.
-      if (breakPhase > 0.015) {
-        const trailStrength = Math.min(1, breakPhase * 1.8);
-        for (let i = 0; i < projected.length; i += 7) {
-          const p = projected[i];
-          const length = 5 + trailStrength * (12 + (i % 5) * 4);
-          context.strokeStyle = `rgba(104,255,139,${trailStrength * p.alpha * 0.24})`;
-          context.lineWidth = 0.55 + trailStrength * 0.45;
-          context.beginPath();
-          context.moveTo(p.x, p.y);
-          context.lineTo(p.x - Math.cos(p.phase + time) * length, p.y - Math.sin(p.phase + time) * length);
-          context.stroke();
-        }
-      }
-
-      for (const point of projected) {
-        context.beginPath();
-        context.fillStyle = `hsla(${point.hue}, 94%, ${58 + point.alpha * 15}%, ${point.alpha})`;
-        context.shadowColor = `hsla(${point.hue}, 100%, 62%, 0.56)`;
-        context.shadowBlur = point.size * 3.8;
-        context.arc(point.x, point.y, point.size, 0, Math.PI * 2);
-        context.fill();
-      }
-      context.shadowBlur = 0;
-
-      // Thin orbital traces emerge from the sculpture as it becomes a scan scene.
-      if (morph > 0.12) {
-        const orbitAlpha = Math.min(0.24, (morph - 0.12) * 0.34);
-        context.save();
-        context.translate(centerX, centerY);
-        context.rotate(-0.24 + time * 0.08);
-        context.strokeStyle = `rgba(115,255,145,${orbitAlpha})`;
-        context.lineWidth = 0.75;
-        context.setLineDash([3, 9]);
-        context.beginPath();
-        context.ellipse(0, 0, scale * 0.54, scale * 0.2, 0, 0, Math.PI * 2);
-        context.stroke();
-        context.setLineDash([]);
-        const pulseAngle = time * 0.7 + morph * 2.2;
-        context.fillStyle = `rgba(170,255,185,${Math.min(0.9, orbitAlpha * 3.2)})`;
-        context.shadowColor = 'rgba(100,255,140,.9)';
-        context.shadowBlur = 12;
-        context.beginPath();
-        context.arc(Math.cos(pulseAngle) * scale * 0.54, Math.sin(pulseAngle) * scale * 0.2, 2.2, 0, Math.PI * 2);
-        context.fill();
-        context.restore();
-      }
-
-      // The scan beam travels through the particle sculpture as the next scene approaches.
-      if (scrollProgress > 0.015) {
-        const scanY = height * (0.18 + morph * 0.64);
-        const scanAlpha = Math.sin(Math.PI * Math.min(1, scrollProgress)) * 0.5;
-        const beam = context.createLinearGradient(width * 0.18, scanY, width * 0.98, scanY);
-        beam.addColorStop(0, 'rgba(91,255,127,0)');
-        beam.addColorStop(0.48, `rgba(91,255,127,${scanAlpha})`);
-        beam.addColorStop(1, 'rgba(91,255,127,0)');
-        context.strokeStyle = beam;
-        context.lineWidth = 1.2;
-        context.beginPath();
-        context.moveTo(width * 0.18, scanY);
-        context.lineTo(width * 0.98, scanY);
-        context.stroke();
-        context.fillStyle = `rgba(130,255,157,${scanAlpha * 0.12})`;
-        context.fillRect(width * 0.18, scanY - 13, width * 0.8, 26);
-      }
-
-      if (!reducedMotion) {
-        for (let i = 0; i < 22; i += 1) {
-          const x = ((i * 137.5 + frame * (i % 2 ? 0.08 : -0.045)) % (width + 80)) - 40;
-          const y = (i * 83.7 + Math.sin(time + i) * 18) % height;
-          const s = 2 + (i % 3) * 1.3;
-          context.strokeStyle = `rgba(115, 255, 139, ${0.16 + (i % 4) * 0.055})`;
-          context.lineWidth = 0.8;
-          context.beginPath();
-          context.moveTo(x, y - s);
-          context.lineTo(x + s, y + s);
-          context.lineTo(x - s, y + s);
-          context.closePath();
-          context.stroke();
-        }
-      }
-      if (!reducedMotion) animation = window.requestAnimationFrame(draw);
-    };
-
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
-    window.addEventListener('pointermove', onPointer, { passive: true });
-    window.addEventListener('scroll', onScroll, { passive: true });
-    resize();
-    onScroll();
-    draw();
-
-    return () => {
-      window.cancelAnimationFrame(animation);
-      observer.disconnect();
-      window.removeEventListener('pointermove', onPointer);
-      window.removeEventListener('scroll', onScroll);
-    };
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReducedMotion(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
   }, []);
 
-  return <canvas ref={canvasRef} className="vv-particle-canvas" aria-hidden="true" />;
+  return (
+    <Canvas
+      dpr={[1, 1.45]}
+      frameloop={reducedMotion ? 'demand' : 'always'}
+      camera={{ position: [0, 0, 6.4], fov: 42 }}
+      gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
+      onCreated={({ gl }) => {
+        gl.setClearColor('#06101d', 0);
+        gl.toneMapping = THREE.ACESFilmicToneMapping;
+      }}
+    >
+      <ParticleSculpture reducedMotion={reducedMotion} />
+    </Canvas>
+  );
 }

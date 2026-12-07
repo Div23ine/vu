@@ -1,68 +1,94 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 
-/** Native-scroll choreography for the public homepage. */
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+/**
+ * One scroll choreography for the homepage. Native scrolling remains in
+ * control; ScrollTrigger only scrubs scene progress and reveals content.
+ */
 export function CinematicMotion({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
+
+  useGSAP(() => {
     const root = rootRef.current;
     if (!root) return;
-    const sections = Array.from(root.querySelectorAll<HTMLElement>(':scope > section'));
+
+    const home = root.querySelector<HTMLElement>('.vv-home');
+    if (!home) return;
+    const sections = Array.from(home.querySelectorAll<HTMLElement>(':scope > section'));
     if (!sections.length) return;
+
     root.dataset.vvMotionReady = 'true';
-    sections.forEach((section, index) => { section.dataset.vvScene = String(index + 1).padStart(2, '0'); });
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) (entry.target as HTMLElement).classList.toggle('vv-scene-visible', entry.isIntersecting);
-    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
-    sections.forEach((section) => observer.observe(section));
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const viewport = Math.max(window.innerHeight, 1);
-      sections.forEach((section, index) => {
-        const rect = section.getBoundingClientRect();
-        const progress = Math.max(0, Math.min(1, (viewport - rect.top) / (viewport + rect.height)));
-        section.style.setProperty('--vv-scene-progress', progress.toFixed(3));
-        if (section.classList.contains('vv-cinematic-hero')) {
-          const heroProgress = Math.max(0, Math.min(1, -rect.top / Math.max(rect.height, 1)));
-          section.style.setProperty('--vv-hero-progress', heroProgress.toFixed(3));
-        }
-        section.style.setProperty('--vv-scene-drift', String((progress - 0.5) * -22) + 'px');
-        section.style.setProperty('--vv-scene-glow-x', String(82 - progress * 28) + '%');
-        section.style.setProperty('--vv-scene-glow-opacity', String(0.12 + progress * 0.16));
-        const handoff = Math.max(0, Math.min(1, (viewport * 0.92 - rect.top) / (viewport * 0.72)));
-        section.style.setProperty('--vv-scene-handoff', handoff.toFixed(3));
-        if (index > 0) {
-          const previous = sections[index - 1];
-          const previousRect = previous.getBoundingClientRect();
-          const exit = Math.max(0, Math.min(1, (viewport - previousRect.bottom) / (viewport * 0.72)));
-          previous.style.setProperty('--vv-scene-exit', exit.toFixed(3));
-        }
-      });
-    };
-    const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(update); };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    sections.forEach((section, index) => {
+      section.dataset.vvScene = String(index + 1).padStart(2, '0');
+    });
+
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (media.matches) return;
+
+    sections.forEach((section) => {
+      gsap.fromTo(
+        section,
+        { '--vv-scene-progress': 0 },
+        {
+          '--vv-scene-progress': 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.8,
+            invalidateOnRefresh: true,
+          },
+        },
+      );
+
+      if (section.classList.contains('vv-cinematic-hero')) return;
+
+      const targets = section.querySelectorAll<HTMLElement>(
+        '.gx-section-head, .gx-split-copy, .gx-split-visual, .gx-track, .gx-chapter, .gx-term, .gx-platform-photo, .gx-team-card, .gx-plan, .gx-qa-item, .gx-channel, .gx-social-link',
+      );
+
+      if (!targets.length) return;
+      gsap.fromTo(
+        targets,
+        { autoAlpha: 0, y: 30, filter: 'blur(5px)' },
+        {
+          autoAlpha: 1,
+          y: 0,
+          filter: 'blur(0px)',
+          duration: 0.9,
+          stagger: 0.065,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 78%',
+            once: true,
+          },
+        },
+      );
+    });
+
+    const refresh = () => ScrollTrigger.refresh();
+    const frame = window.requestAnimationFrame(refresh);
     return () => {
-      observer.disconnect();
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
-      root.removeAttribute('data-vv-motion-ready');
+      window.cancelAnimationFrame(frame);
+      delete root.dataset.vvMotionReady;
       sections.forEach((section) => {
         delete section.dataset.vvScene;
-        section.classList.remove('vv-scene-visible');
         section.style.removeProperty('--vv-scene-progress');
-        section.style.removeProperty('--vv-hero-progress');
-        section.style.removeProperty('--vv-scene-drift');
-        section.style.removeProperty('--vv-scene-glow-x');
-        section.style.removeProperty('--vv-scene-glow-opacity');
-        section.style.removeProperty('--vv-scene-handoff');
-        section.style.removeProperty('--vv-scene-exit');
       });
     };
-  }, []);
-  return <div ref={rootRef} className="vv-cinematic-page">{children}</div>;
+  }, { scope: rootRef, dependencies: [], revertOnUpdate: true });
+
+  return (
+    <div ref={rootRef} className="vv-cinematic-page">
+      {children}
+    </div>
+  );
 }
