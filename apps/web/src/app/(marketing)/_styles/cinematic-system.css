@@ -661,16 +661,16 @@
 }
 
 @media (max-width: 767px) {
-  /* The mobile hero is a composed narrow state: the stage stops pinning
-   * and the section flows naturally — the copy can never be squeezed out
-   * from under the fixed header, and the film still plays over a shorter
-   * scrub track. */
+  /* Keep a real scroll track on mobile too. The canvas morph is scrubbed
+   * from this section's travel; collapsing the section to auto height made
+   * its progress stay at zero, so the fly-through and beam never appeared. */
   .vv-cinematic-hero {
-    height: auto;
+    height: 152svh;
   }
   .vv-hero-stage {
-    position: relative;
-    height: auto;
+    position: sticky;
+    top: 0;
+    height: 100svh;
     min-height: 100svh;
   }
   .vv-cinematic-hero .gx-hero-content {
