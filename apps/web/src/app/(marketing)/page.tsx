@@ -13,7 +13,6 @@ import { JsonLd } from '../../lib/json-ld';
 import { faqJsonLd } from '../../lib/seo';
 import { HOME_QA } from './_components/qa-data';
 import { CinematicMotion } from './_components/home/cinematic-motion';
-import './_styles/homepage-cinematic.css';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -27,18 +26,16 @@ export default function HomePage() {
     <>
       <JsonLd data={faqJsonLd(HOME_QA)} />
       <CinematicMotion>
-        <div className="vv-home">
-          <Hero />
-          <PlatformFrame />
-          <Tracks />
-          <ProcessMoment />
-          <Segments />
-          <ToolsBand />
-          <TeamBand />
-          <PricingPlans />
-          <QaSection />
-          <ContactStrip />
-        </div>
+        <Hero />
+        <PlatformFrame />
+        <Tracks />
+        <ProcessMoment />
+        <Segments />
+        <ToolsBand />
+        <TeamBand />
+        <PricingPlans />
+        <QaSection />
+        <ContactStrip />
       </CinematicMotion>
     </>
   );
