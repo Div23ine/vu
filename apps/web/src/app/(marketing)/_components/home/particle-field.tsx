@@ -86,7 +86,7 @@ export function ParticleField() {
         const tallX = point.x * (0.48 + Math.abs(point.y) * 0.22);
         const tallY = point.y * 1.42;
         const tallZ = point.z * 0.72;
-        const peel = morph * morph * 0.34;
+        const peel = morph * morph * 0.62;
         const px = (point.x + (tallX - point.x) * morph + Math.cos(point.phase * 1.7) * peel) * (1 + drift) * dispersion;
         const py = (point.y + (tallY - point.y) * morph + Math.sin(point.phase * 1.3) * peel) * (1 + drift) * dispersion;
         const pz = (point.z + (tallZ - point.z) * morph + Math.sin(point.phase * 2.1) * peel) * (1 + drift) * dispersion;
@@ -101,7 +101,7 @@ export function ParticleField() {
           z: depth,
           size: point.size * perspective,
           hue: point.hue,
-          alpha: Math.max(0.08, Math.min(0.96, (0.38 + (depth + 1) * 0.28) * (1 - morph * 0.22))),
+          alpha: Math.max(0.035, Math.min(0.96, (0.38 + (depth + 1) * 0.28) * (1 - morph * 0.2) * (1 - Math.max(0, morph - 0.38) * (0.24 + Math.abs(Math.sin(point.phase * 1.9)) * 0.52)))),
         });
       }
 
@@ -131,6 +131,29 @@ export function ParticleField() {
         context.fill();
       }
       context.shadowBlur = 0;
+
+      // Thin orbital traces emerge from the sculpture as it becomes a scan scene.
+      if (morph > 0.12) {
+        const orbitAlpha = Math.min(0.24, (morph - 0.12) * 0.34);
+        context.save();
+        context.translate(centerX, centerY);
+        context.rotate(-0.24 + time * 0.08);
+        context.strokeStyle = `rgba(115,255,145,${orbitAlpha})`;
+        context.lineWidth = 0.75;
+        context.setLineDash([3, 9]);
+        context.beginPath();
+        context.ellipse(0, 0, scale * 0.54, scale * 0.2, 0, 0, Math.PI * 2);
+        context.stroke();
+        context.setLineDash([]);
+        const pulseAngle = time * 0.7 + morph * 2.2;
+        context.fillStyle = `rgba(170,255,185,${Math.min(0.9, orbitAlpha * 3.2)})`;
+        context.shadowColor = 'rgba(100,255,140,.9)';
+        context.shadowBlur = 12;
+        context.beginPath();
+        context.arc(Math.cos(pulseAngle) * scale * 0.54, Math.sin(pulseAngle) * scale * 0.2, 2.2, 0, Math.PI * 2);
+        context.fill();
+        context.restore();
+      }
 
       // The scan beam travels through the particle sculpture as the next scene approaches.
       if (scrollProgress > 0.015) {
