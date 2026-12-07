@@ -57,8 +57,8 @@ export function Hero() {
           <div className="vv-art-ring vv-art-ring--front" />
           <div className="vv-art-scanline" />
           <div className="vv-art-readout vv-art-readout--top">
-            <span className="vv-art-pulse" /> SECURITY POSTURE
-            <strong>PROTECTED</strong>
+            <span className="vv-art-pulse" /> SECURITY LAYER
+            <strong>BUILT FOR RESILIENCE</strong>
           </div>
           <div className="vv-art-readout vv-art-readout--bottom">
             <span>VUNVAULT / SYSTEMS</span>
