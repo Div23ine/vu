@@ -163,7 +163,7 @@ export function SignalField() {
     const spriteHot = makeSprite([133, 200, 255], 0.95);
     const spriteAzure = makeSprite([68, 166, 250], 0.5);
     const spriteDeep = makeSprite([52, 100, 158], 0.12);
-    const spriteAmber = makeSprite([242, 178, 62], 0.6);
+    const spriteAmber = makeSprite([214, 183, 122], 0.58);
     if (spriteHot === null || spriteAzure === null || spriteDeep === null || spriteAmber === null) {
       return;
     }
@@ -285,9 +285,22 @@ export function SignalField() {
           // The cleave — a soft cut through one hemisphere.
           const cleft = Math.exp(-Math.pow(g.x * 5.2, 2)) * 0.22;
           const swirl = reduced ? 0 : Math.sin(t * 0.9 + g.phase) * 0.016;
-          const ox = g.x * (1 - cleft) * folds * (1 + 0.1 * Math.sin(g.y * 5));
-          const oy = g.y * folds * 1.14;
-          const oz = g.z * (1 - cleft) * folds;
+          const organicX = g.x * (1 - cleft) * folds * (1 + 0.1 * Math.sin(g.y * 5));
+          const organicY = g.y * folds * 1.14;
+          const organicZ = g.z * (1 - cleft) * folds;
+
+          // The particle mass resolves into a sculpted security shield.
+          // Its shoulders stay broad while the lower field tapers to a point;
+          // depth gives the emblem a machined, three-dimensional profile.
+          const shieldReveal = reduced ? 1 : smooth(0.45, 2.15, t);
+          const shieldT = clamp01((g.y + 1) / 1.72);
+          const shieldWidth = 0.035 + 0.82 * Math.pow(shieldT, 0.72);
+          const shieldX = g.x * shieldWidth;
+          const shieldY = g.y * 1.12;
+          const shieldZ = g.z * (0.28 + shieldWidth * 0.38);
+          const ox = lerp(organicX, shieldX, shieldReveal);
+          const oy = lerp(organicY, shieldY, shieldReveal);
+          const oz = lerp(organicZ, shieldZ, shieldReveal);
           const spin = rotation + g.y * 0.35 + swirl;
           const cosY = Math.cos(spin);
           const sinY = Math.sin(spin);
@@ -327,6 +340,34 @@ export function SignalField() {
           });
         }
         projected.sort((a, b) => a.z - b.z);
+
+        // Precision-cut shield perimeter and orbital telemetry rings.
+        // These are ornamental brand geometry, not a live security readout.
+        if (shieldReveal > 0.72 && flyP < 0.42) {
+          const emblemAlpha = (shieldReveal - 0.72) * 0.34 * massHold;
+          ctx.save();
+          ctx.translate(camX, camY);
+          ctx.rotate(tilt * 0.35);
+          ctx.globalAlpha = emblemAlpha;
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(133, 195, 255, 0.8)';
+          ctx.setLineDash([3, 8]);
+          ctx.beginPath();
+          ctx.moveTo(0, -massScale * 0.73);
+          ctx.bezierCurveTo(massScale * 0.42, -massScale * 0.72, massScale * 0.69, -massScale * 0.56, massScale * 0.68, -massScale * 0.22);
+          ctx.lineTo(massScale * 0.56, massScale * 0.36);
+          ctx.quadraticCurveTo(massScale * 0.4, massScale * 0.68, 0, massScale * 0.88);
+          ctx.quadraticCurveTo(-massScale * 0.4, massScale * 0.68, -massScale * 0.56, massScale * 0.36);
+          ctx.lineTo(-massScale * 0.68, -massScale * 0.22);
+          ctx.bezierCurveTo(-massScale * 0.69, -massScale * 0.56, -massScale * 0.42, -massScale * 0.72, 0, -massScale * 0.73);
+          ctx.stroke();
+          ctx.setLineDash([1, 12]);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, massScale * 0.94, massScale * 0.34, -0.28, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
         for (const p of projected) drawGrain(p.sprite, p.x, p.y, p.r, p.a);
 
         // The scan band — one soft gradient stroke across the mass.
