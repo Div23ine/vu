@@ -54,8 +54,6 @@ declare module 'fastify' {
     sms: SmsProvider;
     /** Cloudflare R2 (S3-compatible) for avatars and generated PDFs. */
     storage: ObjectStorage;
-    /** Public R2 bucket for browser-uploaded images; falls back to storage in tests. */
-    mediaStorage?: ObjectStorage;
     /** Resolves preferences + quiet hours and enqueues `notify` jobs. */
     notify: NotificationDispatcher;
     /** Stripe and Paystack REST clients, built from secrets. */

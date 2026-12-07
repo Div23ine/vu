@@ -20,9 +20,10 @@ describe('buildCsp', () => {
     expect(csp).toContain("style-src 'self' 'unsafe-inline'");
     expect(csp).toContain("img-src 'self' data: blob: https://assets.vunvault.test");
     expect(csp).toContain("font-src 'self'");
+    expect(csp).toContain('https://*.r2.cloudflarestorage.com');
     expect(csp).toContain(
       "connect-src 'self' https://api.vunvault.test wss://api.vunvault.test " +
-        'https://api.stripe.com https://api.paystack.co https://*.ingest.sentry.io',
+        'https://*.r2.cloudflarestorage.com https://api.stripe.com https://api.paystack.co https://*.ingest.sentry.io',
     );
     expect(csp).toContain(
       'frame-src https://js.stripe.com https://checkout.paystack.com https://challenges.cloudflare.com',

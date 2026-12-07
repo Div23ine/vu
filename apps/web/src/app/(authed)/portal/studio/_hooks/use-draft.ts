@@ -327,18 +327,15 @@ export function useDraftEditor(routeId: string) {
   const uploadImage = useCallback(
     async (file: File) => {
       setUploading(true);
-      let uploadStage: 'preparing' | 'requesting_upload_url' | 'uploading_to_storage' = 'preparing';
       try {
         const prepared = await prepareImageUpload(file, {
           compress: compressImages,
           maxBytes: IMAGE_UPLOAD_MAX_BYTES,
         });
-        uploadStage = 'requesting_upload_url';
         const { uploadUrl, publicUrl } = await apiPost<{ data: ImageUploadUrl }>(
           '/api/v1/studio/images/upload-url',
           { contentType: prepared.contentType, sizeBytes: prepared.uploadedBytes },
         ).then((response) => response.data);
-        uploadStage = 'uploading_to_storage';
         const response = await fetch(uploadUrl, {
           method: 'PUT',
           headers: { 'Content-Type': prepared.contentType },
@@ -354,12 +351,7 @@ export function useDraftEditor(routeId: string) {
             : `${file.name} uploaded without changing its image data.`,
         });
       } catch (error) {
-        const message =
-          error instanceof TypeError && uploadStage === 'uploading_to_storage'
-            ? 'The browser could not reach image storage. This is usually a public R2 bucket CORS/origin configuration or network interruption. Check that the public bucket allows PUT from the VUNVAULT portal origin with the Content-Type header.'
-            : error instanceof Error
-              ? error.message
-              : 'Please choose another image and try again.';
+        const message = error instanceof Error ? error.message : 'Please choose another image and try again.';
         const tooLarge = message.includes('smaller than 50 MB');
         const unsupported = message.includes('valid JPEG') || message.includes('contents do not match');
         toast({
