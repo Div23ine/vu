@@ -30,6 +30,7 @@ import webhooksRoutes from './index.js';
 
 const STRIPE_WEBHOOK_SECRET = 'whsec_test_secret';
 const PAYSTACK_SECRET = 'sk_test_paystack_secret';
+const PAYSTACK_WEBHOOK_SECRET = 'whsec_test_paystack_webhook';
 
 const ORG_A = 'd1000000-0000-4000-8000-0000000000a1';
 const INVOICE_A = 'd1000000-0000-4000-8000-00000000aa01';
@@ -207,9 +208,24 @@ interface AuditRecord {
   details: Record<string, unknown>;
 }
 
+type FakeGuestOrder = {
+  reference: string;
+  plan_code: string;
+  email: string;
+  status: 'pending' | 'paid' | 'failed' | 'expired';
+  usd_cents: number;
+  display_currency: string;
+  rate_local_per_usd: string | null;
+  display_minor: number | null;
+  paid_at: string | null;
+  failure_reason: string | null;
+  created_at: string;
+};
+
 interface Harness {
   app: FastifyInstance;
   repo: FakePaymentsRepo;
+  guestOrders: Map<string, FakeGuestOrder>;
   ledger: ReturnType<typeof fakeLedger>['posted'];
   audits: AuditRecord[];
   notifications: Array<{
@@ -224,12 +240,28 @@ interface Harness {
 function providers(): PaymentProviders {
   return {
     stripe: new StripeClient({ secretKey: 'sk_test_stripe', webhookSecret: STRIPE_WEBHOOK_SECRET }),
-    paystack: new PaystackClient({ secretKey: PAYSTACK_SECRET }),
+    paystack: new PaystackClient({ secretKey: PAYSTACK_SECRET, webhookSecret: PAYSTACK_WEBHOOK_SECRET }),
   };
 }
 
 async function makeHarness(): Promise<Harness> {
   const repo = new FakePaymentsRepo();
+  const guestOrders = new Map<string, FakeGuestOrder>();
+  const guestOrderRepo = {
+    findGuestOrder: async (reference: string) => guestOrders.get(reference) ?? null,
+    fulfillGuestOrder: async (reference: string) => {
+      const order = guestOrders.get(reference);
+      if (order === undefined || order.status !== 'pending') return false;
+      guestOrders.set(reference, { ...order, status: 'paid', paid_at: new Date().toISOString() });
+      return true;
+    },
+    failGuestOrder: async (reference: string, reason: string) => {
+      const order = guestOrders.get(reference);
+      if (order !== undefined && order.status === 'pending') {
+        guestOrders.set(reference, { ...order, status: 'failed', failure_reason: reason });
+      }
+    },
+  };
   const { ledger, posted } = fakeLedger();
   const audits: AuditRecord[] = [];
   const notifications: Harness['notifications'] = [];
@@ -311,7 +343,7 @@ async function makeHarness(): Promise<Harness> {
   await app.register(errorHandler);
   await app.register(
     async (scope) => {
-      await scope.register(webhooksRoutes, { repo, ledger });
+      await scope.register(webhooksRoutes, { repo, ledger, guestOrders: guestOrderRepo });
     },
     { prefix: '/api/v1' },
   );
@@ -319,6 +351,7 @@ async function makeHarness(): Promise<Harness> {
   return {
     app,
     repo,
+    guestOrders,
     ledger: posted,
     audits,
     notifications,
@@ -367,13 +400,13 @@ async function sendStripe(body: string, signature?: string) {
   });
 }
 
-async function sendPaystack(body: string, signature?: string) {
+async function sendPaystack(body: string, signature?: string, header = 'x-paystack-signature') {
   return harness.app.inject({
     method: 'POST',
     url: '/api/v1/webhooks/paystack',
     headers: {
       'content-type': 'application/json',
-      ...(signature === undefined ? {} : { 'x-paystack-signature': signature }),
+      ...(signature === undefined ? {} : { [header]: signature }),
     },
     payload: body,
   });
@@ -432,6 +465,23 @@ describe('webhook signature verification', () => {
     const response = await sendStripe(body, stripeSignature(body, STRIPE_WEBHOOK_SECRET, stale));
     expect(response.statusCode).toBe(401);
     expect(response.json()).toMatchObject({ error: 'bad_signature' });
+  });
+
+  it('accepts the modern Paystack-Signature header with the dashboard signing secret', async () => {
+    const body = paystackEvent('charge.success', {
+      reference: PAYSTACK_REFERENCE,
+      amount: USD_CENTS,
+      currency: 'USD',
+    });
+    seedCaptured({ provider: 'paystack', providerReference: PAYSTACK_REFERENCE });
+    const timestamp = Math.floor(Date.now() / 1000);
+    const signature = createHmac('sha512', PAYSTACK_WEBHOOK_SECRET)
+      .update(`${timestamp}.${body}`)
+      .digest('hex');
+    const response = await sendPaystack(body, `t=${timestamp},v1=whk_test:${signature}`, 'paystack-signature');
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ received: true });
+    expect(harness.ledger).toHaveLength(1);
   });
 
   it('rejects an invalid Paystack signature and accepts a valid one', async () => {
@@ -508,6 +558,73 @@ describe('a captured payment', () => {
       template: 'payment_receipt',
     });
     expect(harness.repo.processed).toEqual(['stripe:evt_stripe_1']);
+  });
+
+  it('fulfils a guest order from a signed Paystack webhook without a browser return', async () => {
+    const reference = 'vv-guest-order-webhook-001';
+    harness.guestOrders.set(reference, {
+      reference,
+      plan_code: 'growth',
+      email: 'buyer@example.com',
+      status: 'pending',
+      usd_cents: USD_CENTS,
+      display_currency: 'USD',
+      rate_local_per_usd: null,
+      display_minor: null,
+      paid_at: null,
+      failure_reason: null,
+      created_at: new Date().toISOString(),
+    });
+    const body = paystackEvent('charge.success', {
+      reference,
+      amount: USD_CENTS,
+      currency: 'USD',
+    });
+    const response = await sendPaystack(body, paystackSignature(body));
+
+    expect(response.statusCode).toBe(200);
+    expect(harness.guestOrders.get(reference)?.status).toBe('paid');
+    expect(harness.notifications).toContainEqual({
+      channel: 'email',
+      to: 'buyer@example.com',
+      template: 'payment_receipt',
+      vars: {
+        invoiceNumber: 'Guest order growth',
+        txnCode: reference,
+        provider: 'paystack',
+      },
+    });
+    expect(harness.audits.map((audit) => audit.eventType)).toContain('PAYMENT_CAPTURED');
+    expect(harness.ledger).toHaveLength(0);
+  });
+
+  it('fails a guest order when the Paystack webhook amount does not match', async () => {
+    const reference = 'vv-guest-order-mismatch-001';
+    harness.guestOrders.set(reference, {
+      reference,
+      plan_code: 'growth',
+      email: 'buyer@example.com',
+      status: 'pending',
+      usd_cents: USD_CENTS,
+      display_currency: 'USD',
+      rate_local_per_usd: null,
+      display_minor: null,
+      paid_at: null,
+      failure_reason: null,
+      created_at: new Date().toISOString(),
+    });
+    const body = paystackEvent('charge.success', {
+      reference,
+      amount: USD_CENTS - 1,
+      currency: 'USD',
+    });
+    const response = await sendPaystack(body, paystackSignature(body));
+
+    expect(response.statusCode).toBe(200);
+    expect(harness.guestOrders.get(reference)?.status).toBe('failed');
+    expect(harness.ledger).toHaveLength(0);
+    expect(harness.notifications).toHaveLength(0);
+    expect(harness.audits.map((audit) => audit.eventType)).toContain('PAYMENT_FAILED');
   });
 
   it('credits the Paystack clearing account for a Paystack charge', async () => {
@@ -721,6 +838,30 @@ describe('a refund the provider reports', () => {
     expect(harness.audits[0]?.actorLabel).toBe('system');
   });
 
+  it('posts only the delta when Stripe reports cumulative partial refunds', async () => {
+    seedRefundable();
+    const first = stripeEvent(
+      'charge.refunded',
+      { id: 'ch_1', payment_intent: INTENT_ID, amount_refunded: 50_000, currency: 'usd' },
+      'evt_refund_partial_1',
+    );
+    await sendStripe(first, stripeSignature(first));
+    expect(harness.ledger).toHaveLength(1);
+    expect((harness.ledger[0] as LedgerEntryInput).lines?.[0].amountUsdCents).toBe(50_000);
+
+    // The first signed event is now reflected in the persisted ledger balance.
+    harness.repo.refunds = [{ attemptId: ATTEMPT_A, amountUsdCents: 50_000 }];
+    const second = stripeEvent(
+      'charge.refunded',
+      { id: 'ch_1', payment_intent: INTENT_ID, amount_refunded: 100_000, currency: 'usd' },
+      'evt_refund_partial_2',
+    );
+    await sendStripe(second, stripeSignature(second));
+    expect(harness.ledger).toHaveLength(2);
+    expect((harness.ledger[1] as LedgerEntryInput).lines?.[0].amountUsdCents).toBe(50_000);
+    expect(harness.repo.invoiceStatus[INVOICE_A]).toBeUndefined();
+  });
+
   it('does nothing when the refund was already issued here', async () => {
     seedRefundable();
     harness.repo.refunds = [{ attemptId: ATTEMPT_A, amountUsdCents: USD_CENTS }];
@@ -733,6 +874,18 @@ describe('a refund the provider reports', () => {
     expect(response.statusCode).toBe(200);
     expect(harness.ledger).toHaveLength(0);
     expect(harness.audits).toHaveLength(0);
+  });
+
+  it('ignores a refund webhook reported in a non-USD currency', async () => {
+    seedRefundable();
+    const body = stripeEvent(
+      'charge.refunded',
+      { id: 'ch_1', payment_intent: INTENT_ID, amount_refunded: 50_000, currency: 'ngn' },
+      'evt_refund_non_usd',
+    );
+    await sendStripe(body, stripeSignature(body));
+    expect(harness.ledger).toHaveLength(0);
+    expect(harness.repo.invoiceStatus[INVOICE_A]).toBeUndefined();
   });
 
   it('ignores a reported refund larger than the payment', async () => {
@@ -750,6 +903,7 @@ describe('a refund the provider reports', () => {
   it('reconciles a Paystack refund by transaction reference', async () => {
     seedCaptured({ provider: 'paystack', providerReference: PAYSTACK_REFERENCE });
     const body = paystackEvent('refund.processed', {
+      id: 'paystack_refund_1',
       transaction: { reference: PAYSTACK_REFERENCE },
       amount: 50_000,
       status: 'refunded',
@@ -761,5 +915,25 @@ describe('a refund the provider reports', () => {
     expect(entry.lines?.[1]).toMatchObject({ accountCode: 'cash_paystack_clearing' });
     // A partial refund leaves the invoice alone.
     expect(harness.repo.invoiceStatus[INVOICE_A]).toBeUndefined();
+
+    // A second Paystack refund for the same transaction has a distinct refund id
+    // and is not mistaken for a replay of the first notification.
+    harness.repo.refunds = [{ attemptId: ATTEMPT_A, amountUsdCents: 50_000 }];
+    const secondBody = paystackEvent('refund.processed', {
+      id: 'paystack_refund_2',
+      transaction: { reference: PAYSTACK_REFERENCE },
+      amount: 25_000,
+      status: 'refunded',
+    });
+    const second = await sendPaystack(secondBody, paystackSignature(secondBody));
+    expect(second.statusCode).toBe(200);
+    expect(harness.ledger).toHaveLength(2);
+    expect((harness.ledger[1] as LedgerEntryInput).idempotencyKey).toBe(`refund:${ATTEMPT_A}:2`);
+    expect((harness.ledger[1] as LedgerEntryInput).lines?.[0].amountUsdCents).toBe(25_000);
+
+    // Re-delivering the first provider refund event cannot post it a second time.
+    const replay = await sendPaystack(body, paystackSignature(body));
+    expect(replay.statusCode).toBe(200);
+    expect(harness.ledger).toHaveLength(2);
   });
 });

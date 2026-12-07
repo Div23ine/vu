@@ -14,6 +14,7 @@ import {
   type WebhookAttemptRow,
 } from '../payments-admin/repo.js';
 import { SqlStoreRepo } from '../store/repo.js';
+import type { OrdersRepo } from '../orders/repo.js';
 import { EntitlementService } from '../store/service.js';
 
 /**
@@ -72,7 +73,9 @@ export type WebhookOutcome =
   | { kind: 'amount_mismatch'; attemptId: string }
   | { kind: 'failed'; attemptId: string; reason: string }
   | { kind: 'requires_action'; attemptId: string }
-  | { kind: 'refund_reconciled'; attemptId: string; usdCents: number };
+  | { kind: 'refund_reconciled'; attemptId: string; usdCents: number }
+  | { kind: 'guest_order_captured'; reference: string; usdCents: number }
+  | { kind: 'guest_order_amount_mismatch'; reference: string };
 
 export interface WebhookServiceDeps {
   repo: PaymentsRepo;
@@ -87,6 +90,8 @@ export interface WebhookServiceDeps {
    * know about the store and should not have to.
    */
   entitlements?: Pick<EntitlementService, 'grantForInvoice'>;
+  /** Guest checkout rows share the webhook transaction but not the org ledger. */
+  guestOrders?: Pick<OrdersRepo, 'findGuestOrder' | 'fulfillGuestOrder' | 'failGuestOrder'>;
   now?: () => Date;
   log?: { warn: (message: string, error?: unknown) => void; info: (message: string) => void };
 }
@@ -156,7 +161,13 @@ export class WebhookService {
     const type = typeof body.event === 'string' ? body.event : '';
     const data = (body.data ?? {}) as Record<string, unknown>;
     const reference = readReference(data, 'paystack');
-    const id = typeof body.id === 'string' ? body.id : `${type}:${reference}`;
+    const providerObjectId = data.id;
+    const id =
+      typeof body.id === 'string'
+        ? body.id
+        : type === 'refund.processed' && (typeof providerObjectId === 'string' || typeof providerObjectId === 'number')
+          ? `${type}:${providerObjectId}`
+          : `${type}:${reference}`;
     return { id, type, payload: data };
   }
 
@@ -211,6 +222,58 @@ export class WebhookService {
     const reference = readReference(event.payload, provider);
     const attempt = await this.repo.findAttemptByProviderReference(provider, reference);
     if (attempt === null) {
+      if (provider === 'paystack' && this.deps.guestOrders !== undefined) {
+        const guestOrder = await this.deps.guestOrders.findGuestOrder(reference);
+        if (guestOrder !== null) {
+          if (guestOrder.status !== 'pending') {
+            if (guestOrder.status !== 'paid') {
+              await this.audit.append(executor, {
+                eventType: 'PAYMENT_FAILED',
+                actor: SYSTEM_ACTOR,
+                subject: reference,
+                message: `Paystack confirmed payment for guest order ${reference}, but the order is ${guestOrder.status} — manual review required`,
+                details: { provider: 'paystack', planCode: guestOrder.plan_code, status: guestOrder.status, source: 'webhook' },
+              });
+            }
+            return { kind: 'ignored', type: event.type };
+          }
+          const guestAmount = readAmount(event.payload, 'paystack');
+          const guestCurrency = readCurrency(event.payload);
+          if (guestAmount !== guestOrder.usd_cents || guestCurrency.toUpperCase() !== 'USD') {
+            await this.deps.guestOrders.failGuestOrder(
+              reference,
+              `webhook reported ${guestAmount} ${guestCurrency} vs ${guestOrder.usd_cents} USD`,
+            );
+            await this.audit.append(executor, {
+              eventType: 'PAYMENT_FAILED',
+              actor: SYSTEM_ACTOR,
+              subject: reference,
+              message: `Guest order ${reference} received a mismatched Paystack payment notification — no fulfilment`,
+              details: { expectedUsdCents: guestOrder.usd_cents, reportedAmount: guestAmount, reportedCurrency: guestCurrency },
+            });
+            return { kind: 'guest_order_amount_mismatch', reference };
+          }
+          const transitioned = await this.deps.guestOrders.fulfillGuestOrder(reference, this.now());
+          if (!transitioned) {
+            this.warn(`Paystack reported a successful payment for non-pending guest order ${reference}`);
+            return { kind: 'ignored', type: event.type };
+          }
+          await this.audit.append(executor, {
+            eventType: 'PAYMENT_CAPTURED',
+            actor: SYSTEM_ACTOR,
+            subject: reference,
+            message: `Guest order ${reference} paid · ${usd(guestOrder.usd_cents)} via paystack`,
+            details: { provider: 'paystack', planCode: guestOrder.plan_code, usdCents: guestOrder.usd_cents, source: 'webhook' },
+          });
+          await this.enqueue?.({
+            channel: 'email',
+            to: guestOrder.email,
+            template: RECEIPT_TEMPLATE,
+            vars: { invoiceNumber: `Guest order ${guestOrder.plan_code}`, txnCode: reference, provider: 'paystack' },
+          }).catch((error) => this.warn('could not enqueue a guest payment receipt', error));
+          return { kind: 'guest_order_captured', reference, usdCents: guestOrder.usd_cents };
+        }
+      }
       this.warn(`webhook references an unknown ${provider} attempt: ${reference}`);
       return { kind: 'ignored', type: event.type };
     }
@@ -369,10 +432,9 @@ export class WebhookService {
   // -------------------------------------------------------------- refunds
 
   /**
-   * A refund the provider reports. Refunds issued through `RefundService` already
-   * have their ledger entry, so this is idempotent: when an entry exists the event
-   * changes nothing. A refund made directly in the provider dashboard is posted
-   * here, because the ledger has to describe reality.
+   * Only a provider-confirmed refund event changes the ledger. Stripe reports the
+   * cumulative amount refunded on a charge, while Paystack reports one refund per
+   * `refund.processed` event; calculate the delta accordingly.
    */
   private async refundReconciled(
     executor: SqlExecutor,
@@ -386,31 +448,40 @@ export class WebhookService {
       return { kind: 'ignored', type: event.type };
     }
 
-    const existing = await this.repo.refundCount(attempt.id);
-    if (existing > 0) return { kind: 'ignored', type: event.type };
-
-    const amount = readAmount(event.payload, provider, 'refunded');
-    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > attempt.usdCents) {
-      this.warn(`refund webhook reported an unusable amount for ${attempt.txnCode}`);
+    const alreadyRefunded = await this.repo.refundedUsdCents(attempt.id);
+    const reportedAmount = readAmount(event.payload, provider, 'refunded');
+    const currency = readCurrency(event.payload);
+    const amount = provider === 'stripe' ? reportedAmount - alreadyRefunded : reportedAmount;
+    const remaining = attempt.usdCents - alreadyRefunded;
+    if (
+      currency.toUpperCase() !== 'USD' ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0 ||
+      amount > remaining
+    ) {
+      this.warn(`refund webhook reported an unusable amount or currency for ${attempt.txnCode}`);
       return { kind: 'ignored', type: event.type };
     }
 
+    const sequence = (await this.repo.refundCount(attempt.id)) + 1;
     const { totalRefundedUsdCents } = await this.postRefund(
       executor,
       attempt,
       amount,
-      refundKey(attempt.id, 1),
+      refundKey(attempt.id, sequence),
       null,
     );
     await this.audit.append(executor, {
       eventType: 'REFUND_ISSUED',
       actor: SYSTEM_ACTOR,
       subject: attempt.id,
-      message: `$${usd(amount)} refunded on ${attempt.invoiceNumber} — reported by ${provider}`,
+      message: `${usd(amount)} refund completed on ${attempt.invoiceNumber} — confirmed by ${provider}`,
       details: {
         provider: attempt.provider,
+        currency,
         usdCents: amount,
         totalRefundedUsdCents,
+        providerEventId: event.id,
       },
     });
     return { kind: 'refund_reconciled', attemptId: attempt.id, usdCents: amount };
@@ -419,9 +490,8 @@ export class WebhookService {
   /**
    * Post a refund entry and void the invoice when nothing is left.
    *
-   * Shared by the webhook reconciliation and `RefundService`. It does NOT audit:
-   * the caller does, because the actor differs — `system` for a refund the
-   * provider reported, the named member of staff for one issued here.
+   * Called only after a signed provider event confirms the refund. It does NOT
+   * audit; the caller appends the system-actor audit record in the same transaction.
    */
   async postRefund(
     executor: SqlExecutor,

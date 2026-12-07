@@ -8,6 +8,7 @@ import type { Tx } from '../../../plugins/db.js';
 import { HttpError } from '../../../lib/http-error.js';
 import { LedgerService } from '../../../billing/ledger.js';
 import { SqlPaymentsRepo, type PaymentsRepo } from '../payments-admin/repo.js';
+import { SqlOrdersRepo, type OrdersRepo } from '../orders/repo.js';
 import { SYSTEM_ACTOR, WebhookService, type WebhookEvent } from './service.js';
 
 /**
@@ -30,6 +31,8 @@ export interface WebhooksRoutesOptions {
   repo?: PaymentsRepo;
   ledger?: Pick<LedgerService, 'post'>;
   service?: WebhookService;
+  /** Test seam for the guest-order branch of Paystack charge notifications. */
+  guestOrders?: Pick<OrdersRepo, 'findGuestOrder' | 'fulfillGuestOrder' | 'failGuestOrder'>;
 }
 
 function headerValue(value: string | string[] | undefined): string | undefined {
@@ -61,6 +64,8 @@ const webhooksRoutes: FastifyPluginAsync<WebhooksRoutesOptions> = async (fastify
           }
         : undefined,
       log: app.log,
+      guestOrders:
+        options.guestOrders ?? (executor === undefined ? undefined : new SqlOrdersRepo(executor)),
     });
   }
 
@@ -97,9 +102,11 @@ const webhooksRoutes: FastifyPluginAsync<WebhooksRoutesOptions> = async (fastify
     request: FastifyRequest,
     reply: FastifyReply,
     provider: 'stripe' | 'paystack',
-    signatureHeader: string,
+    signatureHeaders: string[],
   ): Promise<{ received: true }> {
-    const signature = headerValue(request.headers[signatureHeader]);
+    const signature = signatureHeaders
+      .map((name) => headerValue(request.headers[name]))
+      .find((value): value is string => value !== undefined);
     const verifier = serviceFor();
 
     let event: WebhookEvent;
@@ -122,11 +129,11 @@ const webhooksRoutes: FastifyPluginAsync<WebhooksRoutesOptions> = async (fastify
   }
 
   const stripeHandler = async (request: FastifyRequest, reply: FastifyReply) =>
-    receive(request, reply, 'stripe', 'stripe-signature');
+    receive(request, reply, 'stripe', ['stripe-signature']);
   (stripeHandler as unknown as Record<symbol, boolean>)[AUDITED] = true;
 
   const paystackHandler = async (request: FastifyRequest, reply: FastifyReply) =>
-    receive(request, reply, 'paystack', 'x-paystack-signature');
+    receive(request, reply, 'paystack', ['paystack-signature', 'x-paystack-signature']);
   (paystackHandler as unknown as Record<symbol, boolean>)[AUDITED] = true;
 
   app.post('/webhooks/stripe', {

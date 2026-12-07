@@ -161,11 +161,14 @@ function fakePaystack() {
         channel: 'card',
         authorization: {
           authorization_code: 'AUTH_xyz',
+          reusable: true,
+          channel: 'card',
           card_type: 'mastercard',
           last4: '8899',
           exp_month: '12',
           exp_year: '2028',
         },
+        customer: { email: 'billing@acmefintech.co.ke', customer_code: 'CUS_acme' },
       };
     },
   } as unknown as PaystackClient;
@@ -371,6 +374,41 @@ describe('payment method update', () => {
     expect((error as HttpError).code).toBe('no_org');
   });
 
+  it('refuses a non-reusable Paystack authorization and stores nothing', async () => {
+    const repo = new FakeBillingRepo();
+    const paystack = {
+      verifyTransaction: async (reference: string) => ({
+        reference,
+        status: 'success',
+        amount: 99900,
+        currency: 'USD',
+        channel: 'card',
+        customer: { email: 'billing@acmefintech.co.ke', customer_code: 'CUS_acme' },
+        authorization: {
+          authorization_code: 'AUTH_not_reusable',
+          reusable: false,
+          channel: 'card',
+          card_type: 'visa',
+          last4: '4242',
+          exp_month: '12',
+          exp_year: '2028',
+        },
+      }),
+    } as unknown as PaystackClient;
+    const service = new BillingService({
+      repo,
+      payments: { stripe: fakeStripe().client, paystack },
+    });
+    const error = await service.updatePaymentMethod(ORG_A, {
+      ...BODY,
+      provider: 'paystack',
+      providerPaymentMethodToken: 'txn_ref_1',
+    }).catch((caught: unknown) => caught);
+    expect((error as HttpError).status).toBe(422);
+    expect((error as HttpError).code).toBe('payment_method_rejected');
+    expect(repo.methods).toHaveLength(0);
+  });
+
   it('stores the Paystack authorisation code the same way', async () => {
     const repo = new FakeBillingRepo();
     const { client, verified } = fakePaystack();
@@ -392,6 +430,7 @@ describe('payment method update', () => {
       expYear: 2028,
     });
     expect(repo.methods[0]?.providerPaymentMethodId).toBe('AUTH_xyz');
+    expect(repo.paystackCustomerCode).toBe('CUS_acme');
     // The transaction reference is not stored.
     expect(JSON.stringify(repo.methods[0])).not.toContain('txn_ref_1');
   });

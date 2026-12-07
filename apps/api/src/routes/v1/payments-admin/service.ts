@@ -1,8 +1,12 @@
 import type { PaymentProviders } from '../../../billing/providers/index.js';
 import { HttpError } from '../../../lib/http-error.js';
-import type { SqlExecutor } from '../../../audit/repo.js';
-import { refundKey, type WebhookService } from '../webhooks/service.js';
+import { refundKey } from '../webhooks/service.js';
 import type { PaymentsRepo, WebhookAttemptRow } from './repo.js';
+
+/** Paystack refund references are 8–64 URL-safe characters and dedupe retries. */
+export function paystackRefundReference(attemptId: string, sequence: number): string {
+  return `vvrefund_${attemptId.replace(/-/g, '')}_${sequence}`;
+}
 
 /**
  * Admin money operations: refunds and ledger reconciliation.
@@ -29,6 +33,8 @@ export interface RefundResult {
   attemptId: string;
   refundedUsdCents: number;
   totalRefundedUsdCents: number;
+  /** Provider state; the ledger is updated only by the provider's completed-refund webhook. */
+  providerStatus: string;
 }
 
 /** What the route handler returns; the response schema keeps only `data`. */
@@ -48,33 +54,25 @@ export interface ReconcileReport {
 export interface RefundServiceDeps {
   repo: PaymentsRepo;
   payments: PaymentProviders;
-  /** The one place that posts a refund entry, shared with the webhook path. */
-  webhooks: Pick<WebhookService, 'postRefund'>;
-  now?: () => Date;
 }
 
 export class RefundService {
   private readonly repo: PaymentsRepo;
   private readonly payments: PaymentProviders;
-  private readonly webhooks: Pick<WebhookService, 'postRefund'>;
 
   constructor(deps: RefundServiceDeps) {
     this.repo = deps.repo;
     this.payments = deps.payments;
-    this.webhooks = deps.webhooks;
   }
 
   /**
    * Refund part or all of a captured payment.
    *
-   * The provider is called first and the ledger second, both keyed by the
-   * deterministic `refund:<attemptId>:<n>`: if the ledger post fails, the whole
-   * transaction rolls back and a retry reuses the same key, so the provider
-   * deduplicates instead of paying out twice.
+   * This endpoint requests the provider refund but does not post the ledger.
+   * The ledger is updated only by a signed provider event confirming completion;
+   * pending refunds must never be recorded as cash already returned.
    */
   async refund(
-    executor: SqlExecutor,
-    actorId: string | null,
     attemptId: string,
     body: RefundBody,
   ): Promise<RefundHandlerResult> {
@@ -101,34 +99,27 @@ export class RefundService {
       );
     }
 
-    // One key for the provider call and the ledger entry, so a retry after a
-    // failure cannot pay out twice or post twice.
+    // Stable provider reference/key; the completion webhook uses the same
+    // sequence when it posts the ledger entry.
     const sequence = (await this.repo.refundCount(attempt.id)) + 1;
     const idempotencyKey = refundKey(attempt.id, sequence);
-    await this.providerRefund(attempt, amount, idempotencyKey);
-
-    const { totalRefundedUsdCents } = await this.webhooks.postRefund(
-      executor,
-      attempt,
-      amount,
-      idempotencyKey,
-      actorId,
-    );
+    const providerStatus = await this.providerRefund(attempt, amount, idempotencyKey);
 
     return {
       attemptId: attempt.id,
       refundedUsdCents: amount,
-      totalRefundedUsdCents,
+      totalRefundedUsdCents: alreadyRefunded,
+      providerStatus,
       invoiceNumber: attempt.invoiceNumber,
     };
   }
 
-  /** Ask the provider for the money back, under the same key the ledger uses. */
+  /** Ask the provider for the money back under a deterministic retry key. */
   private async providerRefund(
     attempt: WebhookAttemptRow,
     amountUsdCents: number,
     idempotencyKey: string,
-  ): Promise<void> {
+  ): Promise<string> {
     if (attempt.providerReference === null || attempt.providerReference === '') {
       throw new HttpError(
         422,
@@ -138,17 +129,19 @@ export class RefundService {
     }
 
     if (attempt.provider === 'stripe') {
-      await this.payments.stripe.refund({
+      const result = await this.payments.stripe.refund({
         paymentIntentId: attempt.providerReference,
         amountUsdCents,
         idempotencyKey,
       });
-      return;
+      return result.status;
     }
-    await this.payments.paystack.refund({
+    const result = await this.payments.paystack.refund({
       transaction: attempt.providerReference,
       amountUsdCents,
+      reference: paystackRefundReference(attempt.id, Number(idempotencyKey.split(':').at(-1))),
     });
+    return result.status;
   }
 }
 
