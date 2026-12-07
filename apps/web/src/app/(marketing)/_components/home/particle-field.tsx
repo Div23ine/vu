@@ -79,7 +79,9 @@ export function ParticleField() {
       const projected: Array<{ x: number; y: number; z: number; size: number; hue: number; alpha: number }> = [];
 
       for (const point of points) {
-        const drift = reducedMotion ? 0 : Math.sin(time * 1.7 + point.phase) * 0.018;\n        const ripple = reducedMotion ? 0 : Math.sin(time * 1.25 + point.phase * 2.4) * 0.012;\n        const orbitBend = reducedMotion ? 0 : Math.cos(time * 0.72 + point.phase) * 0.018;
+        const drift = reducedMotion ? 0 : Math.sin(time * 1.7 + point.phase) * 0.018;
+        const ripple = reducedMotion ? 0 : Math.sin(time * 1.25 + point.phase * 2.4) * 0.012;
+        const orbitBend = reducedMotion ? 0 : Math.cos(time * 0.72 + point.phase) * 0.018;
         // Stretch the particle mass into a vertical scan-form as the visitor scrolls.
         const tallX = point.x * (0.48 + Math.abs(point.y) * 0.22);
         const tallY = point.y * 1.42;
