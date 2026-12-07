@@ -485,6 +485,7 @@ describe('StripeClient', () => {
 
 describe('PaystackClient', () => {
   const SECRET = 'sk_test_paystack';
+  const WEBHOOK_SECRET = 'whsec_test_paystack_webhook';
 
   it('initializes a transaction in USD minor units', async () => {
     const { fetch: fetchImpl, calls } = stubFetch({
@@ -544,7 +545,7 @@ describe('PaystackClient', () => {
 
     const refunded = stubFetch({ body: { data: { id: 'rf_1', status: 'processed' } } });
     const client = new PaystackClient({ secretKey: SECRET, fetchImpl: refunded.fetch });
-    expect(await client.refund({ transaction: 'ref-1', amountUsdCents: 100000 })).toEqual({
+    expect(await client.refund({ transaction: 'ref-1', amountUsdCents: 100000, reference: 'vvrefund_attempt001_1' })).toEqual({
       id: 'rf_1',
       status: 'processed',
     });
@@ -554,6 +555,7 @@ describe('PaystackClient', () => {
     >;
     expect(refundBody.currency).toBe('USD');
     expect(refundBody.amount).toBe(100000);
+    expect(refundBody.reference).toBe('vvrefund_attempt001_1');
   });
 
   describe('verifyWebhook', () => {
@@ -564,14 +566,36 @@ describe('PaystackClient', () => {
       createHmac('sha512', secret).update(payload).digest('hex');
 
     it('accepts a correctly signed body', () => {
-      const paystack = new PaystackClient({ secretKey: SECRET });
+      const paystack = new PaystackClient({ secretKey: SECRET, webhookSecret: WEBHOOK_SECRET });
       expect(paystack.verifyWebhook(body, sign(SECRET, body))).toMatchObject({
         event: 'charge.success',
       });
     });
 
+    it('accepts the timestamped Paystack-Signature using the dashboard webhook secret', () => {
+      const timestamp = Math.floor(Date.now() / 1000);
+      const signature = createHmac('sha512', WEBHOOK_SECRET)
+        .update(`${timestamp}.`)
+        .update(body)
+        .digest('hex');
+      const paystack = new PaystackClient({ secretKey: SECRET, webhookSecret: WEBHOOK_SECRET });
+      expect(paystack.verifyWebhook(body, `t=${timestamp},v1=whk_test:${signature}`)).toMatchObject({
+        event: 'charge.success',
+      });
+    });
+
+    it('rejects a stale modern Paystack-Signature', () => {
+      const timestamp = Math.floor(Date.now() / 1000) - 301;
+      const signature = createHmac('sha512', WEBHOOK_SECRET)
+        .update(`${timestamp}.`)
+        .update(body)
+        .digest('hex');
+      const paystack = new PaystackClient({ secretKey: SECRET, webhookSecret: WEBHOOK_SECRET });
+      expect(() => paystack.verifyWebhook(body, `t=${timestamp},v1=whk_test:${signature}`)).toThrow(/timestamp/);
+    });
+
     it('rejects a tampered body and a wrong secret', () => {
-      const paystack = new PaystackClient({ secretKey: SECRET });
+      const paystack = new PaystackClient({ secretKey: SECRET, webhookSecret: WEBHOOK_SECRET });
       const tampered = Buffer.from(body.toString('utf8').replace('ref-1', 'ref-2'));
       expect(() => paystack.verifyWebhook(tampered, sign(SECRET, body))).toThrow(ProviderError);
       expect(() => paystack.verifyWebhook(body, sign('sk_other', body))).toThrow(
