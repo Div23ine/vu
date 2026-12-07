@@ -18,6 +18,26 @@ export function Hero() {
         <span className="vv-particle-caption vv-particle-caption--bottom">VUNVAULT — SECURITY, IN DEPTH</span>
       </div>
 
+      <div className="vv-floating-panels" aria-hidden="true">
+        <div className="vv-glass-panel vv-glass-panel--surface">
+          <span className="vv-panel-kicker">01 / SURFACE</span>
+          <span className="vv-panel-title">Attack surface</span>
+          <span className="vv-panel-status"><i /> MAPPED</span>
+          <span className="vv-panel-line"><i /></span>
+        </div>
+        <div className="vv-glass-panel vv-glass-panel--signal">
+          <span className="vv-panel-kicker">02 / SIGNAL</span>
+          <span className="vv-panel-title">Verified evidence</span>
+          <span className="vv-panel-status"><i /> VALIDATED</span>
+          <span className="vv-panel-wave"><i /><i /><i /><i /><i /><i /><i /><i /><i /></span>
+        </div>
+        <div className="vv-glass-panel vv-glass-panel--response">
+          <span className="vv-panel-kicker">03 / RESPONSE</span>
+          <span className="vv-panel-title">Clear next steps</span>
+          <span className="vv-panel-status"><i /> PRIORITISED</span>
+        </div>
+      </div>
+
       <div className="gx-hero-content gx-wrap">
         <div className="gx-hero-copy">
           <p className="gx-eyebrow gx-enter" style={{ '--gx-delay': '60ms' } as React.CSSProperties}>

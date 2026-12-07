@@ -131,3 +131,128 @@
 @media (prefers-reduced-motion:reduce) {
   .gx-shell .vv-cinematic-hero .gx-hero-ground::before { animation:none; }
 }
+
+
+/* Floating glass instruments — decorative scene elements, not live telemetry. */
+.gx-shell .vv-cinematic-hero .vv-floating-panels {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  perspective: 1100px;
+}
+.gx-shell .vv-cinematic-hero .vv-glass-panel {
+  position: absolute;
+  display: flex;
+  width: 204px;
+  min-height: 116px;
+  flex-direction: column;
+  gap: 9px;
+  padding: 16px 17px;
+  overflow: hidden;
+  border: 1px solid rgba(117,255,153,.22);
+  border-radius: 13px;
+  background: linear-gradient(145deg,rgba(13,31,20,.76),rgba(4,12,8,.48));
+  box-shadow: 0 18px 55px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.06), 0 0 32px rgba(44,255,103,.055);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  animation: vv-panel-float 8s ease-in-out infinite alternate;
+}
+.gx-shell .vv-cinematic-hero .vv-glass-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg,transparent 28%,rgba(139,255,165,.11) 48%,transparent 65%);
+  transform: translateX(-120%);
+  animation: vv-panel-glint 7s ease-in-out infinite;
+}
+.gx-shell .vv-cinematic-hero .vv-glass-panel--surface {
+  top: 23%;
+  right: 8%;
+  transform: rotateY(-13deg) rotateX(5deg);
+  animation-delay: -1.8s;
+}
+.gx-shell .vv-cinematic-hero .vv-glass-panel--signal {
+  top: 48%;
+  right: 3.5%;
+  transform: rotateY(-17deg) rotateX(-3deg);
+  animation-delay: -4.2s;
+}
+.gx-shell .vv-cinematic-hero .vv-glass-panel--response {
+  right: 14%;
+  bottom: 13%;
+  transform: rotateY(-10deg) rotateX(4deg);
+  animation-delay: -2.7s;
+}
+.vv-panel-kicker {
+  color: rgba(141,255,165,.56);
+  font: 600 8px/1.2 var(--font-mono);
+  letter-spacing: .17em;
+}
+.vv-panel-title {
+  color: rgba(239,255,243,.94);
+  font: 500 14px/1.25 var(--font-sans);
+  letter-spacing: -.025em;
+}
+.vv-panel-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: rgba(178,211,185,.68);
+  font: 600 8px/1 var(--font-mono);
+  letter-spacing: .13em;
+}
+.vv-panel-status i,
+.vv-panel-line i,
+.vv-panel-wave i {
+  display: block;
+  background: #69f58b;
+  box-shadow: 0 0 10px rgba(89,255,128,.62);
+}
+.vv-panel-status i { width: 5px; height: 5px; border-radius: 50%; }
+.vv-panel-line {
+  height: 2px;
+  overflow: hidden;
+  background: rgba(155,255,173,.12);
+}
+.vv-panel-line i { width: 64%; height: 100%; animation: vv-line-progress 4.5s ease-in-out infinite alternate; }
+.vv-panel-wave { display:flex; height:13px; align-items:center; gap:4px; }
+.vv-panel-wave i { width:3px; border-radius:2px; opacity:.72; }
+.vv-panel-wave i:nth-child(1),.vv-panel-wave i:nth-child(9) { height:4px; }
+.vv-panel-wave i:nth-child(2),.vv-panel-wave i:nth-child(8) { height:8px; }
+.vv-panel-wave i:nth-child(3),.vv-panel-wave i:nth-child(7) { height:12px; }
+.vv-panel-wave i:nth-child(4),.vv-panel-wave i:nth-child(6) { height:7px; }
+.vv-panel-wave i:nth-child(5) { height:11px; }
+@keyframes vv-panel-float {
+  from { margin-top:-9px; filter:brightness(.88); }
+  to { margin-top:11px; filter:brightness(1.12); }
+}
+@keyframes vv-panel-glint {
+  0%,34% { transform:translateX(-120%); opacity:0; }
+  48% { opacity:1; }
+  68%,100% { transform:translateX(120%); opacity:0; }
+}
+@keyframes vv-line-progress { from { width:42%; } to { width:88%; } }
+
+@media (max-width:1100px) {
+  .gx-shell .vv-cinematic-hero .vv-glass-panel { width:178px; }
+  .gx-shell .vv-cinematic-hero .vv-glass-panel--surface { right:4%; }
+  .gx-shell .vv-cinematic-hero .vv-glass-panel--signal { right:1%; }
+  .gx-shell .vv-cinematic-hero .vv-glass-panel--response { right:8%; }
+}
+@media (max-width:900px) {
+  .gx-shell .vv-cinematic-hero .vv-floating-panels { opacity:.76; }
+  .gx-shell .vv-cinematic-hero .vv-glass-panel { width:156px; min-height:100px; padding:12px; }
+  .gx-shell .vv-cinematic-hero .vv-glass-panel--surface { top:20%; right:2%; }
+  .gx-shell .vv-cinematic-hero .vv-glass-panel--signal { top:51%; right:1%; }
+  .gx-shell .vv-cinematic-hero .vv-glass-panel--response { bottom:10%; right:4%; }
+}
+@media (max-width:680px) {
+  .gx-shell .vv-cinematic-hero .vv-floating-panels { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .gx-shell .vv-cinematic-hero .vv-glass-panel,
+  .gx-shell .vv-cinematic-hero .vv-glass-panel::after,
+  .vv-panel-line i { animation:none !important; }
+}
