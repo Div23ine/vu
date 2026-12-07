@@ -135,8 +135,6 @@ const paymentsAdminRoutes: FastifyPluginAsync<PaymentsAdminRoutesOptions> = asyn
         if (actor === undefined) throw HttpError.unauthorized();
 
         const result: RefundHandlerResult = await refundServiceFor(asExecutor(ctx.tx)).refund(
-          asExecutor(ctx.tx),
-          actor.id,
           attemptId,
           body,
         );
