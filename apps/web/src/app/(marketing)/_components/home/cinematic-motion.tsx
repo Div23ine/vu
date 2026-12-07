@@ -1,0 +1,49 @@
+'use client';
+
+import { useEffect, useRef, type ReactNode } from 'react';
+
+/** Native-scroll choreography for the public homepage. */
+export function CinematicMotion({ children }: { children: ReactNode }) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const sections = Array.from(root.querySelectorAll<HTMLElement>(':scope > section'));
+    if (!sections.length) return;
+    root.dataset.vvMotionReady = 'true';
+    sections.forEach((section, index) => { section.dataset.vvScene = String(index + 1).padStart(2, '0'); });
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) (entry.target as HTMLElement).classList.toggle('vv-scene-visible', entry.isIntersecting);
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+    sections.forEach((section) => observer.observe(section));
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const viewport = Math.max(window.innerHeight, 1);
+      for (const section of sections) {
+        const rect = section.getBoundingClientRect();
+        const progress = Math.max(0, Math.min(1, (viewport - rect.top) / (viewport + rect.height)));
+        section.style.setProperty('--vv-scene-progress', progress.toFixed(3));
+        section.style.setProperty('--vv-scene-drift', String((progress - 0.5) * -22) + 'px');
+      }
+    };
+    const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+      root.removeAttribute('data-vv-motion-ready');
+      sections.forEach((section) => {
+        delete section.dataset.vvScene;
+        section.classList.remove('vv-scene-visible');
+        section.style.removeProperty('--vv-scene-progress');
+        section.style.removeProperty('--vv-scene-drift');
+      });
+    };
+  }, []);
+  return <div ref={rootRef} className="vv-cinematic-page">{children}</div>;
+}

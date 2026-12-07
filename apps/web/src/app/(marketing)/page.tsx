@@ -12,6 +12,7 @@ import { PricingPlans } from './_components/pricing-plans';
 import { JsonLd } from '../../lib/json-ld';
 import { faqJsonLd } from '../../lib/seo';
 import { HOME_QA } from './_components/qa-data';
+import { CinematicMotion } from './_components/home/cinematic-motion';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -24,16 +25,18 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={faqJsonLd(HOME_QA)} />
-      <Hero />
-      <PlatformFrame />
-      <Tracks />
-      <ProcessMoment />
-      <Segments />
-      <ToolsBand />
-      <TeamBand />
-      <PricingPlans />
-      <QaSection />
-      <ContactStrip />
+      <CinematicMotion>
+        <Hero />
+        <PlatformFrame />
+        <Tracks />
+        <ProcessMoment />
+        <Segments />
+        <ToolsBand />
+        <TeamBand />
+        <PricingPlans />
+        <QaSection />
+        <ContactStrip />
+      </CinematicMotion>
     </>
   );
 }
