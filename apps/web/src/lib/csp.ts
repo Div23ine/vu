@@ -16,6 +16,11 @@
  * legacy `X-Frame-Options: DENY` header is set in `next.config.ts`).
  * - `connect-src` covers the API origin (plus its WebSocket twin for the
  * scan terminal), the payment providers' APIs and Sentry ingest.
+ * - `img-src` allows the Unsplash CDN: the editorial photography on the
+ * public pages is served from Unsplash's own origin under its licence, with
+ * `referrerPolicy="no-referrer"` on the referencing images so no page URL
+ * leaks to the third party. Locally downloaded equivalents (the same photo
+ * ids under `public/images/editorial/`) keep working unchanged.
  *
  * This module is edge-safe: no Node built-ins, no imports at all.
  */
@@ -48,7 +53,7 @@ export function buildCsp({ nonce, apiOrigin, r2Origin, dev }: CspOptions): strin
     "default-src 'self'",
     scriptSrc,
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: https://${r2Origin}`,
+    `img-src 'self' data: blob: https://${r2Origin} https://images.unsplash.com`,
     "font-src 'self'",
     `connect-src 'self' ${apiOrigin} wss://${apiHost} https://api.stripe.com https://api.paystack.co https://*.ingest.sentry.io`,
     'frame-src https://js.stripe.com https://checkout.paystack.com https://challenges.cloudflare.com',

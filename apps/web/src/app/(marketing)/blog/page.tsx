@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { CveTicker } from '../_components/cve-ticker';
 import { BlogHero } from './_components/blog-hero';
 import { FeaturedReport } from './_components/featured-report';
 import { NewsList } from './_components/news-list';
@@ -13,14 +12,15 @@ import type { CategoryPillValue } from './_components/category-pills';
  * `/blog` — the public news list.
  *
  * Client component: it owns the filter state (`q`, `category`, `sort`) the
- * hero, pills and list share. Section order per the spec: the an earlier iteration
- * CVE ticker above the hero, then featured report → grid → newsletter, with
- * The list query runs through the
- * same hook (and therefore the same cache key) in this page — for the
+ * hero, pills and list share. Section order: hero (search and category
+ * pills) → featured report → grid → newsletter. The CVE ticker that used to
+ * ride above the hero is retired with the second generation: it scrolled
+ * fixture headlines that read as a live feed, and the blog's own published
+ * posts are the honest version of the same idea. The list query runs through
+ * the same hook (and therefore the same cache key) in this page — for the
  * counter — and in `NewsList`; TanStack Query dedupes it into one request.
  *
- * The marketing layout supplies header/footer (the `company` footer variant
- * is pathname-derived for `/blog` — an earlier iteration).
+ * The marketing layout supplies the shared chrome.
  */
 
 export default function BlogPage() {
@@ -50,7 +50,6 @@ export default function BlogPage() {
 
   return (
     <>
-      <CveTicker />
       <BlogHero
         total={total}
         query={filters.q}

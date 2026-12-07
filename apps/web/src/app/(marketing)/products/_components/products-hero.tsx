@@ -1,78 +1,50 @@
-import { Wrench } from 'lucide-react';
-import { CountUp } from '../../_components/motion/count-up';
+import Link from 'next/link';
+import { Terminal } from 'lucide-react';
 import '../_styles/products.css';
 
 /**
- * Products hero — headline, dual CTAs (`#catalog` → the premium
- * grid, `#free-tools` → an earlier iteration's free-resources section) and the four-stat
- * glass strip. Server component; copy and stats verbatim.
+ * Products hero — the platform page head.
  *
- * Redesign: the page's dark vault moment — same field, grid and horizon as
- * the other heroes, with a drifting "circuit dot" texture instead of the
- * radar: dotted rows that scroll slowly behind the copy. The four figures
- * count up once in view (`<CountUp>`). Copy, CTAs and stat labels are
- * unchanged.
+ * The four-stat "glass strip" is gone: its figures (tools shipped, active
+ * operators) were display fixtures, and the rebuild does not repeat numbers
+ * the pages below do not earn. The hero states what the page sells and hands
+ * the visitor the two real destinations: the licensed catalogue and the free
+ * tool shelf.
  */
-
-const HERO_STATS = [
-  { label: 'Tools Shipped', value: 24, suffix: '', decimals: 0 },
-  { label: 'Free Resources', value: 12, suffix: '', decimals: 0 },
-  { label: 'Active Operators', value: 3180, suffix: '', decimals: 0 },
-  { label: 'Mean Patch Time', value: 1.2, suffix: 's', decimals: 1 },
-] as const;
-
 export function ProductsHero() {
   return (
-    <section className="vv-prod-hero" aria-labelledby="products-hero-heading">
-      <div className="vv-prod-hero-bg" aria-hidden="true">
-        <div className="vv-prod-dots" />
-        <div className="vv-prod-hero-horizon" />
-      </div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 vv-prod-hero-inner">
-        <div className="text-center max-w-4xl mx-auto space-y-6">
-          <span className="hero-eyebrow hero-enter" style={{ animationDelay: '0.1s' }}>
-            Tools · Automation · Documentation
-          </span>
+    <section className="gx-page-hero" aria-labelledby="products-hero-heading">
+      <div className="gx-hero-ground gx-hero-ground--quiet" aria-hidden="true" />
+      <div className="gx-wrap gx-page-hero-inner">
+        <div className="gx-page-hero-copy">
+          <span className="hero-eyebrow hero-enter">The platform · Products</span>
           <h1
             id="products-hero-heading"
-            className="vv-headline hero-enter text-4xl sm:text-6xl md:text-7xl font-extrabold text-white tracking-tight leading-[1.1]"
-            style={{ animationDelay: '0.25s' }}
+            className="gx-h1 gx-page-hero-title hero-enter"
+            style={{ animationDelay: '0.12s' } as React.CSSProperties}
           >
-            Security Tooling Built For Operators
+            One platform. <span className="gx-accent">Every engagement.</span>
           </h1>
           <p
-            className="hero-enter text-lg sm:text-xl text-slate-400 font-normal max-w-2xl mx-auto leading-relaxed"
-            style={{ animationDelay: '0.45s' }}
+            className="gx-lead hero-enter"
+            style={{ animationDelay: '0.28s' } as React.CSSProperties}
           >
-            Battle-tested penetration testing utilities, automation scripts and technical
-            documentation — built by the team that maps Africa’s attack surfaces every day.
+            The client portal carries scans, findings, advisories, licences and billing. Around it:
+            a licensed toolkit for operators and a free shelf for the community — built by the team
+            that runs the assessments.
           </p>
           <div
-            className="hero-enter flex flex-wrap items-center justify-center gap-3 pt-4"
-            style={{ animationDelay: '0.6s' }}
+            className="gx-hero-actions hero-enter"
+            style={{ animationDelay: '0.4s' } as React.CSSProperties}
           >
-            <a href="#catalog" className="btn-get-started">
-              Explore Catalog
-            </a>
-            <a href="#free-tools" className="vv-ghost-dark">
-              <Wrench size={16} aria-hidden="true" />
-              <span>Free Tools</span>
-            </a>
+            <Link href="/products#catalog" className="gx-btn gx-btn--solid gx-btn--lg">
+              See licensed tools
+            </Link>
+            <Link href="/products#free-tools" className="gx-btn gx-btn--ghost gx-btn--lg">
+              <Terminal size={16} aria-hidden="true" />
+              Open the free shelf
+            </Link>
           </div>
-        </div>
-
-        <div className="vv-stat-strip vv-prod-stats">
-          {HERO_STATS.map((stat) => (
-            <div key={stat.label} className="vv-stat">
-              <span className="vv-stat-label">{stat.label}</span>
-              <CountUp
-                to={stat.value}
-                suffix={stat.suffix}
-                decimals={stat.decimals}
-                className="vv-stat-value"
-              />
-            </div>
-          ))}
         </div>
       </div>
     </section>
