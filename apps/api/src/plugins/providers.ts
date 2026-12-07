@@ -24,7 +24,6 @@ export interface ProvidersPluginOptions {
   email?: EmailProvider;
   sms?: SmsProvider;
   storage?: ObjectStorage;
-  mediaStorage?: ObjectStorage;
   notify?: NotificationDispatcher;
   secrets?: SecretProvider;
 }
@@ -157,26 +156,7 @@ const providersPlugin: FastifyPluginAsync<ProvidersPluginOptions> = async (app, 
         secretAccessKey,
       }),
     );
-
-    // Studio uploads are public media. Sign their PUTs against the public R2
-    // bucket (the bucket with the assets custom domain and browser CORS policy),
-    // not the private bucket used for invoices and other restricted objects.
-    // Existing deployments need no immediate env change: the Terraform bucket
-    // names share the vv-<environment>-{public,private} convention.
-    const publicBucket = app.env.R2_PUBLIC_BUCKET ?? app.env.R2_BUCKET.replace(/-private$/, '-public');
-    app.decorate(
-      'mediaStorage',
-      new R2ObjectStorage({
-        accountId: app.env.R2_ACCOUNT_ID,
-        bucket: publicBucket,
-        publicBaseUrl: app.env.R2_PUBLIC_BASE_URL,
-        accessKeyId,
-        secretAccessKey,
-      }),
-    );
   }
-
-  if (options.mediaStorage !== undefined) app.decorate('mediaStorage', options.mediaStorage);
 
   if (options.notify !== undefined) {
     app.decorate('notify', options.notify);
