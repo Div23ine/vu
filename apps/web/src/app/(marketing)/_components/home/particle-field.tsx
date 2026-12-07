@@ -183,20 +183,32 @@ function ParticleSculpture({ reducedMotion }: { reducedMotion: boolean }) {
 
 export function ParticleField() {
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [active, setActive] = useState(true);
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReducedMotion(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
+    const updateMotion = () => setReducedMotion(media.matches);
+    updateMotion();
+    media.addEventListener('change', updateMotion);
+
+    const hero = document.querySelector('.vv-cinematic-hero');
+    const observer = hero && 'IntersectionObserver' in window
+      ? new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { threshold: 0.01 })
+      : null;
+    if (hero && observer) observer.observe(hero);
+
+    return () => {
+      media.removeEventListener('change', updateMotion);
+      observer?.disconnect();
+    };
   }, []);
 
   return (
     <Canvas
       dpr={[1, 1.45]}
-      frameloop={reducedMotion ? 'demand' : 'always'}
+      frameloop={reducedMotion || !active ? 'demand' : 'always'}
       camera={{ position: [0, 0, 6.4], fov: 42 }}
+      fallback={<div className="vv-particle-fallback" aria-hidden="true" />}
       gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
         gl.setClearColor('#06101d', 0);

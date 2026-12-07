@@ -266,6 +266,7 @@
   mask-image: radial-gradient(ellipse at 56% 48%, #000 44%, rgba(0,0,0,.8) 64%, transparent 92%);
 }
 .vv-particle-stage canvas { display: block; width: 100%; height: 100%; }
+.vv-particle-fallback { position:absolute; inset:12%; background:radial-gradient(ellipse at center,rgba(68,166,250,.2),rgba(214,183,122,.05) 38%,transparent 72%); }
 .vv-particle-stage::before {
   content: "";
   position: absolute;
