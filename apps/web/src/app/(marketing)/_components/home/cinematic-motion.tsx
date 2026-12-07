@@ -31,6 +31,14 @@ export function CinematicMotion({ children }: { children: ReactNode }) {
         section.style.setProperty('--vv-scene-drift', String((progress - 0.5) * -22) + 'px');
         section.style.setProperty('--vv-scene-glow-x', String(82 - progress * 28) + '%');
         section.style.setProperty('--vv-scene-glow-opacity', String(0.12 + progress * 0.16));
+        const handoff = Math.max(0, Math.min(1, (viewport * 0.92 - rect.top) / (viewport * 0.72)));
+        section.style.setProperty('--vv-scene-handoff', handoff.toFixed(3));
+        if (index > 0) {
+          const previous = sections[index - 1];
+          const previousRect = previous.getBoundingClientRect();
+          const exit = Math.max(0, Math.min(1, (viewport - previousRect.bottom) / (viewport * 0.72)));
+          previous.style.setProperty('--vv-scene-exit', exit.toFixed(3));
+        }
       }
     };
     const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(update); };
@@ -51,6 +59,8 @@ export function CinematicMotion({ children }: { children: ReactNode }) {
         section.style.removeProperty('--vv-scene-drift');
         section.style.removeProperty('--vv-scene-glow-x');
         section.style.removeProperty('--vv-scene-glow-opacity');
+        section.style.removeProperty('--vv-scene-handoff');
+        section.style.removeProperty('--vv-scene-exit');
       });
     };
   }, []);

@@ -190,3 +190,89 @@
     transform:none !important;
   }
 }
+
+
+/* Continuous hand-off: the hero's scan energy resolves into the platform scene. */
+.gx-shell .vv-cinematic-page > section {
+  --vv-scene-handoff: 0;
+  --vv-scene-exit: 0;
+}
+.gx-shell .vv-cinematic-page > section:nth-child(2) {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 54% 38% at 76% 0%, rgba(47,255,105,.14), transparent 76%),
+    linear-gradient(180deg, rgba(9,25,13,.42), transparent 34%),
+    #030704;
+}
+.gx-shell .vv-cinematic-page > section:nth-child(2)::before {
+  opacity: calc(.18 + var(--vv-scene-handoff) * .62);
+  background:
+    radial-gradient(ellipse 48% 28% at 72% 0%, rgba(65,255,116,.22), transparent 74%),
+    linear-gradient(180deg, rgba(74,255,122,.075), transparent 42%);
+  transform: translate3d(0, calc((1 - var(--vv-scene-handoff)) * -34px), 0);
+  transition: opacity 250ms linear;
+}
+.gx-shell .vv-cinematic-page > section:nth-child(2)::after {
+  top: 0;
+  left: 8%;
+  width: 84%;
+  height: 1px;
+  opacity: calc(var(--vv-scene-handoff) * .9);
+  transform: scaleX(var(--vv-scene-handoff));
+  transform-origin: center;
+  background: linear-gradient(90deg, transparent, rgba(113,255,147,.9) 24%, rgba(113,255,147,.2) 76%, transparent);
+  box-shadow: 0 0 28px rgba(72,255,118,.35), 0 0 80px rgba(72,255,118,.16);
+}
+.gx-shell .vv-cinematic-page > section:nth-child(2) .gx-split-visual {
+  position: relative;
+  isolation: isolate;
+}
+.gx-shell .vv-cinematic-page > section:nth-child(2) .gx-split-visual::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset: -12% -18%;
+  pointer-events: none;
+  opacity: calc(var(--vv-scene-handoff) * .72);
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(89,255,130,.08) 46%, rgba(89,255,130,.34) 50%, rgba(89,255,130,.06) 54%, transparent 100%);
+  transform: translate3d(0, calc((1 - var(--vv-scene-handoff)) * -70%), 0);
+  mix-blend-mode: screen;
+}
+.gx-shell .vv-cinematic-page > section:nth-child(2) .gx-appframe {
+  border-color: rgba(117,255,153, calc(.16 + var(--vv-scene-handoff) * .32));
+  box-shadow:
+    0 28px 90px rgba(0,0,0,.38),
+    0 0 calc(18px + var(--vv-scene-handoff) * 42px) rgba(52,220,85, calc(.035 + var(--vv-scene-handoff) * .10));
+  transition: border-color 800ms ease, box-shadow 1000ms ease, transform 1400ms cubic-bezier(.16,1,.3,1);
+}
+.gx-shell .vv-cinematic-page > section:nth-child(2) .gx-platform-photo {
+  transform: translate3d(0, calc((1 - var(--vv-scene-handoff)) * 22px), 0);
+  transition: transform 1200ms cubic-bezier(.16,1,.3,1);
+}
+.gx-shell .vv-cinematic-hero {
+  --vv-scene-exit: 0;
+}
+.gx-shell .vv-cinematic-hero .vv-particle-stage {
+  transform: translate3d(0, calc(var(--vv-scene-exit) * -7vh), 0) scale(calc(1 - var(--vv-scene-exit) * .08));
+  transform-origin: 70% 55%;
+  opacity: calc(1 - var(--vv-scene-exit) * .34);
+  transition: opacity 180ms linear;
+}
+.gx-shell .vv-cinematic-hero .gx-hero-ground {
+  background:
+    radial-gradient(ellipse at 73% calc(46% - var(--vv-scene-exit) * 18%), rgba(34,220,91,.17), transparent 39%),
+    radial-gradient(ellipse at 82% 72%, rgba(13,115,65,.13), transparent 36%),
+    linear-gradient(112deg,#030805 10%,#06110a 58%,#030805 100%);
+}
+@media (max-width:680px) {
+  .gx-shell .vv-cinematic-page > section:nth-child(2) .gx-split-visual::before { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .gx-shell .vv-cinematic-page > section:nth-child(2)::before,
+  .gx-shell .vv-cinematic-page > section:nth-child(2) .gx-split-visual::before,
+  .gx-shell .vv-cinematic-hero .vv-particle-stage {
+    transform:none !important;
+    opacity:1 !important;
+  }
+}
