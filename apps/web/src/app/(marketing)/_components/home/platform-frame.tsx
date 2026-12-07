@@ -25,7 +25,7 @@ export function PlatformFrame() {
               The platform
             </p>
             <h2 id="platform-heading" className="gx-h2">
-              One vault for the whole engagement.
+              A clearer view of your security.
             </h2>
             <p className="gx-body">
               Every engagement is delivered through the VUNVAULT portal: the scan queue, verified
