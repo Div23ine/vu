@@ -50,7 +50,7 @@ export function buildCsp({ nonce, apiOrigin, r2Origin, dev }: CspOptions): strin
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: https://${r2Origin}`,
     "font-src 'self'",
-    `connect-src 'self' ${apiOrigin} wss://${apiHost} https://api.stripe.com https://api.paystack.co https://*.ingest.sentry.io`,
+    `connect-src 'self' ${apiOrigin} wss://${apiHost} https://*.r2.cloudflarestorage.com https://api.stripe.com https://api.paystack.co https://*.ingest.sentry.io`,
     'frame-src https://js.stripe.com https://checkout.paystack.com https://challenges.cloudflare.com',
     "object-src 'none'",
     "base-uri 'self'",
