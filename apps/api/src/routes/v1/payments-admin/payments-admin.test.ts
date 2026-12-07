@@ -522,6 +522,7 @@ describe('POST /api/v1/admin/payments/:attemptId/refund', () => {
       transaction: 'paystack_ref_1',
       amount: 25_000,
       currency: 'USD',
+      reference: `vvrefund_${ATTEMPT_A.replace(/-/g, '')}_1`,
     });
     expect((harness.ledger[0] as LedgerEntryInput).lines?.[1]).toMatchObject({
       accountCode: 'cash_paystack_clearing',
