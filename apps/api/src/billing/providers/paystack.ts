@@ -36,7 +36,11 @@ export interface PaystackTransaction {
     exp_month?: string;
     exp_year?: string;
     bank?: string;
+    reusable?: boolean;
+    channel?: string;
+    signature?: string;
   };
+  customer?: { customer_code?: string; email?: string };
 }
 
 export class PaystackClient {
