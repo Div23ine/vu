@@ -132,6 +132,24 @@ export function ParticleField() {
       }
       context.shadowBlur = 0;
 
+      // The scan beam travels through the particle sculpture as the next scene approaches.
+      if (scrollProgress > 0.015) {
+        const scanY = height * (0.18 + morph * 0.64);
+        const scanAlpha = Math.sin(Math.PI * Math.min(1, scrollProgress)) * 0.5;
+        const beam = context.createLinearGradient(width * 0.18, scanY, width * 0.98, scanY);
+        beam.addColorStop(0, 'rgba(91,255,127,0)');
+        beam.addColorStop(0.48, `rgba(91,255,127,${scanAlpha})`);
+        beam.addColorStop(1, 'rgba(91,255,127,0)');
+        context.strokeStyle = beam;
+        context.lineWidth = 1.2;
+        context.beginPath();
+        context.moveTo(width * 0.18, scanY);
+        context.lineTo(width * 0.98, scanY);
+        context.stroke();
+        context.fillStyle = `rgba(130,255,157,${scanAlpha * 0.12})`;
+        context.fillRect(width * 0.18, scanY - 13, width * 0.8, 26);
+      }
+
       if (!reducedMotion) {
         for (let i = 0; i < 22; i += 1) {
           const x = ((i * 137.5 + frame * (i % 2 ? 0.08 : -0.045)) % (width + 80)) - 40;

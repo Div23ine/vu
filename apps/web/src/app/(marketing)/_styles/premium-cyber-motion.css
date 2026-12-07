@@ -14,9 +14,9 @@
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(ellipse at 73% 46%, rgba(53, 72, 153, .18), transparent 37%),
-    radial-gradient(ellipse at 82% 72%, rgba(22, 135, 151, .10), transparent 34%),
-    linear-gradient(112deg, #05070c 10%, #080b13 58%, #05070c 100%);
+    radial-gradient(ellipse at 73% 46%, rgba(34, 220, 91, .17), transparent 39%),
+    radial-gradient(ellipse at 82% 72%, rgba(13, 115, 65, .13), transparent 36%),
+    linear-gradient(112deg, #030805 10%, #06110a 58%, #030805 100%);
 }
 .gx-shell .vv-cinematic-hero .gx-hero-fade {
   position: absolute;
