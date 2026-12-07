@@ -152,7 +152,7 @@ export class BillingService {
           authorization?.reusable !== true ||
           authorization.channel !== 'card' ||
           authorizationCode === '' ||
-          !/^\\d{4}$/.test(last4) ||
+          !/^\d{4}$/.test(last4) ||
           !Number.isInteger(expMonth) ||
           expMonth < 1 ||
           expMonth > 12 ||
