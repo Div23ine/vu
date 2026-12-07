@@ -74,7 +74,7 @@ export function ParticleField() {
       const centerY = height * 0.49;
       const rotation = time * 0.23 + scrollProgress * 0.65;
       const tilt = -0.12 + pointerY + scrollProgress * 0.16;
-      const dispersion = 1 + Math.pow(scrollProgress, 1.35) * 0.42;
+      const morph = scrollProgress * scrollProgress * (3 - 2 * scrollProgress);\n      const dispersion = 1 + Math.pow(scrollProgress, 1.35) * 0.9;
       const projected: Array<{ x: number; y: number; z: number; size: number; hue: number; alpha: number }> = [];
 
       for (const point of points) {
@@ -93,7 +93,7 @@ export function ParticleField() {
           z: depth,
           size: point.size * perspective,
           hue: point.hue,
-          alpha: Math.max(0.12, Math.min(0.94, 0.38 + (depth + 1) * 0.28)),
+          alpha: Math.max(0.08, Math.min(0.96, (0.38 + (depth + 1) * 0.28) * (1 - morph * 0.22))),
         });
       }
 
