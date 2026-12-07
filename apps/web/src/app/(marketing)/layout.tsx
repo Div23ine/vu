@@ -5,6 +5,7 @@ import { SiteHeader } from './_components/site-header';
 import './_styles/design-system.css';
 import './_styles/trust-led.css';
 import './_styles/brand-refresh.css';
+import './_styles/premium-cyber-motion.css';
 
 /**
  * Public marketing surfaces share one visual system. Scanner, consent,

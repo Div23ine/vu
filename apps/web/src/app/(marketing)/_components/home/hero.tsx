@@ -4,7 +4,7 @@ import '../../_styles/home.css';
 
 /**
  * Home hero — the VUNVAULT promise in one clear statement.
- * Product claims remain grounded in the existing assessment and advisory offer.
+ * The shield visual is decorative CSS artwork; it does not imply live monitoring.
  */
 export function Hero() {
   return (
@@ -38,6 +38,34 @@ export function Hero() {
               Talk to our team
             </Link>
           </div>
+        </div>
+
+        <div className="vv-hero-art" aria-hidden="true">
+          <div className="vv-art-halo" />
+          <div className="vv-art-orbit vv-art-orbit--one"><i /></div>
+          <div className="vv-art-orbit vv-art-orbit--two"><i /></div>
+          <div className="vv-art-ring vv-art-ring--back" />
+          <div className="vv-art-core">
+            <div className="vv-art-shield">
+              <div className="vv-art-shield-inner">
+                <span className="vv-art-lock"><i /></span>
+                <span className="vv-art-shield-line" />
+              </div>
+            </div>
+            <span className="vv-art-core-light" />
+          </div>
+          <div className="vv-art-ring vv-art-ring--front" />
+          <div className="vv-art-scanline" />
+          <div className="vv-art-readout vv-art-readout--top">
+            <span className="vv-art-pulse" /> SECURITY POSTURE
+            <strong>PROTECTED</strong>
+          </div>
+          <div className="vv-art-readout vv-art-readout--bottom">
+            <span>VUNVAULT / SYSTEMS</span>
+            <strong>TRUST, VERIFIED.</strong>
+          </div>
+          <span className="vv-art-coordinate vv-art-coordinate--left">01 — 04 / SECURE</span>
+          <span className="vv-art-coordinate vv-art-coordinate--right">VV—01</span>
         </div>
 
         <dl className="gx-facts gx-enter" style={{ '--gx-delay': '700ms' } as React.CSSProperties}>
