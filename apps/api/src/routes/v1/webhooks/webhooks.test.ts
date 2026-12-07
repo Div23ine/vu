@@ -30,6 +30,7 @@ import webhooksRoutes from './index.js';
 
 const STRIPE_WEBHOOK_SECRET = 'whsec_test_secret';
 const PAYSTACK_SECRET = 'sk_test_paystack_secret';
+const PAYSTACK_WEBHOOK_SECRET = 'whsec_test_paystack_webhook';
 
 const ORG_A = 'd1000000-0000-4000-8000-0000000000a1';
 const INVOICE_A = 'd1000000-0000-4000-8000-00000000aa01';
@@ -224,7 +225,7 @@ interface Harness {
 function providers(): PaymentProviders {
   return {
     stripe: new StripeClient({ secretKey: 'sk_test_stripe', webhookSecret: STRIPE_WEBHOOK_SECRET }),
-    paystack: new PaystackClient({ secretKey: PAYSTACK_SECRET }),
+    paystack: new PaystackClient({ secretKey: PAYSTACK_SECRET, webhookSecret: PAYSTACK_WEBHOOK_SECRET }),
   };
 }
 
@@ -367,13 +368,13 @@ async function sendStripe(body: string, signature?: string) {
   });
 }
 
-async function sendPaystack(body: string, signature?: string) {
+async function sendPaystack(body: string, signature?: string, header = 'x-paystack-signature') {
   return harness.app.inject({
     method: 'POST',
     url: '/api/v1/webhooks/paystack',
     headers: {
       'content-type': 'application/json',
-      ...(signature === undefined ? {} : { 'x-paystack-signature': signature }),
+      ...(signature === undefined ? {} : { [header]: signature }),
     },
     payload: body,
   });
@@ -432,6 +433,23 @@ describe('webhook signature verification', () => {
     const response = await sendStripe(body, stripeSignature(body, STRIPE_WEBHOOK_SECRET, stale));
     expect(response.statusCode).toBe(401);
     expect(response.json()).toMatchObject({ error: 'bad_signature' });
+  });
+
+  it('accepts the modern Paystack-Signature header with the dashboard signing secret', async () => {
+    const body = paystackEvent('charge.success', {
+      reference: PAYSTACK_REFERENCE,
+      amount: USD_CENTS,
+      currency: 'USD',
+    });
+    seedCaptured({ provider: 'paystack', providerReference: PAYSTACK_REFERENCE });
+    const timestamp = Math.floor(Date.now() / 1000);
+    const signature = createHmac('sha512', PAYSTACK_WEBHOOK_SECRET)
+      .update(`${timestamp}.${body}`)
+      .digest('hex');
+    const response = await sendPaystack(body, `t=${timestamp},v1=whk_test:${signature}`, 'paystack-signature');
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ received: true });
+    expect(harness.ledger).toHaveLength(1);
   });
 
   it('rejects an invalid Paystack signature and accepts a valid one', async () => {
