@@ -450,10 +450,16 @@ export class WebhookService {
 
     const alreadyRefunded = await this.repo.refundedUsdCents(attempt.id);
     const reportedAmount = readAmount(event.payload, provider, 'refunded');
+    const currency = readCurrency(event.payload);
     const amount = provider === 'stripe' ? reportedAmount - alreadyRefunded : reportedAmount;
     const remaining = attempt.usdCents - alreadyRefunded;
-    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > remaining) {
-      this.warn(`refund webhook reported an unusable amount for ${attempt.txnCode}`);
+    if (
+      currency.toUpperCase() !== 'USD' ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0 ||
+      amount > remaining
+    ) {
+      this.warn(`refund webhook reported an unusable amount or currency for ${attempt.txnCode}`);
       return { kind: 'ignored', type: event.type };
     }
 
@@ -472,6 +478,7 @@ export class WebhookService {
       message: `${usd(amount)} refund completed on ${attempt.invoiceNumber} — confirmed by ${provider}`,
       details: {
         provider: attempt.provider,
+        currency,
         usdCents: amount,
         totalRefundedUsdCents,
         providerEventId: event.id,
