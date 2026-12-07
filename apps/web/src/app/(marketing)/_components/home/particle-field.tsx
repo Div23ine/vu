@@ -74,22 +74,33 @@ export function ParticleField() {
       const centerY = height * 0.49;
       const rotation = time * 0.23 + scrollProgress * 0.65;
       const tilt = -0.12 + pointerY + scrollProgress * 0.16;
-      const morph = scrollProgress * scrollProgress * (3 - 2 * scrollProgress);
-      const dispersion = 1 + Math.pow(scrollProgress, 1.35) * 0.9;
+      const smooth = (value: number) => { const t = Math.max(0, Math.min(1, value)); return t * t * (3 - 2 * t); };
+      const columnPhase = smooth(scrollProgress / 0.58);
+      const breakPhase = smooth((scrollProgress - 0.48) / 0.52);
+      const morph = columnPhase;
       const projected: Array<{ x: number; y: number; z: number; size: number; hue: number; alpha: number }> = [];
 
       for (const point of points) {
         const drift = reducedMotion ? 0 : Math.sin(time * 1.7 + point.phase) * 0.018;
         const ripple = reducedMotion ? 0 : Math.sin(time * 1.25 + point.phase * 2.4) * 0.012;
         const orbitBend = reducedMotion ? 0 : Math.cos(time * 0.72 + point.phase) * 0.018;
-        // Stretch the particle mass into a vertical scan-form as the visitor scrolls.
-        const tallX = point.x * (0.48 + Math.abs(point.y) * 0.22);
-        const tallY = point.y * 1.42;
-        const tallZ = point.z * 0.72;
-        const peel = morph * morph * 0.62;
-        const px = (point.x + (tallX - point.x) * morph + Math.cos(point.phase * 1.7) * peel) * (1 + drift) * dispersion;
-        const py = (point.y + (tallY - point.y) * morph + Math.sin(point.phase * 1.3) * peel) * (1 + drift) * dispersion;
-        const pz = (point.z + (tallZ - point.z) * morph + Math.sin(point.phase * 2.1) * peel) * (1 + drift) * dispersion;
+        // The sphere twists into a vertical neural column, then breaks into outward streams.
+        const angle = Math.atan2(point.z, point.x) + point.y * 2.7 + time * 0.12;
+        const radial = 0.16 + Math.sqrt(point.x * point.x + point.z * point.z) * 0.34;
+        const columnX = Math.cos(angle) * radial + point.x * 0.08;
+        const columnY = point.y * 1.72;
+        const columnZ = Math.sin(angle) * radial;
+        const streamAngle = point.phase + point.y * 1.9;
+        const streamRadius = 0.18 + Math.abs(point.y) * 0.58 + (point.size / 2) * 0.18;
+        const streamX = Math.cos(streamAngle) * streamRadius + point.x * 0.34;
+        const streamY = point.y * 1.92 + Math.sin(point.phase * 2) * 0.12;
+        const streamZ = Math.sin(streamAngle) * streamRadius + point.z * 0.34;
+        const formedX = point.x + (columnX - point.x) * columnPhase;
+        const formedY = point.y + (columnY - point.y) * columnPhase;
+        const formedZ = point.z + (columnZ - point.z) * columnPhase;
+        const px = (formedX + (streamX - formedX) * breakPhase) * (1 + drift + ripple) + Math.cos(point.phase * 1.7) * breakPhase * 0.08;
+        const py = (formedY + (streamY - formedY) * breakPhase) * (1 + drift) + Math.sin(point.phase * 1.3) * breakPhase * 0.07;
+        const pz = (formedZ + (streamZ - formedZ) * breakPhase) * (1 + drift + orbitBend);
         const rx = px * Math.cos(rotation) - pz * Math.sin(rotation);
         const rz = px * Math.sin(rotation) + pz * Math.cos(rotation);
         const ry = py * Math.cos(tilt) - rz * Math.sin(tilt);
@@ -101,7 +112,7 @@ export function ParticleField() {
           z: depth,
           size: point.size * perspective,
           hue: point.hue,
-          alpha: Math.max(0.035, Math.min(0.96, (0.38 + (depth + 1) * 0.28) * (1 - morph * 0.2) * (1 - Math.max(0, morph - 0.38) * (0.24 + Math.abs(Math.sin(point.phase * 1.9)) * 0.52)))),
+          alpha: Math.max(0.012, Math.min(0.96, (0.38 + (depth + 1) * 0.28) * (1 - breakPhase * (0.2 + Math.abs(Math.sin(point.phase * 1.9)) * 0.42)))),
         });
       }
 
@@ -119,6 +130,22 @@ export function ParticleField() {
             context.lineTo(b.x, b.y);
             context.stroke();
           }
+        }
+      }
+
+      // Fine streaks trail the particles as the vertical form fractures into streams.
+      if (breakPhase > 0.015) {
+        const trailStrength = Math.min(1, breakPhase * 1.8);
+        for (let i = 0; i < projected.length; i += 7) {
+          const p = projected[i];
+          const source = points[i];
+          const length = 5 + trailStrength * (12 + (i % 5) * 4);
+          context.strokeStyle = `rgba(104,255,139,${trailStrength * p.alpha * 0.24})`;
+          context.lineWidth = 0.55 + trailStrength * 0.45;
+          context.beginPath();
+          context.moveTo(p.x, p.y);
+          context.lineTo(p.x - Math.cos(source.phase + time) * length, p.y - Math.sin(source.phase + time) * length);
+          context.stroke();
         }
       }
 
