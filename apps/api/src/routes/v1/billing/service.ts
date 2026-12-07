@@ -137,18 +137,47 @@ export class BillingService {
         const verified = await this.payments.paystack.verifyTransaction(
           body.providerPaymentMethodToken,
         );
-        const authorization = verified.authorization ?? {};
-        const reference = authorization.authorization_code ?? body.providerPaymentMethodToken;
+        const authorization = verified.authorization;
+        const customerEmail = verified.customer?.email?.trim().toLowerCase();
+        const organizationEmail = organization.email.trim().toLowerCase();
+        const expMonth = Number(authorization?.exp_month ?? 0);
+        const expYear = Number(authorization?.exp_year ?? 0);
+        const last4 = authorization?.last4 ?? '';
+        const authorizationCode = authorization?.authorization_code ?? '';
+        if (
+          verified.status !== 'success' ||
+          verified.currency.toUpperCase() !== 'USD' ||
+          customerEmail === undefined ||
+          customerEmail !== organizationEmail ||
+          authorization?.reusable !== true ||
+          authorization.channel !== 'card' ||
+          authorizationCode === '' ||
+          !/^\\d{4}$/.test(last4) ||
+          !Number.isInteger(expMonth) ||
+          expMonth < 1 ||
+          expMonth > 12 ||
+          !Number.isInteger(expYear) ||
+          expYear < new Date().getUTCFullYear()
+        ) {
+          throw new HttpError(
+            422,
+            'payment_method_rejected',
+            'Use a successful USD card payment belonging to this billing account with a reusable authorization',
+          );
+        }
         details = {
           brand: authorization.card_type ?? 'card',
-          last4: authorization.last4 ?? '',
-          expMonth: Number(authorization.exp_month ?? 0),
-          expYear: Number(authorization.exp_year ?? 0),
+          last4,
+          expMonth,
+          expYear,
         };
-        if (organization.paystackCustomerCode === null) {
-          await this.repo.setPaystackCustomerCode(orgId, reference);
+        // A customer code identifies the Paystack customer; it is NOT the
+        // reusable authorization code stored as the payment method.
+        const customerCode = verified.customer?.customer_code;
+        if (organization.paystackCustomerCode === null && customerCode !== undefined) {
+          await this.repo.setPaystackCustomerCode(orgId, customerCode);
         }
-        providerPaymentMethodId = reference;
+        providerPaymentMethodId = authorizationCode;
       }
     } catch (error) {
       // The provider refused the token. Its message is not forwarded: it can carry
