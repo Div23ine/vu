@@ -889,5 +889,10 @@ describe('a refund the provider reports', () => {
     expect(harness.ledger).toHaveLength(2);
     expect((harness.ledger[1] as LedgerEntryInput).idempotencyKey).toBe(`refund:${ATTEMPT_A}:2`);
     expect((harness.ledger[1] as LedgerEntryInput).lines?.[0].amountUsdCents).toBe(25_000);
+
+    // Re-delivering the first provider refund event cannot post it a second time.
+    const replay = await sendPaystack(body, paystackSignature(body));
+    expect(replay.statusCode).toBe(200);
+    expect(harness.ledger).toHaveLength(2);
   });
 });
