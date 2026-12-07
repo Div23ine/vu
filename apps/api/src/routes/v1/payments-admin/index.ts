@@ -24,9 +24,9 @@ import {
  * money, so `requireStaff` (which refuses a first-factor session) is not optional
  * decoration here.
  *
- * The refund is audited through `audited()`: the provider call, the ledger entry,
- * the invoice-status change and the `REFUND_ISSUED` entry all commit together or
- * not at all. Reconciliation is read-only and is deliberately NOT audited; it logs
+ * The refund request and its audit record commit together. The actual ledger
+ * posting and invoice-status change wait for a signed provider completion event.
+ * Reconciliation is read-only and is deliberately NOT audited; it logs
  * at `info` instead, because running a read is not a change to the platform.
  */
 
