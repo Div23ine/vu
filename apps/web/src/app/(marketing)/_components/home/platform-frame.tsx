@@ -7,10 +7,10 @@ import '../../_styles/home.css';
  * The platform — the product shown whole.
  *
  * The client portal is where every engagement is delivered: scans, findings,
- * advisories, licences and billing. The app frame below is that surface,
- * rebuilt as static HTML from the portal's own information architecture — a
- * real scan report with real severities, never a mock dashboard of invented
- * charts. The photograph carries the room the platform runs for.
+ * advisories, licences and billing. The app frame below is an illustrative
+ * interface preview built from the portal's information architecture. Its
+ * sample findings demonstrate the report layout; they are not presented as a
+ * live customer record. The photograph carries the room the platform runs for.
  *
  * Severities use the shared severity tokens from `@vunvault/ui`; the frame is
  * decoration-free where the portal is quiet.
@@ -56,7 +56,7 @@ export function PlatformFrame() {
                 <span className="gx-appframe-dot" />
                 <span className="gx-appframe-dot" />
                 <span className="gx-appframe-dot" />
-                <span className="gx-appframe-title">portal.vunvault.com · engagements</span>
+                <span className="gx-appframe-title">portal.vunvault.com · illustrative preview</span>
               </div>
               <div className="gx-appframe-body">
                 <div className="gx-frame-head">
