@@ -225,6 +225,18 @@ export class WebhookService {
       if (provider === 'paystack' && this.deps.guestOrders !== undefined) {
         const guestOrder = await this.deps.guestOrders.findGuestOrder(reference);
         if (guestOrder !== null) {
+          if (guestOrder.status !== 'pending') {
+            if (guestOrder.status !== 'paid') {
+              await this.audit.append(executor, {
+                eventType: 'PAYMENT_FAILED',
+                actor: SYSTEM_ACTOR,
+                subject: reference,
+                message: `Paystack confirmed payment for guest order ${reference}, but the order is ${guestOrder.status} — manual review required`,
+                details: { provider: 'paystack', planCode: guestOrder.plan_code, status: guestOrder.status, source: 'webhook' },
+              });
+            }
+            return { kind: 'ignored', type: event.type };
+          }
           const guestAmount = readAmount(event.payload, 'paystack');
           const guestCurrency = readCurrency(event.payload);
           if (guestAmount !== guestOrder.usd_cents || guestCurrency.toUpperCase() !== 'USD') {
