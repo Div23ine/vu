@@ -598,6 +598,35 @@ describe('a captured payment', () => {
     expect(harness.ledger).toHaveLength(0);
   });
 
+  it('fails a guest order when the Paystack webhook amount does not match', async () => {
+    const reference = 'vv-guest-order-mismatch-001';
+    harness.guestOrders.set(reference, {
+      reference,
+      plan_code: 'growth',
+      email: 'buyer@example.com',
+      status: 'pending',
+      usd_cents: USD_CENTS,
+      display_currency: 'USD',
+      rate_local_per_usd: null,
+      display_minor: null,
+      paid_at: null,
+      failure_reason: null,
+      created_at: new Date().toISOString(),
+    });
+    const body = paystackEvent('charge.success', {
+      reference,
+      amount: USD_CENTS - 1,
+      currency: 'USD',
+    });
+    const response = await sendPaystack(body, paystackSignature(body));
+
+    expect(response.statusCode).toBe(200);
+    expect(harness.guestOrders.get(reference)?.status).toBe('failed');
+    expect(harness.ledger).toHaveLength(0);
+    expect(harness.notifications).toHaveLength(0);
+    expect(harness.audits.map((audit) => audit.eventType)).toContain('PAYMENT_FAILED');
+  });
+
   it('credits the Paystack clearing account for a Paystack charge', async () => {
     seedCaptured({ provider: 'paystack', providerReference: PAYSTACK_REFERENCE, channel: 'mpesa' });
     const body = paystackEvent('charge.success', {
