@@ -2,6 +2,11 @@ import type { PaymentProviders } from '../../../billing/providers/index.js';
 import { HttpError } from '../../../lib/http-error.js';
 import type { SqlExecutor } from '../../../audit/repo.js';
 import { refundKey, type WebhookService } from '../webhooks/service.js';
+
+/** Paystack refund references are 8–64 URL-safe characters and dedupe retries. */
+export function paystackRefundReference(attemptId: string, sequence: number): string {
+  return `vvrefund_${attemptId.replace(/-/g, '')}_${sequence}`;
+}
 import type { PaymentsRepo, WebhookAttemptRow } from './repo.js';
 
 /**
@@ -148,6 +153,7 @@ export class RefundService {
     await this.payments.paystack.refund({
       transaction: attempt.providerReference,
       amountUsdCents,
+      reference: paystackRefundReference(attempt.id, Number(idempotencyKey.split(':').at(-1))),
     });
   }
 }
