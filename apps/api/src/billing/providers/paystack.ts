@@ -109,7 +109,7 @@ export class PaystackClient {
    * raw bytes and compares digests in constant time.
    */
   verifyWebhook(rawBody: Buffer, signatureHeader: string, now: Date = new Date()): Record<string, unknown> {
-    const modern = /(?:^|,)\\s*t=/.test(signatureHeader);
+    const modern = /(?:^|,)\s*t=/.test(signatureHeader);
     if (modern) {
       if (this.webhookSecret === undefined || this.webhookSecret.trim() === '') {
         throw new ProviderError('missing_webhook_secret', 'Paystack webhook signing secret is not configured');
