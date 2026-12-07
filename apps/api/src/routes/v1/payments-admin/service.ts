@@ -1,6 +1,6 @@
 import type { PaymentProviders } from '../../../billing/providers/index.js';
 import { HttpError } from '../../../lib/http-error.js';
-import type { SqlExecutor } from '../../../audit/repo.js';
+import { refundKey } from '../webhooks/service.js';
 import type { PaymentsRepo, WebhookAttemptRow } from './repo.js';
 
 /** Paystack refund references are 8–64 URL-safe characters and dedupe retries. */
@@ -54,7 +54,6 @@ export interface ReconcileReport {
 export interface RefundServiceDeps {
   repo: PaymentsRepo;
   payments: PaymentProviders;
-  now?: () => Date;
 }
 
 export class RefundService {
@@ -74,8 +73,6 @@ export class RefundService {
    * pending refunds must never be recorded as cash already returned.
    */
   async refund(
-    executor: SqlExecutor,
-    actorId: string | null,
     attemptId: string,
     body: RefundBody,
   ): Promise<RefundHandlerResult> {
@@ -102,8 +99,8 @@ export class RefundService {
       );
     }
 
-    // One key for the provider call and the ledger entry, so a retry after a
-    // failure cannot pay out twice or post twice.
+    // Stable provider reference/key; the completion webhook uses the same
+    // sequence when it posts the ledger entry.
     const sequence = (await this.repo.refundCount(attempt.id)) + 1;
     const idempotencyKey = refundKey(attempt.id, sequence);
     const providerStatus = await this.providerRefund(attempt, amount, idempotencyKey);
@@ -117,7 +114,7 @@ export class RefundService {
     };
   }
 
-  /** Ask the provider for the money back, under the same key the ledger uses. */
+  /** Ask the provider for the money back under a deterministic retry key. */
   private async providerRefund(
     attempt: WebhookAttemptRow,
     amountUsdCents: number,
