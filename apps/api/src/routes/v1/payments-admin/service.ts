@@ -2,12 +2,12 @@ import type { PaymentProviders } from '../../../billing/providers/index.js';
 import { HttpError } from '../../../lib/http-error.js';
 import type { SqlExecutor } from '../../../audit/repo.js';
 import { refundKey, type WebhookService } from '../webhooks/service.js';
+import type { PaymentsRepo, WebhookAttemptRow } from './repo.js';
 
 /** Paystack refund references are 8–64 URL-safe characters and dedupe retries. */
 export function paystackRefundReference(attemptId: string, sequence: number): string {
   return `vvrefund_${attemptId.replace(/-/g, '')}_${sequence}`;
 }
-import type { PaymentsRepo, WebhookAttemptRow } from './repo.js';
 
 /**
  * Admin money operations: refunds and ledger reconciliation.
