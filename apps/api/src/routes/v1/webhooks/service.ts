@@ -14,6 +14,7 @@ import {
   type WebhookAttemptRow,
 } from '../payments-admin/repo.js';
 import { SqlStoreRepo } from '../store/repo.js';
+import type { OrdersRepo } from '../orders/repo.js';
 import { EntitlementService } from '../store/service.js';
 
 /**
@@ -72,7 +73,9 @@ export type WebhookOutcome =
   | { kind: 'amount_mismatch'; attemptId: string }
   | { kind: 'failed'; attemptId: string; reason: string }
   | { kind: 'requires_action'; attemptId: string }
-  | { kind: 'refund_reconciled'; attemptId: string; usdCents: number };
+  | { kind: 'refund_reconciled'; attemptId: string; usdCents: number }
+  | { kind: 'guest_order_captured'; reference: string; usdCents: number }
+  | { kind: 'guest_order_amount_mismatch'; reference: string };
 
 export interface WebhookServiceDeps {
   repo: PaymentsRepo;
@@ -87,6 +90,8 @@ export interface WebhookServiceDeps {
    * know about the store and should not have to.
    */
   entitlements?: Pick<EntitlementService, 'grantForInvoice'>;
+  /** Guest checkout rows share the webhook transaction but not the org ledger. */
+  guestOrders?: Pick<OrdersRepo, 'findGuestOrder' | 'fulfillGuestOrder' | 'failGuestOrder'>;
   now?: () => Date;
   log?: { warn: (message: string, error?: unknown) => void; info: (message: string) => void };
 }
@@ -211,6 +216,46 @@ export class WebhookService {
     const reference = readReference(event.payload, provider);
     const attempt = await this.repo.findAttemptByProviderReference(provider, reference);
     if (attempt === null) {
+      if (provider === 'paystack' && this.deps.guestOrders !== undefined) {
+        const guestOrder = await this.deps.guestOrders.findGuestOrder(reference);
+        if (guestOrder !== null) {
+          const guestAmount = readAmount(event.payload, 'paystack');
+          const guestCurrency = readCurrency(event.payload);
+          if (guestAmount !== guestOrder.usd_cents || guestCurrency.toUpperCase() !== 'USD') {
+            await this.deps.guestOrders.failGuestOrder(
+              reference,
+              `webhook reported ${guestAmount} ${guestCurrency} vs ${guestOrder.usd_cents} USD`,
+            );
+            await this.audit.append(executor, {
+              eventType: 'PAYMENT_FAILED',
+              actor: SYSTEM_ACTOR,
+              subject: reference,
+              message: `Guest order ${reference} received a mismatched Paystack payment notification — no fulfilment`,
+              details: { expectedUsdCents: guestOrder.usd_cents, reportedAmount: guestAmount, reportedCurrency: guestCurrency },
+            });
+            return { kind: 'guest_order_amount_mismatch', reference };
+          }
+          const transitioned = await this.deps.guestOrders.fulfillGuestOrder(reference, this.now());
+          if (!transitioned) {
+            this.warn(`Paystack reported a successful payment for non-pending guest order ${reference}`);
+            return { kind: 'ignored', type: event.type };
+          }
+          await this.audit.append(executor, {
+            eventType: 'PAYMENT_CAPTURED',
+            actor: SYSTEM_ACTOR,
+            subject: reference,
+            message: `Guest order ${reference} paid · ${usd(guestOrder.usd_cents)} via paystack`,
+            details: { provider: 'paystack', planCode: guestOrder.plan_code, usdCents: guestOrder.usd_cents, source: 'webhook' },
+          });
+          await this.enqueue?.({
+            channel: 'email',
+            to: guestOrder.email,
+            template: RECEIPT_TEMPLATE,
+            vars: { invoiceNumber: `Guest order ${guestOrder.plan_code}`, txnCode: reference, provider: 'paystack' },
+          }).catch((error) => this.warn('could not enqueue a guest payment receipt', error));
+          return { kind: 'guest_order_captured', reference, usdCents: guestOrder.usd_cents };
+        }
+      }
       this.warn(`webhook references an unknown ${provider} attempt: ${reference}`);
       return { kind: 'ignored', type: event.type };
     }
