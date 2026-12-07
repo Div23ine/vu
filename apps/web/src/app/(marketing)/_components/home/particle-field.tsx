@@ -74,12 +74,20 @@ export function ParticleField() {
       const centerY = height * 0.49;
       const rotation = time * 0.23 + scrollProgress * 0.65;
       const tilt = -0.12 + pointerY + scrollProgress * 0.16;
-      const morph = scrollProgress * scrollProgress * (3 - 2 * scrollProgress);\n      const dispersion = 1 + Math.pow(scrollProgress, 1.35) * 0.9;
+      const morph = scrollProgress * scrollProgress * (3 - 2 * scrollProgress);
+      const dispersion = 1 + Math.pow(scrollProgress, 1.35) * 0.9;
       const projected: Array<{ x: number; y: number; z: number; size: number; hue: number; alpha: number }> = [];
 
       for (const point of points) {
         const drift = reducedMotion ? 0 : Math.sin(time * 1.7 + point.phase) * 0.012;
-        // Stretch the particle mass into a vertical scan-form as the visitor scrolls.\n        const tallX = point.x * (0.48 + Math.abs(point.y) * 0.22);\n        const tallY = point.y * 1.42;\n        const tallZ = point.z * 0.72;\n        const peel = morph * morph * 0.34;\n        const px = (point.x + (tallX - point.x) * morph + Math.cos(point.phase * 1.7) * peel) * (1 + drift) * dispersion;\n        const py = (point.y + (tallY - point.y) * morph + Math.sin(point.phase * 1.3) * peel) * (1 + drift) * dispersion;\n        const pz = (point.z + (tallZ - point.z) * morph + Math.sin(point.phase * 2.1) * peel) * (1 + drift) * dispersion;
+        // Stretch the particle mass into a vertical scan-form as the visitor scrolls.
+        const tallX = point.x * (0.48 + Math.abs(point.y) * 0.22);
+        const tallY = point.y * 1.42;
+        const tallZ = point.z * 0.72;
+        const peel = morph * morph * 0.34;
+        const px = (point.x + (tallX - point.x) * morph + Math.cos(point.phase * 1.7) * peel) * (1 + drift) * dispersion;
+        const py = (point.y + (tallY - point.y) * morph + Math.sin(point.phase * 1.3) * peel) * (1 + drift) * dispersion;
+        const pz = (point.z + (tallZ - point.z) * morph + Math.sin(point.phase * 2.1) * peel) * (1 + drift) * dispersion;
         const rx = px * Math.cos(rotation) - pz * Math.sin(rotation);
         const rz = px * Math.sin(rotation) + pz * Math.cos(rotation);
         const ry = py * Math.cos(tilt) - rz * Math.sin(tilt);
