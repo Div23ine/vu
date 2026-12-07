@@ -13,15 +13,14 @@ function makePoints(count: number): Point[] {
     const theta = golden * i;
     const x = Math.cos(theta) * radius;
     const z = Math.sin(theta) * radius;
-    // A split, folded silhouette suggests a neural structure rather than a generic sphere.
-    const cleft = Math.exp(-Math.pow(x * 5.2, 2)) * 0.16;
-    const fold = 1 + 0.055 * Math.sin(theta * 5 + y * 11) + 0.035 * Math.cos(theta * 9 - y * 7);
+    const cleft = Math.exp(-Math.pow(x * 5.2, 2)) * 0.2;
+    const folds = 1 + 0.075 * Math.sin(theta * 5 + y * 11) + 0.045 * Math.cos(theta * 9 - y * 7);
     points.push({
-      x: x * (1 - cleft) * fold * (1 + 0.10 * Math.sin(y * 5)),
-      y: y * fold,
-      z: z * fold,
-      size: 0.55 + Math.random() * 1.25,
-      hue: 184 + Math.random() * 112,
+      x: x * (1 - cleft) * folds * (1 + 0.12 * Math.sin(y * 5)),
+      y: y * folds,
+      z: z * folds,
+      size: 0.55 + Math.random() * 1.35,
+      hue: 112 + Math.random() * 38,
       phase: Math.random() * Math.PI * 2,
     });
   }
@@ -37,8 +36,8 @@ export function ParticleField() {
     if (!canvas || !context) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const points = makePoints(1450);
-    const nodes = points.slice(0, 310);
+    const points = makePoints(1700);
+    const nodes = points.slice(0, 330);
     let width = 0;
     let height = 0;
     let frame = 0;
@@ -75,13 +74,14 @@ export function ParticleField() {
       const centerY = height * 0.49;
       const rotation = time * 0.23 + scrollProgress * 0.65;
       const tilt = -0.12 + pointerY + scrollProgress * 0.16;
+      const dispersion = 1 + Math.pow(scrollProgress, 1.35) * 0.42;
       const projected: Array<{ x: number; y: number; z: number; size: number; hue: number; alpha: number }> = [];
 
       for (const point of points) {
         const drift = reducedMotion ? 0 : Math.sin(time * 1.7 + point.phase) * 0.012;
-        const px = point.x * (1 + drift);
-        const py = point.y * (1 + drift);
-        const pz = point.z * (1 + drift);
+        const px = point.x * (1 + drift) * dispersion;
+        const py = point.y * (1 + drift) * dispersion;
+        const pz = point.z * (1 + drift) * dispersion;
         const rx = px * Math.cos(rotation) - pz * Math.sin(rotation);
         const rz = px * Math.sin(rotation) + pz * Math.cos(rotation);
         const ry = py * Math.cos(tilt) - rz * Math.sin(tilt);
@@ -93,21 +93,18 @@ export function ParticleField() {
           z: depth,
           size: point.size * perspective,
           hue: point.hue,
-          alpha: Math.max(0.14, Math.min(0.92, 0.42 + (depth + 1) * 0.25)),
+          alpha: Math.max(0.12, Math.min(0.94, 0.38 + (depth + 1) * 0.28)),
         });
       }
 
-      // Fine links form a living network at the front of the particle structure.
       const visibleNodes = projected.slice(0, nodes.length);
       for (let i = 0; i < visibleNodes.length; i += 1) {
         const a = visibleNodes[i];
         for (let j = i + 1; j < Math.min(i + 15, visibleNodes.length); j += 1) {
           const b = visibleNodes[j];
-          const dx = a.x - b.x;
-          const dy = a.y - b.y;
-          const distance = Math.hypot(dx, dy);
-          if (distance < scale * 0.115) {
-            context.strokeStyle = `rgba(92, 177, 220, ${(1 - distance / (scale * 0.115)) * 0.12 * a.alpha})`;
+          const distance = Math.hypot(a.x - b.x, a.y - b.y);
+          if (distance < scale * 0.12) {
+            context.strokeStyle = `rgba(105, 255, 126, ${(1 - distance / (scale * 0.12)) * 0.105 * a.alpha})`;
             context.lineWidth = 0.55;
             context.beginPath();
             context.moveTo(a.x, a.y);
@@ -119,21 +116,20 @@ export function ParticleField() {
 
       for (const point of projected) {
         context.beginPath();
-        context.fillStyle = `hsla(${point.hue}, 92%, ${point.hue > 250 ? 72 : 66}%, ${point.alpha})`;
-        context.shadowColor = `hsla(${point.hue}, 95%, 66%, 0.5)`;
-        context.shadowBlur = point.size * 3.2;
+        context.fillStyle = `hsla(${point.hue}, 94%, ${58 + point.alpha * 15}%, ${point.alpha})`;
+        context.shadowColor = `hsla(${point.hue}, 100%, 62%, 0.56)`;
+        context.shadowBlur = point.size * 3.8;
         context.arc(point.x, point.y, point.size, 0, Math.PI * 2);
         context.fill();
       }
       context.shadowBlur = 0;
 
-      // A few drifting fragments give the scene depth without competing with the copy.
       if (!reducedMotion) {
-        for (let i = 0; i < 18; i += 1) {
+        for (let i = 0; i < 22; i += 1) {
           const x = ((i * 137.5 + frame * (i % 2 ? 0.08 : -0.045)) % (width + 80)) - 40;
           const y = (i * 83.7 + Math.sin(time + i) * 18) % height;
           const s = 2 + (i % 3) * 1.3;
-          context.strokeStyle = `rgba(125, 170, 232, ${0.18 + (i % 4) * 0.055})`;
+          context.strokeStyle = `rgba(115, 255, 139, ${0.16 + (i % 4) * 0.055})`;
           context.lineWidth = 0.8;
           context.beginPath();
           context.moveTo(x, y - s);

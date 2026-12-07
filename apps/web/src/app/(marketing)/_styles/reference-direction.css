@@ -1,0 +1,198 @@
+/**
+ * Reference-led VUNVAULT art direction.
+ * Applies only to the public marketing shell; authenticated product UI is untouched.
+ * The existing brand mark and all page content/behaviour remain intact.
+ */
+.gx-shell {
+  --gx-void: #030704;
+  --gx-abyss: #020402;
+  --gx-navy: #071109;
+  --gx-panel: rgba(13, 30, 16, .58);
+  --gx-panel-solid: #09120b;
+  --gx-panel-strong: rgba(20, 48, 25, .76);
+  --gx-azure: #72f58a;
+  --gx-azure-deep: #39c85d;
+  --gx-azure-soft: #a6ffad;
+  --gx-azure-ink: #031006;
+  --gx-tint: rgba(70, 238, 103, .11);
+  --gx-line: rgba(123, 255, 143, .16);
+  --gx-line-strong: rgba(123, 255, 143, .34);
+  --gx-ink: #f0fff1;
+  --gx-mist: #a5b9a8;
+  --gx-faint: #6b806e;
+  --paper: #030704;
+  --ink: #f0fff1;
+  --ink-soft: #a5b9a8;
+  --ink-muted: #a5b9a8;
+  --ink-faint: #6b806e;
+  --line: rgba(123, 255, 143, .16);
+  --line-soft: rgba(123, 255, 143, .09);
+  --line-dark: rgba(123, 255, 143, .16);
+  --brand: #72f58a;
+  --brand-strong: #a6ffad;
+  --brand-soft: #a6ffad;
+  --brand-tint: rgba(70, 238, 103, .11);
+  --brand-line: rgba(123, 255, 143, .3);
+  --brand-glow: rgba(70, 238, 103, .28);
+  background: #030704;
+  color: #f0fff1;
+}
+.gx-shell,
+.gx-shell .gx-section,
+.gx-shell .gx-page-hero {
+  background-color: #030704;
+  color: #f0fff1;
+}
+.gx-shell .gx-section:nth-of-type(even) {
+  background:
+    radial-gradient(ellipse at 82% 42%, rgba(28, 105, 42, .12), transparent 44%),
+    #040905;
+}
+.gx-shell .gx-h1,
+.gx-shell .gx-h2,
+.gx-shell .gx-h3,
+.gx-shell .gx-close-title { color: #f0fff1; }
+.gx-shell .gx-lead,
+.gx-shell .gx-body { color: #a5b9a8; }
+.gx-shell .gx-eyebrow,
+.gx-shell .gx-link,
+.gx-shell .gx-accent { color: #91ff9f; }
+.gx-shell .gx-eyebrow::before { background: #72f58a; }
+.gx-shell .gx-btn--solid,
+.gx-shell .btn-get-started,
+.gx-shell .vv-scan-cta-btn {
+  color: #031006;
+  background: #8cff99;
+  border-color: #8cff99;
+  box-shadow: 0 10px 34px -14px rgba(83, 255, 112, .48);
+}
+.gx-shell .gx-btn--solid:hover,
+.gx-shell .btn-get-started:hover,
+.gx-shell .vv-scan-cta-btn:hover {
+  color: #031006;
+  background: #b2ffba;
+  border-color: #b2ffba;
+}
+.gx-shell .gx-btn--ghost,
+.gx-shell .vv-ghost-dark {
+  color: #eaffeb;
+  background: rgba(255,255,255,.025);
+  border-color: rgba(168,255,178,.32);
+}
+.gx-shell .gx-btn--ghost:hover,
+.gx-shell .vv-ghost-dark:hover {
+  color: #a6ffad;
+  background: rgba(82, 255, 109, .08);
+  border-color: #72f58a;
+}
+.gx-shell .gx-header,
+.gx-shell .gx-header.is-scrolled {
+  background: rgba(3, 7, 4, .84);
+  border-bottom-color: rgba(123,255,143,.13);
+  box-shadow: 0 12px 36px rgba(0,0,0,.22);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+.gx-shell .gx-brand,
+.gx-shell .gx-brand-word { color: #f0fff1; }
+.gx-shell .gx-nav-link,
+.gx-shell .gx-login-link { color: #a5b9a8; }
+.gx-shell .gx-nav-link:hover,
+.gx-shell .gx-login-link:hover { color: #fff; background: rgba(110,255,130,.07); }
+.gx-shell .gx-nav-link[aria-current='page'] { color: #a6ffad; }
+.gx-shell .gx-nav-link[aria-current='page']::after { background: #72f58a; }
+.gx-shell .gx-menu-btn { color: #eaffeb; background: rgba(110,255,130,.05); border-color: rgba(123,255,143,.28); }
+.gx-shell .gx-sheet { background: rgba(2,6,3,.985); }
+.gx-shell .gx-sheet-link { color: #f0fff1; border-color: rgba(123,255,143,.16); }
+.gx-shell .gx-sheet-link:hover { color: #a6ffad; }
+.gx-shell .gx-panel,
+.gx-shell .gx-card,
+.gx-shell .gx-qa-item,
+.gx-shell .gx-channel,
+.gx-shell .gx-plan,
+.gx-shell .gx-appframe,
+.gx-shell .vv-scan-cta {
+  color: #f0fff1;
+  background: linear-gradient(145deg, rgba(15,35,18,.78), rgba(5,13,7,.86));
+  border-color: rgba(123,255,143,.17);
+  box-shadow: 0 18px 55px rgba(0,0,0,.22), inset 0 1px 0 rgba(220,255,224,.035);
+}
+.gx-shell .gx-card--link:hover,
+.gx-shell a.gx-card:hover,
+.gx-shell .gx-card:has(a:hover) {
+  background: linear-gradient(145deg, rgba(20,54,25,.88), rgba(6,17,8,.92));
+  border-color: rgba(123,255,143,.42);
+  box-shadow: 0 22px 58px rgba(0,0,0,.3), 0 0 36px rgba(45,220,75,.07);
+}
+.gx-shell .gx-appframe-bar,
+.gx-shell .gx-appframe-body { color: #eaffeb; background: rgba(7,17,9,.96); }
+.gx-shell .gx-findings th { color: #91a995; background: rgba(99,255,121,.055); }
+.gx-shell .gx-findings td { color: #d4e8d6; border-color: rgba(123,255,143,.12); }
+.gx-shell .gx-frame-foot,
+.gx-shell .gx-footer,
+.gx-shell .gx-footer .gx-close,
+.gx-shell .gx-footer .gx-footer-cols,
+.gx-shell .gx-footer .gx-footer-bottom { border-color: rgba(123,255,143,.14); }
+.gx-shell .gx-footer { background: #020402; color: #eaffeb; }
+.gx-shell .gx-footer .gx-close-title,
+.gx-shell .gx-footer .gx-brand,
+.gx-shell .gx-footer .gx-brand-word { color: #f0fff1; }
+.gx-shell .gx-footer .gx-footer-col h3,
+.gx-shell .gx-footer .gx-footer-bottom,
+.gx-shell .gx-footer .gx-footer-legal a { color: #77927b; }
+.gx-shell .gx-footer .gx-footer-col a,
+.gx-shell .gx-footer .gx-footer-col button { color: #b2c7b5; }
+.gx-shell .gx-footer .gx-footer-col a:hover,
+.gx-shell .gx-footer .gx-footer-col button:hover { color: #a6ffad; }
+.gx-shell .gx-tag,
+.gx-shell .gx-mono { color: #77927b; }
+.gx-shell .gx-page-hero .gx-hero-ground,
+.gx-shell .gx-hero-ground {
+  background:
+    radial-gradient(ellipse at 73% 42%, rgba(37, 154, 57, .20), transparent 40%),
+    radial-gradient(ellipse at 25% 78%, rgba(24, 92, 35, .16), transparent 45%),
+    #030704;
+}
+.gx-shell .gx-hero-ground::after {
+  opacity: .13;
+  background-image:
+    linear-gradient(to right, rgba(134,255,151,.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(134,255,151,.12) 1px, transparent 1px);
+}
+.gx-shell .gx-hero-fade {
+  background: linear-gradient(180deg, transparent 48%, rgba(3,7,4,.92) 100%);
+}
+.gx-shell .gx-hero .gx-h1 {
+  color: #f4fff4;
+  text-shadow: 0 2px 38px rgba(0,0,0,.2);
+}
+.gx-shell .gx-hero .gx-lead { color: #b4c8b6; }
+.gx-shell .gx-hero .gx-facts { border-color: rgba(157,255,170,.18); }
+.gx-shell .gx-hero .gx-fact dt { color: #78957c; }
+.gx-shell .gx-hero .gx-fact dd { color: #e4f4e5; }
+.gx-shell .gx-page-hero .gx-page-hero-title { color: #f0fff1; }
+.gx-shell .gx-state-chip--ok { color: #9cffaa; background: rgba(65,220,91,.09); border-color: rgba(123,255,143,.26); }
+.gx-shell .gx-sev--critical { color: #ff8e9b; }
+.gx-shell .gx-sev--high { color: #ffd17a; }
+.gx-shell :focus-visible { outline-color: #8cff99; outline-offset: 3px; }
+.gx-shell ::selection { background: #72f58a; color: #031006; }
+
+.vv-cinematic-hero .vv-particle-canvas {
+  filter: saturate(1.22) contrast(1.08);
+}
+.vv-cinematic-hero .vv-particle-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 67% 48%, transparent 15%, rgba(3,7,4,.12) 54%, #030704 100%);
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .gx-shell .gx-section { padding-block: 76px; }
+  .gx-shell .gx-hero .gx-facts { border-color: rgba(157,255,170,.18); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gx-shell .gx-card,
+  .gx-shell .gx-btn,
+  .gx-shell .gx-nav-link { transition: none !important; }
+}
