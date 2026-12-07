@@ -8,7 +8,6 @@ import { HttpError } from '../../../lib/http-error.js';
 import { LedgerService } from '../../../billing/ledger.js';
 import type { PaymentProviders } from '../../../billing/providers/index.js';
 import { usd } from '../billing/service.js';
-import { WebhookService } from '../webhooks/service.js';
 import { SqlPaymentsRepo, type PaymentsRepo } from './repo.js';
 import {
   ReconcileService,
@@ -47,6 +46,7 @@ const RefundResultSchema = z.object({
   attemptId: z.string().uuid(),
   refundedUsdCents: z.number().int().nonnegative(),
   totalRefundedUsdCents: z.number().int().nonnegative(),
+  providerStatus: z.string().min(1),
 });
 
 const ReconcileReportSchema = z.object({
@@ -69,7 +69,6 @@ export interface PaymentsAdminRoutesOptions {
   repo?: PaymentsRepo;
   ledger?: Pick<LedgerService, 'post'>;
   payments?: PaymentProviders;
-  webhooks?: Pick<WebhookService, 'postRefund'>;
 }
 
 function reasonOf(request: FastifyRequest): string {
@@ -90,16 +89,6 @@ const paymentsAdminRoutes: FastifyPluginAsync<PaymentsAdminRoutesOptions> = asyn
     return new SqlPaymentsRepo(executor ?? app.db);
   }
 
-  function webhookServiceFor(executor?: SqlExecutor): Pick<WebhookService, 'postRefund'> {
-    if (options.webhooks !== undefined) return options.webhooks;
-    return new WebhookService({
-      repo: repoFor(executor),
-      ledger: options.ledger ?? new LedgerService(),
-      audit: app.audit,
-      payments: app.payments,
-    });
-  }
-
   function refundServiceFor(executor?: SqlExecutor): RefundService {
     const payments = options.payments ?? (app.hasDecorator('payments') ? app.payments : undefined);
     if (payments === undefined) {
@@ -108,7 +97,6 @@ const paymentsAdminRoutes: FastifyPluginAsync<PaymentsAdminRoutesOptions> = asyn
     return new RefundService({
       repo: repoFor(executor),
       payments,
-      webhooks: webhookServiceFor(executor),
     });
   }
 
@@ -133,10 +121,11 @@ const paymentsAdminRoutes: FastifyPluginAsync<PaymentsAdminRoutesOptions> = asyn
         eventType: 'REFUND_ISSUED',
         subject: (_req, res) => res.data.attemptId,
         message: (req, res) =>
-          `$${usd(res.data.refundedUsdCents)} refunded on ${res.invoiceNumber} — ${reasonOf(req)}`,
+          `Refund requested: ${usd(res.data.refundedUsdCents)} on ${res.invoiceNumber} — ${reasonOf(req)} (provider: ${res.data.providerStatus})`,
         details: (_req, res) => ({
           usdCents: res.data.refundedUsdCents,
           totalRefundedUsdCents: res.data.totalRefundedUsdCents,
+          providerStatus: res.data.providerStatus,
         }),
       },
       async (request, _reply, ctx) => {
