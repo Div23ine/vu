@@ -1,0 +1,83 @@
+/**
+ * Authentication visual refresh — same secure flows, calmer premium finish.
+ * Presentation only: form state, MFA, Turnstile, recovery and navigation logic
+ * are deliberately unchanged.
+ */
+.vv-auth-overlay {
+  --auth-card-w: 28rem;
+  --brand: #62aef0;
+  --brand-strong: #8fc8ff;
+  --brand-soft: #b4dcff;
+  --brand-tint: rgba(98,174,240,.12);
+  --brand-line: rgba(143,200,255,.28);
+  --brand-glow: rgba(59,145,232,.24);
+  background: #081a2d;
+}
+.vv-auth-bg {
+  background:
+    radial-gradient(75% 70% at 12% 12%, rgba(47,131,202,.24), transparent 64%),
+    radial-gradient(65% 75% at 92% 90%, rgba(31,91,148,.25), transparent 65%),
+    linear-gradient(145deg, #071728 0%, #0d2741 52%, #081a2d 100%);
+}
+.vv-auth-grid {
+  background-image:
+    linear-gradient(to right, rgba(177,211,242,.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(177,211,242,.075) 1px, transparent 1px);
+  opacity: .3;
+}
+.vv-auth-card,
+.vv-otp-card {
+  border: 1px solid rgba(160,199,234,.22);
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(17,43,68,.97), rgba(8,25,43,.985));
+  box-shadow: 0 36px 100px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.045);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+.vv-auth-card::before {
+  background: linear-gradient(90deg, transparent, #7fc1fa, transparent);
+}
+.vv-brand-mark {
+  background: #0a1d31;
+  border-color: rgba(143,200,255,.3);
+  border-radius: 11px;
+  box-shadow: none;
+}
+.vv-brand-name { text-shadow: none; letter-spacing: .16em; }
+.vv-auth-title { font-weight: 700; letter-spacing: -.035em; }
+.vv-auth-sub { color: #a9bfd3; }
+.vv-label { color: #b2c6d8; letter-spacing: .075em; }
+.vv-input {
+  color: #f1f7fc;
+  background: rgba(4,17,30,.55);
+  border-color: rgba(173,202,229,.2);
+  border-radius: 10px;
+}
+.vv-input::placeholder { color: #718ba3; }
+.vv-input:focus { border-color: #79baf0; box-shadow: 0 0 0 3px rgba(98,174,240,.14); }
+.vv-social-btn {
+  color: #d7e5f1;
+  background: rgba(255,255,255,.035);
+  border-color: rgba(173,202,229,.17);
+  border-radius: 10px;
+}
+.vv-social-btn:hover { color: #fff; background: rgba(98,174,240,.10); border-color: rgba(143,200,255,.42); }
+.vv-submit {
+  color: #071a2d;
+  background: #9bcfff;
+  border-color: #9bcfff;
+  border-radius: 10px;
+  box-shadow: none;
+}
+.vv-submit:hover { color: #071a2d; background: #c0e2ff; filter: none; box-shadow: 0 10px 28px rgba(59,145,232,.18); }
+.vv-link,
+.vv-signup-link,
+.vv-link-btn { color: #9bcfff; }
+.vv-divider { color: #7892aa; }
+.vv-divider::before,
+.vv-divider::after { background: linear-gradient(90deg, transparent, rgba(143,200,255,.24), transparent); }
+@media (max-width: 520px) {
+  .vv-auth-overlay { padding: 14px; align-items: flex-start; }
+  .vv-auth-card,
+  .vv-otp-card { padding: 30px 22px 24px; border-radius: 16px; }
+}
