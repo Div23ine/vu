@@ -237,7 +237,7 @@
 
 /* Scroll choreography: the floating instruments peel away as the sculpture becomes a scan. */
 .gx-shell .vv-cinematic-hero .vv-glass-panel {
-  --vv-panel-progress: var(--vv-scene-progress, .5);
+  --vv-panel-progress: var(--vv-hero-progress, 0);
   opacity: clamp(0, calc(1.85 - var(--vv-panel-progress) * 2.05), 1);
   translate: 0 calc(var(--vv-panel-progress) * -76px);
   scale: calc(1 - var(--vv-panel-progress) * .12);
@@ -254,8 +254,8 @@
 }
 .gx-shell .vv-cinematic-hero .vv-particle-caption {
   transition: opacity 700ms ease, letter-spacing 1100ms ease;
-  opacity: clamp(0, calc(1.4 - var(--vv-scene-progress, .5) * 1.5), 1);
-  letter-spacing: calc(.2em + var(--vv-scene-progress, .5) * .08em);
+  opacity: clamp(0, calc(1.4 - var(--vv-hero-progress, 0) * 1.5), 1);
+  letter-spacing: calc(.2em + var(--vv-hero-progress, 0) * .08em);
 }
 @media (prefers-reduced-motion: reduce) {
   .gx-shell .vv-cinematic-hero .vv-glass-panel,
