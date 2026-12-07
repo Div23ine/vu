@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import Link from 'next/link';
 import { CONSENT_ACCEPT_ALL, CONSENT_ESSENTIAL_ONLY } from '@vunvault/contracts';
 import type { ContactCategories } from '@vunvault/contracts';
