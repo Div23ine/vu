@@ -79,9 +79,7 @@ export function ParticleField() {
 
       for (const point of points) {
         const drift = reducedMotion ? 0 : Math.sin(time * 1.7 + point.phase) * 0.012;
-        const px = point.x * (1 + drift) * dispersion;
-        const py = point.y * (1 + drift) * dispersion;
-        const pz = point.z * (1 + drift) * dispersion;
+        // Stretch the particle mass into a vertical scan-form as the visitor scrolls.\n        const tallX = point.x * (0.48 + Math.abs(point.y) * 0.22);\n        const tallY = point.y * 1.42;\n        const tallZ = point.z * 0.72;\n        const peel = morph * morph * 0.34;\n        const px = (point.x + (tallX - point.x) * morph + Math.cos(point.phase * 1.7) * peel) * (1 + drift) * dispersion;\n        const py = (point.y + (tallY - point.y) * morph + Math.sin(point.phase * 1.3) * peel) * (1 + drift) * dispersion;\n        const pz = (point.z + (tallZ - point.z) * morph + Math.sin(point.phase * 2.1) * peel) * (1 + drift) * dispersion;
         const rx = px * Math.cos(rotation) - pz * Math.sin(rotation);
         const rz = px * Math.sin(rotation) + pz * Math.cos(rotation);
         const ry = py * Math.cos(tilt) - rz * Math.sin(tilt);
