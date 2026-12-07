@@ -16,7 +16,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 /**
- * Home route assembly test — second generation.
+ * Home route assembly test — trust-led public experience.
  *
  * Renders the whole page and pins what the assembly is actually about: the
  * section ORDER (hero → platform → tracks → the engagement moment → who it
@@ -26,8 +26,8 @@ vi.mock('next/navigation', () => ({
  */
 
 const EXPECTED_H1_H2_SEQUENCE = [
-  'We find the cracks before they do.',
-  'One vault for the whole engagement.',
+  'Security you can trust. Built on proof.',
+  'A clearer view of your security.',
   'Three ways in. One standard of proof.',
   'How an engagement runs',
   'Built for the teams that can’t afford a breach.',
@@ -60,23 +60,20 @@ describe('home route assembly', () => {
     expect(headings).toEqual(EXPECTED_H1_H2_SEQUENCE);
   });
 
-  it('offers the primary action from the hero as a button, worded like the chrome', () => {
+  it('offers clear service and contact actions from the hero', () => {
     renderPage();
-    // At least the hero and the footer-close CTA live on this page; both
-    // dispatch the scanner event rather than linking away.
-    const ctas = screen.getAllByRole('button', { name: 'Run a free scan' });
-    expect(ctas.length).toBeGreaterThanOrEqual(1);
-    // The secondary action leads to the platform.
-    expect(screen.getByRole('link', { name: 'See the platform' })).toHaveAttribute(
-      'href',
-      '/products',
+    expect(screen.getByRole('link', { name: 'Explore our services' })).toHaveAttribute(
+      'href', '/services',
+    );
+    expect(screen.getByRole('link', { name: 'Speak with our team' })).toHaveAttribute(
+      'href', '/contact',
     );
   });
 
-  it('mounts the one visual effect and the one scroll moment, nothing else live', () => {
+  it('uses no decorative vault canvas and keeps the engagement section readable', () => {
     renderPage();
-    // The vault canvas is the page's single effect.
-    expect(document.querySelector('.gx-hero-canvas canvas')).not.toBeNull();
+    // The old vault visual has been retired from the public homepage.
+    expect(document.querySelector('.gx-hero-canvas')).toBeNull();
     // The engagement moment is the single scroll-driven section.
     expect(document.getElementById('process')).not.toBeNull();
     // The retired fixture widgets are gone for good.
