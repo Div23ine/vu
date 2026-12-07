@@ -64,7 +64,8 @@ const webhooksRoutes: FastifyPluginAsync<WebhooksRoutesOptions> = async (fastify
           }
         : undefined,
       log: app.log,
-      guestOrders: options.guestOrders ?? (executor === undefined ? undefined : new SqlOrdersRepo(executor)),
+      guestOrders:
+        options.guestOrders ?? (executor === undefined ? undefined : new SqlOrdersRepo(executor)),
     });
   }
 
