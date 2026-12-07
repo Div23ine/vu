@@ -1,74 +1,81 @@
 import Link from 'next/link';
-import { ArrowRight, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { cn, formatUsdWhole } from '@vunvault/lib';
 import { PLANS, PLANS_FOOTNOTE } from './pricing-data';
-import '../_styles/academy-pricing.css';
+import '../../_styles/design-system.css';
+import '../../_styles/home.css';
 
 /**
- * Plans & Pricing section — data-driven from `pricing-data.ts` and
- * reused verbatim by the Services page . Server component: nothing
- * here is interactive beyond the links.
+ * Plans & pricing — data-driven from `pricing-data.ts`, reused by the
+ * Services page. Server component: nothing here is interactive beyond the
+ * links, and the prices are formatted by the same `formatUsdWhole` the
+ * billing screens use — never hand-typed strings.
  *
- * The `#services-plans` span is the design's offset anchor (paired with
- * `.anchor-offset` in the stylesheet); the section itself carries `id="pricing"`
- * which is what the footer's `Pricing & Plans` link targets.
- *
- * Prices are rendered with `formatUsdWhole` (cents → `$2,499`) — the string on
- * screen is produced by the same formatter the billing screens use, never
- * hand-typed.
+ * The card CTA reads `Compare plans` (verb and object) and lands on the
+ * dedicated pricing page. The section keeps its `#pricing` id: the footer,
+ * services page and inbound anchors still land exactly where they did.
  */
 export function PricingPlans() {
   return (
-    <section id="pricing" className="py-14 md:py-20 bg-paper border-t border-neutral-200/80">
-      <span id="services-plans" className="anchor-offset" aria-hidden="true" />
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="text-center max-w-2xl mx-auto space-y-3" data-vv-reveal>
-          <div className="vv-eyebrow justify-center" data-index="05">
-            Plans &amp; Pricing
+    <section id="pricing" className="gx-section" aria-labelledby="pricing-heading">
+      <div className="gx-wrap">
+        <div className="gx-section-head gx-section-head--split">
+          <div>
+            <p className="gx-eyebrow" data-index="07">
+              Plans & pricing
+            </p>
+            <h2 id="pricing-heading" className="gx-h2">
+              Priced to start, not to surprise.
+            </h2>
           </div>
-          <h2 className="vv-headline text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">
-            Accessible security pricing for African &amp; global tech
-          </h2>
-          <p className="text-neutral-500 text-sm md:text-base max-w-lg mx-auto">
-            High-impact penetration testing and vulnerability assessments at balanced, competitive
-            starting rates.
+          <p className="gx-body">
+            Every plan includes a named engagement lead, encrypted report delivery and a
+            post-remediation re-test window. The exact charged amount is confirmed at checkout.
           </p>
         </div>
 
-        <div className="vv-plan-grid">
-          {PLANS.map((plan, index) => (
+        <div className="gx-track-grid">
+          {PLANS.map((plan) => (
             <article
               key={plan.code}
-              className={cn('vv-plan', plan.featured === true && 'vv-plan--featured')}
-              data-vv-reveal
-              style={{ '--vv-delay': `${index * 110}ms` } as React.CSSProperties}
+              className={cn('gx-card gx-plan', plan.featured === true && 'gx-plan--featured')}
             >
-              <header className="vv-plan-head">
-                <h3 className="vv-plan-name">{plan.name}</h3>
-                {plan.tag !== undefined ? <span className="vv-plan-tag">{plan.tag}</span> : null}
-              </header>
-              <div className="vv-plan-price">
-                <span className="vv-plan-amount">{formatUsdWhole(plan.priceUsdCents)}</span>
-                <span className="vv-plan-period">/ {plan.unit}</span>
-              </div>
-              <p className="vv-plan-desc">{plan.description}</p>
-              <ul className="vv-plan-list">
+              {plan.tag !== undefined ? (
+                <span className={cn('gx-tag', plan.featured === true && 'gx-tag--accent')}>
+                  {plan.tag}
+                </span>
+              ) : null}
+              <h3 className="gx-h3">{plan.name}</h3>
+              <p className="gx-plan-price">
+                <span className="gx-plan-amount">{formatUsdWhole(plan.priceUsdCents)}</span>
+                <span className="gx-plan-period">/ {plan.unit}</span>
+              </p>
+              <p className="gx-body">{plan.description}</p>
+              <ul className="gx-list gx-list--tight">
                 {plan.features.map((feature) => (
                   <li key={feature}>
-                    <Check size={14} aria-hidden="true" />
+                    <Check size={14} aria-hidden="true" className="gx-list-check" />
                     <span>{feature}</span>
                   </li>
                 ))}
               </ul>
-              <Link href="/services#pricing" className="vv-plan-cta">
-                <span>Learn More</span>
-                <ArrowRight size={14} aria-hidden="true" />
+              <Link href="/pricing" className="gx-link gx-plan-cta">
+                <span className="gx-link-label">Compare plans</span>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M2 8h11M9 3.5 13.5 8 9 12.5"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </Link>
             </article>
           ))}
         </div>
 
-        <p className="text-center text-xs text-neutral-500">{PLANS_FOOTNOTE}</p>
+        <p className="gx-mono gx-plans-footnote">{PLANS_FOOTNOTE}</p>
       </div>
     </section>
   );
