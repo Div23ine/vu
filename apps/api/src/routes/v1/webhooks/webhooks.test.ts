@@ -208,9 +208,24 @@ interface AuditRecord {
   details: Record<string, unknown>;
 }
 
+type FakeGuestOrder = {
+  reference: string;
+  plan_code: string;
+  email: string;
+  status: 'pending' | 'paid' | 'failed' | 'expired';
+  usd_cents: number;
+  display_currency: string;
+  rate_local_per_usd: string | null;
+  display_minor: number | null;
+  paid_at: string | null;
+  failure_reason: string | null;
+  created_at: string;
+};
+
 interface Harness {
   app: FastifyInstance;
   repo: FakePaymentsRepo;
+  guestOrders: Map<string, FakeGuestOrder>;
   ledger: ReturnType<typeof fakeLedger>['posted'];
   audits: AuditRecord[];
   notifications: Array<{
@@ -231,6 +246,22 @@ function providers(): PaymentProviders {
 
 async function makeHarness(): Promise<Harness> {
   const repo = new FakePaymentsRepo();
+  const guestOrders = new Map<string, FakeGuestOrder>();
+  const guestOrderRepo = {
+    findGuestOrder: async (reference: string) => guestOrders.get(reference) ?? null,
+    fulfillGuestOrder: async (reference: string) => {
+      const order = guestOrders.get(reference);
+      if (order === undefined || order.status !== 'pending') return false;
+      guestOrders.set(reference, { ...order, status: 'paid', paid_at: new Date().toISOString() });
+      return true;
+    },
+    failGuestOrder: async (reference: string, reason: string) => {
+      const order = guestOrders.get(reference);
+      if (order !== undefined && order.status === 'pending') {
+        guestOrders.set(reference, { ...order, status: 'failed', failure_reason: reason });
+      }
+    },
+  };
   const { ledger, posted } = fakeLedger();
   const audits: AuditRecord[] = [];
   const notifications: Harness['notifications'] = [];
@@ -312,7 +343,7 @@ async function makeHarness(): Promise<Harness> {
   await app.register(errorHandler);
   await app.register(
     async (scope) => {
-      await scope.register(webhooksRoutes, { repo, ledger });
+      await scope.register(webhooksRoutes, { repo, ledger, guestOrders: guestOrderRepo });
     },
     { prefix: '/api/v1' },
   );
@@ -320,6 +351,7 @@ async function makeHarness(): Promise<Harness> {
   return {
     app,
     repo,
+    guestOrders,
     ledger: posted,
     audits,
     notifications,
@@ -526,6 +558,44 @@ describe('a captured payment', () => {
       template: 'payment_receipt',
     });
     expect(harness.repo.processed).toEqual(['stripe:evt_stripe_1']);
+  });
+
+  it('fulfils a guest order from a signed Paystack webhook without a browser return', async () => {
+    const reference = 'vv-guest-order-webhook-001';
+    harness.guestOrders.set(reference, {
+      reference,
+      plan_code: 'growth',
+      email: 'buyer@example.com',
+      status: 'pending',
+      usd_cents: USD_CENTS,
+      display_currency: 'USD',
+      rate_local_per_usd: null,
+      display_minor: null,
+      paid_at: null,
+      failure_reason: null,
+      created_at: new Date().toISOString(),
+    });
+    const body = paystackEvent('charge.success', {
+      reference,
+      amount: USD_CENTS,
+      currency: 'USD',
+    });
+    const response = await sendPaystack(body, paystackSignature(body));
+
+    expect(response.statusCode).toBe(200);
+    expect(harness.guestOrders.get(reference)?.status).toBe('paid');
+    expect(harness.notifications).toContainEqual({
+      channel: 'email',
+      to: 'buyer@example.com',
+      template: 'payment_receipt',
+      vars: {
+        invoiceNumber: 'Guest order growth',
+        txnCode: reference,
+        provider: 'paystack',
+      },
+    });
+    expect(harness.audits.map((audit) => audit.eventType)).toContain('PAYMENT_CAPTURED');
+    expect(harness.ledger).toHaveLength(0);
   });
 
   it('credits the Paystack clearing account for a Paystack charge', async () => {
