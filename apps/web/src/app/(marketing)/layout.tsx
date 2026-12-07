@@ -1,33 +1,30 @@
 import { ConsentBanner } from './_components/consent/consent-banner';
-import { RevealRoot } from './_components/motion/reveal-root';
 import { ScannerDialog } from './_components/scanner/scanner-dialog';
 import { SiteFooter } from './_components/site-footer';
 import { SiteHeader } from './_components/site-header';
-import './_styles/vault.css';
-import './_styles/marketing-art-direction.css';
+import './_styles/design-system.css';
 
 /**
- * `(marketing)` — the public site: `/`, `/about`, `/services`, `/products`,
- * `/blog`, `/blog/[slug]`, `/contact`.
- * Site chrome: the sticky auth-aware header and the footer whose variant is
- * derived from the route (or passed explicitly). The column is a flex stack
- * so the footer sits at the bottom of a short page without tricks. an earlier iteration
- * mounts the single Free Scanner dialog instance here; every opener (CTA
- * band, footer link, `data-vv-open-scanner` elements, the
- * `vunvault:open-scanner` event) flips its store. an earlier iteration adds the
- * cookie-consent banner: it appears on mount (while the consent decision is
- * unknown). The first-load preloader gate was removed — the site now renders
- * content immediately with no intro sequence.
+ * `(marketing)` — the public site: `/`, `/products`, `/services`, `/pricing`,
+ * `/academy`, `/about`, `/blog`, `/blog/[slug]`, `/contact`, `/status` and the
+ * legal pages.
  *
- * The redesign mounts `<RevealRoot>` here as the single scroll-reveal
- * controller for every marketing page, and imports `vault.css` — the
- * public-site design language (motion system, eyebrow/CTA/glass primitives,
- * bracket and band motifs) layered on the shared `@vunvault/ui` tokens.
+ * Second-generation chrome: the dark shell (`gx-shell`) grounds every public
+ * page, the fixed `gx-header` and the footer close ride on the design-system
+ * sheet, and the single `Free Scanner` dialog instance mounts here — every
+ * opener (header button, footer link, `data-vv-open-scanner` elements, the
+ * `vunvault:open-scanner` event) flips the same store. The cookie-consent
+ * banner mounts here too and keeps its behaviour contract untouched. Zura,
+ * the site assistant, mounts from the root providers so it follows the
+ * visitor into the portal as well.
+ *
+ * There is no scroll-reveal controller: the second generation animates only
+ * the hero's entrance and the engagement moment — content never waits for a
+ * scroll to become readable.
  */
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="vv-marketing-shell min-h-screen bg-paper text-neutral-900 flex flex-col">
-      <RevealRoot />
+    <div className="gx-shell min-h-screen flex flex-col">
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />
