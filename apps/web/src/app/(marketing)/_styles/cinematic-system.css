@@ -232,13 +232,15 @@
   }
 }
 
-/* The copy exit — a fast blur-rise out, driven by the hero scrub. The
- * reference's grammar: the text is gone within the first third of the dive,
- * before the camera reaches the mass. */
+/* The copy exit — the reference's signature move: a fast horizontal
+ * motion-blur slide off to the left, driven by the hero scrub. The text is
+ * gone within the first third of the dive, before the camera reaches the
+ * mass — a dramatic exit, not a fade. */
 .vv-cinematic-page[data-vv-motion-ready] .vv-hero-stage .gx-hero-content {
-  transform: translateY(calc(var(--vv-scrub) * -120px)) scale(calc(1 - var(--vv-scrub) * 0.06));
+  transform: translate3d(calc(var(--vv-scrub) * -320px), calc(var(--vv-scrub) * -52px), 0)
+    scale(calc(1 - var(--vv-scrub) * 0.05));
   opacity: calc(1 - var(--vv-scrub) * 2.8);
-  filter: blur(calc(var(--vv-scrub) * 16px));
+  filter: blur(calc(var(--vv-scrub) * 18px));
   will-change: transform, opacity, filter;
 }
 .vv-cinematic-page[data-vv-motion-ready] .vv-hero-stage .vv-scroll-cue {
@@ -688,9 +690,11 @@
   .vv-scroll-cue {
     display: none; /* the cue is a luxury of wide stages */
   }
+  /* The narrow stage keeps the same grammar at a gentler throw — the exit
+   * still leads sideways, it just has less room to travel. */
   .vv-cinematic-page[data-vv-motion-ready] .vv-hero-stage .gx-hero-content {
-    transform: translateY(calc(var(--vv-scrub) * -64px));
-    filter: blur(calc(var(--vv-scrub) * 10px));
+    transform: translate3d(calc(var(--vv-scrub) * -120px), calc(var(--vv-scrub) * -40px), 0);
+    filter: blur(calc(var(--vv-scrub) * 12px));
   }
   .vv-beam {
     width: 90px;

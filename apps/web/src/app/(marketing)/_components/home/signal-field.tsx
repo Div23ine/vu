@@ -23,7 +23,7 @@ import { useEffect, useRef } from 'react';
  * signal on the deep navy ground; amber #f2b23e only at the beam's base. The
  * artwork is illustrative — it is not live telemetry.
  *
- * Engineering contracts (mirrors `vault-canvas.tsx`):
+ * Engineering contracts (mirrors `vault-morph.tsx`):
  *  - `prefers-reduced-motion`: one finished frame is painted and the loop
  *    never starts; no pointer parallax, no scroll scrub.
  *  - The render loop runs only while the hero intersects the viewport and the
