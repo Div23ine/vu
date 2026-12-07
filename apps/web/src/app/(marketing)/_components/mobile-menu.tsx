@@ -3,36 +3,30 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { cn } from '@vunvault/lib';
 import { isStaffRole } from '../../../lib/permissions';
 import { useSession } from '../../../lib/session';
-
-/**
- * Mobile drawer + hamburger .
- *
- * The button toggles `.is-open` on the drawer and `.is-active` on itself,
- * keeps `aria-expanded` in sync, closes on route change and on Escape, and
- * parks `nav-open` on `<body>` while open (the same body-class contract the
- * design system's dialogs use). The item list is the header's `NAV_ITEMS`;
- * the trailing `Login` item becomes `Profile` when a session exists, styled
- * with `mobile-menu-login` exactly like the design.
- */
+import { openScanner } from './scanner/open-scanner';
 
 export interface NavItem {
   label: string;
   href: string;
 }
 
-export interface MobileMenuProps {
-  items: readonly NavItem[];
-}
-
-export function MobileMenu({ items }: MobileMenuProps) {
+/**
+ * Mobile navigation sheet — the second-generation hamburger.
+ *
+ * The button toggles a full-screen dark glass sheet: primary routes as a
+ * numbered display list, the session link and the free-scan action docked at
+ * the foot. `aria-expanded` stays in sync, Escape closes, the sheet closes on
+ * route change, and `<body>` parks `nav-open` while open (the same body-class
+ * contract the design system's dialogs use).
+ */
+export function MobileMenu({ items }: { items: readonly NavItem[] }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const { user, isLoading } = useSession();
 
-  // A navigation always closes the drawer.
+  // A navigation always closes the sheet.
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
@@ -59,41 +53,87 @@ export function MobileMenu({ items }: MobileMenuProps) {
   return (
     <>
       <button
-        id="mobile-menu-toggle"
         type="button"
-        onClick={() => setOpen((value) => !value)}
-        className={cn('hamburger', open && 'is-active')}
-        aria-label="Toggle navigation menu"
+        className="gx-menu-btn"
         aria-expanded={open}
-        aria-controls="mobile-menu"
+        aria-controls="gx-mobile-sheet"
+        aria-label={open ? 'Close menu' : 'Open menu'}
+        onClick={() => setOpen((v) => !v)}
       >
-        <span className="hamburger-bar" />
-        <span className="hamburger-bar" />
-        <span className="hamburger-bar" />
+        {open ? (
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        ) : (
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M1.5 4h13M1.5 8h13M1.5 12h13"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+          </svg>
+        )}
       </button>
 
-      <nav id="mobile-menu" className={cn('mobile-menu', open && 'is-open')} aria-label="Mobile">
-        <ul className="mobile-menu-list">
-          {items.map((item) => (
-            <li key={item.href}>
-              <Link href={item.href} onClick={close}>
-                {item.label}
-              </Link>
-            </li>
-          ))}
-          <li>
+      {open ? (
+        <div className="gx-sheet" id="gx-mobile-sheet" role="dialog" aria-modal="true" aria-label="Site menu">
+          <div className="gx-sheet-top">
+            <span className="gx-mono">VUNVAULT</span>
+            <button
+              type="button"
+              className="gx-menu-btn"
+              aria-label="Close menu"
+              onClick={close}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
+            </button>
+          </div>
+
+          <nav className="gx-sheet-nav" aria-label="Mobile">
+            {items.map((item, index) => {
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="gx-sheet-link"
+                  aria-current={active ? 'page' : undefined}
+                  onClick={close}
+                >
+                  <span>{item.label}</span>
+                  <span className="gx-mono">{String(index + 1).padStart(2, '0')}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="gx-sheet-actions">
+            <button
+              type="button"
+              className="gx-btn gx-btn--solid gx-btn--lg"
+              data-vv-open-scanner
+              onClick={() => {
+                close();
+                openScanner();
+              }}
+            >
+              Run a free scan
+            </button>
             {showChip ? (
-              <Link href={profileHref} className="mobile-menu-login" onClick={close}>
-                Profile
+              <Link href={profileHref} className="gx-btn gx-btn--ghost gx-btn--lg">
+                Your profile
               </Link>
             ) : (
-              <Link href="/login" className="mobile-menu-login" onClick={close}>
-                Login
+              <Link href="/login" className="gx-btn gx-btn--ghost gx-btn--lg">
+                Client login
               </Link>
             )}
-          </li>
-        </ul>
-      </nav>
+          </div>
+        </div>
+      ) : null}
     </>
   );
 }

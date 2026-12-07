@@ -1,28 +1,22 @@
 /**
- * Footer link sets , extracted from the design pages verbatim.
+ * Footer link sets — second generation.
  *
- * Label → destination rules given by the spec (they OVERRIDE the
- * design's own hrefs/buttons, several of which pointed at `*.html` pages or
- * did nothing):
- * Services → /services · About Us → /about · Contact → /contact ·
- * Blog → /blog · News → /blog · Pricing & Plans → /services#pricing ·
- * Request a Report → /contact#contact-form ·
- * Free Security Scan → opens the scanner dialog (action) ·
- * the legal labels → their published pages (/privacy, /terms,
- * /cookie-policy, /responsible-disclosure) · anchors for the About and
- * Products sections · portal routes for Checkout / My Account / Zero-Day.
- * Labels whose pages do not exist yet (/careers, /templates, /breach-watch)
- * carry their natural path anyway: the unknown-route flow redirects home
- * with the coming-soon banner and its waitlist, which is the honest answer.
- * Anything still unmapped renders as `<button type="button">` as designed.
+ * Every label resolves to a published destination: the four service and
+ * platform routes, the legal pages, the contact form anchor and the scanner
+ * action. The retired placeholder destinations (careers, templates, breach
+ * watch) are gone — the footer no longer advertises pages that do not exist;
+ * the coming-soon redirect remains available to any stale inbound link.
+ * The press office keeps its real mailto.
  */
 
 export interface FooterLink {
   label: string;
-  /** Internal route; absent for placeholder buttons. */
+  /** Internal route; absent for the scanner action and the mailto. */
   href?: string;
-  /** `'scanner'` dispatches the `vunvault:open-scanner` window event . */
+  /** `'scanner'` dispatches the `vunvault:open-scanner` window event. */
   action?: 'scanner';
+  /** Absolute destinations (mailto) that must not render as internal links. */
+  external?: boolean;
 }
 
 export interface FooterColumn {
@@ -30,147 +24,58 @@ export interface FooterColumn {
   links: FooterLink[];
 }
 
-export type FooterVariant = 'home' | 'company' | 'products' | 'contact';
-
 const DESTINATIONS: Readonly<Record<string, string>> = {
-  Services: '/services',
-  'About Us': '/about',
-  Contact: '/contact',
-  Blog: '/blog',
-  News: '/blog',
-  'Pricing & Plans': '/services#pricing',
-  'Request a Report': '/contact#contact-form',
-  // Legal — published pages.
-  'Privacy Policy': '/privacy',
-  'Terms of Service': '/terms',
-  'Cookie Policy': '/cookie-policy',
-  'Responsible Disclosure': '/responsible-disclosure',
-  'Press Office': 'mailto:press@vunvault.com',
-  // Anchors into existing sections.
-  Press: '/#press-media',
-  Support: '/contact',
-  'Core Team': '/about#contributors',
-  'Mission & Vision': '/about#mission',
-  'Live Telemetry': '/about#telemetry',
-  'Free Tools': '/products#free-tools',
-  'Free OSINT Tools': '/products#free-tools',
-  'Free Resources': '/products#free-tools',
-  'Premium Catalog': '/products#catalog',
-  'Live Console': '/products',
+  // Platform.
   Products: '/products',
-  'Small Business': '/services#core-services',
-  'SACCO & Fintech': '/services#core-services',
-  Enterprise: '/services#core-services',
-  'Security Training': '/services#core-services',
-  'Starter Audit': '/services#pricing',
-  'Advanced VA': '/services#pricing',
-  'Full-Scope Pen Test': '/services#pricing',
-  'Enterprise Retainer': '/services#pricing',
-  // Authenticated product surfaces.
-  Checkout: '/portal/billing',
-  'My Account': '/portal',
-  'Zero-Day Portal': '/portal/advisories',
-  // Not built yet — the coming-soon redirect answers these honestly.
-  Careers: '/careers',
-  Templates: '/templates',
-  'Breach Watch': '/breach-watch',
+  Pricing: '/pricing',
+  Academy: '/academy',
+  'System status': '/status',
+  'Free security scan': '/products#free-tools',
+  // Services — the three engagement tracks.
+  'Penetration testing': '/services/penetration-testing',
+  'SACCO & fintech compliance': '/services/sacco-compliance',
+  'M-Pesa API security': '/services/mpesa-api-security',
+  'Request a report': '/contact#contact-form',
+  // Company.
+  'About us': '/about',
+  Blog: '/blog',
+  Contact: '/contact',
+  'Client portal': '/portal',
+  'Press office': 'mailto:press@vunvault.com',
+  // Legal — published pages.
+  'Privacy policy': '/privacy',
+  'Terms of service': '/terms',
+  'Cookie policy': '/cookie-policy',
+  'Responsible disclosure': '/responsible-disclosure',
 };
 
-const SCANNER_LABEL = 'Free Security Scan';
-
-function footerLink(label: string): FooterLink {
-  if (label === SCANNER_LABEL) return { label, action: 'scanner' };
+export function footerLink(label: string): FooterLink {
   const href = DESTINATIONS[label];
-  return href === undefined ? { label } : { label, href };
+  if (label === 'Free security scan') return { label, action: 'scanner' };
+  if (href === undefined) return { label };
+  return href.startsWith('mailto:') ? { label, href, external: true } : { label, href };
 }
 
 function column(title: string, labels: readonly string[]): FooterColumn {
   return { title, links: labels.map(footerLink) };
 }
 
-/** index.html — the default `home` variant. */
-const HOME_COLUMNS: readonly FooterColumn[] = [
-  column('Resources', ['News', 'Blog', 'Breach Watch', 'Templates']),
-  column('Company', ['About Us', 'Careers', 'Contact', 'Press', 'Support']),
-  column('Solutions', ['Small Business', 'SACCO & Fintech', 'Enterprise', 'Security Training']),
-  column('Tools', ['Free Security Scan', 'Pricing & Plans', 'Request a Report']),
-];
-
-/** about.html — the `company` variant. */
-const COMPANY_COLUMNS: readonly FooterColumn[] = [
-  column('Company', ['About Us', 'Core Team', 'Mission & Vision', 'Careers', 'Contact']),
+/** The single column set — identical on every public page. */
+export const FOOTER_COLUMNS: readonly FooterColumn[] = [
+  column('Platform', ['Products', 'Pricing', 'Academy', 'Free security scan', 'System status']),
   column('Services', [
-    'Small Business',
-    'SACCO & Fintech',
-    'Enterprise',
-    'Security Training',
-    'Products',
+    'Penetration testing',
+    'SACCO & fintech compliance',
+    'M-Pesa API security',
+    'Request a report',
   ]),
-  column('Resources', ['Blog', 'News', 'Live Telemetry', 'Free Security Scan', 'Pricing & Plans']),
-  column('Legal', [
-    'Privacy Policy',
-    'Terms of Service',
-    'Responsible Disclosure',
-    'Cookie Policy',
-    'Press Office',
-  ]),
-];
-
-/**
- * services.html — kept verbatim, currently UNSHIPPED: the spec defines
- * four variants and both the About and Services pages request `company`
- * , so the about.html set above is the canonical one and this
- * set has no variant to bind to. Exported so the extraction stays complete
- * and a later task can bind it without re-deriving the data.
- */
-export const SERVICES_PAGE_COLUMNS: readonly FooterColumn[] = [
-  column('Resources', ['Blog', 'Zero-Day Portal', 'Free OSINT Tools']),
-  column('Company', ['About Us', 'Contact', 'Services', 'Press']),
-  column('Solutions', [
-    'Starter Audit',
-    'Advanced VA',
-    'Full-Scope Pen Test',
-    'Enterprise Retainer',
-  ]),
-  column('Legal', ['Privacy Policy', 'Terms of Service', 'NDA Policy']),
-];
-
-/** product.html — the `products` variant. */
-const PRODUCTS_COLUMNS: readonly FooterColumn[] = [
-  column('Resources', ['News', 'Blog', 'Free Tools', 'Live Console']),
-  column('Company', ['About Us', 'Services', 'Contact', 'Press']),
-  column('Solutions', ['Small Business', 'SACCO & Fintech', 'Enterprise', 'Security Training']),
-  column('Products', ['Premium Catalog', 'Free Resources', 'Checkout', 'My Account']),
-];
-
-/** contact.html — the dark `contact` variant. */
-const CONTACT_COLUMNS: readonly FooterColumn[] = [
-  column('Resources', ['News', 'Blog', 'Breach Watch', 'Templates']),
-  column('Company', ['About Us', 'Careers', 'Contact', 'Press']),
-  column('Solutions', ['Small Business', 'SACCO & Fintech', 'Enterprise', 'Security Training']),
-  column('Tools', ['Free Security Scan', 'Pricing & Plans', 'Request a Report']),
-];
-
-export const VARIANT_COLUMNS: Readonly<Record<FooterVariant, readonly FooterColumn[]>> = {
-  home: HOME_COLUMNS,
-  company: COMPANY_COLUMNS,
-  products: PRODUCTS_COLUMNS,
-  contact: CONTACT_COLUMNS,
-};
-
-/** The bottom quick-links row — identical on every variant. */
-export const FOOTER_BOTTOM_LINKS: readonly { label: string; href: string }[] = [
-  { label: 'Top', href: '/' },
-  { label: 'Services', href: '/services' },
+  column('Company', ['About us', 'Blog', 'Contact', 'Client portal', 'Press office']),
+  column('Legal', ['Privacy policy', 'Terms of service', 'Cookie policy', 'Responsible disclosure']),
 ];
 
 export const FOOTER_COPYRIGHT = '© 2026 VUNVAULT. All rights reserved.';
 
-/** Route prefix → variant, used when the layout renders `<SiteFooter />` bare. */
-export function variantForPathname(pathname: string): FooterVariant {
-  if (pathname.startsWith('/about')) return 'company';
-  if (pathname.startsWith('/services')) return 'company';
-  if (pathname.startsWith('/product')) return 'products';
-  if (pathname.startsWith('/contact')) return 'contact';
-  return 'home';
-}
+/** One credit line, one source family — photography licensing note. */
+export const FOOTER_CREDIT = 'Photography via Unsplash contributors.';
+
+export const FOOTER_TAGLINE = 'We find the cracks before attackers do.';
