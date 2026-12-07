@@ -186,7 +186,6 @@
 
 /* Hero: copy and sculptural particle field form one staged composition. */
 .gx-shell .vv-home .gx-hero {
-  min-height: min(980px, 100svh);
   min-height: max(780px, 100svh);
   justify-content: center;
   background: #030914;

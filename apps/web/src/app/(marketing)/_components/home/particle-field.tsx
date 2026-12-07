@@ -193,7 +193,10 @@ export function ParticleField() {
 
     const hero = document.querySelector('.vv-cinematic-hero');
     const observer = hero && 'IntersectionObserver' in window
-      ? new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { threshold: 0.01 })
+      ? new IntersectionObserver((entries) => {
+          const entry = entries[0];
+          if (entry) setActive(entry.isIntersecting);
+        }, { threshold: 0.01 })
       : null;
     if (hero && observer) observer.observe(hero);
 
