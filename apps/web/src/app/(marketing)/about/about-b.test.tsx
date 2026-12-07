@@ -40,11 +40,15 @@ describe('AboutTeam', () => {
       expect(within_.getByText(member.role)).toBeInTheDocument();
       expect(within_.getByRole('img')).toHaveAttribute('src', member.photo);
 
-      // Optional sections render only when the member has the data.
+      // Optional sections render only when the member has the data. Bios are
+      // matched by containment: the data carries a trailing space and card
+      // text is normalised differently per node.
+      const bio = card.querySelector('.vv-team-bio');
       if (member.bio) {
-        expect(within_.getByText(member.bio)).toBeInTheDocument();
+        expect(bio).not.toBeNull();
+        expect(bio?.textContent).toContain(member.bio.trim());
       } else {
-        expect(card.querySelector('.vv-team-bio')).toBeNull();
+        expect(bio).toBeNull();
       }
       for (const badge of member.badges ?? []) {
         expect(within_.getByText(badge.label, { selector: '.vv-team-badge' })).toBeInTheDocument();
