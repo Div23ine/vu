@@ -227,7 +227,11 @@ export class ScansService {
   ): Promise<{ job: ScanJob; audit: AuditInstruction[] }> {
     if (body.confirmAuthorisation !== true) {
       if (body.authorisationDocKey === undefined || this.storage === undefined) {
-        throw HttpError.badRequest('authorisation_required', 'Confirm that you own the target or have permission to test it');
+        throw HttpError.badRequest(
+          'authorisation_required',
+          [],
+          'Confirm that you own the target or have permission to test it',
+        );
       }
       // Backwards-compatible signed-document path for existing engagements.
       await assertAuthorisationPresent({ storage: this.storage, key: body.authorisationDocKey, orgId });
