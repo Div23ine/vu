@@ -165,26 +165,26 @@ async function processScan(env: WorkerEnv, job: Job<unknown>): Promise<void> {
   let claimed = false;
 
   try {
-    const claimPath = `/internal/scans/${payload.jobId}/claim`;
+    const claimPath = `/api/v1/internal/scans/${payload.jobId}/claim`;
     await callback(env, claimPath, { queueJobId: String(job.id ?? `scan:${payload.jobId}`), podName: hostname() });
     claimed = true;
 
-    await callback(env, `/internal/scans/${payload.jobId}/progress`, { progress: 10, etaSeconds: 20 });
+    await callback(env, `/api/v1/internal/scans/${payload.jobId}/progress`, { progress: 10, etaSeconds: 20 });
     if (payload.scanType !== 'external' && payload.scanType !== 'api') {
       throw new Error('This worker only executes external and API web baseline scans');
     }
 
     const address = await resolvePublicIpv4(payload.targetHost);
-    await callback(env, `/internal/scans/${payload.jobId}/progress`, { progress: 35, etaSeconds: 12 });
+    await callback(env, `/api/v1/internal/scans/${payload.jobId}/progress`, { progress: 35, etaSeconds: 12 });
     const result = await probeHttps(payload.targetHost, address, env.SCAN_WORKER_TIMEOUT_MS);
-    await callback(env, `/internal/scans/${payload.jobId}/progress`, { progress: 75, etaSeconds: 4 });
+    await callback(env, `/api/v1/internal/scans/${payload.jobId}/progress`, { progress: 75, etaSeconds: 4 });
 
     const findings = collectFindings(result);
     if (findings.length > 0) {
-      await callback(env, `/internal/scans/${payload.jobId}/findings`, { findings });
+      await callback(env, `/api/v1/internal/scans/${payload.jobId}/findings`, { findings });
     }
-    await callback(env, `/internal/scans/${payload.jobId}/progress`, { progress: 95, etaSeconds: 1 });
-    await callback(env, `/internal/scans/${payload.jobId}/complete`, {
+    await callback(env, `/api/v1/internal/scans/${payload.jobId}/progress`, { progress: 95, etaSeconds: 1 });
+    await callback(env, `/api/v1/internal/scans/${payload.jobId}/complete`, {
       exitCode: 0,
       lineCount: findings.length,
       bytesStreamed: 0,
@@ -193,7 +193,7 @@ async function processScan(env: WorkerEnv, job: Job<unknown>): Promise<void> {
     if (claimed) {
       const finalAttempt = (job.attemptsMade + 1) >= (job.opts.attempts ?? 1);
       if (finalAttempt) {
-        await callback(env, `/internal/scans/${payload.jobId}/fail`, {
+        await callback(env, `/api/v1/internal/scans/${payload.jobId}/fail`, {
           reason: error instanceof Error ? error.message.slice(0, 280) : 'Scan failed',
           abortReason: 'error',
         }).catch(() => undefined);
