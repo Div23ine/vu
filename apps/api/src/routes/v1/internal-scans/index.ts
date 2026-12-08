@@ -254,7 +254,13 @@ const internalScansRoutes: FastifyPluginAsync<InternalScansRoutesOptions> = asyn
     await dispatchAll(outcome.notifications);
     if (outcome.renderReport && app.hasDecorator('queues')) {
       try {
-        await app.queues.pdf.add('report', { kind: 'report', refId: id });
+        await app.queues.pdf.add('report', { kind: 'report', refId: id }, {
+          jobId: `scan-report:${id}`,
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 1000,
+          removeOnFail: 5000,
+        });
       } catch (error) {
         app.log.error({ err: error, jobId: id }, 'could not enqueue the self-service scan PDF');
       }
