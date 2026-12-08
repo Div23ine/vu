@@ -73,7 +73,7 @@ export async function runTool(
     const onAbort = (): void => terminate();
     options.signal?.addEventListener('abort', onAbort, { once: true });
 
-    child.stdout.on('data', (chunk: Buffer) => {
+    child.stdout?.on('data', (chunk: Buffer) => {
       stdoutBytes += chunk.length;
       if (stdoutBytes > options.maxStdoutBytes) {
         outputExceeded = true;
@@ -82,7 +82,7 @@ export async function runTool(
       }
       stdout.push(Buffer.from(chunk));
     });
-    child.stderr.on('data', (chunk: Buffer) => {
+    child.stderr?.on('data', (chunk: Buffer) => {
       stderrTail = Buffer.concat([stderrTail, chunk]);
       if (stderrTail.length > 64 * 1024) stderrTail = stderrTail.subarray(-64 * 1024);
     });
