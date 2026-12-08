@@ -89,6 +89,10 @@ export const scanJobs = pgTable(
     /** Object-storage key of the signed authorisation document. */
     authorisationDocKey: text('authorisation_doc_key'),
     authorisationExpiresAt: tz('authorisation_expires_at'),
+    /** Immutable self-service authorisation attestation recorded at intake. */
+    selfServiceAuthorisedAt: tz('self_service_authorised_at'),
+    selfServiceAuthorisedBy: uuid('self_service_authorised_by').references(() => profiles.id),
+    selfServicePolicyVersion: text('self_service_policy_version'),
     requestedAt: tz('requested_at').notNull().defaultNow(),
     startedAt: tz('started_at'),
     completedAt: tz('completed_at'),
