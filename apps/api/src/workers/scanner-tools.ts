@@ -137,7 +137,12 @@ export function isPublicIpv4Target(address: string): boolean {
   if (a === 100 && b >= 64 && b <= 127) return false;
   if (a === 169 && b === 254) return false;
   if (a === 172 && b >= 16 && b <= 31) return false;
-  if (a === 192 && (b === 168 || (b === 0 && (c === 0 || c === 2)) || (b === 88 && c === 99))) return false;
+  if (
+    a === 192 &&
+    (b === 168 || (b === 0 && (c === 0 || c === 2)) || (b === 88 && c === 99))
+  ) {
+    return false;
+  }
   if (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) return false;
   if (a === 203 && b === 0 && c === 113) return false;
   return true;
@@ -163,16 +168,82 @@ function xmlAttribute(source: string, name: string): string | null {
 export function parseNmapXml(xml: string): ScannerFinding[] {
   const findings: ScannerFinding[] = [];
   const ports = xml.matchAll(/<port\s+([^>]+)>([\s\S]*?)<\/port>/g);
-  const riskyPorts = new Map<number, { severity: ScannerFinding['severity']; name: string; guidance: string }>([
-    [21, { severity: 'medium', name: 'FTP', guidance: 'Disable cleartext FTP and use SFTP or an appropriately configured secure transfer service.' }],
-    [23, { severity: 'high', name: 'Telnet', guidance: 'Disable Telnet and use SSH with strong authentication.' }],
-    [445, { severity: 'high', name: 'SMB', guidance: 'Do not expose SMB directly to the public internet; restrict it to trusted private networks.' }],
-    [3389, { severity: 'high', name: 'RDP', guidance: 'Restrict remote desktop behind a VPN or zero-trust access gateway and enforce MFA.' }],
-    [1433, { severity: 'high', name: 'Microsoft SQL Server', guidance: 'Remove direct public database exposure and restrict access to trusted application networks.' }],
-    [3306, { severity: 'high', name: 'MySQL', guidance: 'Remove direct public database exposure and restrict access to trusted application networks.' }],
-    [5432, { severity: 'high', name: 'PostgreSQL', guidance: 'Remove direct public database exposure and restrict access to trusted application networks.' }],
-    [6379, { severity: 'critical', name: 'Redis', guidance: 'Remove public Redis exposure immediately; bind to trusted interfaces and require authenticated, network-restricted access.' }],
-    [27017, { severity: 'high', name: 'MongoDB', guidance: 'Remove direct public database exposure and restrict access to trusted application networks.' }],
+  const riskyPorts = new Map<
+    number,
+    { severity: ScannerFinding['severity']; name: string; guidance: string }
+  >([
+    [
+      21,
+      {
+        severity: 'medium',
+        name: 'FTP',
+        guidance: 'Disable cleartext FTP and use SFTP or an appropriately configured secure transfer service.',
+      },
+    ],
+    [
+      23,
+      {
+        severity: 'high',
+        name: 'Telnet',
+        guidance: 'Disable Telnet and use SSH with strong authentication.',
+      },
+    ],
+    [
+      445,
+      {
+        severity: 'high',
+        name: 'SMB',
+        guidance: 'Do not expose SMB directly to the public internet; restrict it to trusted private networks.',
+      },
+    ],
+    [
+      3389,
+      {
+        severity: 'high',
+        name: 'RDP',
+        guidance: 'Restrict remote desktop behind a VPN or zero-trust access gateway and enforce MFA.',
+      },
+    ],
+    [
+      1433,
+      {
+        severity: 'high',
+        name: 'Microsoft SQL Server',
+        guidance: 'Remove direct public database exposure and restrict access to trusted application networks.',
+      },
+    ],
+    [
+      3306,
+      {
+        severity: 'high',
+        name: 'MySQL',
+        guidance: 'Remove direct public database exposure and restrict access to trusted application networks.',
+      },
+    ],
+    [
+      5432,
+      {
+        severity: 'high',
+        name: 'PostgreSQL',
+        guidance: 'Remove direct public database exposure and restrict access to trusted application networks.',
+      },
+    ],
+    [
+      6379,
+      {
+        severity: 'critical',
+        name: 'Redis',
+        guidance: 'Remove public Redis exposure immediately; bind to trusted interfaces and require authenticated, network-restricted access.',
+      },
+    ],
+    [
+      27017,
+      {
+        severity: 'high',
+        name: 'MongoDB',
+        guidance: 'Remove direct public database exposure and restrict access to trusted application networks.',
+      },
+    ],
   ]);
   for (const match of ports) {
     const attrs = match[1] ?? '';
@@ -188,7 +259,8 @@ export function parseNmapXml(xml: string): ScannerFinding[] {
     findings.push({
       severity: risky.severity,
       title: `Public ${risky.name} service detected on TCP/${port}`,
-      description: `A TCP connect scan identified an open ${service} service on the authorised public target.`,
+      description:
+        `A TCP connect scan identified an open ${service} service on the authorised public target.`,
       evidenceRedacted: `TCP/${port} open ${service}${product ? ` · ${product}` : ''}${version ? ` ${version}` : ''}`,
       remediationGuidance: risky.guidance,
       cwe: port === 23 || port === 21 ? 'CWE-319' : 'CWE-668',
@@ -198,7 +270,14 @@ export function parseNmapXml(xml: string): ScannerFinding[] {
 }
 
 function severity(value: unknown): ScannerFinding['severity'] | null {
-  if (value === 'critical' || value === 'high' || value === 'medium' || value === 'low') return value;
+  if (
+    value === 'critical' ||
+    value === 'high' ||
+    value === 'medium' ||
+    value === 'low'
+  ) {
+    return value;
+  }
   return null;
 }
 
@@ -273,7 +352,11 @@ export async function runSafeWebScanners(input: {
       '-timeout', '8', '-threads', '2', '-rl', '10', '-retries', '0',
       '-rstr', '1048576', '-rsts', '262144', '-no-fallback-scheme', '-exclude', 'private-ips',
       ...headers, '-l', targets,
-    ], { timeoutMs: Math.min(input.timeoutMs, 45_000), maxStdoutBytes: 1024 * 1024, signal: input.signal });
+    ], {
+      timeoutMs: Math.min(input.timeoutMs, 45_000),
+      maxStdoutBytes: 1024 * 1024,
+      signal: input.signal,
+    });
     phases.push({
       name: 'HTTP fingerprint',
       durationMs: httpx.durationMs,
@@ -288,9 +371,17 @@ export async function runSafeWebScanners(input: {
         '-sT', '-Pn', '-n', '--top-ports', '100', '-sV', '--version-light',
         '--max-rate', '50', '--max-retries', '1', '--host-timeout', '120s',
         '-oX', '-', input.ip,
-      ], { timeoutMs: Math.min(input.timeoutMs, 150_000), maxStdoutBytes: 3 * 1024 * 1024, signal: input.signal });
+      ], {
+        timeoutMs: Math.min(input.timeoutMs, 150_000),
+        maxStdoutBytes: 3 * 1024 * 1024,
+        signal: input.signal,
+      });
       findings.push(...parseNmapXml(nmap.stdout));
-      phases.push({ name: 'TCP service inventory', durationMs: nmap.durationMs, summary: 'TCP connect inventory completed' });
+      phases.push({
+        name: 'TCP service inventory',
+        durationMs: nmap.durationMs,
+        summary: 'TCP connect inventory completed',
+      });
     }
 
     await input.onPhase?.('Safe template checks', input.scanType === 'api' ? 70 : 78);
@@ -306,9 +397,17 @@ export async function runSafeWebScanners(input: {
       '-response-size-read', '1048576', '-response-size-save', '262144',
       '-disable-redirects', '-restrict-local-network-access', '-duc', '-ni',
       '-t', '/opt/nuclei-templates',
-    ], { timeoutMs: Math.min(input.timeoutMs, 240_000), maxStdoutBytes: 5 * 1024 * 1024, signal: input.signal });
+    ], {
+      timeoutMs: Math.min(input.timeoutMs, 240_000),
+      maxStdoutBytes: 5 * 1024 * 1024,
+      signal: input.signal,
+    });
     findings.push(...parseNucleiJsonl(nuclei.stdout));
-    phases.push({ name: 'Safe template checks', durationMs: nuclei.durationMs, summary: 'Nuclei safe-template checks completed' });
+    phases.push({
+      name: 'Safe template checks',
+      durationMs: nuclei.durationMs,
+      summary: 'Nuclei safe-template checks completed',
+    });
     return { findings, phases };
   } finally {
     await rm(directory, { recursive: true, force: true });
