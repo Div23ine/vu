@@ -23,7 +23,7 @@ import { SqlInternalScansRepo, type InternalScansRepo } from './repo.js';
 import { InternalScansService, type NotifyInput } from './service.js';
 
 /**
- * Internal scan-controller callbacks (Task 40g).
+ * Internal scan-worker callbacks.
  *
  * No session, no cookies, no CSRF: the HMAC-SHA256 signature over
  * `timestamp.method.path.sha256hex(rawBody)` IS the authentication (see
