@@ -4,6 +4,7 @@ import { isIP } from 'node:net';
 import { hostname } from 'node:os';
 import https from 'node:https';
 import { Worker, type Job } from 'bullmq';
+import { runSafeWebScanners, type ScannerFinding } from './scanner-tools.js';
 import { QUEUE_NAMES, ScanJobPayload } from '@vunvault/contracts';
 import { z } from 'zod';
 
@@ -13,7 +14,7 @@ const Env = z.object({
   SCAN_CONTROLLER_HMAC_KEY: z.string().min(32),
   REDIS_KEY_PREFIX: z.string().min(1).default('vv'),
   SCAN_WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(8).default(2),
-  SCAN_WORKER_TIMEOUT_MS: z.coerce.number().int().min(1000).max(30000).default(10000),
+  SCAN_WORKER_TIMEOUT_MS: z.coerce.number().int().min(1000).max(600000).default(300000),
 });
 type WorkerEnv = z.infer<typeof Env>;
 
@@ -179,12 +180,25 @@ async function processScan(env: WorkerEnv, job: Job<unknown>): Promise<void> {
 
     const address = await resolvePublicIpv4(payload.targetHost);
     await callback(env, `/api/v1/internal/scans/${payload.jobId}/progress`, { progress: 35, etaSeconds: 12 });
-    const result = await probeHttps(payload.targetHost, address, env.SCAN_WORKER_TIMEOUT_MS);
-    await callback(env, `/api/v1/internal/scans/${payload.jobId}/progress`, { progress: 75, etaSeconds: 4 });
-
-    const findings = collectFindings(result);
-    if (findings.length > 0) {
-      await callback(env, `/api/v1/internal/scans/${payload.jobId}/findings`, { findings });
+    const baseline = await probeHttps(payload.targetHost, address, env.SCAN_WORKER_TIMEOUT_MS).catch(() => null);
+    const baselineFindings = baseline === null ? [] : collectFindings(baseline);
+    const scannerResult = await runSafeWebScanners({
+      host: payload.targetHost,
+      ip: address,
+      scanType: payload.scanType as 'external' | 'api',
+      timeoutMs: env.SCAN_WORKER_TIMEOUT_MS,
+      onPhase: async (name, progress) => {
+        await callback(env, `/api/v1/internal/scans/${payload.jobId}/progress`, {
+          progress,
+          etaSeconds: Math.max(1, Math.ceil((100 - progress) / 10)),
+        });
+      },
+    });
+    const findings: ScannerFinding[] = [...baselineFindings, ...scannerResult.findings].slice(0, 500);
+    for (let offset = 0; offset < findings.length; offset += 90) {
+      await callback(env, `/api/v1/internal/scans/${payload.jobId}/findings`, {
+        findings: findings.slice(offset, offset + 90),
+      });
     }
     await callback(env, `/api/v1/internal/scans/${payload.jobId}/progress`, { progress: 95, etaSeconds: 1 });
     await callback(env, `/api/v1/internal/scans/${payload.jobId}/complete`, {
