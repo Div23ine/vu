@@ -233,8 +233,17 @@ export class ScansService {
       await assertAuthorisationPresent({ storage: this.storage, key: body.authorisationDocKey, orgId });
     }
 
-    // The API stamps any self-service attestation; clients cannot choose actor or timestamp.
+    // Self-service is deliberately limited to public web targets. Network/CIDR,
+    // internal and mobile assessments require a separately scoped engagement.
     const target = parseTarget(body.targetHost);
+    if (body.confirmAuthorisation === true) {
+      if (body.scanType !== 'external' && body.scanType !== 'api') {
+        throw new HttpError(422, 'engagement_required', 'This scan type requires a separately approved engagement');
+      }
+      if (target.ip !== null || target.host.includes('/') || target.host.includes(':')) {
+        throw new HttpError(422, 'target_not_allowed', 'Self-service scans accept public domain names only');
+      }
+    }
     const jobId = this.randomUuid();
     const created = await this.repo.createJob({
       id: jobId,
