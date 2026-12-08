@@ -4,19 +4,91 @@ import { isIP } from 'node:net';
 import { hostname } from 'node:os';
 import https from 'node:https';
 import { Worker, type Job } from 'bullmq';
-import { runSafeWebScanners, type ScannerFinding } from './scanner-tools.js';
 import { QUEUE_NAMES, ScanJobPayload } from '@vunvault/contracts';
 import { z } from 'zod';
 
 const Env = z.object({
   REDIS_URL: z.string().url(),
   API_INTERNAL_URL: z.string().url(),
+  SCAN_RUNNER_URL: z.string().url(),
   SCAN_CONTROLLER_HMAC_KEY: z.string().min(32),
   REDIS_KEY_PREFIX: z.string().min(1).default('vv'),
   SCAN_WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(8).default(2),
   SCAN_WORKER_TIMEOUT_MS: z.coerce.number().int().min(1000).max(600000).default(300000),
 });
 type WorkerEnv = z.infer<typeof Env>;
+
+const ScannerFindingSchema = z.object({
+  severity: z.enum(['low', 'medium', 'high', 'critical']),
+  title: z.string().max(200),
+  description: z.string().max(4000),
+  evidenceRedacted: z.string().max(2000).optional(),
+  remediationGuidance: z.string().max(2000).optional(),
+  cwe: z.string().max(32).optional(),
+  cvss: z.number().min(0).max(10).optional(),
+});
+const ScannerResultSchema = z.object({
+  findings: z.array(ScannerFindingSchema).max(500),
+  phases: z.array(z.object({
+    name: z.string().max(80),
+    durationMs: z.number().int().nonnegative(),
+    summary: z.string().max(160),
+  })).max(8),
+});
+type ScannerResult = z.infer<typeof ScannerResultSchema>;
+
+async function runIsolatedScanner(
+  env: WorkerEnv,
+  input: { host: string; ip: string; scanType: 'external' | 'api'; timeoutMs: number },
+  onProgress: (progress: number) => Promise<void>,
+): Promise<ScannerResult> {
+  const response = await fetch(new URL('/scan', env.SCAN_RUNNER_URL), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/x-ndjson' },
+    body: JSON.stringify(input),
+    signal: AbortSignal.timeout(input.timeoutMs + 15000),
+  });
+  if (!response.ok || response.body === null) {
+    throw new Error(`scanner_runner_unavailable_${response.status}`);
+  }
+  const decoder = new TextDecoder();
+  let pending = '';
+  let result: ScannerResult | null = null;
+  const consume = async (line: string): Promise<void> => {
+    if (line.trim() === '') return;
+    let event: unknown;
+    try {
+      event = JSON.parse(line) as unknown;
+    } catch {
+      throw new Error('scanner_runner_invalid_event');
+    }
+    const row = z.object({
+      type: z.enum(['progress', 'result', 'error']),
+      progress: z.number().int().min(1).max(99).optional(),
+      error: z.string().optional(),
+      data: ScannerResultSchema.optional(),
+    }).parse(event);
+    if (row.type === 'progress' && row.progress !== undefined) {
+      await onProgress(row.progress);
+    } else if (row.type === 'result' && row.data !== undefined) {
+      result = row.data;
+    } else if (row.type === 'error') {
+      throw new Error(row.error ?? 'scanner_execution_failed');
+    } else {
+      throw new Error('scanner_runner_invalid_event');
+    }
+  };
+  for await (const chunk of response.body as unknown as AsyncIterable<Uint8Array>) {
+    pending += decoder.decode(chunk, { stream: true });
+    const lines = pending.split('\\n');
+    pending = lines.pop() ?? '';
+    for (const line of lines) await consume(line);
+  }
+  pending += decoder.decode();
+  if (pending.trim() !== '') await consume(pending);
+  if (result === null) throw new Error('scanner_runner_incomplete_response');
+  return result;
+}
 
 interface Finding {
   severity: 'low' | 'medium' | 'high' | 'critical';
@@ -182,17 +254,16 @@ async function processScan(env: WorkerEnv, job: Job<unknown>): Promise<void> {
     await callback(env, `/api/v1/internal/scans/${payload.jobId}/progress`, { progress: 35, etaSeconds: 12 });
     const baseline = await probeHttps(payload.targetHost, address, env.SCAN_WORKER_TIMEOUT_MS).catch(() => null);
     const baselineFindings = baseline === null ? [] : collectFindings(baseline);
-    const scannerResult = await runSafeWebScanners({
+    const scannerResult = await runIsolatedScanner(env, {
       host: payload.targetHost,
       ip: address,
       scanType: payload.scanType as 'external' | 'api',
       timeoutMs: env.SCAN_WORKER_TIMEOUT_MS,
-      onPhase: async (name, progress) => {
-        await callback(env, `/api/v1/internal/scans/${payload.jobId}/progress`, {
-          progress,
-          etaSeconds: Math.max(1, Math.ceil((100 - progress) / 10)),
-        });
-      },
+    }, async (progress) => {
+      await callback(env, `/api/v1/internal/scans/${payload.jobId}/progress`, {
+        progress,
+        etaSeconds: Math.max(1, Math.ceil((100 - progress) / 10)),
+      });
     });
     const findings: ScannerFinding[] = [...baselineFindings, ...scannerResult.findings].slice(0, 500);
     for (let offset = 0; offset < findings.length; offset += 90) {
