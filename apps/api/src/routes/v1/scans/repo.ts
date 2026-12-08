@@ -8,9 +8,8 @@ import { clientVisibleWhere, SCAN_JOBS_ALIAS } from './visibility.js';
  * Two rules are structural rather than conventional here.
  *
  * 1. Every CLIENT read goes through `clientVisibleWhere`, which binds the caller's
- *    organisation AND the released gate state. There is no client query in this
- *    file that filters on `review_gate_state` by hand, and `scans.test.ts` fails
- *    if one ever appears.
+ *    organisation AND (a self-service authorisation attestation OR the legacy
+ *    released gate state). No client query hand-builds this predicate.
  * 2. `review_decisions` has an INSERT and nothing else. No update, no delete: a
  *    decision is a record of what a named person approved, and the gate's value
  *    depends on that record being immutable.
