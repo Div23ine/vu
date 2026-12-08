@@ -32,7 +32,9 @@ const ENVIRONMENT_OPTIONS = [
   { value: 'staging', label: 'Staging' },
 ] as const;
 
-const SCAN_TYPE_ORDER = Object.keys(SCAN_TYPE_LABELS) as ScanType[];
+const SCAN_TYPE_ORDER = (Object.keys(SCAN_TYPE_LABELS) as ScanType[]).filter(
+  (scanType) => scanType === 'external' || scanType === 'api',
+);
 
 const newScanSchema = z.object({
   targetHost: z.string().trim().min(3),
