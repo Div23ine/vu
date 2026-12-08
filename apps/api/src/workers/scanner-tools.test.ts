@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { runTool, isPublicIpv4Target, parseNmapXml, parseNucleiJsonl } from './scanner-tools.js';
+import { runSafeWebScanners, runTool, isPublicIpv4Target, parseNmapXml, parseNucleiJsonl } from './scanner-tools.js';
 
 describe('scan tool output parsers', () => {
   it('maps risky open TCP services from Nmap XML without trusting closed ports', () => {
@@ -81,3 +81,12 @@ describe('scanner runner destination guard', () => {
     }
   });
 });
+
+  it('rejects a private destination before starting any scanner process', async () => {
+    await expect(runSafeWebScanners({
+      host: 'owned.example.com',
+      ip: '169.254.169.254',
+      scanType: 'external',
+      timeoutMs: 1000,
+    })).rejects.toThrow('scanner_target_invalid');
+  });
