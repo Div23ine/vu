@@ -34,7 +34,7 @@ environment secret; migrations and images only).
 | `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_PUBLIC_BASE_URL` | C     | media storage coordinates                                                                                                            |
 | `FX_API_URL`                                       | C     | optional FX quote source override                                                                                                    |
 | `FX_QUOTE_TTL_SECONDS`                             | C     | FX quote cache TTL                                                                                                                   |
-| `SCAN_CONTROLLER_CIDRS`                            | C     | NAT egress CIDR(s) of the k3s cluster — the internal-callback allow-list                                                             |
+| `SCAN_CONTROLLER_CIDRS`                            | C     | Optional source CIDR allow-list for the scan controller's internal callbacks (configure for the Docker/host network when enabled)                                                             |
 | `DIRECT_URL`                                       | D     | Supabase DIRECT connection — DDL/migrations only (`pnpm --filter @vunvault/db db:migrate`)                                           |
 
 The Vault-backed secrets the API reads at runtime through
