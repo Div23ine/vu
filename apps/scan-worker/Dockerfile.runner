@@ -1,0 +1,75 @@
+# syntax=docker/dockerfile:1.7
+#
+# Scanner-enabled BullMQ worker. The controller and scanner tools share a
+# hardened non-root container; tool subprocesses receive a minimal environment
+# and fixed argument lists. No shell is used to execute scan commands.
+ARG NODE_BUILD_IMAGE
+
+FROM ${NODE_BUILD_IMAGE} AS build
+WORKDIR /repo
+RUN corepack enable
+COPY . .
+RUN pnpm install --frozen-lockfile \
+    && pnpm --filter api build \
+    && pnpm --filter api deploy --prod --legacy /out
+
+FROM ${NODE_BUILD_IMAGE} AS runtime
+ARG NMAP_VERSION
+ARG NMAP_PACKAGE
+ARG NUCLEI_VERSION
+ARG NUCLEI_SHA256
+ARG HTTPX_VERSION
+ARG HTTPX_SHA256
+ARG NUCLEI_TEMPLATES_REF
+ARG GIT_REVISION
+ARG CREATED
+
+RUN set -eux; \
+    : "${NMAP_VERSION:?NMAP_VERSION is required}"; \
+    : "${NMAP_PACKAGE:?NMAP_PACKAGE must pin the Debian nmap package version}"; \
+    : "${NUCLEI_VERSION:?NUCLEI_VERSION is required}"; \
+    : "${NUCLEI_SHA256:?NUCLEI_SHA256 is required}"; \
+    : "${HTTPX_VERSION:?HTTPX_VERSION is required}"; \
+    : "${HTTPX_SHA256:?HTTPX_SHA256 is required}"; \
+    : "${NUCLEI_TEMPLATES_REF:?NUCLEI_TEMPLATES_REF must be a tag or commit}"; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+      "nmap=${NMAP_PACKAGE}" ca-certificates curl unzip git; \
+    nmap --version | grep -F "Nmap version ${NMAP_VERSION}"; \
+    curl --fail --silent --show-error --location \
+      "https://github.com/projectdiscovery/nuclei/releases/download/v${NUCLEI_VERSION}/nuclei_${NUCLEI_VERSION}_linux_amd64.zip" \
+      --output /tmp/nuclei.zip; \
+    printf '%s  %s\n' "${NUCLEI_SHA256}" /tmp/nuclei.zip | sha256sum -c -; \
+    mkdir -p /tmp/nuclei; unzip -q /tmp/nuclei.zip -d /tmp/nuclei; \
+    install -m 0755 /tmp/nuclei/nuclei /usr/local/bin/nuclei; \
+    curl --fail --silent --show-error --location \
+      "https://github.com/projectdiscovery/httpx/releases/download/v${HTTPX_VERSION}/httpx_${HTTPX_VERSION}_linux_amd64.zip" \
+      --output /tmp/httpx.zip; \
+    printf '%s  %s\n' "${HTTPX_SHA256}" /tmp/httpx.zip | sha256sum -c -; \
+    mkdir -p /tmp/httpx; unzip -q /tmp/httpx.zip -d /tmp/httpx; \
+    install -m 0755 /tmp/httpx/httpx /usr/local/bin/httpx; \
+    git clone --no-checkout --filter=blob:none https://github.com/projectdiscovery/nuclei-templates.git /opt/nuclei-templates; \
+    git -C /opt/nuclei-templates fetch --depth 1 origin "${NUCLEI_TEMPLATES_REF}"; \
+    git -C /opt/nuclei-templates checkout --detach FETCH_HEAD; \
+    apt-get purge -y curl unzip git; \
+    apt-get autoremove -y; \
+    apt-get clean; \
+    rm -rf /var/lib/apt/lists/* /var/cache/apt/* /tmp/nuclei /tmp/httpx /tmp/nuclei.zip /tmp/httpx.zip; \
+    groupadd --gid 65532 vvscan; \
+    useradd --uid 65532 --gid 65532 --no-create-home --home-dir /tmp --shell /usr/sbin/nologin vvscan; \
+    find / -xdev -perm /6000 -type f -delete; \
+    rm -f /usr/bin/apt /usr/bin/apt-get /usr/bin/apt-cache /usr/bin/apt-mark \
+      /usr/bin/dpkg /usr/bin/dpkg-deb /usr/bin/dpkg-query /usr/bin/dpkg-split
+
+WORKDIR /app
+COPY --from=build --chown=65532:65532 /out /app
+USER 65532:65532
+ENV NODE_ENV=production
+ENV HOME=/tmp
+ENV NODE_OPTIONS=--enable-source-maps
+LABEL org.opencontainers.image.title="VUNVAULT scanner worker" \
+      org.opencontainers.image.source="https://github.com/Div23ine/vu" \
+      org.opencontainers.image.revision="${GIT_REVISION}" \
+      org.opencontainers.image.created="${CREATED}"
+ENTRYPOINT ["/usr/local/bin/node"]
+CMD ["dist/workers/scan-worker.js"]
