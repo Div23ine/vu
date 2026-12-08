@@ -271,7 +271,7 @@ export async function runSafeWebScanners(input: {
     await input.onPhase?.('HTTP fingerprint', 42);
     const httpx = await runTool('/usr/local/bin/httpx', [
       '-json', '-silent', '-status-code', '-title', '-tech-detect',
-      '-timeout', '8', '-rl', '10', '-retries', '0', '-no-fallback',
+      '-timeout', '8', '-rl', '10', '-retries', '0', '-no-fallback-scheme', '-exclude', 'private-ips',
       ...headers, '-l', targets,
     ], { timeoutMs: Math.min(input.timeoutMs, 45_000), maxStdoutBytes: 1024 * 1024, signal: input.signal });
     phases.push({
@@ -303,7 +303,7 @@ export async function runSafeWebScanners(input: {
       '-severity', 'critical,high,medium,low',
       '-tags', tags, '-exclude-tags', 'dos,bruteforce,intrusive,fuzz,headless,code',
       '-rl', '10', '-c', '2', '-timeout', '8', '-retries', '0',
-      '-disable-redirects', '-duc', '-ni', '-no-update-templates',
+      '-disable-redirects', '-restrict-local-network-access', '-duc', '-ni',
       '-t', '/opt/nuclei-templates',
     ], { timeoutMs: Math.min(input.timeoutMs, 240_000), maxStdoutBytes: 5 * 1024 * 1024, signal: input.signal });
     findings.push(...parseNucleiJsonl(nuclei.stdout));
