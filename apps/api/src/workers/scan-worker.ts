@@ -189,7 +189,7 @@ async function processScan(env: WorkerEnv, job: Job<unknown>): Promise<void> {
     await callback(env, `/api/v1/internal/scans/${payload.jobId}/progress`, { progress: 95, etaSeconds: 1 });
     await callback(env, `/api/v1/internal/scans/${payload.jobId}/complete`, {
       exitCode: 0,
-      lineCount: findings.length,
+      lineCount: 0,
       bytesStreamed: 0,
     });
   } catch (error) {
