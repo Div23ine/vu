@@ -84,7 +84,7 @@ export const CreateScanBody = z.object({
   environment: ScanEnvironmentSchema.optional(),
   scopeNotes: z.string().max(1000).optional(),
   /** Explicit customer attestation; the API records actor, timestamp and policy version. */
-  confirmAuthorisation: z.literal(true),
+  confirmAuthorisation: z.literal(true).optional(),
   /** Legacy signed-document path remains available for converted engagements. */
   authorisationDocKey: z.string().min(1).optional(),
 });
