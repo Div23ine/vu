@@ -87,6 +87,7 @@ function seedJob(overrides: Partial<ScanJobRow> = {}): ScanJobRow {
     assignedReviewerId: null,
     authorisationDocKey: AUTHORISATION_KEY,
     selfServiceAuthorisedAt: null,
+    reportObjectKey: null,
     releasedAt: null,
     releasedBy: null,
     requestedAt: '2026-10-01T09:00:00.000Z',
