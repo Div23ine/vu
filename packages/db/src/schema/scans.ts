@@ -33,12 +33,10 @@ import { organizations, profiles } from './identity.js';
 /**
  * Scan queue, the Mandatory Admin Review Gate, and pen-test intake.
  *
- * The release lock is enforced twice:
- *   1. in the database, by the `scan_jobs_release_lock_check` constraint —
- *      `released_at` can only be set once `review_gate_state` is
- *      `approved_released`;
- *   2. in the API, which never returns a job whose gate state is `in_review`,
- *      `held_blocked`, `blocked_payment` or `not_eligible` to the client portal.
+ * The legacy release lock is enforced twice: the database constraint ensures
+ * `released_at` only accompanies `approved_released`, and the API hides legacy
+ * jobs until release. Self-service jobs carry a complete policy attestation and
+ * are organisation-visible without changing the legacy gate.
  *
  * Raw scanner output is never stored here — `scan_runs.redacted_log_key` points at
  * the sanitised object (ANSI stripped, credentials redacted, lines capped at 8 KB).
