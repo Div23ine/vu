@@ -82,6 +82,7 @@ describe('scanner runner destination guard', () => {
   });
 });
 
+describe('scanner runner rejects unsafe targets', () => {
   it('rejects a private destination before starting any scanner process', async () => {
     await expect(runSafeWebScanners({
       host: 'owned.example.com',
@@ -90,3 +91,4 @@ describe('scanner runner destination guard', () => {
       timeoutMs: 1000,
     })).rejects.toThrow('scanner_target_invalid');
   });
+});
