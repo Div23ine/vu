@@ -86,6 +86,7 @@ function seedJob(overrides: Partial<ScanJobRow> = {}): ScanJobRow {
     analystId: null,
     assignedReviewerId: null,
     authorisationDocKey: AUTHORISATION_KEY,
+    selfServiceAuthorisedAt: null,
     releasedAt: null,
     releasedBy: null,
     requestedAt: '2026-10-01T09:00:00.000Z',
@@ -136,6 +137,7 @@ class FakeScansRepo implements ScansRepo {
   async createJob(input: NewScanJob): Promise<ScanJobRow> {
     const row = seedJob({
       ...input,
+      selfServiceAuthorisedAt: input.selfServiceAuthorisedAt?.toISOString() ?? null,
       jobCode: `JOB-${this.jobSequence++}`,
       status: 'queued',
       progress: 0,
@@ -510,6 +512,26 @@ describe('POST /api/v1/scans', () => {
     });
     expect(harness.repo.queueRuns[0]).toMatchObject({ attempt: 1 });
     expect(harness.audits.map((audit) => audit.eventType)).toEqual(['SCAN_REQUESTED']);
+  });
+
+  it('accepts an explicit self-service authorisation and exposes the queued job', async () => {
+    const response = await harness.app.inject({
+      method: 'POST',
+      url: '/api/v1/scans',
+      payload: {
+        targetHost: 'owned.example.com',
+        scanType: 'external',
+        confirmAuthorisation: true,
+      },
+    });
+
+    expect(response.statusCode).toBe(201);
+    expect(harness.repo.jobs[0]?.selfServiceAuthorisedAt).toBeTruthy();
+    expect(harness.enqueued.scans).toHaveLength(1);
+
+    const list = await harness.app.inject({ method: 'GET', url: '/api/v1/scans' });
+    expect(list.statusCode).toBe(200);
+    expect(list.json()).toMatchObject({ total: 1 });
   });
 
   it('refuses a scan with no authorisation document behind the key', async () => {
