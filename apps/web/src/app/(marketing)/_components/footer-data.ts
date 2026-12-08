@@ -7,7 +7,6 @@
  * Services → /services · About Us → /about · Contact → /contact ·
  * Blog → /blog · News → /blog · Pricing & Plans → /services#pricing ·
  * Request a Report → /contact#contact-form ·
- * Free Security Scan → opens the scanner dialog (action) ·
  * the legal labels → their published pages (/privacy, /terms,
  * /cookie-policy, /responsible-disclosure) · anchors for the About and
  * Products sections · portal routes for Checkout / My Account / Zero-Day.
@@ -21,8 +20,6 @@ export interface FooterLink {
   label: string;
   /** Internal route; absent for placeholder buttons. */
   href?: string;
-  /** `'scanner'` dispatches the `vunvault:open-scanner` window event . */
-  action?: 'scanner';
 }
 
 export interface FooterColumn {
@@ -76,10 +73,7 @@ const DESTINATIONS: Readonly<Record<string, string>> = {
   'Breach Watch': '/breach-watch',
 };
 
-const SCANNER_LABEL = 'Free Security Scan';
-
 function footerLink(label: string): FooterLink {
-  if (label === SCANNER_LABEL) return { label, action: 'scanner' };
   const href = DESTINATIONS[label];
   return href === undefined ? { label } : { label, href };
 }
@@ -93,7 +87,7 @@ const HOME_COLUMNS: readonly FooterColumn[] = [
   column('Resources', ['News', 'Blog', 'Breach Watch', 'Templates']),
   column('Company', ['About Us', 'Careers', 'Contact', 'Press', 'Support']),
   column('Solutions', ['Small Business', 'SACCO & Fintech', 'Enterprise', 'Security Training']),
-  column('Tools', ['Free Security Scan', 'Pricing & Plans', 'Request a Report']),
+  column('Tools', ['Pricing & Plans', 'Request a Report']),
 ];
 
 /** about.html — the `company` variant. */
@@ -106,7 +100,7 @@ const COMPANY_COLUMNS: readonly FooterColumn[] = [
     'Security Training',
     'Products',
   ]),
-  column('Resources', ['Blog', 'News', 'Live Telemetry', 'Free Security Scan', 'Pricing & Plans']),
+  column('Resources', ['Blog', 'News', 'Live Telemetry', 'Pricing & Plans']),
   column('Legal', [
     'Privacy Policy',
     'Terms of Service',
