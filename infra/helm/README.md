@@ -1,4 +1,4 @@
-# `infra/helm` — the four OKE service charts
+# `infra/helm` — the five OKE service charts
 
 One library chart (`vv-lib`) carries the workload and security templates, so
 the hardening contract (non-root 65532, read-only rootfs + `/tmp` emptyDir,
@@ -12,6 +12,7 @@ cannot drift per service. Task 104's checker enforces it textually.
 | `broadcast-worker`   | OKE     | `vunvault` | ExternalSecret `vv-broadcast-worker-secrets`                                                                                                                      |
 | `notify-worker`      | OKE     | `vunvault` | ExternalSecret `vv-notify-worker-secrets`                                                                                                                         |
 | `maintenance-worker` | OKE     | `vunvault` | ExternalSecret `vv-maintenance-worker-secrets`                                                                                                                    |
+| `uamp-worker`         | OKE     | `vunvault` | UAMP queue worker chart; separate from the scan worker.                                                     |
 
 **Workers have no probes.** They expose no HTTP surface (pure BullMQ loops)
 and the distroless image has no shell for an exec probe; liveness is the
