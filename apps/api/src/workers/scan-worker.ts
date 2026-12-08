@@ -50,10 +50,11 @@ function isPublicIpv4(address: string): boolean {
 async function resolvePublicIpv4(host: string): Promise<string> {
   if (isIP(host) !== 0) throw new Error('Self-service scanner accepts domain names only');
   const records = await lookup(host, { all: true, verbatim: true });
-  if (records.length === 0 || records.some((record) => isIP(record.address) !== 4 || !isPublicIpv4(record.address))) {
-    throw new Error('Target DNS resolves to a non-public or unsupported address');
+  const ipv4Records = records.filter((record) => isIP(record.address) === 4);
+  if (ipv4Records.length === 0 || ipv4Records.some((record) => !isPublicIpv4(record.address))) {
+    throw new Error('Target DNS has no safe public IPv4 address');
   }
-  return records[0]!.address;
+  return ipv4Records[0]!.address;
 }
 
 /**
@@ -66,14 +67,15 @@ async function probeHttps(host: string, address: string, timeoutMs: number): Pro
     const request = https.request({
       hostname: host,
       servername: host,
-      method: 'GET',
+      method: 'HEAD',
       path: '/',
       headers: { 'user-agent': 'VUNVAULT-SafeScan/1.0', accept: '*/*' },
       timeout: timeoutMs,
       lookup: (_hostname, _options, callback) => callback(null, address, 4),
     }, (response) => {
-      response.resume();
-      resolve({ statusCode: response.statusCode ?? 0, headers: response.headers });
+      const result = { statusCode: response.statusCode ?? 0, headers: response.headers };
+      response.destroy();
+      resolve(result);
     });
     request.on('timeout', () => request.destroy(new Error('Target request timed out')));
     request.on('error', reject);
@@ -116,8 +118,8 @@ function collectFindings(result: ProbeResult): Finding[] {
   const cookies = headers['set-cookie'] ?? [];
   const cookieRows = Array.isArray(cookies) ? cookies : [cookies];
   for (const [index, cookie] of cookieRows.entries()) {
-    const flags = cookie.toLowerCase();
-    const absent = ['secure', 'httponly', 'samesite'].filter((flag) => !flags.includes(flag));
+    const attributes = cookie.split(';').slice(1).map((part) => part.trim().toLowerCase().split('=')[0]);
+    const absent = ['secure', 'httponly', 'samesite'].filter((flag) => !attributes.includes(flag));
     if (absent.length > 0) {
       findings.push({
         severity: 'medium',
