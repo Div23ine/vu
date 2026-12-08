@@ -1,7 +1,8 @@
 # VUNVAULT container images
 
-Node services share docker/node-service.Dockerfile. The scan-worker target
-uses apps/scan-worker/Dockerfile.runner: it compiles the API worker and adds
+Node services share docker/node-service.Dockerfile. The scan-worker image is
+only the BullMQ controller and retains the API's distroless runtime. The
+separate scan-runner image uses apps/scan-worker/Dockerfile.runner and contains
 checksum-verified Nuclei/httpx binaries, a package-version-pinned Nmap, and a
 commit-pinned Nuclei template set.
 
@@ -26,7 +27,7 @@ REGISTRY=local TAG=dev NODE_BUILD_IMAGE="$NODE_BUILD_IMAGE" \
   NUCLEI_VERSION="$NUCLEI_VERSION" NUCLEI_SHA256="$NUCLEI_SHA256" \
   HTTPX_VERSION="$HTTPX_VERSION" HTTPX_SHA256="$HTTPX_SHA256" \
   NUCLEI_TEMPLATES_REF="$NUCLEI_TEMPLATES_REF" \
-  docker buildx bake scan-worker --load
+  docker buildx bake scan-worker scan-runner --load
 
 API_INTERNAL_URL=http://host.docker.internal:8080 \
   docker compose --env-file apps/api/.env -f compose.scan.yaml up -d
@@ -45,8 +46,10 @@ with fixed argument arrays; no shell is used.
 
 The scanner image is not distroless because Nmap needs runtime libraries. It
 is digest-based, non-root, read-only, capability-dropped, has package-manager
-binaries removed, and receives no Docker socket. The scan worker still holds
-its own Redis/API credentials, but child scanner processes do not inherit them.
+binaries removed, and receives no Docker socket. The controller and scanner
+runner are separate containers on different Compose networks: Redis is attached
+only to the internal control network, while the runner has no Redis/API/HMAC
+credentials and no route to that control network.
 
 The current engine set is Nmap, HTTPX and Nuclei. OWASP ZAP, Subfinder,
 testssl.sh, CIDR/network scans and internal-network scans are not enabled yet.
