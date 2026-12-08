@@ -70,13 +70,13 @@ export function ScansTable() {
     },
     {
       id: 'released',
-      header: 'Released',
+      header: 'Status',
       enableSorting: false,
       cell: ({ row }) => (
         <span className="vps-cell-date">
-          {row.original.completedAt === null
-            ? '—'
-            : formatLongDate(new Date(row.original.completedAt))}
+          {row.original.status === 'completed'
+            ? row.original.completedAt === null ? 'Completed' : formatLongDate(new Date(row.original.completedAt))
+            : row.original.status.replaceAll('_', ' ')}
         </span>
       ),
     },
