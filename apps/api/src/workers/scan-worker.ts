@@ -14,7 +14,7 @@ const Env = z.object({
   SCAN_CONTROLLER_HMAC_KEY: z.string().min(32),
   REDIS_KEY_PREFIX: z.string().min(1).default('vv'),
   SCAN_WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(8).default(2),
-  SCAN_WORKER_TIMEOUT_MS: z.coerce.number().int().min(1000).max(600000).default(300000),
+  SCAN_WORKER_TIMEOUT_MS: z.coerce.number().int().min(1000).max(600000).default(600000),
 });
 type WorkerEnv = z.infer<typeof Env>;
 
@@ -252,7 +252,7 @@ async function processScan(env: WorkerEnv, job: Job<unknown>): Promise<void> {
 
     const address = await resolvePublicIpv4(payload.targetHost);
     await callback(env, `/api/v1/internal/scans/${payload.jobId}/progress`, { progress: 35, etaSeconds: 12 });
-    const baseline = await probeHttps(payload.targetHost, address, env.SCAN_WORKER_TIMEOUT_MS).catch(() => null);
+    const baseline = await probeHttps(payload.targetHost, address, Math.min(env.SCAN_WORKER_TIMEOUT_MS, 10000)).catch(() => null);
     const baselineFindings = baseline === null ? [] : collectFindings(baseline);
     const scannerResult = await runIsolatedScanner(env, {
       host: payload.targetHost,
