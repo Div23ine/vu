@@ -16,10 +16,11 @@ queue it owns.
 
 ## Decision
 
-1. **Five queues, five workers, one Redis.** `scan`, `broadcast`, `notify`,
-   `pdf`, `maintenance` — one deployment each (scan-controller separately on
-   k3s, ADR 0006). BullMQ owns retries, backoff, stalled-job recovery and
-   delayed jobs; nothing hand-rolls a retry loop.
+1. **Five queues, five worker processes, one Redis.** `scan`, `broadcast`, `notify`,
+   `pdf`, `maintenance`. The scan worker runs as a separate Docker Compose
+   process (`compose.scan.yaml`); the remaining service workers retain their
+   existing deployment path. BullMQ owns retries, backoff, stalled-job recovery
+   and delayed jobs; nothing hand-rolls a retry loop.
 2. **At-least-once everywhere, so idempotency is a job-level invariant.**
    Every handler assumes it may run twice: stable jobIds (`broadcast:<id>`,
    the outbox sweep re-enqueues with the SAME id and BullMQ dedupes), status-row
