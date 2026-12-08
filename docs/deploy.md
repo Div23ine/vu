@@ -49,7 +49,7 @@ printed or stored in GitHub.
    `pnpm --filter @vunvault/db db:migrate` over the direct URL.
 3. `deploy-oke` — bastion tunnel → `helm-deploy.sh` api → broadcast →
    notify → maintenance, each `--atomic --wait` (self-rollback on failure).
-4. The scan worker is run separately with `compose.scan.yaml`; it is not part of the Kubernetes deployment.
+4. The credentialed scan controller and credential-free scanner runner are run separately with `compose.scan.yaml`; Redis is isolated on the controller network and the runner has no API/HMAC/database credentials. They are not part of the Kubernetes deployment.
 5. `deploy-edge` — Vault fetch → `wrangler secret put` → `wrangler deploy`.
 6. `deploy-web` — `cf:build` (`@opennextjs/cloudflare`) → `wrangler deploy --env <environment>`.
 7. `smoke` — the seven property checks in `scripts/deploy/smoke.mjs`; on
