@@ -20,6 +20,8 @@ export interface InternalJobRow {
   progress: number;
   authorisationDocKey: string | null;
   authorisationExpiresAt: string | null;
+  self_service_authorised_at: string | null;
+  selfServiceAuthorisedAt: string | null;
   requestedBy: string | null;
   startedAt: string | null;
 }
@@ -84,6 +86,7 @@ const JOB_COLUMNS = `
          sj.environment::text as environment, sj.status::text as status,
          sj.progress::int as progress,
          sj.authorisation_doc_key, sj.authorisation_expires_at::text as authorisation_expires_at,
+         sj.self_service_authorised_at::text as self_service_authorised_at,
          sj.requested_by::text as requested_by, sj.started_at::text as started_at
   from scan_jobs sj`;
 
@@ -114,6 +117,7 @@ function mapJob(row: SqlJobRow): InternalJobRow {
     progress: row.progress,
     authorisationDocKey: row.authorisation_doc_key,
     authorisationExpiresAt: row.authorisation_expires_at,
+    selfServiceAuthorisedAt: row.self_service_authorised_at,
     requestedBy: row.requested_by,
     startedAt: row.started_at,
   };
