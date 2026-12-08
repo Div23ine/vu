@@ -206,7 +206,11 @@ export function parseNucleiJsonl(output: string): ScannerFinding[] {
       ? info.description
       : 'A pinned, non-intrusive Nuclei template matched the authorised target.';
     const cvssRaw = classification['cvss-score'];
-    const cvss = typeof cvssRaw === 'number' ? cvssRaw : Number.isFinite(Number(cvssRaw)) ? Number(cvssRaw) : undefined;
+    const cvss = typeof cvssRaw === 'number'
+      ? cvssRaw
+      : typeof cvssRaw === 'string' && cvssRaw.trim() !== '' && Number.isFinite(Number(cvssRaw))
+        ? Number(cvssRaw)
+        : undefined;
     const cweRaw = classification['cwe-id'];
     const cwe = Array.isArray(cweRaw) && typeof cweRaw[0] === 'string' ? cweRaw[0] : undefined;
     const matched = typeof row['matched-at'] === 'string' ? row['matched-at'] : '';
@@ -281,7 +285,7 @@ export async function runSafeWebScanners(input: {
       '-l', targets, '-jsonl', '-silent',
       '-H', `Host: ${input.host}`, '-sni', input.host,
       '-severity', 'critical,high,medium,low',
-      '-tags', tags, '-exclude-tags', 'dos,bruteforce,intrusive,fuzz',
+      '-tags', tags, '-exclude-tags', 'dos,bruteforce,intrusive,fuzz,headless,code',
       '-rl', '10', '-c', '2', '-timeout', '8', '-retries', '0',
       '-disable-redirects', '-duc', '-ni', '-no-update-templates',
       '-t', '/opt/nuclei-templates',
