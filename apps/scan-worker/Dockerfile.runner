@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1.7
 #
-# Scanner-enabled BullMQ worker. The controller and scanner tools share a
-# hardened non-root container; tool subprocesses receive a minimal environment
-# and fixed argument lists. No shell is used to execute scan commands.
+# Credential-free scanner execution service. It has no Redis, API, database or
+# HMAC credentials; the controller calls it over a private Compose network.
+# Tool subprocesses receive a minimal environment and fixed argv arrays.
 ARG NODE_BUILD_IMAGE
 
 FROM ${NODE_BUILD_IMAGE} AS build
@@ -70,7 +70,7 @@ USER 65532:65532
 ENV NODE_ENV=production
 ENV HOME=/tmp
 ENV NODE_OPTIONS=--enable-source-maps
-LABEL org.opencontainers.image.title="VUNVAULT scanner worker" \
+LABEL org.opencontainers.image.title="VUNVAULT scanner runner" \
       org.opencontainers.image.source="https://github.com/Div23ine/vu" \
       org.opencontainers.image.revision="${GIT_REVISION}" \
       org.opencontainers.image.created="${CREATED}"
