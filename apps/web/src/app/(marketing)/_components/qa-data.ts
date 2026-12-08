@@ -9,7 +9,7 @@
  *    questions against `ZURA_KB` — every entry below plus the site-fact
  *    entries — and answers verbatim from this copy. Nothing here is
  *    invented: each answer reuses wording already published on the site
- *    (plans section, services pages, checkout, scanner dialog, contact).
+ *    (plans section, services pages, checkout, contact).
  *
  * `keywords` are the phrases the matcher bonus-scores; keep them lowercase.
  */
@@ -88,12 +88,6 @@ export const ZURA_KB: readonly QaEntry[] = [
     a: 'Yes — plans are bought per engagement, not as a lock-in. Start with a Starter assessment and move to a compliance assessment or a retainer whenever you are ready; each purchase is scoped and signed separately.',
     keywords: ['switch', 'upgrade', 'change plan', 'later', 'lock-in', 'contract'],
     home: true,
-  },
-  {
-    q: 'Is the free scanner a real scan?',
-    a: 'Honest answer: the public scanner runs passive checks only, and when the scanning backend is inactive it says so — its result ends with “scanner not active”. It never touches systems you do not own, and it asks for your consent before any check.',
-    keywords: ['scanner', 'scan', 'free', 'vulnerability check', 'active', 'real'],
-    home: false,
   },
   {
     q: 'How do I create an account?',
