@@ -1,6 +1,6 @@
 name: release
 
-# Build, scan, sign and push the seven images (Task 102). Called by deploy.yml
+# Build, scan, sign and push the eight images (Task 102). Called by deploy.yml
 # for a commit, or dispatched by hand for a re-release of an existing SHA.
 # Keyless cosign (GitHub OIDC) — no signing key exists to steal.
 
