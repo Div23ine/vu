@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { runSafeWebScanners, runTool, isPublicIpv4Target, parseNmapXml, parseNucleiJsonl } from './scanner-tools.js';
+import { isPublicIpv4Target, parseNmapXml, parseNucleiJsonl, runSafeWebScanners, runTool } from './scanner-tools.js';
 
 describe('scan tool output parsers', () => {
   it('maps risky open TCP services from Nmap XML without trusting closed ports', () => {
