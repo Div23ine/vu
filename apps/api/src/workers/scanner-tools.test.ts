@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { runTool, parseNmapXml, parseNucleiJsonl } from './scanner-tools.js';
+import { runTool, isPublicIpv4Target, parseNmapXml, parseNucleiJsonl } from './scanner-tools.js';
 
 describe('scan tool output parsers', () => {
   it('maps risky open TCP services from Nmap XML without trusting closed ports', () => {
@@ -54,5 +54,30 @@ describe('scanner process isolation', () => {
     ], { timeoutMs: 5000, maxStdoutBytes: 4096 });
     expect(result.exitCode).toBe(0);
     expect(JSON.parse(result.stdout)).toEqual(['HOME', 'LANG', 'PATH']);
+  });
+});
+
+describe('scanner runner destination guard', () => {
+  it('allows public IPv4 and refuses private, link-local and reserved destinations', () => {
+    expect(isPublicIpv4Target('8.8.8.8')).toBe(true);
+    for (const address of [
+      '10.1.2.3',
+      '100.64.0.1',
+      '127.0.0.1',
+      '169.254.169.254',
+      '172.16.0.1',
+      '192.0.0.8',
+      '192.0.2.1',
+      '192.168.1.1',
+      '198.18.0.1',
+      '198.51.100.1',
+      '203.0.113.1',
+      '224.0.0.1',
+      '240.0.0.1',
+      '8.8.8.999',
+      '+8.8.8.8',
+    ]) {
+      expect(isPublicIpv4Target(address), address).toBe(false);
+    }
   });
 });
