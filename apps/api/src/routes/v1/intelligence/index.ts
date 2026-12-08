@@ -31,7 +31,7 @@ const intelligenceRoutes: FastifyPluginAsync = async (fastify) => {
       {
         eventType: 'INTELLIGENCE_LOOKUP',
         subject: (_request, result) => result.fingerprint,
-        message: (_request, result) => \`Intelligence lookup submitted for \${result.type}\`,
+        message: (_request, result) => `Intelligence lookup submitted for ${result.type}`,
         details: (_request, result) => ({
           type: result.type,
           targetFingerprint: result.fingerprint,
@@ -54,10 +54,10 @@ const intelligenceRoutes: FastifyPluginAsync = async (fastify) => {
 
         let upstream: Response;
         try {
-          upstream = await fetch(\`\${engineUrl.replace(/\/$/, '')}/v1/investigations\`, {
+          upstream = await fetch(`${engineUrl.replace(/\/$/, '')}/v1/investigations`, {
             method: 'POST',
             headers: {
-              authorization: \`Bearer \${token}\`,
+              authorization: `Bearer ${token}`,
               'content-type': 'application/json',
               accept: 'application/json',
             },
