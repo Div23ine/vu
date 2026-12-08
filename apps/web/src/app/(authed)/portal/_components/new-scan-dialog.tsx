@@ -42,7 +42,7 @@ const newScanSchema = z.object({
   scopeNotes: z.string().max(1000).optional(),
   confirmAuthorisation: z.boolean().refine(
     (value) => value,
-    'Confirm that you have permission to test this target.',
+    'Confirm that you own this target or have permission to test it.',
   ),
 });
 
@@ -200,6 +200,9 @@ export function NewScanDialog({ open, onOpenChange }: NewScanDialogProps) {
               permission is prohibited.
             </span>
           </label>
+          <span className="vps-error" role="alert">
+            {errors.confirmAuthorisation?.message}
+          </span>
 
           {formError !== '' ? (
             <p className="vps-error" role="alert" aria-live="polite">
