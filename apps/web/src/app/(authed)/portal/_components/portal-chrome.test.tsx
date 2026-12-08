@@ -76,13 +76,11 @@ describe('PortalHeader', () => {
     const links = within(primary).getAllByRole('link');
     expect(links.map((link) => link.textContent)).toEqual([
       'Academy Progress',
-      'Free Vulnerability Scanner',
       'Billing & Invoices',
       'Password Manager',
     ]);
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/portal/academy',
-      '/portal/scanner',
       '/portal/billing',
       '/portal/security',
     ]);
