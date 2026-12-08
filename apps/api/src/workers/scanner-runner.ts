@@ -62,9 +62,14 @@ const server = createServer(async (request, response) => {
     return;
   }
   response.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8' });
+  const controller = new AbortController();
+  response.on('close', () => {
+    if (!response.writableEnded) controller.abort();
+  });
   try {
     const result = await runSafeWebScanners({
       ...input,
+      signal: controller.signal,
       onPhase: async (name, progress) => {
         response.write(JSON.stringify({ type: 'progress', name, progress }) + '\n');
       },
