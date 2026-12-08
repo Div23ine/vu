@@ -180,7 +180,15 @@ async function runInvestigation(body) {
   if (body?.policyAccepted !== true || typeof body.policyVersion !== 'string' || !body.policyVersion.trim()) {
     throw Object.assign(new Error('The current intelligence policy must be accepted before investigation'), { status: 422, code: 'policy_acceptance_required' });
   }
-  const target = normalizeTarget(body.type, body.target);
+  let target;
+  try {
+    target = normalizeTarget(body.type, body.target);
+  } catch (error) {
+    throw Object.assign(error instanceof Error ? error : new Error('Invalid target'), {
+      status: 422,
+      code: 'invalid_target',
+    });
+  }
   let result;
   if (body.type === 'ip') result = await investigateIp(target);
   else if (body.type === 'domain') result = await investigateDomain(target);
