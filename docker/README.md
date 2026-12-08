@@ -40,8 +40,9 @@ export API_INTERNAL_URL='http://host.docker.internal:8080'
 docker compose -f compose.scan.yaml up -d
 ```
 
-Set the API's `REDIS_URL=redis://127.0.0.1:6379` (and matching
-`REDIS_KEY_PREFIX=vv`) so the producer and consumer use the same queue.
+Set the API's `UPSTASH_REDIS_URL=redis://127.0.0.1:6379` (the API's Redis
+secret name) so the producer and consumer use the same queue. The worker uses
+`REDIS_URL` directly; both connect to the same Redis instance.
 The worker container runs as UID 65532, read-only, with all Linux capabilities
 dropped. It only performs a single HTTPS HEAD request against a DNS-validated
 public IPv4 address; it does not follow redirects or read the response body.
