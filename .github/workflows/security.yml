@@ -122,6 +122,7 @@ jobs:
 
   trivy-config:
     name: trivy (misconfig)
+    needs: changes
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -142,6 +143,8 @@ jobs:
               > ".trivy-rendered/$chart.yaml"
           done
       - name: Scan Terraform misconfiguration
+        id: terraform-scan
+        if: needs.changes.outputs.terraform == 'true'
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
@@ -152,6 +155,7 @@ jobs:
           output: trivy-config-terraform.sarif
           trivyignore: .trivyignore
       - uses: github/codeql-action/upload-sarif@v4
+        if: steps.terraform-scan.outcome == 'success'
         with:
           sarif_file: trivy-config-terraform.sarif
           category: trivy-config-terraform
