@@ -16,7 +16,7 @@ services:
     restart: unless-stopped
 
   scan-worker:
-    image: ${SCAN_WORKER_IMAGE:-local/vv/scan-worker:dev}
+    image: ${SCAN_WORKER_IMAGE:-local/vv/scan-controller:dev}
     command: ["dist/workers/scan-worker.js"]
     environment:
       REDIS_URL: redis://scan-redis:6379
