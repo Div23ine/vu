@@ -8,6 +8,13 @@ variable "GIT_SHA" { default = "" }
 variable "CREATED" { default = "" }
 variable "NODE_BUILD_IMAGE" { default = "" }
 variable "DISTROLESS_IMAGE" { default = "" }
+variable "NMAP_VERSION" { default = "" }
+variable "NMAP_PACKAGE" { default = "" }
+variable "NUCLEI_VERSION" { default = "" }
+variable "NUCLEI_SHA256" { default = "" }
+variable "HTTPX_VERSION" { default = "" }
+variable "HTTPX_SHA256" { default = "" }
+variable "NUCLEI_TEMPLATES_REF" { default = "" }
 
 group "default" {
   targets = [
@@ -45,8 +52,19 @@ target "api" {
 
 target "scan-worker" {
   inherits   = ["_common"]
-  dockerfile = "docker/node-service.Dockerfile"
-  args       = { APP = "api" }
+  dockerfile = "apps/scan-worker/Dockerfile.runner"
+  args = {
+    NODE_BUILD_IMAGE      = NODE_BUILD_IMAGE
+    NMAP_VERSION          = NMAP_VERSION
+    NMAP_PACKAGE          = NMAP_PACKAGE
+    NUCLEI_VERSION        = NUCLEI_VERSION
+    NUCLEI_SHA256         = NUCLEI_SHA256
+    HTTPX_VERSION         = HTTPX_VERSION
+    HTTPX_SHA256          = HTTPX_SHA256
+    NUCLEI_TEMPLATES_REF  = NUCLEI_TEMPLATES_REF
+    GIT_REVISION          = GIT_SHA
+    CREATED               = CREATED
+  }
   tags = ["${REGISTRY}/vv/scan-worker:${TAG}", "${REGISTRY}/vv/scan-worker:${GIT_SHA}"]
 }
 
