@@ -51,7 +51,7 @@ export interface ClientVisibility {
  */
 export function clientVisibleWhere(orgId: string, orgPlaceholder = '$1'): ClientVisibility {
   return {
-    fragment: `${SCAN_JOBS_ALIAS}.org_id = ${orgPlaceholder}::uuid and ${SCAN_JOBS_ALIAS}.review_gate_state = '${CLIENT_VISIBLE_GATE}'`,
+    fragment: `${SCAN_JOBS_ALIAS}.org_id = ${orgPlaceholder}::uuid and (${SCAN_JOBS_ALIAS}.self_service_authorised_at IS NOT NULL or ${SCAN_JOBS_ALIAS}.review_gate_state = '${CLIENT_VISIBLE_GATE}')`,
     values: [orgId],
   };
 }
@@ -61,8 +61,8 @@ export function clientVisibleWhere(orgId: string, orgPlaceholder = '$1'): Client
  * use this to repair a query that forgot the predicate — the query is the control.
  */
 export function isClientVisible(
-  row: { orgId: string; reviewGateState: string },
+  row: { orgId: string; reviewGateState: string; selfServiceAuthorisedAt?: string | null },
   orgId: string,
 ): boolean {
-  return row.orgId === orgId && row.reviewGateState === CLIENT_VISIBLE_GATE;
+  return row.orgId === orgId && (row.selfServiceAuthorisedAt != null || row.reviewGateState === CLIENT_VISIBLE_GATE);
 }
