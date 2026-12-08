@@ -492,6 +492,20 @@ describe('GET /api/v1/scans/:id/report.pdf', () => {
     expect(harness.enqueued.pdfs).toContainEqual({ kind: 'report', refId: JOB_A });
   });
 
+  it('does not create a PDF while a self-service scan is still queued', async () => {
+    harness.repo.jobs.push(seedJob({
+      status: 'queued',
+      selfServiceAuthorisedAt: '2026-12-08T12:00:00.000Z',
+      reportObjectKey: null,
+    }));
+    const response = await harness.app.inject({
+      method: 'GET',
+      url: `/api/v1/scans/${JOB_A}/report.pdf`,
+    });
+    expect(response.statusCode).toBe(409);
+    expect(harness.enqueued.pdfs).toHaveLength(0);
+  });
+
   it('returns a short-lived signed URL for a generated report', async () => {
     harness.repo.jobs.push(seedJob({
       selfServiceAuthorisedAt: '2026-12-08T12:00:00.000Z',
