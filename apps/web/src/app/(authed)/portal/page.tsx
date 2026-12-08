@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ScanSummaryCards } from './_components/scan-summary-cards';
 import { ScansTable } from './_components/scans-table';
+import { IntelligenceLookup } from './_components/intelligence-lookup';
 import './_styles/scans.css';
 
 /**
@@ -35,6 +36,7 @@ export default function PortalHomePage() {
       <section className="pt-10 md:pt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScanSummaryCards />
+          <div className="mt-8"><IntelligenceLookup /></div>
         </div>
       </section>
 

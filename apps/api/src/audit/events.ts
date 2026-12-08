@@ -60,6 +60,7 @@ export const AUDIT_EVENTS = {
   // from the scan terminal to the controller. Routine operation, but it is a
   // human reaching into a running job — the chain records who and which.
   SCAN_CONTROL_SENT: { category: 'scan_completion', severity: 'info' },
+  INTELLIGENCE_LOOKUP: { category: 'security_event', severity: 'info' },
 
   // --- review gate and release ---
   GATE_DECISION: { category: 'report_release', severity: 'info' },

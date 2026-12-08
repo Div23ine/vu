@@ -47,6 +47,8 @@ export const EnvSchema = z
     COOKIE_DOMAIN: z.string().default(''),
     /** Public base URL of this API, used as the OpenAPI server. */
     API_PUBLIC_URL: z.string().url(),
+    /** Private service URL for the Dockerised passive-intelligence engine. */
+    INTELLIGENCE_ENGINE_URL: z.string().url().optional(),
 
     SECRETS_PROVIDER: z.enum(['env', 'oci-vault']).default('env'),
 
