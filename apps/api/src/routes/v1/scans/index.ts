@@ -311,13 +311,32 @@ const scansRoutes: FastifyPluginAsync<ScansRoutesOptions> = async (fastify, opti
         if (options.seams?.enqueuePdf !== undefined) {
           await options.seams.enqueuePdf(payload);
         } else if (app.hasDecorator('queues')) {
-          await app.queues.pdf.add('report', payload, {
-            jobId: `scan-report:${id}`,
-            attempts: 3,
-            backoff: { type: 'exponential', delay: 5000 },
-            removeOnComplete: 1000,
-            removeOnFail: 5000,
-          });
+          const queue = app.queues.pdf;
+          const queueJobId = `scan-report:${id}`;
+          const existing = await queue.getJob(queueJobId);
+          if (existing !== undefined) {
+            const state = await existing.getState();
+            if (state === 'failed') {
+              await existing.retry();
+            } else if (state === 'completed') {
+              await existing.remove();
+              await queue.add('report', payload, {
+                jobId: queueJobId,
+                attempts: 3,
+                backoff: { type: 'exponential', delay: 5000 },
+                removeOnComplete: 1000,
+                removeOnFail: 5000,
+              });
+            }
+          } else {
+            await queue.add('report', payload, {
+              jobId: queueJobId,
+              attempts: 3,
+              backoff: { type: 'exponential', delay: 5000 },
+              removeOnComplete: 1000,
+              removeOnFail: 5000,
+            });
+          }
         } else {
           throw new HttpError(503, 'service_unavailable', 'Report generation is not available');
         }
