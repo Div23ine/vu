@@ -6,6 +6,8 @@ services:
       - "6379:6379"
     volumes:
       - scan-redis-data:/data
+    networks:
+      - scan-control
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -20,14 +22,20 @@ services:
       REDIS_URL: redis://scan-redis:6379
       REDIS_KEY_PREFIX: vv
       API_INTERNAL_URL: ${API_INTERNAL_URL:-http://host.docker.internal:8080}
+      SCAN_RUNNER_URL: http://scan-runner:8081
       SCAN_CONTROLLER_HMAC_KEY: ${SCAN_CONTROLLER_HMAC_KEY:?Set the same HMAC key used by the API}
       SCAN_WORKER_CONCURRENCY: ${SCAN_WORKER_CONCURRENCY:-2}
       SCAN_WORKER_TIMEOUT_MS: ${SCAN_WORKER_TIMEOUT_MS:-300000}
     depends_on:
       scan-redis:
         condition: service_healthy
+      scan-runner:
+        condition: service_started
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    networks:
+      - scan-control
+      - scan-egress
     user: "65532:65532"
     read_only: true
     cap_drop:
@@ -36,7 +44,38 @@ services:
       - no-new-privileges:true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=32m
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
     restart: unless-stopped
+
+  # No Redis URL, API URL, HMAC key, database credentials or Docker socket.
+  # This service is reachable only from the controller over scan-egress.
+  scan-runner:
+    image: ${SCAN_RUNNER_IMAGE:-local/vv/scan-runner:dev}
+    command: ["dist/workers/scanner-runner.js"]
+    environment:
+      PORT: "8081"
+    networks:
+      - scan-egress
+    user: "65532:65532"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 128
+    restart: unless-stopped
+
+networks:
+  scan-control:
+    internal: true
+  scan-egress:
+    driver: bridge
 
 volumes:
   scan-redis-data:
