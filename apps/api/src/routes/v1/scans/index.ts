@@ -57,6 +57,8 @@ const AuthorisationUrlResponse = z.object({
 const ScanJobResponse = z.object({ data: ScanJob });
 const ScanJobListResponse = z.object({ data: z.array(ScanJob), total: z.number() });
 const FindingsResponse = z.object({ data: z.array(ScanFinding) });
+const ReportReadyResponse = z.object({ data: z.object({ status: z.literal('ready'), url: z.string().url() }) });
+const ReportGeneratingResponse = z.object({ data: z.object({ status: z.literal('generating') }) });
 const SummaryResponse = z.object({ data: ScanQueueSummary });
 const BulkResponse = z.object({
   data: z.object({ updated: z.number().int().nonnegative(), skippedIds: z.array(z.string()) }),
@@ -283,6 +285,43 @@ const scansRoutes: FastifyPluginAsync<ScansRoutesOptions> = async (fastify, opti
     async (request) => {
       const { id } = JobIdParams.parse(request.params);
       return { data: await serviceFor().clientFindings(orgIdOf(request), id) };
+    },
+  );
+
+  // ------------------------------------------------------ client: PDF report
+  app.get(
+    '/scans/:id/report.pdf',
+    {
+      preHandler: [app.authenticate, app.requirePermission('scans:read')],
+      schema: {
+        params: JobIdParams,
+        response: { 200: ReportReadyResponse, 202: ReportGeneratingResponse },
+      },
+    },
+    async (request, reply) => {
+      const { id } = JobIdParams.parse(request.params);
+      const row = await repoFor().getVisibleJob(orgIdOf(request), id);
+      if (row === null) throw HttpError.notFound();
+      const storage = options.storage ?? (app.hasDecorator('storage') ? app.storage : undefined);
+      if (storage === undefined) {
+        throw new HttpError(503, 'service_unavailable', 'Report storage is not configured');
+      }
+      if (row.reportObjectKey === null) {
+        if (!app.hasDecorator('queues')) {
+          throw new HttpError(503, 'service_unavailable', 'Report generation is not available');
+        }
+        await app.queues.pdf.add('report', { kind: 'report', refId: id }, {
+          jobId: `scan-report:${id}`,
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 1000,
+          removeOnFail: 5000,
+        });
+        reply.status(202);
+        return { data: { status: 'generating' as const } };
+      }
+      const url = await storage.presignGet({ key: row.reportObjectKey, expiresSec: 300 });
+      return { data: { status: 'ready' as const, url } };
     },
   );
 
