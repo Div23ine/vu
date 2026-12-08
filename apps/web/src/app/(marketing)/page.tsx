@@ -13,14 +13,13 @@ import { CveTicker } from './_components/cve-ticker';
 import { ComingSoonBanner } from './_components/coming-soon-banner';
 import { PricingPlans } from './_components/pricing-plans';
 import { QaSection } from './_components/home/qa-section';
-import { ScannerCta } from './_components/scanner/scanner-cta';
 import { JsonLd } from '../../lib/json-ld';
 import { faqJsonLd } from '../../lib/seo';
 import { HOME_QA } from './_components/qa-data';
 
 /**
  * The home route — every section assembled in the design's
- * exact order: hero → `#get-started` anchor → CVE ticker → scanner CTA →
+ * exact order: hero → `#get-started` anchor → CVE ticker →
  * attack-surface mapping → insights grid → segments → the Proactive Security
  * Ecosystem band (zero-day widget + the two side cards + the Soft Protection
  * panel) → pricing → press → contributors → contact.
@@ -53,7 +52,6 @@ export default function HomePage() {
       <Hero />
       <span id="get-started" className="anchor-offset" aria-hidden="true" />
       <CveTicker />
-      <ScannerCta />
       <AttackSurface />
       <InsightsGrid />
       <Segments />
