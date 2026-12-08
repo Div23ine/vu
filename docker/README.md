@@ -1,6 +1,6 @@
 # VUNVAULT container images (Task 97)
 
-Node services share `docker/node-service.Dockerfile`. The `scan-worker` image target reuses the API build (the worker entrypoint is compiled into that image) and starts the worker as a separate process; it does not start the API server.
+Node services share `docker/node-service.Dockerfile`. The `scan-worker` image target uses `apps/scan-worker/Dockerfile.runner`: it compiles the API workspace worker, then installs digest/checksum-pinned Nuclei and httpx binaries, a package-version-pinned Nmap, and a commit-pinned Nuclei template set.
 
 ## Local scan worker
 
@@ -19,10 +19,7 @@ API_INTERNAL_URL=http://host.docker.internal:8080 \
   docker compose --env-file apps/api/.env -f compose.scan.yaml up -d
 ```
 
-The worker container runs as UID 65532, read-only, with all Linux capabilities
-dropped. It performs one HTTPS HEAD request against a DNS-validated public IPv4
-address; it does not follow redirects or read the response body. Queue retries
-and stalled-job recovery are handled by BullMQ.
+The worker container runs as UID 65532, read-only, with all Linux capabilities dropped. It first resolves the authorised domain and rejects mixed public/private DNS answers, then pins scanner targets to the validated IP. External scans run HTTPX fingerprinting, a TCP connect Nmap inventory of the top 100 ports, a bounded Nuclei template scan, and the HTTPS response-header baseline. API scans run HTTPX and API-focused Nuclei checks. Redirects, out-of-band callbacks, brute-force, fuzzing, intrusive and DoS template tags are excluded. Tools execute with a minimal environment and fixed argv arrays (never a shell); BullMQ owns retries and stalled-job recovery.
 
 ## Why distroless
 
