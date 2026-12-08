@@ -39,6 +39,7 @@ export interface ScanJobRow {
   analystId: string | null;
   assignedReviewerId: string | null;
   authorisationDocKey: string | null;
+  selfServiceAuthorisedAt: string | null;
   releasedAt: string | null;
   releasedBy: string | null;
   requestedAt: string;
@@ -194,6 +195,7 @@ const JOB_COLUMNS = `
   sj.analyst_id::text as analyst_id,
   sj.assigned_reviewer_id::text as assigned_reviewer_id,
   sj.authorisation_doc_key,
+  sj.self_service_authorised_at::text as self_service_authorised_at,
   sj.released_at, sj.released_by::text as released_by,
   sj.requested_at, sj.started_at, sj.completed_at, sj.cancelled_at,
   inv.id::text as invoice_id, inv.number as invoice_number`;
@@ -226,6 +228,7 @@ interface SqlJobRow {
   analyst_id: string | null;
   assigned_reviewer_id: string | null;
   authorisation_doc_key: string | null;
+  self_service_authorised_at: string | null;
   released_at: Date | string | null;
   released_by: string | null;
   requested_at: Date | string;
@@ -556,6 +559,7 @@ function jobReturning(): string {
           progress, eta_seconds, payment_status::text as payment_status,
           review_gate_state::text as review_gate_state, analyst_id::text as analyst_id,
           assigned_reviewer_id::text as assigned_reviewer_id, authorisation_doc_key,
+          self_service_authorised_at::text as self_service_authorised_at,
           released_at, released_by::text as released_by, requested_at, started_at, completed_at,
           cancelled_at, null::uuid as invoice_id, null::text as invoice_number`;
 }
@@ -620,6 +624,7 @@ function mapJob(row: SqlJobRow): ScanJobRow {
     analystId: row.analyst_id,
     assignedReviewerId: row.assigned_reviewer_id,
     authorisationDocKey: row.authorisation_doc_key,
+    selfServiceAuthorisedAt: row.self_service_authorised_at,
     releasedAt: iso(row.released_at),
     releasedBy: row.released_by,
     requestedAt: new Date(row.requested_at).toISOString(),
