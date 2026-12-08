@@ -589,6 +589,7 @@ describe('ROUTES_A', () => {
       'DELETE /api/v1/admin/users/:id',
       'GET /api/v1/scans',
       'POST /api/v1/scans',
+      'GET /api/v1/scans/:id/report.pdf',
       'GET /api/v1/admin/scans',
       'GET /api/v1/admin/scans/summary',
       'POST /api/v1/admin/scans/:id/gate-decision',
