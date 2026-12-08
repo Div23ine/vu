@@ -64,5 +64,4 @@ export function matchKnowledge(question: string): ZuraMatch | null {
 export const ZURA_SUGGESTIONS: readonly string[] = [
   'Which currency am I charged in?',
   'What happens after payment?',
-  'Is the free scanner a real scan?',
 ];
