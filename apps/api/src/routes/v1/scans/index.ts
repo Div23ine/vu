@@ -306,6 +306,9 @@ const scansRoutes: FastifyPluginAsync<ScansRoutesOptions> = async (fastify, opti
       if (storage === undefined) {
         throw new HttpError(503, 'service_unavailable', 'Report storage is not configured');
       }
+      if (row.status !== 'completed') {
+        throw new HttpError(409, 'report_not_ready', 'The scan must finish before its PDF report is available');
+      }
       if (row.reportObjectKey === null) {
         const payload = { kind: 'report' as const, refId: id };
         if (options.seams?.enqueuePdf !== undefined) {
