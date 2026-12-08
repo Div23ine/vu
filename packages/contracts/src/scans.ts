@@ -83,7 +83,10 @@ export const CreateScanBody = z.object({
   priority: ScanPrioritySchema.default('medium'),
   environment: ScanEnvironmentSchema.optional(),
   scopeNotes: z.string().max(1000).optional(),
-  authorisationDocKey: z.string().min(1),
+  /** Explicit customer attestation; the API records actor, timestamp and policy version. */
+  confirmAuthorisation: z.literal(true),
+  /** Legacy signed-document path remains available for converted engagements. */
+  authorisationDocKey: z.string().min(1).optional(),
 });
 export type CreateScanBody = z.infer<typeof CreateScanBody>;
 
