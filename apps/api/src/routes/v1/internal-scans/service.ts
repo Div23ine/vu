@@ -162,7 +162,9 @@ export class InternalScansService {
     const now = this.clock();
     const expiresAt =
       job.authorisationExpiresAt === null ? null : new Date(job.authorisationExpiresAt);
-    if (job.authorisationDocKey === null || (expiresAt !== null && expiresAt <= now)) {
+    const hasSelfServiceAttestation = job.selfServiceAuthorisedAt !== null;
+    const hasValidLegacyDocument = job.authorisationDocKey !== null && (expiresAt === null || expiresAt > now);
+    if (!hasSelfServiceAttestation && !hasValidLegacyDocument) {
       // The route persists `held` in its OWN transaction — this one only read.
       return { kind: 'authorisation_invalid' };
     }
@@ -307,15 +309,18 @@ export class InternalScansService {
       ip,
     });
 
-    // The payment lock is NOT touched here — the review gate owns it (Task 35).
+    // Self-service jobs are immediately visible. Legacy jobs (including jobs
+    // converted from Pentest engagements) retain the reviewer notification path.
     const reviewerIds = await this.repo.reviewerIds();
-    const notifications: NotifyInput[] = reviewerIds.map((userId) => ({
-      userId,
-      event: 'job_awaiting_review' as const,
-      title: 'Scan awaiting review',
-      body: `${job.jobCode} against ${job.targetHost} finished and is waiting at the review gate.`,
-      critical: false,
-    }));
+    const notifications: NotifyInput[] = job.selfServiceAuthorisedAt === null
+      ? reviewerIds.map((userId) => ({
+          userId,
+          event: 'job_awaiting_review' as const,
+          title: 'Scan awaiting review',
+          body: `${job.jobCode} against ${job.targetHost} finished and is waiting at the review gate.`,
+          critical: false,
+        }))
+      : [];
     if (counts.critical > 0) {
       for (const userId of reviewerIds) {
         notifications.push({
