@@ -39,6 +39,7 @@ export const SERVICE_SECRET_NAMES = {
     'SCAN_CONTROLLER_HMAC_KEY',
     'EDGE_ORIGIN_SECRET',
   ],
+  'scan-worker': ['REDIS_URL_OR_UPSTASH', 'SCAN_CONTROLLER_HMAC_KEY'],
   'broadcast-worker': [
     'REDIS_URL_OR_UPSTASH',
     'DATABASE_URL',
