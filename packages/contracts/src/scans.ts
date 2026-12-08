@@ -75,7 +75,7 @@ export const ScanQueueSummary = z.object({
 });
 export type ScanQueueSummary = z.infer<typeof ScanQueueSummary>;
 
-/** The API rejects a scan request without a signed authorisation reference. */
+/** Ordinary self-service scans require explicit authorisation confirmation; legacy engagements may use a signed document. */
 export const CreateScanBody = z.object({
   orgId: Uuid.optional(),
   targetHost: z.string().min(3),
@@ -89,6 +89,13 @@ export const CreateScanBody = z.object({
   authorisationDocKey: z.string().min(1).optional(),
 });
 export type CreateScanBody = z.infer<typeof CreateScanBody>;
+
+/** A report is either ready for a short-lived signed download or still generating. */
+export const ScanReportDownload = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('ready'), url: z.string().url() }),
+  z.object({ status: z.literal('generating') }),
+]);
+export type ScanReportDownload = z.infer<typeof ScanReportDownload>;
 
 export const GateChecks = z.record(ReviewCheckKeySchema, z.boolean());
 export type GateChecks = z.infer<typeof GateChecks>;
