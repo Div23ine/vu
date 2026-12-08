@@ -11,6 +11,7 @@ import checkoutRoutes from './checkout/index.js';
 import webhooksRoutes from './webhooks/index.js';
 import paymentsAdminRoutes from './payments-admin/index.js';
 import scansRoutes from './scans/index.js';
+import intelligenceRoutes from './intelligence/index.js';
 import contentRoutes from './content/index.js';
 import studioRoutes from './studio/index.js';
 import dashboardRoutes from './dashboard/index.js';
@@ -46,6 +47,7 @@ const v1Routes: FastifyPluginAsync = async (app) => {
   await app.register(webhooksRoutes); // Task 34
   await app.register(paymentsAdminRoutes); // Task 34
   await app.register(scansRoutes); // Task 35
+  await app.register(intelligenceRoutes); // Intelligence Engine
   await app.register(contentRoutes); // Task 36
   await app.register(studioRoutes); // Task 36
   await app.register(dashboardRoutes); // Task 37

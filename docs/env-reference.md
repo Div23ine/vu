@@ -22,6 +22,7 @@ environment secret; migrations and images only).
 | `WEB_ORIGIN`                                       | C     | exact web origin — CORS + the Task 95 WS Origin check                                                                                |
 | `COOKIE_DOMAIN`                                    | C     | session cookie domain (empty allowed in dev)                                                                                         |
 | `API_PUBLIC_URL`                                   | C     | public API base — OpenAPI server + absolute links                                                                                    |
+| `INTELLIGENCE_ENGINE_URL`                          | C     | private Docker-network URL for the passive IP/domain/wallet enrichment engine                                                        |
 | `SECRETS_PROVIDER`                                 | C     | `env` (dev) or `oci-vault` (prod)                                                                                                    |
 | `OCI_SECRET_MAP`                                   | C     | JSON name→Vault-OCID map (the Task 98 `secret_ocids` output); OCIDs are identifiers, not secrets                                     |
 | `SUPABASE_URL`                                     | V/C   | Supabase project URL (auth provider)                                                                                                 |

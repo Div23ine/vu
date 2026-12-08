@@ -35,6 +35,7 @@ export const SECRET_NAMES = [
   'R2_ACCESS_KEY_ID',
   'R2_SECRET_ACCESS_KEY',
   'SCAN_CONTROLLER_HMAC_KEY',
+  'INTELLIGENCE_SERVICE_TOKEN',
   // Task 99: the edge origin lock — the shared header secret between the
   // Cloudflare Worker and the API.
   'EDGE_ORIGIN_SECRET',

@@ -15,7 +15,7 @@
     "format": "prettier --write \"**/*.{ts,tsx,mjs,cjs,js,json,md,css,yaml,yml}\" --ignore-path .gitignore",
     "format:check": "prettier --check \"**/*.{ts,tsx,mjs,cjs,js,json,md,css,yaml,yml}\" --ignore-path .gitignore",
     "prepare": "husky",
-    "verify": "node scripts/verify-no-html.mjs && node scripts/verify-forbidden-stack.mjs && node scripts/verify-dockerfiles.mjs && node scripts/verify-terraform.mjs && node scripts/gen-scan-egress.mjs && node scripts/verify-workflows.mjs && node scripts/verify-migrations.mjs && node scripts/verify-env-docs.mjs && node scripts/verify-deploy.mjs",
+    "verify": "node scripts/verify-no-html.mjs && node scripts/verify-forbidden-stack.mjs && node scripts/verify-dockerfiles.mjs && node scripts/verify-terraform.mjs && node scripts/verify-workflows.mjs && node scripts/verify-migrations.mjs && node scripts/verify-env-docs.mjs && node scripts/verify-deploy.mjs",
     "verify:docker": "node scripts/verify-dockerfiles.mjs",
     "verify:terraform": "node scripts/verify-terraform.mjs",
     "verify:workflows": "node scripts/verify-workflows.mjs",

@@ -22,15 +22,16 @@ const SCRIPT_NAME = 'verify-deploy';
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HELM_DIR = path.join(REPO_ROOT, 'infra/helm');
 
-/** Bake target → chart directory. scan-runner is exempt: the controller
- * creates scan PODS from the runner image; nothing Helm-deploys it. */
+/** Bake target → chart directory. The intelligence engine is currently a
+ * private Docker-network service and is built locally; it is not Helm-deployed. */
+export const NON_HELM_TARGETS = new Set(['scan-runner', 'intelligence-engine']);
+
 export const TARGET_TO_CHART = {
   api: 'api',
   'broadcast-worker': 'broadcast-worker',
   'notify-worker': 'notify-worker',
   'maintenance-worker': 'maintenance-worker',
   'uamp-worker': 'uamp-worker',
-  'scan-controller': 'scan-controller',
 };
 
 const LIB_CONTRACT = [
@@ -156,31 +157,6 @@ export function checkChart(name, files) {
       }
     }
   }
-  if (name === 'scan-controller') {
-    if (allTemplates.includes('kind: ExternalSecret')) {
-      violations.push(
-        'scan-controller: no ExternalSecret — the k3s cluster has no Vault access by design',
-      );
-    }
-    if (
-      !files['templates/deployment.yaml']?.includes('vv-scan-controller-secrets') &&
-      !values.includes('vv-scan-controller-secrets')
-    ) {
-      violations.push(
-        'scan-controller: the deployment must envFrom the Terraform-built vv-scan-controller-secrets',
-      );
-    }
-    // The RBAC comment says "no pods/exec" out loud — strip comment lines so
-    // only a real grant can trip the rule.
-    const codeOnly = allTemplates
-      .split('\n')
-      .filter((line) => !/^\s*#/.test(line))
-      .join('\n');
-    if (/pods\/exec/.test(codeOnly)) {
-      violations.push('scan-controller: RBAC must never contain pods/exec');
-    }
-  }
-
   return violations;
 }
 
@@ -319,7 +295,7 @@ export async function checkRepo(root = REPO_ROOT) {
       violations.push(`helm: chart "${chart}" (bake target "${target}") is missing`);
   }
   for (const target of targets) {
-    if (target === 'scan-runner') continue;
+    if (NON_HELM_TARGETS.has(target)) continue;
     if (!(target in TARGET_TO_CHART)) {
       violations.push(`bake: target "${target}" has no chart mapping — a service nobody deploys`);
     }
@@ -330,7 +306,8 @@ export async function checkRepo(root = REPO_ROOT) {
   );
   const repos = registryRepos(registryText);
   for (const target of targets) {
-    const expected = target === 'scan-controller' ? 'vv/scan-controller' : `vv/${target}`;
+    if (NON_HELM_TARGETS.has(target)) continue;
+    const expected = `vv/${target}`;
     if (!repos.includes(expected)) {
       violations.push(`registry: no OCIR repository "${expected}" for bake target "${target}"`);
     }

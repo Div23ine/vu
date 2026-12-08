@@ -1,0 +1,26 @@
+services:
+  intelligence-engine:
+    image: vv/intelligence-engine:dev
+    build:
+      context: .
+      dockerfile: apps/intelligence-engine/Dockerfile
+      args:
+        NODE_BUILD_IMAGE: ${NODE_BUILD_IMAGE:?Set a digest-pinned NODE_BUILD_IMAGE}
+        DISTROLESS_IMAGE: ${DISTROLESS_IMAGE:?Set a digest-pinned DISTROLESS_IMAGE}
+    environment:
+      PORT: "8090"
+      INTELLIGENCE_SERVICE_TOKEN: ${INTELLIGENCE_SERVICE_TOKEN:?Set INTELLIGENCE_SERVICE_TOKEN}
+    ports:
+      - "127.0.0.1:8090:8090"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid,nodev
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: 1.0
+    init: true
+    restart: unless-stopped

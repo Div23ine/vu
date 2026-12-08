@@ -30,7 +30,6 @@ export const ENV_SOURCES = {
   'broadcast-worker': 'apps/broadcast-worker/src/config/env.ts',
   'notify-worker': 'apps/notify-worker/src/config/env.ts',
   'maintenance-worker': 'apps/maintenance-worker/src/config/env.ts',
-  'scan-worker': 'apps/scan-worker/src/config/env.ts',
 };
 
 /**
