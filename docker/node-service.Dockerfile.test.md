@@ -52,7 +52,7 @@ export NUCLEI_TEMPLATES_REF=<pinned-tag-or-commit>
 REGISTRY=local TAG=manual docker buildx bake scan-worker scan-runner --load
 
 # The controller is the distroless API worker; the runner is a separate non-root image.
-docker inspect local/vv/scan-worker:manual --format '{{.Config.User}}'  # -> 65532:65532
+docker inspect local/vv/scan-controller:manual --format '{{.Config.User}}'  # -> 65532:65532
 docker inspect local/vv/scan-runner:manual --format '{{.Config.User}}'  # -> 65532:65532
 docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges \
   --user 65532:65532 --tmpfs /tmp:rw,noexec,nosuid,size=128m \
