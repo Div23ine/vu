@@ -12,6 +12,7 @@ variable "DISTROLESS_IMAGE" { default = "" }
 group "default" {
   targets = [
     "api",
+    "scan-worker",
     "broadcast-worker",
     "notify-worker",
     "uamp-worker",
@@ -40,6 +41,13 @@ target "api" {
   dockerfile = "docker/node-service.Dockerfile"
   args       = { APP = "api" }
   tags = ["\${REGISTRY}/vv/api:\${TAG}", "\${REGISTRY}/vv/api:\${GIT_SHA}"]
+}
+
+target "scan-worker" {
+  inherits   = ["_common"]
+  dockerfile = "docker/node-service.Dockerfile"
+  args       = { APP = "api" }
+  tags = ["${REGISTRY}/vv/scan-worker:${TAG}", "${REGISTRY}/vv/scan-worker:${GIT_SHA}"]
 }
 
 target "broadcast-worker" {
