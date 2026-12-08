@@ -117,7 +117,7 @@ export function collectFindings(result: ProbeResult): Finding[] {
   }
   const cookies = headers['set-cookie'] ?? [];
   const cookieRows = Array.isArray(cookies) ? cookies : [cookies];
-  for (const [index, cookie] of cookieRows.entries()) {
+  for (const [index, cookie] of cookieRows.slice(0, 90).entries()) {
     const attributes = cookie.split(';').slice(1).map((part) => part.trim().toLowerCase().split('=')[0]);
     const absent = ['secure', 'httponly', 'samesite'].filter((flag) => !attributes.includes(flag));
     if (absent.length > 0) {
