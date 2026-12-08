@@ -252,6 +252,13 @@ const internalScansRoutes: FastifyPluginAsync<InternalScansRoutesOptions> = asyn
       return serviceFor(executor).complete(executor, id, body, clientIpOf(request));
     });
     await dispatchAll(outcome.notifications);
+    if (outcome.renderReport && app.hasDecorator('queues')) {
+      try {
+        await app.queues.pdf.add('report', { kind: 'report', refId: id });
+      } catch (error) {
+        app.log.error({ err: error, jobId: id }, 'could not enqueue the self-service scan PDF');
+      }
+    }
     return { data: outcome.data };
   };
   (completeHandler as unknown as Record<symbol, boolean>)[AUDITED] = true;
