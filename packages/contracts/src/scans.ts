@@ -87,7 +87,10 @@ export const CreateScanBody = z.object({
   confirmAuthorisation: z.literal(true).optional(),
   /** Legacy signed-document path remains available for converted engagements. */
   authorisationDocKey: z.string().min(1).optional(),
-});
+}).refine(
+  (body) => body.confirmAuthorisation === true || body.authorisationDocKey !== undefined,
+  { message: 'A self-service authorisation confirmation or signed document is required', path: ['confirmAuthorisation'] },
+);
 export type CreateScanBody = z.infer<typeof CreateScanBody>;
 
 /** A report is either ready for a short-lived signed download or still generating. */
