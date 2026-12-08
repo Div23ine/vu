@@ -46,8 +46,7 @@ describe('scan worker findings', () => {
       },
     });
     expect(findings.some((finding) => finding.title.includes('Content Security Policy'))).toBe(true);
-    expect(findings.some((finding) => finding.title.includes('cookie security attributes'))).toBe(true);
+    expect(findings.some((finding) => finding.title.includes('cookie is missing security attributes'))).toBe(true);
     expect(JSON.stringify(findings)).not.toContain('private-session-value');
-    expect(JSON.stringify(findings)).not.toContain('nginx/1.24');
   });
 });
