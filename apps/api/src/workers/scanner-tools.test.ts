@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseNmapXml, parseNucleiJsonl } from './scanner-tools.js';
+import { runTool, parseNmapXml, parseNucleiJsonl } from './scanner-tools.js';
 
 describe('scan tool output parsers', () => {
   it('maps risky open TCP services from Nmap XML without trusting closed ports', () => {
@@ -43,5 +43,16 @@ describe('scan tool output parsers', () => {
       cwe: 'CWE-284',
       remediationGuidance: 'Restrict access.',
     });
+  });
+});
+
+describe('scanner process isolation', () => {
+  it('uses argv without a shell and passes only the constructed tool environment', async () => {
+    const result = await runTool(process.execPath, [
+      '-e',
+      'process.stdout.write(JSON.stringify(Object.keys(process.env).sort()))',
+    ], { timeoutMs: 5000, maxStdoutBytes: 4096 });
+    expect(result.exitCode).toBe(0);
+    expect(JSON.parse(result.stdout)).toEqual(['HOME', 'LANG', 'PATH']);
   });
 });
