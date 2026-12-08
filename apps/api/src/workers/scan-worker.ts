@@ -142,6 +142,7 @@ function signature(key: string, timestamp: string, method: string, path: string,
 async function callback<T>(env: WorkerEnv, path: string, payload: unknown): Promise<T> {
   const rawBody = JSON.stringify(payload);
   const timestamp = String(Date.now());
+  // ssrf-ok: API_INTERNAL_URL is deployment-controlled; only fixed internal callback paths are used.
   const response = await fetch(new URL(path, env.API_INTERNAL_URL), {
     method: 'POST',
     headers: {
