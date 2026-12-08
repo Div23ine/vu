@@ -11,7 +11,7 @@ const MAX_BODY_BYTES = 16 * 1024;
 function authorised(request) {
   if (!SERVICE_TOKEN) return false;
   const supplied = request.headers.authorization ?? '';
-  const expected = \`Bearer \${SERVICE_TOKEN}\`;
+  const expected = `Bearer ${SERVICE_TOKEN}`;
   const a = Buffer.from(supplied);
   const b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b);
@@ -37,8 +37,14 @@ async function fetchJson(url) {
     headers: { accept: 'application/rdap+json, application/json' },
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
-  if (!response.ok) throw new Error(\`Source returned HTTP \${response.status}\`);
+  if (!response.ok) throw new Error(`Source returned HTTP ${response.status}`);
   return response.json();
+}
+
+async function fetchText(url) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+  if (!response.ok) throw new Error(`Source returned HTTP ${response.status}`);
+  return response.text();
 }
 
 async function settledSource(name, work) {
@@ -50,10 +56,25 @@ async function settledSource(name, work) {
 }
 
 async function investigateIp(ip) {
-  const [rdap, bgp, ptr] = await Promise.all([
-    settledSource('RDAP', () => fetchJson(\`https://rdap.org/ip/\${encodeURIComponent(ip)}\`)),
-    settledSource('BGPView', () => fetchJson(\`https://api.bgpview.io/ip/\${encodeURIComponent(ip)}\`)),
+  const [rdap, bgp, ptr, reverseIp] = await Promise.all([
+    settledSource('RDAP', () => fetchJson(`https://rdap.org/ip/${encodeURIComponent(ip)}`)),
+    settledSource('BGPView', () => fetchJson(`https://api.bgpview.io/ip/${encodeURIComponent(ip)}`)),
     settledSource('Reverse DNS', async () => ({ names: await reverse(ip) })),
+    settledSource('Reverse IP', async () => {
+      const endpoint = process.env.REVERSE_IP_LOOKUP_URL ?? 'https://api.hackertarget.com/reverseiplookup/';
+      const url = new URL(endpoint);
+      url.searchParams.set('q', ip);
+      const body = await fetchText(url);
+      if (/API count exceeded|error|invalid/i.test(body)) {
+        throw new Error(body.slice(0, 160));
+      }
+      return {
+        domains: body.split(/\r?\n/)
+          .map((line) => line.trim().toLowerCase())
+          .filter((line) => /^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(line))
+          .slice(0, 500),
+      };
+    }),
   ]);
   const rdapData = rdap.data;
   const bgpData = bgp.data?.data;
@@ -70,9 +91,10 @@ async function investigateIp(ip) {
       asn: bgpData?.prefixes?.[0]?.asn?.asn ?? null,
       asnName: bgpData?.prefixes?.[0]?.asn?.name ?? null,
       reverseDns: ptr.data?.names ?? [],
+      reverseIpDomains: reverseIp.data?.domains ?? [],
     },
     attribution,
-    sources: [rdap, bgp, ptr].map(({ name, status, error }) => ({ name, status, ...(error ? { error } : {}) })),
+    sources: [rdap, bgp, ptr, reverseIp].map(({ name, status, error }) => ({ name, status, ...(error ? { error } : {}) })),
   };
 }
 
@@ -82,7 +104,7 @@ async function investigateDomain(domain) {
       const records = await resolveAny(domain);
       return records.map((record) => ({ ...record }));
     }),
-    settledSource('RDAP', () => fetchJson(\`https://rdap.org/domain/\${encodeURIComponent(domain)}\`)),
+    settledSource('RDAP', () => fetchJson(`https://rdap.org/domain/${encodeURIComponent(domain)}`)),
   ]);
   const records = dns.data ?? [];
   return {
@@ -106,7 +128,7 @@ async function investigateDomain(domain) {
 async function investigateBitcoin(address) {
   const base = (process.env.BITCOIN_ESPLORA_URL ?? 'https://blockstream.info/api').replace(/\/$/, '');
   const source = await settledSource('Bitcoin Esplora', async () => {
-    const data = await fetchJson(\`\${base}/address/\${encodeURIComponent(address)}\`);
+    const data = await fetchJson(`${base}/address/${encodeURIComponent(address)}`);
     const chain = data.chain_stats ?? {};
     const mempool = data.mempool_stats ?? {};
     return {
@@ -131,7 +153,7 @@ async function investigateBitcoin(address) {
 
 async function investigateEvm(address) {
   const base = (process.env.BLOCKSCOUT_BASE_URL ?? 'https://eth.blockscout.com').replace(/\/$/, '');
-  const source = await settledSource('Blockscout', () => fetchJson(\`\${base}/api/v2/addresses/\${encodeURIComponent(address)}\`));
+  const source = await settledSource('Blockscout', () => fetchJson(`${base}/api/v2/addresses/${encodeURIComponent(address)}`));
   const data = source.data;
   return {
     type: 'evm',
@@ -199,7 +221,7 @@ const server = createServer(async (request, response) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  process.stdout.write(\`VUNVAULT Intelligence Engine listening on \${PORT}\\n\`);
+  process.stdout.write(`VUNVAULT Intelligence Engine listening on ${PORT}\\n`);
 });
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
