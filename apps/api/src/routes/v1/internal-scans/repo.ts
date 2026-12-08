@@ -251,7 +251,8 @@ export class SqlInternalScansRepo implements InternalScansRepo {
     await this.executor.unsafe(
       `update scan_jobs
        set status = 'completed', progress = 100, completed_at = $2, eta_seconds = null,
-           review_gate_state = 'in_review', updated_at = now()
+           review_gate_state = case when self_service_authorised_at is not null then 'not_eligible'::review_gate_state else 'in_review'::review_gate_state end,
+           updated_at = now()
        where id = $1::uuid`,
       [input.jobId, input.now],
     );
