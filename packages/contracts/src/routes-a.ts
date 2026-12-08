@@ -325,8 +325,10 @@ export const ROUTES_A = [
     errors: [
       { status: 401, code: 'unauthorized' },
       { status: 404, code: 'not_found' },
+      { status: 409, code: 'report_not_ready' },
+      { status: 503, code: 'service_unavailable' },
     ],
-    notes: 'Own-organisation visible jobs only. Returns a short-lived signed download URL or 202 while the PDF is generating.',
+    notes: 'Own-organisation visible completed jobs only. Returns a short-lived signed attachment URL or 202 while the PDF is generating.',
   },
   {
     method: 'GET',
