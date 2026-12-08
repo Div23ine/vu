@@ -74,7 +74,7 @@ export interface InternalScansRepo {
     cancelled: boolean;
     abortReason: ScanAbortReason;
   }): Promise<void>;
-  latestRun(jobId: string): Promise<{ attempt: number } | null>;
+  latestRun(jobId: string): Promise<{ attempt: number; queueJobId: string | null } | null>;
   /** Active admin / super_admin profiles — the `scans:review` holders. */
   reviewerIds(): Promise<string[]>;
 }
@@ -163,7 +163,10 @@ export class SqlInternalScansRepo implements InternalScansRepo {
     );
     await this.executor.unsafe(
       `insert into scan_runs (job_id, attempt, queue_job_id, pod_name, started_at)
-       values ($1::uuid, $2, $3, $4, $5)`,
+       values ($1::uuid, $2, $3, $4, $5)
+       on conflict (job_id, attempt) do update
+         set queue_job_id = excluded.queue_job_id, pod_name = excluded.pod_name,
+             started_at = coalesce(scan_runs.started_at, excluded.started_at)`,
       [input.jobId, input.attempt, input.queueJobId, input.podName, input.now],
     );
   }
@@ -299,12 +302,13 @@ export class SqlInternalScansRepo implements InternalScansRepo {
     );
   }
 
-  async latestRun(jobId: string): Promise<{ attempt: number } | null> {
-    const rows = await this.executor.unsafe<Array<{ attempt: number }>>(
-      `select attempt from scan_runs where job_id = $1::uuid order by attempt desc limit 1`,
+  async latestRun(jobId: string): Promise<{ attempt: number; queueJobId: string | null } | null> {
+    const rows = await this.executor.unsafe<Array<{ attempt: number; queue_job_id: string | null }>>(
+      `select attempt, queue_job_id from scan_runs where job_id = $1::uuid order by attempt desc limit 1`,
       [jobId],
     );
-    return rows[0] ?? null;
+    const row = rows[0];
+    return row === undefined ? null : { attempt: row.attempt, queueJobId: row.queue_job_id };
   }
 
   async reviewerIds(): Promise<string[]> {
