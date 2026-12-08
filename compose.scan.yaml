@@ -1,0 +1,42 @@
+services:
+  scan-redis:
+    image: redis:7.4.2-alpine
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "1000"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - scan-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  scan-worker:
+    image: ${SCAN_WORKER_IMAGE:-ghcr.io/div23ine/vv/scan-worker:dev}
+    command: ["dist/workers/scan-worker.js"]
+    environment:
+      REDIS_URL: redis://scan-redis:6379
+      REDIS_KEY_PREFIX: vv
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://host.docker.internal:8080}
+      SCAN_CONTROLLER_HMAC_KEY: ${SCAN_CONTROLLER_HMAC_KEY:?Set the same HMAC key used by the API}
+      SCAN_WORKER_CONCURRENCY: ${SCAN_WORKER_CONCURRENCY:-2}
+      SCAN_WORKER_TIMEOUT_MS: ${SCAN_WORKER_TIMEOUT_MS:-10000}
+    depends_on:
+      scan-redis:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    user: "65532:65532"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    restart: unless-stopped
+
+volumes:
+  scan-redis-data:
