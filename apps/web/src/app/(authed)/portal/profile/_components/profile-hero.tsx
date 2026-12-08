@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Fingerprint, GraduationCap, KeyRound, PenSquare, Radar, Receipt } from 'lucide-react';
+import { Fingerprint, GraduationCap, KeyRound, PenSquare, Receipt } from 'lucide-react';
 import type { SubscriptionStatus } from '@vunvault/contracts';
 import { Skeleton } from '@vunvault/ui';
 import { useClientProfile } from '../_hooks/use-client-profile';
@@ -14,10 +14,8 @@ import '../_styles/profile.css';
  * company · jobTitle line, the CLIENT ID / plan / subscription chips and the
  * three account stats) plus the four shortcut tiles from the design.
  *
- * Tile targets: Academy → `/portal/academy` (an earlier iteration placeholder), Billing →
- * `/portal/billing` , Password Manager → `/portal/security` (Task
- * 67); the Free Vulnerability Scanner lives on the marketing home (an earlier iteration's
- * dialog is mounted there, not in the portal), so its tile links to `/`.
+ * Tile targets: Academy → `/portal/academy`, Billing → `/portal/billing`,
+ * and Password Manager → `/portal/security`.
  * The plan chip's status label maps `active` → `Subscription Active`
  * (the design's copy); other statuses get the same sentence pattern.
  */
@@ -45,12 +43,6 @@ const TILES = [
     Icon: GraduationCap,
     title: 'Academy Progress',
     text: 'Track your learning tracks and certificates.',
-  },
-  {
-    href: '/',
-    Icon: Radar,
-    title: 'Free Vulnerability Scanner',
-    text: 'Run a live reconnaissance sweep on your perimeter.',
   },
   {
     href: '/portal/billing',
