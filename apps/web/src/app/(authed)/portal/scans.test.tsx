@@ -92,12 +92,6 @@ describe('/portal — released reports', () => {
 });
 
 describe('/portal — new scan dialog', () => {
-  function pdfFile() {
-    return new File(['%PDF-1.4 mock authorisation'], 'authorisation.pdf', {
-      type: 'application/pdf',
-    });
-  }
-
   async function openDialog(user: ReturnType<typeof userEvent.setup>) {
     await screen.findByRole('button', { name: /New scan request/ });
     await user.click(screen.getByRole('button', { name: /New scan request/ }));
@@ -109,7 +103,7 @@ describe('/portal — new scan dialog', () => {
     renderWithClient(<PortalHomePage />);
     const dialog = await openDialog(user);
     expect(
-      within(dialog).getByText('Only scan systems you own or are authorised in writing to test.'),
+      within(dialog).getByText('Only scan systems you own or are authorised to test.'),
     ).toBeInTheDocument();
 
     await user.type(within(dialog).getByLabelText('Target'), 'app.example.co.ke');
