@@ -327,7 +327,11 @@ const scansRoutes: FastifyPluginAsync<ScansRoutesOptions> = async (fastify, opti
         reply.status(202);
         return { data: { status: 'generating' as const } };
       }
-      const url = await storage.presignGet({ key: row.reportObjectKey, expiresSec: 300 });
+      const url = await storage.presignGet({
+        key: row.reportObjectKey,
+        expiresSec: 300,
+        responseContentDisposition: `attachment; filename="${row.jobCode}.pdf"`,
+      });
       return { data: { status: 'ready' as const, url } };
     },
   );
