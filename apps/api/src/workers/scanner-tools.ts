@@ -248,7 +248,7 @@ export async function runSafeWebScanners(input: {
     const findings: ScannerFinding[] = [];
     const phases: SafeScanResult['phases'] = [];
 
-    await input.onPhase?.('HTTP fingerprint', 30);
+    await input.onPhase?.('HTTP fingerprint', 42);
     const httpx = await runTool('/usr/local/bin/httpx', [
       '-json', '-silent', '-status-code', '-title', '-tech-detect',
       '-timeout', '8', '-rl', '10', '-retries', '0', '-no-fallback',
@@ -263,7 +263,7 @@ export async function runSafeWebScanners(input: {
     });
 
     if (input.scanType === 'external') {
-      await input.onPhase?.('TCP service inventory', 48);
+      await input.onPhase?.('TCP service inventory', 60);
       const nmap = await runTool('/usr/bin/nmap', [
         '-sT', '-Pn', '-n', '--top-ports', '100', '-sV', '--version-light',
         '--max-rate', '50', '--max-retries', '1', '--host-timeout', '120s',
@@ -273,7 +273,7 @@ export async function runSafeWebScanners(input: {
       phases.push({ name: 'TCP service inventory', durationMs: nmap.durationMs, summary: 'TCP connect inventory completed' });
     }
 
-    await input.onPhase?.('Safe template checks', input.scanType === 'api' ? 55 : 72);
+    await input.onPhase?.('Safe template checks', input.scanType === 'api' ? 70 : 78);
     const tags = input.scanType === 'api'
       ? 'api,swagger,graphql,jwt,cors,exposure,misconfig,cve'
       : 'cve,exposure,misconfig,tech';
