@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -14,8 +15,6 @@ import '../_styles/scans.css';
  * Self-service scan request. The customer explicitly attests that they own
  * the target or have permission to test it. The API records the authenticated
  * actor, timestamp and policy version before enqueueing the job.
- * `422 authorisation_missing` / `422 target_not_allowed` map to the spec's
- * verbatim inline messages.
  */
 
 const TARGET_NOT_ALLOWED =
@@ -41,7 +40,10 @@ const newScanSchema = z.object({
   priority: z.enum(['low', 'medium', 'high', 'critical']),
   environment: z.enum(['production', 'staging']).optional(),
   scopeNotes: z.string().max(1000).optional(),
-  confirmAuthorisation: z.boolean().refine((value) => value, 'Confirm that you have permission to test this target.'),
+  confirmAuthorisation: z.boolean().refine(
+    (value) => value,
+    'Confirm that you have permission to test this target.',
+  ),
 });
 
 type NewScanFormValues = z.input<typeof newScanSchema>;
@@ -126,7 +128,7 @@ export function NewScanDialog({ open, onOpenChange }: NewScanDialogProps) {
           New scan request
         </DialogTitle>
         <DialogDescription className="mt-1 text-[0.78rem] leading-relaxed text-ink-muted">
-          Only scan systems you own or are authorised in writing to test.
+          Only scan systems you own or are authorised to test.
         </DialogDescription>
 
         <form className="vps-form mt-4" onSubmit={onSubmit} noValidate>
@@ -192,7 +194,11 @@ export function NewScanDialog({ open, onOpenChange }: NewScanDialogProps) {
 
           <label className="flex items-start gap-3 rounded-lg border border-line p-3 text-sm">
             <input type="checkbox" className="mt-1" {...register('confirmAuthorisation')} />
-            <span>I confirm that I own this target or have explicit permission from its owner to conduct the selected security scan. I understand that testing systems without permission is prohibited.</span>
+            <span>
+              I confirm that I own this target or have explicit permission from its owner to
+              conduct the selected security scan. I understand that testing systems without
+              permission is prohibited.
+            </span>
           </label>
 
           {formError !== '' ? (
