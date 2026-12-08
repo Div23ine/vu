@@ -428,13 +428,18 @@ describe('scan schemas', () => {
     expect(ScanListQuery.safeParse({ gate: 'released' }).success).toBe(false);
   });
 
-  it('requires a signed authorisation to create a scan and defaults priority', () => {
+  it('requires either self-service confirmation or a signed document and defaults priority', () => {
     const created = CreateScanBody.parse({
       targetHost: 'api.horizonsacco.co.ke',
       scanType: 'api',
       authorisationDocKey: 'authorisations/2026/horizon-sacco.pdf',
     });
     expect(created.priority).toBe('medium');
+    expect(CreateScanBody.parse({
+      targetHost: 'api.horizonsacco.co.ke',
+      scanType: 'external',
+      confirmAuthorisation: true,
+    }).confirmAuthorisation).toBe(true);
     expect(
       CreateScanBody.safeParse({ targetHost: 'api.horizonsacco.co.ke', scanType: 'api' }).success,
     ).toBe(false);
