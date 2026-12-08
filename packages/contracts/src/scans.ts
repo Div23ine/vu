@@ -168,7 +168,7 @@ export type PentestRequest = z.infer<typeof PentestRequest>;
 export const SettledUsdCents = UsdCents;
 
 /**
- * Internal scan-controller callbacks (Task 40g).
+ * Internal scan-worker callbacks.
  *
  * The scan controller (L10) runs where untrusted targets are scanned, so it
  * holds NO database credentials: it reports claim / progress / findings /
