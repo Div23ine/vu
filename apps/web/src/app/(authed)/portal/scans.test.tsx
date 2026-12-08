@@ -104,7 +104,7 @@ describe('/portal — new scan dialog', () => {
     return await screen.findByRole('dialog');
   }
 
-  it('requires the signed PDF before anything is sent', async () => {
+  it('requires explicit authorisation confirmation before anything is sent', async () => {
     const user = userEvent.setup();
     renderWithClient(<PortalHomePage />);
     const dialog = await openDialog(user);
@@ -115,31 +115,14 @@ describe('/portal — new scan dialog', () => {
     await user.type(within(dialog).getByLabelText('Target'), 'app.example.co.ke');
     await user.click(within(dialog).getByRole('button', { name: /Request scan/ }));
     expect(
-      await within(dialog).findByText('The signed authorisation PDF is required.'),
+      await within(dialog).findByText('Confirm that you own this target or have permission to test it.'),
     ).toBeInTheDocument();
   });
 
-  it('runs authorisation-url → PUT upload → create, in order, and toasts', async () => {
+  it('submits the explicit authorisation attestation and toasts', async () => {
     const order: string[] = [];
     let createBody: Record<string, unknown> | null = null;
     server.use(
-      http.post('*/api/v1/scans/authorisation-url', async ({ request }) => {
-        order.push('authorisation-url');
-        const body = (await request.json()) as Record<string, unknown>;
-        expect(body).toMatchObject({ contentType: 'application/pdf' });
-        return HttpResponse.json({
-          data: {
-            uploadUrl: 'https://r2.vunvault.test/signed/authorisations/test.pdf',
-            objectKey: 'authorisations/test.pdf',
-            expiresAt: new Date(Date.now() + 60_000).toISOString(),
-          },
-        });
-      }),
-      http.put('https://r2.vunvault.test/signed/*', ({ request }) => {
-        order.push('upload');
-        expect(request.headers.get('content-type')).toBe('application/pdf');
-        return new HttpResponse(null, { status: 200 });
-      }),
       http.post('*/api/v1/scans', async ({ request }) => {
         order.push('create');
         createBody = (await request.json()) as Record<string, unknown>;
@@ -164,41 +147,41 @@ describe('/portal — new scan dialog', () => {
     await user.type(within(dialog).getByLabelText('Target'), 'app.example.co.ke');
     await user.selectOptions(within(dialog).getByLabelText('Scan type'), 'api');
     await user.selectOptions(within(dialog).getByLabelText('Priority'), 'high');
-    await user.upload(within(dialog).getByLabelText(/Signed authorisation/), pdfFile());
+    await user.click(within(dialog).getByRole('checkbox'));
     await user.click(within(dialog).getByRole('button', { name: /Request scan/ }));
 
-    await waitFor(() => expect(order).toEqual(['authorisation-url', 'upload', 'create']));
+    await waitFor(() => expect(order).toEqual(['create']));
     expect(createBody).toMatchObject({
       targetHost: 'app.example.co.ke',
       scanType: 'api',
       priority: 'high',
       environment: 'production',
-      authorisationDocKey: 'authorisations/test.pdf',
+      confirmAuthorisation: true,
     });
     await waitFor(() =>
       expect(useToastStore.getState().toasts[0]).toMatchObject({
         kind: 'ok',
         title: 'Scan requested',
-        message: 'Job JOB-4999 is queued. You will be notified when the report is released.',
+        message: 'Job JOB-4999 is queued. Results will appear here when the scan finishes.',
       }),
     );
   });
 
-  it('maps 422 authorisation_missing to the verbatim inline message', async () => {
+  it('maps a missing authorisation confirmation to the inline message', async () => {
     server.use(
       http.post('*/api/v1/scans', () =>
-        HttpResponse.json({ error: 'authorisation_missing' }, { status: 422 }),
+        HttpResponse.json({ error: 'authorisation_required' }, { status: 400 }),
       ),
     );
     const user = userEvent.setup();
     renderWithClient(<PortalHomePage />);
     const dialog = await openDialog(user);
     await user.type(within(dialog).getByLabelText('Target'), 'app.example.co.ke');
-    await user.upload(within(dialog).getByLabelText(/Signed authorisation/), pdfFile());
+    await user.click(within(dialog).getByRole('checkbox'));
     await user.click(within(dialog).getByRole('button', { name: /Request scan/ }));
     expect(
       await within(dialog).findByText(
-        'The signed authorisation could not be verified. Upload it again.',
+        'Confirm that you own this target or have permission to test it.',
       ),
     ).toBeInTheDocument();
   });
@@ -209,7 +192,7 @@ describe('/portal — new scan dialog', () => {
     const dialog = await openDialog(user);
     // The standing mock enforces the private-range guard itself.
     await user.type(within(dialog).getByLabelText('Target'), '192.168.1.10');
-    await user.upload(within(dialog).getByLabelText(/Signed authorisation/), pdfFile());
+    await user.click(within(dialog).getByRole('checkbox'));
     await user.click(within(dialog).getByRole('button', { name: /Request scan/ }));
     expect(
       await within(dialog).findByText(
