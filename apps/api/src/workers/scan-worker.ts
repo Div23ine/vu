@@ -265,7 +265,7 @@ async function processScan(env: WorkerEnv, job: Job<unknown>): Promise<void> {
         etaSeconds: Math.max(1, Math.ceil((100 - progress) / 10)),
       });
     });
-    const findings: ScannerFinding[] = [...baselineFindings, ...scannerResult.findings].slice(0, 500);
+    const findings: Finding[] = [...baselineFindings, ...scannerResult.findings].slice(0, 500);
     for (let offset = 0; offset < findings.length; offset += 90) {
       await callback(env, `/api/v1/internal/scans/${payload.jobId}/findings`, {
         findings: findings.slice(offset, offset + 90),
