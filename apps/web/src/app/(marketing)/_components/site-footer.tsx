@@ -25,14 +25,9 @@ import {
  * (`bg-dark text-white`, `border-t border-white/10`); the quick-links bottom
  * row and the copyright line exist on every variant.
  *
- * `Free Security Scan` does not navigate: it dispatches the
- * `vunvault:open-scanner` window event that an earlier iteration's scanner store listens
- * for. Labels without a destination stay `<button type="button">`, exactly as
+ * Labels without a destination stay `<button type="button">`, exactly as
  * in the design.
  */
-
-/** The window event that opens the Free Scanner dialog (an earlier iteration owns the listener). */
-export const OPEN_SCANNER_EVENT = 'vunvault:open-scanner';
 
 export interface SiteFooterProps {
   variant?: FooterVariant;
@@ -47,10 +42,6 @@ export function SiteFooter({ variant }: SiteFooterProps) {
   const linkHover = dark ? 'hover:text-white' : 'hover:text-neutral-900';
   const headingColor = dark ? 'text-white' : 'text-neutral-900';
   const bodyColor = dark ? 'text-white/60' : 'text-neutral-500';
-
-  const openScanner = () => {
-    window.dispatchEvent(new CustomEvent(OPEN_SCANNER_EVENT));
-  };
 
   const scrollToTop = () => {
     const reduceMotion =
@@ -117,7 +108,6 @@ export function SiteFooter({ variant }: SiteFooterProps) {
                       ) : (
                         <button
                           type="button"
-                          onClick={link.action === 'scanner' ? openScanner : undefined}
                           className={cn('text-left cursor-pointer transition-colors', linkHover)}
                         >
                           {link.label}
