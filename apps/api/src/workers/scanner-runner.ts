@@ -54,22 +54,31 @@ const server = createServer(async (request, response) => {
     response.writeHead(404).end(JSON.stringify({ error: 'not_found' }));
     return;
   }
+  let input: z.infer<typeof RequestSchema>;
   try {
-    const input = RequestSchema.parse(await readJson(request));
-    const result = await runSafeWebScanners(input);
+    input = RequestSchema.parse(await readJson(request));
+  } catch {
+    response.writeHead(422).end(JSON.stringify({ error: 'invalid_scan_request' }));
+    return;
+  }
+  response.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8' });
+  try {
+    const result = await runSafeWebScanners({
+      ...input,
+      onPhase: async (name, progress) => {
+        response.write(JSON.stringify({ type: 'progress', name, progress }) + '\\n');
+      },
+    });
     const output = ResponseSchema.parse({
       findings: result.findings.slice(0, 500),
       phases: result.phases.slice(0, 8),
     });
-    response.writeHead(200).end(JSON.stringify(output));
+    response.end(JSON.stringify({ type: 'result', data: output }) + '\\n');
   } catch (error) {
-    const reason = error instanceof z.ZodError
-      ? 'invalid_scan_request'
-      : error instanceof Error && ['scanner_timeout', 'scanner_output_limit', 'scanner_target_invalid'].includes(error.message)
-        ? error.message
-        : 'scanner_execution_failed';
-    response.writeHead(reason === 'invalid_scan_request' ? 422 : 500)
-      .end(JSON.stringify({ error: reason }));
+    const reason = error instanceof Error && ['scanner_timeout', 'scanner_output_limit', 'scanner_target_invalid'].includes(error.message)
+      ? error.message
+      : 'scanner_execution_failed';
+    response.end(JSON.stringify({ type: 'error', error: reason }) + '\\n');
   }
 });
 
