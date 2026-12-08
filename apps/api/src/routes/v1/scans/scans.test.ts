@@ -157,13 +157,13 @@ class FakeScansRepo implements ScansRepo {
     return (
       this.jobs.find(
         (row) =>
-          row.id === jobId && row.orgId === orgId && row.reviewGateState === 'approved_released',
+          row.id === jobId && row.orgId === orgId && (row.selfServiceAuthorisedAt != null || row.reviewGateState === 'approved_released'),
       ) ?? null
     );
   }
   async listForClient(orgId: string, filters: ScanListFilters) {
     const rows = this.jobs.filter(
-      (row) => row.orgId === orgId && row.reviewGateState === 'approved_released',
+      (row) => row.orgId === orgId && (row.selfServiceAuthorisedAt != null || row.reviewGateState === 'approved_released'),
     );
     return { rows: applyFilters(rows, filters), total: rows.length };
   }
