@@ -27,12 +27,12 @@ interface Finding {
   cvss?: number;
 }
 
-interface ProbeResult {
+export interface ProbeResult {
   statusCode: number;
   headers: https.IncomingHttpHeaders;
 }
 
-function isPublicIpv4(address: string): boolean {
+export function isPublicIpv4(address: string): boolean {
   const parts = address.split('.').map(Number);
   if (parts.length !== 4 || parts.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return false;
   const [a, b, c] = parts as [number, number, number, number];
@@ -40,7 +40,7 @@ function isPublicIpv4(address: string): boolean {
   if (a === 100 && b >= 64 && b <= 127) return false;
   if (a === 169 && b === 254) return false;
   if (a === 172 && b >= 16 && b <= 31) return false;
-  if (a === 192 && (b === 168 || (b === 0 && c === 0) || (b === 0 && c === 2))) return false;
+  if (a === 192 && (b === 168 || (b === 0 && c === 0) || (b === 0 && c === 2) || (b === 88 && c === 99))) return false;
   if (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) return false;
   if (a === 203 && b === 0 && c === 113) return false;
   if (a === 255) return false;
@@ -83,7 +83,7 @@ async function probeHttps(host: string, address: string, timeoutMs: number): Pro
   });
 }
 
-function collectFindings(result: ProbeResult): Finding[] {
+export function collectFindings(result: ProbeResult): Finding[] {
   const findings: Finding[] = [];
   const headers = result.headers;
   const missing: Array<{ name: string; title: string; guidance: string; cwe: string }> = [
@@ -134,7 +134,7 @@ function collectFindings(result: ProbeResult): Finding[] {
   return findings;
 }
 
-function signature(key: string, timestamp: string, method: string, path: string, rawBody: string): string {
+export function signature(key: string, timestamp: string, method: string, path: string, rawBody: string): string {
   const digest = createHash('sha256').update(rawBody).digest('hex');
   return createHmac('sha256', key).update(`${timestamp}.${method}.${path}.${digest}`).digest('hex');
 }
@@ -165,6 +165,9 @@ async function processScan(env: WorkerEnv, job: Job<unknown>): Promise<void> {
   const parsed = ScanJobPayload.safeParse(job.data);
   if (!parsed.success) throw new Error('Malformed scan queue payload');
   const payload = parsed.data;
+  if (payload.scanType !== 'external' && payload.scanType !== 'api') {
+    throw new Error('This worker only executes external and API web baseline scans');
+  }
   let claimed = false;
 
   try {
@@ -173,9 +176,6 @@ async function processScan(env: WorkerEnv, job: Job<unknown>): Promise<void> {
     claimed = true;
 
     await callback(env, `/api/v1/internal/scans/${payload.jobId}/progress`, { progress: 10, etaSeconds: 20 });
-    if (payload.scanType !== 'external' && payload.scanType !== 'api') {
-      throw new Error('This worker only executes external and API web baseline scans');
-    }
 
     const address = await resolvePublicIpv4(payload.targetHost);
     await callback(env, `/api/v1/internal/scans/${payload.jobId}/progress`, { progress: 35, etaSeconds: 12 });
