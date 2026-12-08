@@ -100,6 +100,7 @@ interface SqlJobRow {
   progress: number;
   authorisation_doc_key: string | null;
   authorisation_expires_at: string | null;
+  self_service_authorised_at: string | null;
   requested_by: string | null;
   started_at: string | null;
 }
