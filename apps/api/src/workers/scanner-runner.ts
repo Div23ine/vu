@@ -66,19 +66,19 @@ const server = createServer(async (request, response) => {
     const result = await runSafeWebScanners({
       ...input,
       onPhase: async (name, progress) => {
-        response.write(JSON.stringify({ type: 'progress', name, progress }) + '\\n');
+        response.write(JSON.stringify({ type: 'progress', name, progress }) + '\n');
       },
     });
     const output = ResponseSchema.parse({
       findings: result.findings.slice(0, 500),
       phases: result.phases.slice(0, 8),
     });
-    response.end(JSON.stringify({ type: 'result', data: output }) + '\\n');
+    response.end(JSON.stringify({ type: 'result', data: output }) + '\n');
   } catch (error) {
     const reason = error instanceof Error && ['scanner_timeout', 'scanner_output_limit', 'scanner_target_invalid'].includes(error.message)
       ? error.message
       : 'scanner_execution_failed';
-    response.end(JSON.stringify({ type: 'error', error: reason }) + '\\n');
+    response.end(JSON.stringify({ type: 'error', error: reason }) + '\n');
   }
 });
 
