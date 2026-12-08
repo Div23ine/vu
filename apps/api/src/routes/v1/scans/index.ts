@@ -307,22 +307,19 @@ const scansRoutes: FastifyPluginAsync<ScansRoutesOptions> = async (fastify, opti
         throw new HttpError(503, 'service_unavailable', 'Report storage is not configured');
       }
       if (row.reportObjectKey === null) {
-        const enqueuePdf = options.seams?.enqueuePdf ?? (app.hasDecorator('queues')
-          ? async (payload: { kind: 'report'; refId: string }) => app.queues.pdf.add('report', payload)
-          : undefined);
-        if (enqueuePdf === undefined) {
-          throw new HttpError(503, 'service_unavailable', 'Report generation is not available');
-        }
-        await enqueuePdf({ kind: 'report', refId: id });
-        /* queue retention and retry policy is configured by the producer below */
-        if (app.hasDecorator('queues') && options.seams?.enqueuePdf === undefined) {
-          await app.queues.pdf.add('report', { kind: 'report', refId: id }, {
-          jobId: `scan-report:${id}`,
-          attempts: 3,
-          backoff: { type: 'exponential', delay: 5000 },
-          removeOnComplete: 1000,
-          removeOnFail: 5000,
+        const payload = { kind: 'report' as const, refId: id };
+        if (options.seams?.enqueuePdf !== undefined) {
+          await options.seams.enqueuePdf(payload);
+        } else if (app.hasDecorator('queues')) {
+          await app.queues.pdf.add('report', payload, {
+            jobId: `scan-report:${id}`,
+            attempts: 3,
+            backoff: { type: 'exponential', delay: 5000 },
+            removeOnComplete: 1000,
+            removeOnFail: 5000,
           });
+        } else {
+          throw new HttpError(503, 'service_unavailable', 'Report generation is not available');
         }
         reply.status(202);
         return { data: { status: 'generating' as const } };
