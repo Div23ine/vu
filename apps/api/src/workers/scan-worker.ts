@@ -3,6 +3,7 @@ import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import { hostname } from 'node:os';
 import https from 'node:https';
+import type { IncomingHttpHeaders } from 'node:http';
 import { Worker, type Job } from 'bullmq';
 import { QUEUE_NAMES, ScanJobPayload } from '@vunvault/contracts';
 import { z } from 'zod';
@@ -102,7 +103,7 @@ interface Finding {
 
 export interface ProbeResult {
   statusCode: number;
-  headers: https.IncomingHttpHeaders;
+  headers: IncomingHttpHeaders;
 }
 
 export function isPublicIpv4(address: string): boolean {
@@ -191,7 +192,7 @@ export function collectFindings(result: ProbeResult): Finding[] {
   const cookies = headers['set-cookie'] ?? [];
   const cookieRows = Array.isArray(cookies) ? cookies : [cookies];
   for (const [index, cookie] of cookieRows.slice(0, 90).entries()) {
-    const attributes = cookie.split(';').slice(1).map((part) => part.trim().toLowerCase().split('=')[0]);
+    const attributes = cookie.split(';').slice(1).map((part: string) => part.trim().toLowerCase().split('=')[0]);
     const absent = ['secure', 'httponly', 'samesite'].filter((flag) => !attributes.includes(flag));
     if (absent.length > 0) {
       findings.push({
