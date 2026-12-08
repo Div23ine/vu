@@ -173,32 +173,3 @@ jobs:
         with:
           sarif_file: trivy-config-helm.sarif
           category: trivy-config-helm
-  repair-pnpm-lockfile:
-    name: regenerate pinned pnpm lockfile (temporary)
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feat/self-service-scan-pipeline'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.ref }}
-          persist-credentials: true
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Regenerate lockfile with repository-pinned pnpm
-        run: |
-          corepack enable
-          corepack pnpm@12.11.2 install --lockfile-only --no-frozen-lockfile
-      - name: Commit regenerated lockfile
-        run: |
-          if git diff --quiet -- pnpm-lock.yaml; then
-            echo "pnpm-lock.yaml is already current"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pnpm-lock.yaml
-          git commit -m "chore: regenerate pnpm lockfile with pinned pnpm"
-          git push
