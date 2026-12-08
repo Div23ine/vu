@@ -20,7 +20,6 @@ export interface InternalJobRow {
   progress: number;
   authorisationDocKey: string | null;
   authorisationExpiresAt: string | null;
-  self_service_authorised_at: string | null;
   selfServiceAuthorisedAt: string | null;
   requestedBy: string | null;
   startedAt: string | null;
