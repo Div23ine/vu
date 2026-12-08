@@ -55,7 +55,7 @@ target "scan-worker" {
   inherits   = ["_common"]
   dockerfile = "docker/node-service.Dockerfile"
   args       = { APP = "api" }
-  tags = ["${REGISTRY}/vv/scan-worker:${TAG}", "${REGISTRY}/vv/scan-worker:${GIT_SHA}"]
+  tags = ["${REGISTRY}/vv/scan-controller:${TAG}", "${REGISTRY}/vv/scan-controller:${GIT_SHA}"]
 }
 
 target "scan-runner" {
