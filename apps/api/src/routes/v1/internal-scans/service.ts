@@ -321,6 +321,15 @@ export class InternalScansService {
           critical: false,
         }))
       : [];
+    if (job.selfServiceAuthorisedAt !== null && job.requestedBy !== null) {
+      notifications.push({
+        userId: job.requestedBy,
+        event: 'scan_completed',
+        title: 'Your scan is complete',
+        body: `${job.jobCode} against ${job.targetHost} is complete. Your findings are available in the portal.`,
+        critical: false,
+      });
+    }
     if (counts.critical > 0) {
       for (const userId of reviewerIds) {
         notifications.push({
