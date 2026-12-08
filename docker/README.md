@@ -30,7 +30,10 @@ The API and worker must share the same Redis instance and
 
 ```sh
 # Build the separate worker tag from the API workspace.
-REGISTRY=ghcr.io/div23ine TAG=dev docker buildx bake scan-worker --load
+: ${NODE_BUILD_IMAGE:?set the pinned node build image from repository variables}
+: ${DISTROLESS_IMAGE:?set the pinned distroless image from repository variables}
+REGISTRY=local TAG=dev NODE_BUILD_IMAGE="$NODE_BUILD_IMAGE" DISTROLESS_IMAGE="$DISTROLESS_IMAGE" \\
+  docker buildx bake scan-worker --load
 
 # Set these in the shell or a gitignored .env file:
 export SCAN_CONTROLLER_HMAC_KEY='<same value configured for the API>'
