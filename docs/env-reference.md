@@ -41,6 +41,20 @@ The Vault-backed secrets the API reads at runtime through
 `SECRETS_PROVIDER=oci-vault` are listed in `vault-map.md` (they are
 deliberately NOT process env in production).
 
+## scan worker (`apps/api/src/workers/scan-worker.ts`)
+
+| Variable | Class | Purpose / default |
+| --- | --- | --- |
+| `REDIS_URL` | V | BullMQ connection to the same Redis instance used by the API |
+| `API_INTERNAL_URL` | C | Internal API origin; signed callback paths are mounted below `/api/v1` |
+| `SCAN_CONTROLLER_HMAC_KEY` | V | Shared HMAC key used to authenticate internal scan callbacks |
+| `REDIS_KEY_PREFIX` | C | BullMQ Redis prefix (default `vv`) |
+| `SCAN_WORKER_CONCURRENCY` | C | Worker concurrency (default 2, maximum 8) |
+| `SCAN_WORKER_TIMEOUT_MS` | C | Per-target HTTPS request timeout (default 10,000 ms) |
+
+The initial worker performs a constrained HTTPS response-header baseline for public
+domain names. It does not yet run Nmap, Nuclei, httpx, ZAP or network/CIDR scans.
+
 ## web (`apps/web/src/env.ts`) — all build-time, all public
 
 | Variable                                            | Class | Purpose                                                                      |
