@@ -593,6 +593,25 @@ describe('POST /api/v1/scans', () => {
     expect(list.json()).toMatchObject({ total: 1 });
   });
 
+  it('rejects self-service scans against literal IPs and restricted scan types', async () => {
+    const ipResponse = await harness.app.inject({
+      method: 'POST',
+      url: '/api/v1/scans',
+      payload: { targetHost: '8.8.8.8', scanType: 'external', confirmAuthorisation: true },
+    });
+    expect(ipResponse.statusCode).toBe(422);
+    expect(ipResponse.json()).toMatchObject({ error: 'target_not_allowed' });
+
+    const networkResponse = await harness.app.inject({
+      method: 'POST',
+      url: '/api/v1/scans',
+      payload: { targetHost: 'owned.example.com', scanType: 'network', confirmAuthorisation: true },
+    });
+    expect(networkResponse.statusCode).toBe(422);
+    expect(networkResponse.json()).toMatchObject({ error: 'engagement_required' });
+    expect(harness.repo.jobs).toHaveLength(0);
+  });
+
   it('refuses a scan with no authorisation document behind the key', async () => {
     const response = await harness.app.inject({
       method: 'POST',
