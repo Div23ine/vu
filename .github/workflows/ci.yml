@@ -205,5 +205,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: API route-table and audit conformance
         run: pnpm --filter api test -- conformance
-      - name: Scan-worker isolation conformance
-        run: pnpm --filter scan-worker test -- conformance
+      - name: Scanner engine parser, target-guard and process-isolation tests
+        run: pnpm --filter api test -- scanner-tools
