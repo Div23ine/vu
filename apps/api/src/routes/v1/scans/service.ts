@@ -28,7 +28,7 @@ import {
   decide,
   type GateOutcome,
 } from './gate.js';
-import { issueAuthorisationUpload } from './authorisation.js';
+import { assertAuthorisationPresent, issueAuthorisationUpload } from './authorisation.js';
 import type { ScanJobRow, ScansRepo } from './repo.js';
 
 /**
@@ -226,10 +226,14 @@ export class ScansService {
     body: CreateScanBody,
   ): Promise<{ job: ScanJob; audit: AuditInstruction[] }> {
     if (body.confirmAuthorisation !== true) {
-      throw HttpError.badRequest('authorisation_required', 'Confirm that you own the target or have permission to test it');
+      if (body.authorisationDocKey === undefined || this.storage === undefined) {
+        throw HttpError.badRequest('authorisation_required', 'Confirm that you own the target or have permission to test it');
+      }
+      // Backwards-compatible signed-document path for existing engagements.
+      await assertAuthorisationPresent({ storage: this.storage, key: body.authorisationDocKey, orgId });
     }
 
-    // The API stamps the attestation; clients cannot choose the actor or timestamp.
+    // The API stamps any self-service attestation; clients cannot choose actor or timestamp.
     const target = parseTarget(body.targetHost);
     const jobId = this.randomUuid();
     const created = await this.repo.createJob({
@@ -245,9 +249,9 @@ export class ScansService {
       priority: body.priority,
       scopeNotes: body.scopeNotes ?? null,
       authorisationDocKey: body.authorisationDocKey ?? null,
-      selfServiceAuthorisedAt: this.now(),
-      selfServiceAuthorisedBy: actor.id,
-      selfServicePolicyVersion: SELF_SERVICE_SCAN_POLICY_VERSION,
+      selfServiceAuthorisedAt: body.confirmAuthorisation === true ? this.now() : null,
+      selfServiceAuthorisedBy: body.confirmAuthorisation === true ? actor.id : null,
+      selfServicePolicyVersion: body.confirmAuthorisation === true ? SELF_SERVICE_SCAN_POLICY_VERSION : null,
     });
 
     // Queue it, and record the queue id against attempt 1 so a cancel can find it.
