@@ -31,11 +31,9 @@ import { AUTHORISATION_CONTENT_TYPE, AUTHORISATION_MAX_BYTES } from './authorisa
 /**
  * Scans: client intake and the admin queue (Task 35).
  *
- * Client routes are org-scoped AND release-locked; the lock itself lives in
- * `visibility.ts` and is applied by the repository, not here. Admin routes are
- * staff-only and AAL2 — `requireStaff` refuses a first-factor session, which is
- * the point of a gate that decides whether a penetration-test report is handed to
- * a customer.
+ * Client routes are organisation-scoped. Self-service jobs are visible as they
+ * progress and after completion; legacy jobs remain behind the review-release
+ * gate. Admin routes are staff-only and AAL2.
  *
  * Creating a job enqueues work; it never runs a scan. The API has no path to scan
  * infrastructure.
@@ -270,8 +268,7 @@ const scansRoutes: FastifyPluginAsync<ScansRoutesOptions> = async (fastify, opti
     },
     async (request) => {
       const { id } = JobIdParams.parse(request.params);
-      // A job this caller may not see is a 404: the release lock does not admit
-      // that the job exists.
+      // A job this organisation may not see is a 404; visibility is enforced in the repository.
       return { data: await serviceFor().clientJob(orgIdOf(request), id) };
     },
   );
