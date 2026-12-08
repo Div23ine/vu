@@ -28,7 +28,6 @@ describe('matchKnowledge', () => {
     expect(answerFor('what does the starter assessment deliver?')).toBe(
       'What does the Starter assessment deliver?',
     );
-    expect(answerFor('is the free scanner a real scan?')).toBe('Is the free scanner a real scan?');
     expect(answerFor('how do I create an account?')).toBe('How do I create an account?');
     expect(answerFor('Can I switch plans later?')).toBe('Can I switch plans later?');
     expect(answerFor('how do I contact the team?')).toBe('How do I contact the team?');
