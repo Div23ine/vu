@@ -1,6 +1,8 @@
 import { isIP } from 'node:net';
 import { domainToASCII } from 'node:url';
 
+const BLOCKED_DOMAIN_SUFFIXES = ['.localhost', '.local', '.internal', '.test', '.example', '.invalid', '.arpa'];
+
 const IPV4_BLOCKED = [
   ['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8],
   ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.0.0.0', 24], ['192.0.2.0', 24],
@@ -42,7 +44,7 @@ export function normalizeTarget(type, raw) {
   if (type === 'domain') {
     const domain = domainToASCII(value.replace(/\.$/, '').toLowerCase());
     if (!domain || domain.length > 253 || domain.includes('://') ||
-        domain === 'localhost' || domain.endsWith('.localhost') || domain.endsWith('.local') ||
+        domain === 'localhost' || BLOCKED_DOMAIN_SUFFIXES.some((suffix) => domain.endsWith(suffix)) ||
         isIP(domain) || !/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(domain)) {
       throw new Error('Enter a public fully-qualified domain name');
     }

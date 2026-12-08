@@ -18,6 +18,7 @@ test('normalizes public domains and rejects URL/localhost input', () => {
   assert.equal(normalizeTarget('domain', 'Example.COM.'), 'example.com');
   assert.throws(() => normalizeTarget('domain', 'http://example.com'));
   assert.throws(() => normalizeTarget('domain', 'service.localhost'));
+  assert.throws(() => normalizeTarget('domain', 'internal.service.internal'));
 });
 
 test('validates Bitcoin and EVM address shapes', () => {
