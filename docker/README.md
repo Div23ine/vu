@@ -4,24 +4,19 @@ Node services share `docker/node-service.Dockerfile`. The `scan-worker` image ta
 
 ## Build
 
+The build uses the digest-pinned base-image references supplied as CI repository
+variables. Export those same values before building locally:
+
 ```sh
-REGISTRY=ghcr.io/div23ine TAG=dev GIT_SHA=$(git rev-parse HEAD) CREATED=$(date -u +%FT%TZ) \
-NODE_BUILD_IMAGE=node:22-bookworm-slim@sha256:<digest> \
-DISTROLESS_IMAGE=gcr.io/distroless/nodejs22-debian12:nonroot@sha256:<digest> \
-NMAP_VERSION=… NUCLEI_VERSION=… NUCLEI_SHA256=… HTTPX_VERSION=… HTTPX_SHA256=… \
-TESTSSL_VERSION=… TESTSSL_SHA256=… NUCLEI_TEMPLATES_REF=… \
-docker buildx bake
+: ${NODE_BUILD_IMAGE:?set the pinned node build image from repository variables}
+: ${DISTROLESS_IMAGE:?set the pinned distroless image from repository variables}
+REGISTRY=local TAG=dev NODE_BUILD_IMAGE="$NODE_BUILD_IMAGE" DISTROLESS_IMAGE="$DISTROLESS_IMAGE" \
+  docker buildx bake scan-worker --load
 
-# Run the worker process from the scan-worker image (Redis + API must be reachable).
-docker run --rm --read-only --cap-drop ALL --user 65532:65532 --tmpfs /tmp \\
-  --env-file apps/api/.env ghcr.io/div23ine/vv/scan-worker:dev dist/workers/scan-worker.js
+# API + Redis must be reachable; apps/api/.env must contain the matching HMAC key.
+docker run --rm --read-only --cap-drop ALL --user 65532:65532 --tmpfs /tmp \
+  --env-file apps/api/.env local/vv/scan-worker:dev dist/workers/scan-worker.js
 ```
-
-`REGISTRY`, the two base-image digests and the tool versions/checksums come
-from CI repository variables (Task 102) — **no digest is committed to git**,
-because a stale committed digest is a silent supply-chain pin. Without
-`NODE_BUILD_IMAGE`/`DISTROLESS_IMAGE` the build fails at the first `FROM`
-(the ARGs have no defaults) rather than pulling `latest`.
 
 ## Local scan worker
 
