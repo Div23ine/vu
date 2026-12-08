@@ -130,7 +130,7 @@ export async function runTool(
 function safeTarget(host: string, ip: string): void {
   if (
     host.length > 253 ||
-    !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(host) ||
+    !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}\.?$/i.test(host) ||
     ip.split('.').length !== 4 ||
     ip.split('.').some((part) => !/^\d{1,3}$/.test(part) || Number(part) > 255) ||
     host.startsWith('-') ||
