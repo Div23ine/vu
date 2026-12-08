@@ -28,7 +28,7 @@ import {
   decide,
   type GateOutcome,
 } from './gate.js';
-import { assertAuthorisationPresent, issueAuthorisationUpload } from './authorisation.js';
+import { issueAuthorisationUpload } from './authorisation.js';
 import type { ScanJobRow, ScansRepo } from './repo.js';
 
 /**
@@ -45,6 +45,7 @@ import type { ScanJobRow, ScansRepo } from './repo.js';
 
 /** Total worker slots across the fleet; used for the queue-summary gauge. */
 export const WORKER_SLOTS_TOTAL_DEFAULT = 24;
+export const SELF_SERVICE_SCAN_POLICY_VERSION = '2026-12-08';
 
 /** BullMQ job ids are namespaced so a scan job id is never ambiguous in Redis. */
 export function queueJobIdFor(scanJobId: string): string {
@@ -224,16 +225,11 @@ export class ScansService {
     actor: ScanActor,
     body: CreateScanBody,
   ): Promise<{ job: ScanJob; audit: AuditInstruction[] }> {
-    if (this.storage === undefined) {
-      throw new HttpError(503, 'service_unavailable', 'Object storage is not configured');
+    if (body.confirmAuthorisation !== true) {
+      throw HttpError.badRequest('authorisation_required', 'Confirm that you own the target or have permission to test it');
     }
-    // The document must exist, and must be this organisation's.
-    await assertAuthorisationPresent({
-      storage: this.storage,
-      key: body.authorisationDocKey,
-      orgId,
-    });
 
+    // The API stamps the attestation; clients cannot choose the actor or timestamp.
     const target = parseTarget(body.targetHost);
     const jobId = this.randomUuid();
     const created = await this.repo.createJob({
@@ -248,7 +244,10 @@ export class ScansService {
       scanType: body.scanType,
       priority: body.priority,
       scopeNotes: body.scopeNotes ?? null,
-      authorisationDocKey: body.authorisationDocKey,
+      authorisationDocKey: body.authorisationDocKey ?? null,
+      selfServiceAuthorisedAt: this.now(),
+      selfServiceAuthorisedBy: actor.id,
+      selfServicePolicyVersion: SELF_SERVICE_SCAN_POLICY_VERSION,
     });
 
     // Queue it, and record the queue id against attempt 1 so a cancel can find it.
