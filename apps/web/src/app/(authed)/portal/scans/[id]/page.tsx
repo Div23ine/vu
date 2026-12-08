@@ -112,14 +112,15 @@ export default function ScanDetailPage({ params }: ScanDetailPageProps) {
             <div className="vps-detail-meta">
               <span>{SCAN_TYPE_LABELS[job.scanType]}</span>
               <span>
-                Completed{' '}
-                {job.completedAt === null ? '—' : formatLongDate(new Date(job.completedAt))}
+                {job.status === 'completed'
+                  ? `Completed ${job.completedAt === null ? '' : formatLongDate(new Date(job.completedAt))}`
+                  : `Status: ${job.status.replaceAll('_', ' ')}`}
               </span>
             </div>
           </div>
-          <button type="button" className="vps-btn vps-btn--ghost" onClick={() => void downloadReport()} disabled={report.isPending}>
+          <button type="button" className="vps-btn vps-btn--ghost" onClick={() => void downloadReport()} disabled={report.isPending || job.status !== 'completed'}>
             <Download size={14} aria-hidden="true" />
-            <span>{report.isPending ? 'Preparing PDF…' : 'Download PDF'}</span>
+            <span>{report.isPending ? 'Preparing PDF…' : job.status !== 'completed' ? 'Scan in progress' : 'Download PDF'}</span>
           </button>
           <div className="vps-severity-summary" aria-label="Findings by severity">
             {severityOrder.map((severity) => (
