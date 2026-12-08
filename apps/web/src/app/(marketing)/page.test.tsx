@@ -27,7 +27,6 @@ vi.mock('next/navigation', () => ({
 const EXPECTED_H1_H2_SEQUENCE = [
   'We Find The Cracks Before They Do',
   'Live Attack Surface',
-  'We Offer a Free Vulnerability Scan — Scan Now',
   'Every login page, API and subdomain is a door. We map them all.',
   'From the VUNVAULT News & Blog',
   'How Can VUNVAULT Help You?',
