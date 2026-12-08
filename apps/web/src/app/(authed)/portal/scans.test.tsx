@@ -50,7 +50,7 @@ describe('/portal — released reports', () => {
     expect(screen.getByText('Client Portal')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Released penetration test and vulnerability assessment reports for your organisation.',
+        'Security scan reports for your organisation.',
       ),
     ).toBeInTheDocument();
 
@@ -82,10 +82,10 @@ describe('/portal — released reports', () => {
   it('shows the empty state when nothing is released', async () => {
     server.use(http.get('*/api/v1/scans', () => HttpResponse.json({ data: [], total: 0 })));
     renderWithClient(<PortalHomePage />);
-    expect(await screen.findByText('No released reports yet')).toBeInTheDocument();
+    expect(await screen.findByText('No scan reports yet')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Reports appear here after the VUNVAULT team completes the mandatory review.',
+        'Your completed self-service scans will appear here automatically.',
       ),
     ).toBeInTheDocument();
   });
@@ -219,7 +219,7 @@ describe('/portal/scans/[id] — released report', () => {
         name: `${FIRST.jobCode} · ${FIRST.targetHost}`,
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Released report')).toBeInTheDocument();
+    expect(screen.getByText('Scan report')).toBeInTheDocument();
 
     // Severity summary badges.
     const summary = screen.getByLabelText('Findings by severity');
