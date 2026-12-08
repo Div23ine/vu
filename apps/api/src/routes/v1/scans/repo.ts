@@ -61,7 +61,10 @@ export interface NewScanJob {
   scanType: string;
   priority: string;
   scopeNotes: string | null;
-  authorisationDocKey: string;
+  authorisationDocKey: string | null;
+  selfServiceAuthorisedAt: Date | null;
+  selfServiceAuthorisedBy: string | null;
+  selfServicePolicyVersion: string | null;
 }
 
 export interface FindingRow {
@@ -245,9 +248,10 @@ export class SqlScansRepo implements ScansRepo {
       `insert into scan_jobs
          (id, org_id, requested_by, requester_email, target_host, target_ip, target_label,
           environment, scan_type, priority, scope_notes, authorisation_doc_key,
+          self_service_authorised_at, self_service_authorised_by, self_service_policy_version,
           status, payment_status, review_gate_state)
        values ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8::scan_environment, $9::scan_type,
-               $10::scan_priority, $11, $12, 'queued', 'pending', 'not_eligible')
+               $10::scan_priority, $11, $12, $13, $14::uuid, $15, 'queued', 'pending', 'not_eligible')
        returning ${jobReturning()}`,
       [
         input.id,
@@ -262,6 +266,9 @@ export class SqlScansRepo implements ScansRepo {
         input.priority,
         input.scopeNotes,
         input.authorisationDocKey,
+        input.selfServiceAuthorisedAt,
+        input.selfServiceAuthorisedBy,
+        input.selfServicePolicyVersion,
       ],
     );
     const row = rows[0];
