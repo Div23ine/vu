@@ -79,6 +79,7 @@ export function classifyRdapEntity(rdap) {
   return {
     entityNames: unique,
     entityType: unique.length ? 'registered organisation or network contact' : 'unknown',
+    businessModel: 'unknown',
     confidence: unique.length ? 'low' : 'none',
     caveat: 'RDAP registration contacts do not prove beneficial ownership or whether an entity operates B2B or B2C.',
   };

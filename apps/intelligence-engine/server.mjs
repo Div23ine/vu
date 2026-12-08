@@ -79,7 +79,7 @@ async function investigateIp(ip) {
   const rdapData = rdap.data;
   const bgpData = bgp.data?.data;
   const attribution = rdapData ? classifyRdapEntity(rdapData) : {
-    entityNames: [], entityType: 'unknown', confidence: 'none',
+    entityNames: [], entityType: 'unknown', businessModel: 'unknown', confidence: 'none',
     caveat: 'No authoritative registration attribution was returned.',
   };
   return {
