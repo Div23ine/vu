@@ -158,8 +158,6 @@ export class InternalScansService {
   ): Promise<ClaimOutcome> {
     const job = await this.repo.lockJob(jobId);
     if (job === null) throw new HttpError(404, 'not_found', 'Scan job not found');
-    if (job.status !== 'queued') throw new HttpError(409, 'not_claimable', 'Job is not queued');
-
     const now = this.clock();
     const expiresAt =
       job.authorisationExpiresAt === null ? null : new Date(job.authorisationExpiresAt);
@@ -170,7 +168,34 @@ export class InternalScansService {
       return { kind: 'authorisation_invalid' };
     }
 
-    const attempt = await this.repo.nextAttempt(jobId);
+    // BullMQ may redeliver a stalled job after a worker crash. Reclaim only the
+    // same queue job id and reuse its recorded attempt; never claim a different
+    // queue job against an already-running database job.
+    if (job.status === 'running') {
+      const activeRun = await this.repo.latestRun(jobId);
+      if (activeRun === null || activeRun.queueJobId !== body.queueJobId) {
+        throw new HttpError(409, 'not_claimable', 'A different worker already owns this scan');
+      }
+      return {
+        kind: 'claimed',
+        data: {
+          jobId: job.id,
+          jobCode: job.jobCode,
+          targetHost: job.targetHost,
+          scanType: job.scanType as InternalClaimResponse['data']['scanType'],
+          priority: job.priority as InternalClaimResponse['data']['priority'],
+          environment: job.environment as InternalClaimResponse['data']['environment'],
+          attempt: activeRun.attempt,
+          deadlineSeconds: INTERNAL_SCAN_DEADLINE_SECONDS,
+        },
+      };
+    }
+    if (job.status !== 'queued') throw new HttpError(409, 'not_claimable', 'Job is not queued');
+
+    const recordedRun = await this.repo.latestRun(jobId);
+    const attempt = recordedRun?.queueJobId === body.queueJobId
+      ? recordedRun.attempt
+      : await this.repo.nextAttempt(jobId);
     await this.repo.markRunning({
       jobId,
       queueJobId: body.queueJobId,
