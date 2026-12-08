@@ -477,6 +477,50 @@ function gate(jobId: string, body: Record<string, unknown>) {
 
 // ------------------------------------------------------------- client intake
 
+describe('GET /api/v1/scans/:id/report.pdf', () => {
+  it('queues the report PDF when the self-service job has completed but no PDF exists', async () => {
+    harness.repo.jobs.push(seedJob({
+      selfServiceAuthorisedAt: '2026-12-08T12:00:00.000Z',
+      reportObjectKey: null,
+    }));
+    const response = await harness.app.inject({
+      method: 'GET',
+      url: `/api/v1/scans/${JOB_A}/report.pdf`,
+    });
+    expect(response.statusCode).toBe(202);
+    expect(response.json()).toMatchObject({ data: { status: 'generating' } });
+    expect(harness.enqueued.pdfs).toContainEqual({ kind: 'report', refId: JOB_A });
+  });
+
+  it('returns a short-lived signed URL for a generated report', async () => {
+    harness.repo.jobs.push(seedJob({
+      selfServiceAuthorisedAt: '2026-12-08T12:00:00.000Z',
+      reportObjectKey: 'reports/JOB-4472.pdf',
+    }));
+    const response = await harness.app.inject({
+      method: 'GET',
+      url: `/api/v1/scans/${JOB_A}/report.pdf`,
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({
+      data: { status: 'ready', url: 'https://cdn.vunvault.test/reports/JOB-4472.pdf?sig=test' },
+    });
+  });
+
+  it('does not disclose a report for another organisation', async () => {
+    harness.repo.jobs.push(seedJob({
+      orgId: ORG_B,
+      selfServiceAuthorisedAt: '2026-12-08T12:00:00.000Z',
+      reportObjectKey: 'reports/JOB-4472.pdf',
+    }));
+    const response = await harness.app.inject({
+      method: 'GET',
+      url: `/api/v1/scans/${JOB_A}/report.pdf`,
+    });
+    expect(response.statusCode).toBe(404);
+  });
+});
+
 describe('POST /api/v1/scans', () => {
   it('creates a queued job, records the authorisation and enqueues the scan', async () => {
     const response = await harness.app.inject({
