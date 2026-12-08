@@ -41,7 +41,7 @@ const newScanSchema = z.object({
   priority: z.enum(['low', 'medium', 'high', 'critical']),
   environment: z.enum(['production', 'staging']).optional(),
   scopeNotes: z.string().max(1000).optional(),
-  confirmAuthorisation: z.literal(true),
+  confirmAuthorisation: z.boolean().refine((value) => value, 'Confirm that you have permission to test this target.'),
 });
 
 type NewScanFormValues = z.input<typeof newScanSchema>;
@@ -68,7 +68,7 @@ export function NewScanDialog({ open, onOpenChange }: NewScanDialogProps) {
       priority: 'medium',
       environment: 'production',
       scopeNotes: '',
-      confirmAuthorisation: undefined as never,
+      confirmAuthorisation: false,
     },
   });
 
