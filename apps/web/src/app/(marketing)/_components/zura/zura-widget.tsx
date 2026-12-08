@@ -32,10 +32,10 @@ interface ZuraMessage {
 }
 
 const GREETING =
-  'I’m Zura, VUNVAULT’s security assistant. I answer from VUNVAULT’s published information — plans, billing, engagements, the scanner. What would you like to know?';
+  'I’m Zura, VUNVAULT’s security assistant. I answer from VUNVAULT’s published information — plans, billing and engagements. What would you like to know?';
 
 const FALLBACK =
-  'I don’t have a published answer for that yet — I answer from VUNVAULT’s own information, never guesses. Try plans, pricing, billing or the scanner, or reach a human via the contact form.';
+  'I don’t have a published answer for that yet — I answer from VUNVAULT’s own information, never guesses. Try plans, pricing or billing, or reach a human via the contact form.';
 
 const LLM_TIMEOUT_MS = 8000;
 const MAX_LLM_ANSWER = 1500;
