@@ -3,7 +3,7 @@ services:
     image: redis:7.4.2-alpine
     command: ["redis-server", "--appendonly", "yes", "--save", "60", "1000"]
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - scan-redis-data:/data
     networks:
@@ -78,7 +78,7 @@ services:
 
 networks:
   scan-control:
-    internal: true
+    driver: bridge
   scan-egress:
     driver: bridge
 
