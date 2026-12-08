@@ -20,6 +20,7 @@ group "default" {
   targets = [
     "api",
     "scan-worker",
+    "scan-runner",
     "broadcast-worker",
     "notify-worker",
     "uamp-worker",
@@ -52,6 +53,13 @@ target "api" {
 
 target "scan-worker" {
   inherits   = ["_common"]
+  dockerfile = "docker/node-service.Dockerfile"
+  args       = { APP = "api" }
+  tags = ["${REGISTRY}/vv/scan-worker:${TAG}", "${REGISTRY}/vv/scan-worker:${GIT_SHA}"]
+}
+
+target "scan-runner" {
+  inherits   = ["_common"]
   dockerfile = "apps/scan-worker/Dockerfile.runner"
   args = {
     NODE_BUILD_IMAGE      = NODE_BUILD_IMAGE
@@ -65,7 +73,7 @@ target "scan-worker" {
     GIT_REVISION          = GIT_SHA
     CREATED               = CREATED
   }
-  tags = ["${REGISTRY}/vv/scan-worker:${TAG}", "${REGISTRY}/vv/scan-worker:${GIT_SHA}"]
+  tags = ["${REGISTRY}/vv/scan-runner:${TAG}", "${REGISTRY}/vv/scan-runner:${GIT_SHA}"]
 }
 
 target "broadcast-worker" {
