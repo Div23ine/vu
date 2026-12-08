@@ -130,6 +130,7 @@ export interface CompleteOutcome {
   /** Dispatched by the route AFTER the transaction committed. */
   notifications: NotifyInput[];
   message: string;
+  renderReport: boolean;
 }
 
 export interface FailOutcome {
@@ -345,6 +346,7 @@ export class InternalScansService {
       data: { jobCode: job.jobCode, findings: counts },
       notifications,
       message,
+      renderReport: job.selfServiceAuthorisedAt !== null,
     };
   }
 
