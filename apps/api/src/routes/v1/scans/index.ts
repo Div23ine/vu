@@ -128,7 +128,13 @@ const scansRoutes: FastifyPluginAsync<ScansRoutesOptions> = async (fastify, opti
         seams.enqueueScan ??
         (app.hasDecorator('queues')
           ? async (payload, queueJobId) => {
-              await app.queues.scan.add(payload.scanType, payload, { jobId: queueJobId });
+              await app.queues.scan.add(payload.scanType, payload, {
+                jobId: queueJobId,
+                attempts: 3,
+                backoff: { type: 'exponential', delay: 5000 },
+                removeOnComplete: 1000,
+                removeOnFail: 5000,
+              });
             }
           : undefined),
       enqueuePdf:
