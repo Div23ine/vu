@@ -80,7 +80,7 @@ async function runIsolatedScanner(
   };
   for await (const chunk of response.body as unknown as AsyncIterable<Uint8Array>) {
     pending += decoder.decode(chunk, { stream: true });
-    const lines = pending.split('\\n');
+    const lines = pending.split('\n');
     pending = lines.pop() ?? '';
     for (const line of lines) await consume(line);
   }
