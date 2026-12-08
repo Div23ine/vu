@@ -114,6 +114,10 @@ export const scanJobs = pgTable(
     index('scan_jobs_requested_at_idx').on(sql`${table.requestedAt} DESC`),
     check('scan_jobs_progress_range', sql`${table.progress} >= 0 AND ${table.progress} <= 100`),
     check(
+      'scan_jobs_self_service_attestation_check',
+      sql`(${table.selfServiceAuthorisedAt} IS NULL AND ${table.selfServiceAuthorisedBy} IS NULL AND ${table.selfServicePolicyVersion} IS NULL) OR (${table.selfServiceAuthorisedAt} IS NOT NULL AND ${table.selfServiceAuthorisedBy} IS NOT NULL AND ${table.selfServicePolicyVersion} IS NOT NULL)`,
+    ),
+    check(
       'scan_jobs_release_lock_check',
       sql`${table.releasedAt} IS NULL OR ${table.reviewGateState} = 'approved_released'`,
     ),
