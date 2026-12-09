@@ -6,6 +6,7 @@ import https from 'node:https';
 import type { IncomingHttpHeaders } from 'node:http';
 import { Worker, type Job } from 'bullmq';
 import { QUEUE_NAMES, ScanJobPayload } from '@vunvault/contracts';
+import { redisOptionsFromUrl } from '../plugins/redis.js';
 import { z } from 'zod';
 
 const Env = z.object({
@@ -13,7 +14,6 @@ const Env = z.object({
   API_INTERNAL_URL: z.string().url(),
   SCAN_RUNNER_URL: z.string().url(),
   SCAN_CONTROLLER_HMAC_KEY: z.string().min(32),
-  REDIS_KEY_PREFIX: z.string().min(1).default('vv'),
   SCAN_WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(8).default(2),
   SCAN_WORKER_TIMEOUT_MS: z.coerce.number().int().min(1000).max(600000).default(600000),
 });
@@ -297,8 +297,7 @@ export function startScanWorker(env: WorkerEnv = Env.parse(process.env)) {
     QUEUE_NAMES.scan,
     (job) => processScan(env, job),
     {
-      connection: { url: env.REDIS_URL },
-      prefix: env.REDIS_KEY_PREFIX,
+      connection: redisOptionsFromUrl(env.REDIS_URL),
       concurrency: env.SCAN_WORKER_CONCURRENCY,
       lockDuration: 60_000,
       stalledInterval: 30_000,
