@@ -8,9 +8,10 @@ commit-pinned Nuclei template set.
 
 ## Local scan worker
 
-The API and worker must share the same Redis instance and
-SCAN_CONTROLLER_HMAC_KEY. Set UPSTASH_REDIS_URL=redis://127.0.0.1:6379 in
-apps/api/.env and start the API on port 8080.
+The API and worker must use the exact same Redis endpoint and BullMQ queue prefix
+(the worker uses BullMQ's default `bull` prefix, matching the API producer), plus
+the same `SCAN_CONTROLLER_HMAC_KEY`. The Compose worker reads `UPSTASH_REDIS_URL`
+from `apps/api/.env`; it no longer creates a private Redis instance.
 
 ~~~sh
 : \${NODE_BUILD_IMAGE:?set the pinned Node build image from repository variables}
@@ -30,6 +31,10 @@ REGISTRY=local TAG=dev NODE_BUILD_IMAGE="$NODE_BUILD_IMAGE" \
   docker buildx bake scan-worker scan-runner --load
 
 API_INTERNAL_URL=http://host.docker.internal:8080 \
+  docker compose --env-file apps/api/.env -f compose.scan.yaml config --quiet
+
+# Only after the configuration check succeeds:
+API_INTERNAL_URL=http://host.docker.internal:8080 \
   docker compose --env-file apps/api/.env -f compose.scan.yaml up -d
 ~~~
 
@@ -46,10 +51,9 @@ with fixed argument arrays; no shell is used.
 
 The scanner image is not distroless because Nmap needs runtime libraries. It
 is digest-based, non-root, read-only, capability-dropped, has package-manager
-binaries removed, and receives no Docker socket. The controller and scanner
-runner are separate containers on different Compose networks: Redis is attached
-only to the internal control network, while the runner has no Redis/API/HMAC
-credentials and no route to that control network.
+binaries removed, and receives no Docker socket. The controller and scanner runner share only the private scanner network. The
+runner receives no Redis URL, API URL, HMAC key, database credentials or Docker
+socket. The controller alone connects to the API and shared Redis endpoint.
 
 The current engine set is Nmap, HTTPX and Nuclei. OWASP ZAP, Subfinder,
 testssl.sh, CIDR/network scans and internal-network scans are not enabled yet.
