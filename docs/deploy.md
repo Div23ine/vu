@@ -9,7 +9,7 @@
 
 | GitHub environment | Trigger                      | Reviewers                                  | Deploys to                                                                           |
 | ------------------ | ---------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `staging`          | push to `main`               | none                                       | OKE staging namespace set, k3s staging, `api.staging.<zone>`, `vunvault-web-staging` |
+| `staging`          | push to `main`               | none                                       | OKE staging namespace set, `api.staging.<zone>`, `vunvault-web-staging` |
 | `production`       | `workflow_dispatch` (choice) | **required** (the org's release approvers) | the production estate                                                                |
 
 Every deploy-shaped job (`migrate`, `deploy-*`, `smoke`, `rollback`) declares
@@ -43,13 +43,13 @@ printed or stored in GitHub.
 
 ## Sequence (deploy.yml)
 
-1. `release` — bake + push six images pinned by digest, Trivy-gate each,
+1. `release` — bake + push service images pinned by digest, Trivy-gate each,
    cosign-sign keyless, publish `digests.json`.
 2. `migrate` — `verify-migrations` (additive-only gate), then
    `pnpm --filter @vunvault/db db:migrate` over the direct URL.
 3. `deploy-oke` — bastion tunnel → `helm-deploy.sh` api → broadcast →
    notify → maintenance, each `--atomic --wait` (self-rollback on failure).
-4. `deploy-k3s` — tunnel → scan-controller.
+4. The credentialed scan controller and credential-free scanner runner are run separately with `compose.scan.yaml`; Redis is isolated on the controller network and the runner has no API/HMAC/database credentials. They are not part of the Kubernetes deployment.
 5. `deploy-edge` — Vault fetch → `wrangler secret put` → `wrangler deploy`.
 6. `deploy-web` — `cf:build` (`@opennextjs/cloudflare`) → `wrangler deploy --env <environment>`.
 7. `smoke` — the seven property checks in `scripts/deploy/smoke.mjs`; on

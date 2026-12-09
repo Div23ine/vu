@@ -303,7 +303,7 @@ export const ROUTES_A = [
     response: 'paginated(ScanJob)',
     successStatus: 200,
     errors: [{ status: 401, code: 'unauthorized' }],
-    notes: 'Clients see only released jobs of their own organisation.',
+    notes: 'Clients see completed self-service jobs of their own organisation and legacy jobs after review release.',
   },
   {
     method: 'POST',
@@ -315,7 +315,20 @@ export const ROUTES_A = [
       { status: 400, code: 'validation_failed' },
       { status: 403, code: 'forbidden' },
     ],
-    notes: 'Requires scans:create and a signed authorisation reference.',
+    notes: 'Requires scans:create. Ordinary external/API scans accept a recorded policy attestation; restricted engagements retain signed authorisation.',
+  },
+  {
+    method: 'GET',
+    path: '/api/v1/scans/:id/report.pdf',
+    response: 'ScanReportDownload',
+    successStatus: 200,
+    errors: [
+      { status: 401, code: 'unauthorized' },
+      { status: 404, code: 'not_found' },
+      { status: 409, code: 'report_not_ready' },
+      { status: 503, code: 'service_unavailable' },
+    ],
+    notes: 'Own-organisation visible completed jobs only. Returns a short-lived signed attachment URL or 202 while the PDF is generating.',
   },
   {
     method: 'GET',

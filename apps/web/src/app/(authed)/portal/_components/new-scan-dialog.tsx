@@ -8,26 +8,15 @@ import { Send } from 'lucide-react';
 import { SCAN_TYPE_LABELS, type ScanType } from '@vunvault/contracts';
 import { cn, isApiError } from '@vunvault/lib';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, toast } from '@vunvault/ui';
-import { useAuthorisationUrl, useCreateScan } from '../_hooks/use-scans';
+import { useCreateScan } from '../_hooks/use-scans';
 import '../_styles/scans.css';
 
 /**
- * New scan request dialog — the three-step upload choreography the
- * spec pins: `POST /scans/authorisation-url` → `PUT` the PDF to the presigned
- * URL → `POST /scans` with the returned `authorisationDocKey`. The signed
- * authorisation is REQUIRED — without it the platform cannot lawfully touch
- * the target.
- *
- * A successful request toasts the queue confirmation; the new job does NOT
- * appear in the table until the review gate releases it (the toast says so).
- * `422 authorisation_missing` / `422 target_not_allowed` map to the spec's
- * verbatim inline messages.
+ * Self-service scan request. The customer explicitly attests that they own
+ * the target or have permission to test it. The API records the authenticated
+ * actor, timestamp and policy version before enqueueing the job.
  */
 
-const MAX_PDF_BYTES = 10 * 1024 * 1024;
-const FILE_REQUIRED = 'The signed authorisation PDF is required.';
-const FILE_INVALID = 'Choose a PDF up to 10 MB.';
-const AUTHORISATION_FAILED = 'The signed authorisation could not be verified. Upload it again.';
 const TARGET_NOT_ALLOWED =
   'That target cannot be scanned. Internal and private addresses require an engagement lead.';
 
@@ -43,7 +32,9 @@ const ENVIRONMENT_OPTIONS = [
   { value: 'staging', label: 'Staging' },
 ] as const;
 
-const SCAN_TYPE_ORDER = Object.keys(SCAN_TYPE_LABELS) as ScanType[];
+const SCAN_TYPE_ORDER = (Object.keys(SCAN_TYPE_LABELS) as ScanType[]).filter(
+  (scanType) => scanType === 'external' || scanType === 'api',
+);
 
 const newScanSchema = z.object({
   targetHost: z.string().trim().min(3),
@@ -51,6 +42,10 @@ const newScanSchema = z.object({
   priority: z.enum(['low', 'medium', 'high', 'critical']),
   environment: z.enum(['production', 'staging']).optional(),
   scopeNotes: z.string().max(1000).optional(),
+  confirmAuthorisation: z.boolean().refine(
+    (value) => value,
+    'Confirm that you own this target or have permission to test it.',
+  ),
 });
 
 type NewScanFormValues = z.input<typeof newScanSchema>;
@@ -61,10 +56,7 @@ export interface NewScanDialogProps {
 }
 
 export function NewScanDialog({ open, onOpenChange }: NewScanDialogProps) {
-  const authorisationUrl = useAuthorisationUrl();
   const createScan = useCreateScan();
-  const [file, setFile] = useState<File | null>(null);
-  const [fileError, setFileError] = useState('');
   const [formError, setFormError] = useState('');
 
   const {
@@ -80,46 +72,26 @@ export function NewScanDialog({ open, onOpenChange }: NewScanDialogProps) {
       priority: 'medium',
       environment: 'production',
       scopeNotes: '',
+      confirmAuthorisation: false,
     },
   });
 
-  const pending = isSubmitting || authorisationUrl.isPending || createScan.isPending;
+  const pending = isSubmitting || createScan.isPending;
 
   const close = () => {
     onOpenChange(false);
     reset();
-    setFile(null);
-    setFileError('');
     setFormError('');
   };
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError('');
-    if (file === null) {
-      setFileError(FILE_REQUIRED);
-      return;
-    }
-    if (file.type !== 'application/pdf' || file.size > MAX_PDF_BYTES || file.size === 0) {
-      setFileError(FILE_INVALID);
+    if (!values.confirmAuthorisation) {
+      setFormError('Confirm that you own this target or have permission to test it.');
       return;
     }
     try {
-      // 1 — the presigned PUT target for the signed authorisation.
-      const { uploadUrl, objectKey } = await authorisationUrl.mutateAsync({
-        contentType: 'application/pdf',
-        sizeBytes: file.size,
-      });
-      // 2 — the file itself, straight to object storage (never via the API).
-      const upload = await fetch(uploadUrl, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/pdf' },
-        body: file,
-      });
-      if (!upload.ok) {
-        setFormError(AUTHORISATION_FAILED);
-        return;
-      }
-      // 3 — the scan request referencing the stored document.
+      // The server persists the attestation using the authenticated session.
       const job = await createScan.mutateAsync({
         targetHost: values.targetHost,
         scanType: values.scanType,
@@ -128,17 +100,17 @@ export function NewScanDialog({ open, onOpenChange }: NewScanDialogProps) {
         ...(values.scopeNotes !== undefined && values.scopeNotes !== ''
           ? { scopeNotes: values.scopeNotes }
           : {}),
-        authorisationDocKey: objectKey,
+        confirmAuthorisation: true,
       });
       toast({
         kind: 'ok',
         title: 'Scan requested',
-        message: `Job ${job.jobCode} is queued. You will be notified when the report is released.`,
+        message: `Job ${job.jobCode} is queued. Results will appear here when the scan finishes.`,
       });
       close();
     } catch (submitError) {
-      if (isApiError(submitError) && submitError.code === 'authorisation_missing') {
-        setFormError(AUTHORISATION_FAILED);
+      if (isApiError(submitError) && submitError.code === 'authorisation_required') {
+        setFormError('Confirm that you own this target or have permission to test it.');
         return;
       }
       if (isApiError(submitError) && submitError.code === 'target_not_allowed') {
@@ -158,7 +130,7 @@ export function NewScanDialog({ open, onOpenChange }: NewScanDialogProps) {
           New scan request
         </DialogTitle>
         <DialogDescription className="mt-1 text-[0.78rem] leading-relaxed text-ink-muted">
-          Only scan systems you own or are authorised in writing to test.
+          Only scan systems you own or are authorised to test.
         </DialogDescription>
 
         <form className="vps-form mt-4" onSubmit={onSubmit} noValidate>
@@ -222,24 +194,17 @@ export function NewScanDialog({ open, onOpenChange }: NewScanDialogProps) {
             />
           </div>
 
-          <div className="vps-field vps-file">
-            <label htmlFor="vps-authorisation">Signed authorisation (PDF, max 10 MB)</label>
-            <input
-              id="vps-authorisation"
-              type="file"
-              accept="application/pdf"
-              aria-invalid={fileError !== ''}
-              onChange={(event) => {
-                setFile(event.target.files?.[0] ?? null);
-                setFileError('');
-              }}
-            />
-            {fileError !== '' ? (
-              <span className="vps-error" role="alert">
-                {fileError}
-              </span>
-            ) : null}
-          </div>
+          <label className="flex items-start gap-3 rounded-lg border border-line p-3 text-sm">
+            <input type="checkbox" className="mt-1" {...register('confirmAuthorisation')} />
+            <span>
+              I confirm that I own this target or have explicit permission from its owner to
+              conduct the selected security scan. I understand that testing systems without
+              permission is prohibited.
+            </span>
+          </label>
+          <span className="vps-error" role="alert">
+            {errors.confirmAuthorisation?.message}
+          </span>
 
           {formError !== '' ? (
             <p className="vps-error" role="alert" aria-live="polite">
@@ -249,7 +214,7 @@ export function NewScanDialog({ open, onOpenChange }: NewScanDialogProps) {
 
           <div className="vps-modal-actions">
             <p className="vps-dialog-note">
-              The signed authorisation is verified before any traffic reaches the target.
+              Your confirmation is recorded with your account and the scan request.
             </p>
             <button type="button" className="vps-btn vps-btn--ghost" onClick={close}>
               Cancel

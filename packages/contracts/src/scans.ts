@@ -75,7 +75,7 @@ export const ScanQueueSummary = z.object({
 });
 export type ScanQueueSummary = z.infer<typeof ScanQueueSummary>;
 
-/** The API rejects a scan request without a signed authorisation reference. */
+/** Ordinary self-service scans require explicit authorisation confirmation; legacy engagements may use a signed document. */
 export const CreateScanBody = z.object({
   orgId: Uuid.optional(),
   targetHost: z.string().min(3),
@@ -83,9 +83,22 @@ export const CreateScanBody = z.object({
   priority: ScanPrioritySchema.default('medium'),
   environment: ScanEnvironmentSchema.optional(),
   scopeNotes: z.string().max(1000).optional(),
-  authorisationDocKey: z.string().min(1),
-});
+  /** Explicit customer attestation; the API records actor, timestamp and policy version. */
+  confirmAuthorisation: z.literal(true).optional(),
+  /** Legacy signed-document path remains available for converted engagements. */
+  authorisationDocKey: z.string().min(1).optional(),
+}).refine(
+  (body) => body.confirmAuthorisation === true || body.authorisationDocKey !== undefined,
+  { message: 'A self-service authorisation confirmation or signed document is required', path: ['confirmAuthorisation'] },
+);
 export type CreateScanBody = z.infer<typeof CreateScanBody>;
+
+/** A report is either ready for a short-lived signed download or still generating. */
+export const ScanReportDownload = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('ready'), url: z.string().url() }),
+  z.object({ status: z.literal('generating') }),
+]);
+export type ScanReportDownload = z.infer<typeof ScanReportDownload>;
 
 export const GateChecks = z.record(ReviewCheckKeySchema, z.boolean());
 export type GateChecks = z.infer<typeof GateChecks>;
@@ -155,7 +168,7 @@ export type PentestRequest = z.infer<typeof PentestRequest>;
 export const SettledUsdCents = UsdCents;
 
 /**
- * Internal scan-controller callbacks (Task 40g).
+ * Internal scan-worker callbacks.
  *
  * The scan controller (L10) runs where untrusted targets are scanned, so it
  * holds NO database credentials: it reports claim / progress / findings /

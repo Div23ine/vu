@@ -19,7 +19,6 @@ GIT_SHA="${GIT_SHA:-main}"
 
 RELEASE="vv-${CHART}"
 NAMESPACE="vunvault"
-[ "$CHART" = "scan-controller" ] && NAMESPACE="vv-scans"
 
 # Pin BY DIGEST. The tag is decoration for `helm history`; the digest is the
 # immutable artefact the release job scanned and signed.

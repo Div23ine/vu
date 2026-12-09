@@ -33,12 +33,10 @@ import { organizations, profiles } from './identity.js';
 /**
  * Scan queue, the Mandatory Admin Review Gate, and pen-test intake.
  *
- * The release lock is enforced twice:
- *   1. in the database, by the `scan_jobs_release_lock_check` constraint —
- *      `released_at` can only be set once `review_gate_state` is
- *      `approved_released`;
- *   2. in the API, which never returns a job whose gate state is `in_review`,
- *      `held_blocked`, `blocked_payment` or `not_eligible` to the client portal.
+ * The legacy release lock is enforced twice: the database constraint ensures
+ * `released_at` only accompanies `approved_released`, and the API hides legacy
+ * jobs until release. Self-service jobs carry a complete policy attestation and
+ * are organisation-visible without changing the legacy gate.
  *
  * Raw scanner output is never stored here — `scan_runs.redacted_log_key` points at
  * the sanitised object (ANSI stripped, credentials redacted, lines capped at 8 KB).
@@ -89,6 +87,10 @@ export const scanJobs = pgTable(
     /** Object-storage key of the signed authorisation document. */
     authorisationDocKey: text('authorisation_doc_key'),
     authorisationExpiresAt: tz('authorisation_expires_at'),
+    /** Immutable self-service authorisation attestation recorded at intake. */
+    selfServiceAuthorisedAt: tz('self_service_authorised_at'),
+    selfServiceAuthorisedBy: uuid('self_service_authorised_by').references(() => profiles.id),
+    selfServicePolicyVersion: text('self_service_policy_version'),
     requestedAt: tz('requested_at').notNull().defaultNow(),
     startedAt: tz('started_at'),
     completedAt: tz('completed_at'),
@@ -109,6 +111,10 @@ export const scanJobs = pgTable(
     index('scan_jobs_org_requested_idx').on(table.orgId, sql`${table.requestedAt} DESC`),
     index('scan_jobs_requested_at_idx').on(sql`${table.requestedAt} DESC`),
     check('scan_jobs_progress_range', sql`${table.progress} >= 0 AND ${table.progress} <= 100`),
+    check(
+      'scan_jobs_self_service_attestation_check',
+      sql`(${table.selfServiceAuthorisedAt} IS NULL AND ${table.selfServiceAuthorisedBy} IS NULL AND ${table.selfServicePolicyVersion} IS NULL) OR (${table.selfServiceAuthorisedAt} IS NOT NULL AND ${table.selfServiceAuthorisedBy} IS NOT NULL AND ${table.selfServicePolicyVersion} IS NOT NULL)`,
+    ),
     check(
       'scan_jobs_release_lock_check',
       sql`${table.releasedAt} IS NULL OR ${table.reviewGateState} = 'approved_released'`,

@@ -8,9 +8,8 @@ import { clientVisibleWhere, SCAN_JOBS_ALIAS } from './visibility.js';
  * Two rules are structural rather than conventional here.
  *
  * 1. Every CLIENT read goes through `clientVisibleWhere`, which binds the caller's
- *    organisation AND the released gate state. There is no client query in this
- *    file that filters on `review_gate_state` by hand, and `scans.test.ts` fails
- *    if one ever appears.
+ *    organisation AND (a self-service authorisation attestation OR the legacy
+ *    released gate state). No client query hand-builds this predicate.
  * 2. `review_decisions` has an INSERT and nothing else. No update, no delete: a
  *    decision is a record of what a named person approved, and the gate's value
  *    depends on that record being immutable.
@@ -39,6 +38,8 @@ export interface ScanJobRow {
   analystId: string | null;
   assignedReviewerId: string | null;
   authorisationDocKey: string | null;
+  selfServiceAuthorisedAt: string | null;
+  reportObjectKey: string | null;
   releasedAt: string | null;
   releasedBy: string | null;
   requestedAt: string;
@@ -61,7 +62,10 @@ export interface NewScanJob {
   scanType: string;
   priority: string;
   scopeNotes: string | null;
-  authorisationDocKey: string;
+  authorisationDocKey: string | null;
+  selfServiceAuthorisedAt: Date | null;
+  selfServiceAuthorisedBy: string | null;
+  selfServicePolicyVersion: string | null;
 }
 
 export interface FindingRow {
@@ -191,6 +195,8 @@ const JOB_COLUMNS = `
   sj.analyst_id::text as analyst_id,
   sj.assigned_reviewer_id::text as assigned_reviewer_id,
   sj.authorisation_doc_key,
+  sj.self_service_authorised_at::text as self_service_authorised_at,
+  sj.report_object_key,
   sj.released_at, sj.released_by::text as released_by,
   sj.requested_at, sj.started_at, sj.completed_at, sj.cancelled_at,
   inv.id::text as invoice_id, inv.number as invoice_number`;
@@ -223,6 +229,8 @@ interface SqlJobRow {
   analyst_id: string | null;
   assigned_reviewer_id: string | null;
   authorisation_doc_key: string | null;
+  self_service_authorised_at: string | null;
+  report_object_key: string | null;
   released_at: Date | string | null;
   released_by: string | null;
   requested_at: Date | string;
@@ -245,9 +253,10 @@ export class SqlScansRepo implements ScansRepo {
       `insert into scan_jobs
          (id, org_id, requested_by, requester_email, target_host, target_ip, target_label,
           environment, scan_type, priority, scope_notes, authorisation_doc_key,
+          self_service_authorised_at, self_service_authorised_by, self_service_policy_version,
           status, payment_status, review_gate_state)
        values ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8::scan_environment, $9::scan_type,
-               $10::scan_priority, $11, $12, 'queued', 'pending', 'not_eligible')
+               $10::scan_priority, $11, $12, $13, $14::uuid, $15, 'queued', 'pending', 'not_eligible')
        returning ${jobReturning()}`,
       [
         input.id,
@@ -262,6 +271,9 @@ export class SqlScansRepo implements ScansRepo {
         input.priority,
         input.scopeNotes,
         input.authorisationDocKey,
+        input.selfServiceAuthorisedAt,
+        input.selfServiceAuthorisedBy,
+        input.selfServicePolicyVersion,
       ],
     );
     const row = rows[0];
@@ -549,6 +561,8 @@ function jobReturning(): string {
           progress, eta_seconds, payment_status::text as payment_status,
           review_gate_state::text as review_gate_state, analyst_id::text as analyst_id,
           assigned_reviewer_id::text as assigned_reviewer_id, authorisation_doc_key,
+          self_service_authorised_at::text as self_service_authorised_at,
+          report_object_key,
           released_at, released_by::text as released_by, requested_at, started_at, completed_at,
           cancelled_at, null::uuid as invoice_id, null::text as invoice_number`;
 }
@@ -613,6 +627,8 @@ function mapJob(row: SqlJobRow): ScanJobRow {
     analystId: row.analyst_id,
     assignedReviewerId: row.assigned_reviewer_id,
     authorisationDocKey: row.authorisation_doc_key,
+    selfServiceAuthorisedAt: row.self_service_authorised_at,
+    reportObjectKey: row.report_object_key,
     releasedAt: iso(row.released_at),
     releasedBy: row.released_by,
     requestedAt: new Date(row.requested_at).toISOString(),

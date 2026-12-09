@@ -45,6 +45,7 @@ import type { ScanJobRow, ScansRepo } from './repo.js';
 
 /** Total worker slots across the fleet; used for the queue-summary gauge. */
 export const WORKER_SLOTS_TOTAL_DEFAULT = 24;
+export const SELF_SERVICE_SCAN_POLICY_VERSION = '2026-12-08';
 
 /** BullMQ job ids are namespaced so a scan job id is never ambiguous in Redis. */
 export function queueJobIdFor(scanJobId: string): string {
@@ -224,17 +225,29 @@ export class ScansService {
     actor: ScanActor,
     body: CreateScanBody,
   ): Promise<{ job: ScanJob; audit: AuditInstruction[] }> {
-    if (this.storage === undefined) {
-      throw new HttpError(503, 'service_unavailable', 'Object storage is not configured');
+    if (body.confirmAuthorisation !== true) {
+      if (body.authorisationDocKey === undefined || this.storage === undefined) {
+        throw HttpError.badRequest(
+          'authorisation_required',
+          [],
+          'Confirm that you own the target or have permission to test it',
+        );
+      }
+      // Backwards-compatible signed-document path for existing engagements.
+      await assertAuthorisationPresent({ storage: this.storage, key: body.authorisationDocKey, orgId });
     }
-    // The document must exist, and must be this organisation's.
-    await assertAuthorisationPresent({
-      storage: this.storage,
-      key: body.authorisationDocKey,
-      orgId,
-    });
 
+    // Self-service is deliberately limited to public web targets. Network/CIDR,
+    // internal and mobile assessments require a separately scoped engagement.
     const target = parseTarget(body.targetHost);
+    if (body.confirmAuthorisation === true) {
+      if (body.scanType !== 'external' && body.scanType !== 'api') {
+        throw new HttpError(422, 'engagement_required', 'This scan type requires a separately approved engagement');
+      }
+      if (target.ip !== null || target.host.includes('/') || target.host.includes(':')) {
+        throw new HttpError(422, 'target_not_allowed', 'Self-service scans accept public domain names only');
+      }
+    }
     const jobId = this.randomUuid();
     const created = await this.repo.createJob({
       id: jobId,
@@ -248,7 +261,10 @@ export class ScansService {
       scanType: body.scanType,
       priority: body.priority,
       scopeNotes: body.scopeNotes ?? null,
-      authorisationDocKey: body.authorisationDocKey,
+      authorisationDocKey: body.authorisationDocKey ?? null,
+      selfServiceAuthorisedAt: body.confirmAuthorisation === true ? this.now() : null,
+      selfServiceAuthorisedBy: body.confirmAuthorisation === true ? actor.id : null,
+      selfServicePolicyVersion: body.confirmAuthorisation === true ? SELF_SERVICE_SCAN_POLICY_VERSION : null,
     });
 
     // Queue it, and record the queue id against attempt 1 so a cancel can find it.

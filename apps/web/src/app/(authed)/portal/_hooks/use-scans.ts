@@ -48,6 +48,19 @@ export function useScanFindings(id: string) {
   });
 }
 
+export type ScanReportResponse =
+  | { status: 'ready'; url: string }
+  | { status: 'generating' };
+
+export function useScanReport(id: string) {
+  return useMutation({
+    mutationFn: () =>
+      apiGet<{ data: ScanReportResponse }>(`/api/v1/scans/${id}/report.pdf`).then(
+        (response) => response.data,
+      ),
+  });
+}
+
 export function useAuthorisationUrl() {
   return useMutation({
     // TODO(backend-contract): POST /api/v1/scans/authorisation-url body { contentType: "application/pdf"; sizeBytes }

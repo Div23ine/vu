@@ -34,12 +34,37 @@ environment secret; migrations and images only).
 | `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_PUBLIC_BASE_URL` | C     | media storage coordinates                                                                                                            |
 | `FX_API_URL`                                       | C     | optional FX quote source override                                                                                                    |
 | `FX_QUOTE_TTL_SECONDS`                             | C     | FX quote cache TTL                                                                                                                   |
-| `SCAN_CONTROLLER_CIDRS`                            | C     | NAT egress CIDR(s) of the k3s cluster — the internal-callback allow-list                                                             |
+| `SCAN_CONTROLLER_CIDRS`                            | C     | Optional source CIDR allow-list for the scan controller's internal callbacks (configure for the Docker/host network when enabled)                                                             |
 | `DIRECT_URL`                                       | D     | Supabase DIRECT connection — DDL/migrations only (`pnpm --filter @vunvault/db db:migrate`)                                           |
 
 The Vault-backed secrets the API reads at runtime through
 `SECRETS_PROVIDER=oci-vault` are listed in `vault-map.md` (they are
 deliberately NOT process env in production).
+
+## scan controller and scanner runner
+
+The controller runs from the API workspace as a separate process. It is the
+only scan component with Redis access and the internal API HMAC key. The
+scanner runner is a separate container on the scan-egress network only; it
+receives a target hostname and already-validated public IPv4 address, and has
+no Redis, API, database or HMAC credentials.
+
+| Variable | Class | Purpose / default |
+| --- | --- | --- |
+| `REDIS_URL` | V | BullMQ connection to the same Redis instance used by the API |
+| `API_INTERNAL_URL` | C | Internal API origin; signed callback paths are mounted below `/api/v1` |
+| `SCAN_RUNNER_URL` | C | Private scanner-runner origin (Compose default `http://scan-runner:8081`) |
+| `SCAN_CONTROLLER_HMAC_KEY` | V | Shared HMAC key used to authenticate internal scan callbacks; controller only |
+| `REDIS_KEY_PREFIX` | C | BullMQ Redis prefix (default `vv`) |
+| `SCAN_WORKER_CONCURRENCY` | C | Worker concurrency (default 2, maximum 8) |
+| `SCAN_WORKER_TIMEOUT_MS` | C | Maximum scanner-runner request timeout (default 600,000 ms; maximum 600,000 ms) |
+
+The scanner runner receives only `PORT=8081` from Compose. Scanner child
+processes receive only `PATH`, `HOME` and `LANG`. Nmap, HTTPX and Nuclei are
+installed in the runner image from pinned versions/checksums; template checks
+exclude redirect following, out-of-band callbacks, brute-force, fuzzing,
+intrusive, headless, code and DoS tags. The runner has no access to Redis or
+the internal API network.
 
 ## web (`apps/web/src/env.ts`) — all build-time, all public
 

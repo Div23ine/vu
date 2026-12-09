@@ -149,6 +149,9 @@ export const scansHandlers = [
     if (PRIVATE_TARGET.test(parsed.data.targetHost)) {
       return HttpResponse.json({ error: 'target_not_allowed' }, { status: 422 });
     }
+    if (parsed.data.confirmAuthorisation !== true && parsed.data.authorisationDocKey === undefined) {
+      return HttpResponse.json({ error: 'authorisation_required' }, { status: 400 });
+    }
     if (parsed.data.authorisationDocKey === 'missing') {
       return HttpResponse.json({ error: 'authorisation_missing' }, { status: 422 });
     }

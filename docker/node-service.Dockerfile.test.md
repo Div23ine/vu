@@ -40,11 +40,23 @@ docker run --rm --read-only --cap-drop ALL --user 65532:65532 \
   -e DATABASE_URL=postgres://invalid -p 8081:8081 vv/maintenance-worker:manual &
 sleep 3 && curl -fsS http://localhost:8081/healthz || echo "expected: exits on invalid infra — check logs, not the probe"
 
-# 6. The scan runner (Task 87 recipe) still verifies its downloads.
-docker build -f apps/scan-worker/Dockerfile.runner \
-  --build-arg NMAP_VERSION=… --build-arg NUCLEI_VERSION=… --build-arg NUCLEI_SHA256=… \
-  --build-arg HTTPX_VERSION=… --build-arg HTTPX_SHA256=… --build-arg TESTSSL_VERSION=… \
-  --build-arg TESTSSL_SHA256=… --build-arg NUCLEI_TEMPLATES_REF=… -t vv/scan-runner:manual .
-docker run --rm --read-only --cap-drop ALL --user 65532:65532 --tmpfs /tmp \
-  --entrypoint /usr/bin/nmap vv/scan-runner:manual --version        # → nmap banner
-```
+# 6. Build both halves of the isolated scanner service.
+export NODE_BUILD_IMAGE=node:22-bookworm-slim@sha256:<digest>
+export NMAP_VERSION=<pinned-version>
+export NMAP_PACKAGE=<exact-debian-package-version>
+export NUCLEI_VERSION=<pinned-version>
+export NUCLEI_SHA256=<64-character-sha256>
+export HTTPX_VERSION=<pinned-version>
+export HTTPX_SHA256=<64-character-sha256>
+export NUCLEI_TEMPLATES_REF=<pinned-tag-or-commit>
+REGISTRY=local TAG=manual docker buildx bake scan-worker scan-runner --load
+
+# The controller is the distroless API worker; the runner is a separate non-root image.
+docker inspect local/vv/scan-controller:manual --format '{{.Config.User}}'  # -> 65532:65532
+docker inspect local/vv/scan-runner:manual --format '{{.Config.User}}'  # -> 65532:65532
+docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges \
+  --user 65532:65532 --tmpfs /tmp:rw,noexec,nosuid,size=128m \
+  --entrypoint /usr/bin/nmap local/vv/scan-runner:manual --version
+docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges \
+  --user 65532:65532 --tmpfs /tmp:rw,noexec,nosuid,size=128m \
+  --entrypoint /usr/local/bin/nuclei local/vv/scan-runner:manual -version

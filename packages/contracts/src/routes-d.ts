@@ -118,7 +118,7 @@ export const ROUTES_D: RouteDocD[] = [
     errors: [{ status: 404, code: 'not_found' }],
   },
 
-  // --- internal scan-controller callbacks (Task 40g) -------------------------
+  // --- internal scan-worker callbacks ----------------------------------------
   // No session, no cookies, no permission: the HMAC signature over
   // `timestamp.method.path.sha256hex(rawBody)` IS the authentication
   // (`SCAN_CONTROLLER_HMAC_KEY`), replay-guarded by nonce and optionally

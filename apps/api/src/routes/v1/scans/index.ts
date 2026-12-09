@@ -31,11 +31,9 @@ import { AUTHORISATION_CONTENT_TYPE, AUTHORISATION_MAX_BYTES } from './authorisa
 /**
  * Scans: client intake and the admin queue (Task 35).
  *
- * Client routes are org-scoped AND release-locked; the lock itself lives in
- * `visibility.ts` and is applied by the repository, not here. Admin routes are
- * staff-only and AAL2 — `requireStaff` refuses a first-factor session, which is
- * the point of a gate that decides whether a penetration-test report is handed to
- * a customer.
+ * Client routes are organisation-scoped. Self-service jobs are visible as they
+ * progress and after completion; legacy jobs remain behind the review-release
+ * gate. Admin routes are staff-only and AAL2.
  *
  * Creating a job enqueues work; it never runs a scan. The API has no path to scan
  * infrastructure.
@@ -57,6 +55,8 @@ const AuthorisationUrlResponse = z.object({
 const ScanJobResponse = z.object({ data: ScanJob });
 const ScanJobListResponse = z.object({ data: z.array(ScanJob), total: z.number() });
 const FindingsResponse = z.object({ data: z.array(ScanFinding) });
+const ReportReadyResponse = z.object({ data: z.object({ status: z.literal('ready'), url: z.string().url() }) });
+const ReportGeneratingResponse = z.object({ data: z.object({ status: z.literal('generating') }) });
 const SummaryResponse = z.object({ data: ScanQueueSummary });
 const BulkResponse = z.object({
   data: z.object({ updated: z.number().int().nonnegative(), skippedIds: z.array(z.string()) }),
@@ -128,7 +128,13 @@ const scansRoutes: FastifyPluginAsync<ScansRoutesOptions> = async (fastify, opti
         seams.enqueueScan ??
         (app.hasDecorator('queues')
           ? async (payload, queueJobId) => {
-              await app.queues.scan.add(payload.scanType, payload, { jobId: queueJobId });
+              await app.queues.scan.add(payload.scanType, payload, {
+                jobId: queueJobId,
+                attempts: 3,
+                backoff: { type: 'exponential', delay: 5000 },
+                removeOnComplete: 1000,
+                removeOnFail: 5000,
+              });
             }
           : undefined),
       enqueuePdf:
@@ -262,8 +268,7 @@ const scansRoutes: FastifyPluginAsync<ScansRoutesOptions> = async (fastify, opti
     },
     async (request) => {
       const { id } = JobIdParams.parse(request.params);
-      // A job this caller may not see is a 404: the release lock does not admit
-      // that the job exists.
+      // A job this organisation may not see is a 404; visibility is enforced in the repository.
       return { data: await serviceFor().clientJob(orgIdOf(request), id) };
     },
   );
@@ -277,6 +282,73 @@ const scansRoutes: FastifyPluginAsync<ScansRoutesOptions> = async (fastify, opti
     async (request) => {
       const { id } = JobIdParams.parse(request.params);
       return { data: await serviceFor().clientFindings(orgIdOf(request), id) };
+    },
+  );
+
+  // ------------------------------------------------------ client: PDF report
+  app.get(
+    '/scans/:id/report.pdf',
+    {
+      preHandler: [app.authenticate, app.requirePermission('scans:read')],
+      schema: {
+        params: JobIdParams,
+        response: { 200: ReportReadyResponse, 202: ReportGeneratingResponse },
+      },
+    },
+    async (request, reply) => {
+      const { id } = JobIdParams.parse(request.params);
+      const row = await repoFor().getVisibleJob(orgIdOf(request), id);
+      if (row === null) throw HttpError.notFound();
+      const storage = options.storage ?? (app.hasDecorator('storage') ? app.storage : undefined);
+      if (storage === undefined) {
+        throw new HttpError(503, 'service_unavailable', 'Report storage is not configured');
+      }
+      if (row.status !== 'completed') {
+        throw new HttpError(409, 'report_not_ready', 'The scan must finish before its PDF report is available');
+      }
+      if (row.reportObjectKey === null) {
+        const payload = { kind: 'report' as const, refId: id };
+        if (options.seams?.enqueuePdf !== undefined) {
+          await options.seams.enqueuePdf(payload);
+        } else if (app.hasDecorator('queues')) {
+          const queue = app.queues.pdf;
+          const queueJobId = `scan-report:${id}`;
+          const existing = await queue.getJob(queueJobId);
+          if (existing !== undefined) {
+            const state = await existing.getState();
+            if (state === 'failed') {
+              await existing.retry();
+            } else if (state === 'completed') {
+              await existing.remove();
+              await queue.add('report', payload, {
+                jobId: queueJobId,
+                attempts: 3,
+                backoff: { type: 'exponential', delay: 5000 },
+                removeOnComplete: 1000,
+                removeOnFail: 5000,
+              });
+            }
+          } else {
+            await queue.add('report', payload, {
+              jobId: queueJobId,
+              attempts: 3,
+              backoff: { type: 'exponential', delay: 5000 },
+              removeOnComplete: 1000,
+              removeOnFail: 5000,
+            });
+          }
+        } else {
+          throw new HttpError(503, 'service_unavailable', 'Report generation is not available');
+        }
+        reply.status(202);
+        return { data: { status: 'generating' as const } };
+      }
+      const url = await storage.presignGet({
+        key: row.reportObjectKey,
+        expiresSec: 300,
+        responseContentDisposition: `attachment; filename="${row.jobCode}.pdf"`,
+      });
+      return { data: { status: 'ready' as const, url } };
     },
   );
 

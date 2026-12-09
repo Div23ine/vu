@@ -63,7 +63,7 @@ export interface ObjectStorage {
   presignPut(input: PresignPutInput): Promise<{ url: string; headers: Record<string, string> }>;
   head(key: string): Promise<ObjectMetadata | null>;
   delete(key: string): Promise<void>;
-  presignGet(input: { key: string; expiresSec: number }): Promise<string>;
+  presignGet(input: { key: string; expiresSec: number; responseContentDisposition?: string }): Promise<string>;
   publicUrl(key: string): string;
 }
 
@@ -160,10 +160,16 @@ export class R2ObjectStorage implements ObjectStorage, ObjectWriter {
     );
   }
 
-  async presignGet(input: { key: string; expiresSec: number }): Promise<string> {
+  async presignGet(input: { key: string; expiresSec: number; responseContentDisposition?: string }): Promise<string> {
     return getSignedUrl(
       this.client,
-      new GetObjectCommand({ Bucket: this.bucket, Key: input.key }),
+      new GetObjectCommand({
+        Bucket: this.bucket,
+        Key: input.key,
+        ...(input.responseContentDisposition === undefined
+          ? {}
+          : { ResponseContentDisposition: input.responseContentDisposition }),
+      }),
       { expiresIn: input.expiresSec },
     );
   }
