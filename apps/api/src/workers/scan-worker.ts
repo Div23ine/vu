@@ -5,7 +5,16 @@ import { hostname } from 'node:os';
 import https from 'node:https';
 import type { IncomingHttpHeaders } from 'node:http';
 import { Worker, type Job } from 'bullmq';
-import { QUEUE_NAMES, ScanJobPayload } from '@vunvault/contracts';
+// Keep the worker's runtime queue contract local: the contracts workspace currently exports TypeScript source,
+// which Node's production runtime cannot load from node_modules without a TS loader.
+const SCAN_QUEUE_NAME = 'scan';
+const ScanJobPayload = z.object({
+  jobId: z.string().uuid(),
+  attempt: z.number().int().min(1),
+  targetHost: z.string(),
+  scanType: z.enum(['external', 'api', 'internal', 'network', 'mobile']),
+  requestedBy: z.string().uuid().nullable(),
+});
 import { redisOptionsFromUrl } from '../plugins/redis.js';
 import { z } from 'zod';
 
@@ -294,7 +303,7 @@ async function processScan(env: WorkerEnv, job: Job<unknown>): Promise<void> {
 
 export function startScanWorker(env: WorkerEnv = Env.parse(process.env)) {
   const worker = new Worker(
-    QUEUE_NAMES.scan,
+    SCAN_QUEUE_NAME,
     (job) => processScan(env, job),
     {
       connection: redisOptionsFromUrl(env.REDIS_URL),
