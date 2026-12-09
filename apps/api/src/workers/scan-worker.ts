@@ -5,6 +5,9 @@ import { hostname } from 'node:os';
 import https from 'node:https';
 import type { IncomingHttpHeaders } from 'node:http';
 import { Worker, type Job } from 'bullmq';
+import { redisOptionsFromUrl } from '../plugins/redis.js';
+import { z } from 'zod';
+
 // Keep the worker's runtime queue contract local: the contracts workspace currently exports TypeScript source,
 // which Node's production runtime cannot load from node_modules without a TS loader.
 const SCAN_QUEUE_NAME = 'scan';
@@ -15,8 +18,6 @@ const ScanJobPayload = z.object({
   scanType: z.enum(['external', 'api', 'internal', 'network', 'mobile']),
   requestedBy: z.string().uuid().nullable(),
 });
-import { redisOptionsFromUrl } from '../plugins/redis.js';
-import { z } from 'zod';
 
 const Env = z.object({
   REDIS_URL: z.string().url(),
