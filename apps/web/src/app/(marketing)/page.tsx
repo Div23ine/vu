@@ -6,6 +6,7 @@ import { Contributors } from './_components/home/contributors';
 import { ContactStrip } from './_components/home/contact-strip';
 import { Hero } from './_components/home/hero';
 import { InsightsGrid } from './_components/home/insights-grid';
+import { NetworkGraph } from './_components/home/network-graph';
 import { PressMedia } from './_components/home/press-media';
 import { Segments } from './_components/home/segments';
 import { ZeroDayWidget } from './_components/home/zero-day-widget';
@@ -117,16 +118,7 @@ export default function HomePage() {
                     unmapped connections.
                   </p>
                 </div>
-                <div className="my-6 rounded-2xl bg-neutral-950/90 p-4 border border-neutral-800 shadow-inner relative overflow-hidden min-h-[260px] flex items-center justify-center">
-                  <div className="absolute inset-0 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:16px_16px] opacity-30" />
-                  <Network size={56} aria-hidden="true" className="text-neutral-600" />
-                  <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between text-[10px] text-neutral-400 bg-neutral-900/90 px-2.5 py-1 rounded border border-neutral-800">
-                    <span>
-                      Selected Node: <strong className="text-cyan-400">Core-K8s</strong>
-                    </span>
-                    <span className="text-emerald-400">Auto-Discovered</span>
-                  </div>
-                </div>
+                <NetworkGraph />
                 <div>
                   <Link
                     href="/services"
