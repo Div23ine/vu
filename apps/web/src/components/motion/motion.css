@@ -1,0 +1,84 @@
+/**
+ * Shared motion-primitives stylesheet for the frontend redesign
+ * (docs/frontend-redesign/IMPLEMENTATION-PLAN.md). Follows the design-system
+ * rule: tokens from `tokens.css`, one-off literals stay in stylesheets only.
+ *
+ * - `.vv-reveal` / `.is-in` — IDENTICAL values to the About page's reference
+ *   block in `about/_styles/about.css`; the redesign primitive reuses the same
+ *   class names so the two reveal systems can never disagree. Arming is
+ *   JS-driven (no-JS and reduced-motion never arm — content stays visible).
+ * - `.vv-tilt` — pointer spotlight overlay for card wrappers (tilt itself is a
+ *   motion spring, not CSS).
+ * - `.vv-scroll-progress` — fixed reading-progress bar under the sticky header.
+ */
+
+/* ——— Reveal (values mirror about.css; see header comment) ——— */
+.vv-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.6s var(--ease),
+    transform 0.6s var(--ease);
+}
+.vv-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ——— Tilt wrapper + cursor spotlight ——— */
+.vv-tilt {
+  position: relative;
+  border-radius: var(--r-lg);
+  transform-style: preserve-3d;
+}
+.vv-tilt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: radial-gradient(
+    240px circle at var(--vv-mx, 50%) var(--vv-my, 50%),
+    color-mix(in srgb, var(--brand) 12%, transparent),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 0.45s var(--ease);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .vv-tilt:hover::after {
+    opacity: 1;
+  }
+}
+.vv-tilt--plain::after {
+  content: none;
+}
+
+/* ——— Scroll progress ——— */
+.vv-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60; /* above the sticky header (z-50), below consent banner */
+  transform-origin: 0% 50%;
+  background: var(--grad-brand);
+  box-shadow: 0 0 12px var(--brand-glow);
+  pointer-events: none;
+}
+
+/* Reduced motion: reveals stay visible (JS already never arms them), the
+ * spotlight becomes an instant fade, layout untouched. The global kill-switch
+ * in @vunvault/ui motion.css covers every other transition. */
+@media (prefers-reduced-motion: reduce) {
+  .vv-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .vv-tilt::after {
+    transition: none;
+  }
+}
