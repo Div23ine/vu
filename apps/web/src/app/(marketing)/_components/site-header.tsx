@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@vunvault/lib';
@@ -46,13 +47,28 @@ export function SiteHeader() {
   const pathname = usePathname() ?? '/';
   const { user, isLoading } = useSession();
 
+  // Frontend redesign: quiet elevation once the page scrolls (one passive
+  // listener, cleaned up on unmount; chrome.css carries the styles).
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const showChip = !isLoading && user !== null;
   const profileHref =
     user !== null && isStaffRole(user.role) ? '/admin/profile' : '/portal/profile';
   const initial = user?.fullName.charAt(0).toUpperCase() ?? 'U';
 
   return (
-    <header className="sticky top-0 z-50 bg-paper/95 backdrop-blur-md border-b border-neutral-200/80 transition-all duration-200">
+    <header
+      className={cn(
+        'sticky top-0 z-50 bg-paper/95 backdrop-blur-md border-b border-neutral-200/80 transition-all duration-200',
+        scrolled && 'is-scrolled',
+      )}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
         <Link
           href="/"

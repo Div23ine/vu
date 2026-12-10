@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { Tilt } from '../../../../components/motion/tilt';
 import '../../_styles/home-mid.css';
 
 /**
@@ -54,18 +55,20 @@ export function Segments() {
         </div>
         <div className="vv-seg-grid">
           {SEGMENTS.map((segment) => (
-            <Link key={segment.title} href={segment.href} className="vv-seg-card">
-              <div className="vv-seg-body">
-                <div className="vv-seg-top">
-                  <h3 className="vv-seg-title">{segment.title}</h3>
-                  <span className="vv-seg-tag">{segment.tag}</span>
+            <Tilt key={segment.title} max={2.5}>
+              <Link href={segment.href} className="vv-seg-card">
+                <div className="vv-seg-body">
+                  <div className="vv-seg-top">
+                    <h3 className="vv-seg-title">{segment.title}</h3>
+                    <span className="vv-seg-tag">{segment.tag}</span>
+                  </div>
+                  <p className="vv-seg-text">{segment.text}</p>
                 </div>
-                <p className="vv-seg-text">{segment.text}</p>
-              </div>
-              <span className="vv-seg-arrow" aria-hidden="true">
-                <ArrowRight size={18} />
-              </span>
-            </Link>
+                <span className="vv-seg-arrow" aria-hidden="true">
+                  <ArrowRight size={18} />
+                </span>
+              </Link>
+            </Tilt>
           ))}
         </div>
       </div>
