@@ -1,0 +1,99 @@
+# VUNVAULT Frontend Redesign — Changelog
+
+All changes on branch `hello` (base: `main` @ `f98b93997481adcd40b74fe6858be1ad4139cc67`).
+`main` is never committed to. No production deployment.
+
+## Phase 0 — Safety and baseline
+
+- Created branch `hello` from `main` @ `f98b93997481adcd40b74fe6858be1ad4139cc67`
+  (clean tree verified; no unrelated changes).
+- Recorded baseline inventory, implementation plan, test baseline, next steps in
+  `docs/frontend-redesign/`.
+- Baseline recorded: 3 pre-existing typecheck errors + 5 pre-existing marketing
+  test failures (all pre-date the redesign; see TEST-REPORT.md).
+
+## Phase 1 — Design system foundation
+
+- Added `three@0.187.0`, `@react-three/fiber@9.8.2`, `motion@15.0.2`,
+  `@types/three` (dev) to `apps/web` (smallest practical set; `@react-three/drei`
+  and `gsap` rejected — see IMPLEMENTATION-PLAN.md).
+- Built reusable primitives in `apps/web/src/components/motion/`: `Reveal`
+  (same `vv-reveal`/`is-in` contract as the About page's `useReveal`, with
+  stagger), `Magnetic` (spring CTA nudge), `ScrollProgress` (reading bar),
+  `Tilt` (≤3° tilt + cursor spotlight), `motion.css` (tokens only).
+- Marketing layout: `MotionConfig reducedMotion="user"` (all motion components
+  honor the user preference) + `ScrollProgress` mounted.
+- Verified: typecheck = 3 pre-existing errors (baseline); marketing suite
+  5 failed / 139 passed (baseline).
+
+## Phase 2 — Signature hero
+
+- `components/visuals/security-scene.tsx` — R3F particle architecture morphing
+  between three verified-recognisable forms: shield (protection), network
+  clusters (discovery — the SVG map's six nodes), topology globe with orbital
+  rings (infrastructure). Staggered per-point morphs, GPU shader points,
+  link lines, scan ring, ambient glow sprites, grid floor, pointer parallax.
+- `components/visuals/scene-frame.tsx` — progressive-enhancement mount:
+  server SVG map renders always (SSR, no-JS, jsdom tests, reduced motion,
+  <620px viewports, no-WebGL); the scene swaps in on idle only when every
+  gate passes; render loop pauses off-screen.
+- `hero.tsx`: CSS-only staggered copy entrance (shared `vv-fade-up`), `Magnetic`
+  CTA, `SceneFrame` stage. All pinned strings unchanged (hero test green).
+- `next/dynamic` keeps three.js in a lazy 388 kB chunk — never in the SSR
+  bundle; homepage First Load JS 284 kB.
+
+## Phase 3 — Homepage visual storytelling
+
+- Attack Surface: interactive illustrative reconnaissance radar (steps are
+  real `aria-pressed` buttons; enumerate → cross-reference → prioritized map;
+  01/02/03 copy verbatim; explicitly illustrative labelling).
+- Network Mapping card: static icon box replaced by an interactive node graph
+  (`network-graph.tsx`) — 6 example assets, selector chips, link highlighting;
+  footer contract `Selected Node: Core-K8s` / `Auto-Discovered` preserved
+  byte-for-byte (map/chip labels use the original `Core K8s` spelling).
+- Segments cards wrapped in `Tilt` (spotlight + ≤2.5° tilt).
+- Q&A: native `<details>` answers now animate height via CSS grid rows (no JS).
+- CVE ticker: soft edge fade mask (reduced-motion strip keeps full edges).
+- Zero-Day panel: deeper glass/gradient, stat-card hover, feed-row accent
+  (class additions only — zero structural/text changes).
+- Insights: article thumb zooms 1.03 inside its frame on hover.
+- Pricing plans: featured card gets the lit-centre glow ring.
+- Reduced-motion companions: all staggered transition-delays zeroed.
+
+## Phase 4 — Remaining public pages
+
+- Header: quiet scroll elevation (`is-scrolled` shadow; one passive listener).
+- Contact: feedback banners (`role=alert/status`) rise in once on appearance.
+- Services/About/Pricing inspected: already carry authored motion systems
+  (IO tabs, CLI simulation, reveal hooks, telemetry rotation, focus states,
+  channel hovers) — deliberately left intact per the no-competing-systems rule.
+- Pricing/checkout data flow untouched and re-verified by its test suite.
+
+## Phase 5 — Final motion refinement
+
+- Cross-page pass at 1440px: services, about, contact render clean, zero
+  console errors, consistent navy/cyan brand language.
+- Mobile 390px: zero horizontal overflow; 3D scene correctly disabled (SVG map
+  serves the hero); full-page usable.
+- Keyboard: focus rings visible on skip link, nav, interactive steps
+  (brand outline via `:focus-visible`).
+
+## Phase 6 — QA and optimization
+
+See TEST-REPORT.md for the full evidence. Headlines: production build passes;
+lint clean; typecheck = 3 pre-existing errors; marketing suite = 5 pre-existing
+failures; full web suite 40 failed / 784 passed — IDENTICAL to `main`
+(verified by running the full suite on both branches: zero new failures).
+
+## Dependencies
+
+### Added
+
+- `three@^0.187.0`, `@react-three/fiber@^9.8.2`, `motion@^15.0.2` (deps) and
+  `@types/three` (dev) in `apps/web`. No install scripts; `allowBuilds` map
+  untouched; supply-chain policy check passes.
+
+### Rejected (with reasons)
+
+- `@react-three/drei` — unused helpers, bundle weight; scene uses raw three via R3F.
+- `gsap` — would duplicate the motion system (CSS + `motion/react` cover the needs).
