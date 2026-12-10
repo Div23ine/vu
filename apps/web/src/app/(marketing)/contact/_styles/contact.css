@@ -275,6 +275,13 @@ textarea.zero-day-input {
   border-color: var(--danger-line);
 }
 
+/* Frontend redesign: feedback banners rise in once when they appear (the
+ * element toggles between display states, so the one-shot animation replays
+ * per appearance; the global kill-switch collapses it under reduced motion). */
+.vv-status {
+  animation: vv-fade-up 0.4s var(--ease-out);
+}
+
 /* ——— Direct-channel cards (reference) ——— */
 .vv-channel {
   display: flex;
