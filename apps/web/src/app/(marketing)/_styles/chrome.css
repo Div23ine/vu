@@ -216,3 +216,13 @@
   font-weight: 600;
   color: var(--ink-soft);
 }
+
+/* ——— Frontend redesign: header elevation ———
+ * The sticky header gains a quiet shadow once the page scrolls past 8px
+ * (`site-header.tsx` toggles `is-scrolled`). The header's own
+ * `transition-all duration-200` smooths the change; the global kill-switch
+ * collapses it under reduced motion. */
+header.is-scrolled {
+  background: rgba(252, 251, 249, 0.92);
+  box-shadow: 0 10px 30px -18px rgba(10, 13, 18, 0.25);
+}
