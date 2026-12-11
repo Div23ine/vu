@@ -37,47 +37,34 @@ recent commits, and reconcile the docs against source. Trust source over docs.
 
 ## Current task
 
-**Task 5 (Pricing page) and Task 6 (header/footer continuity) are
-implemented on `hello`.** Task 6 was built from MotionSites MCP content
-pulled over a completed OAuth flow — see
-`docs/frontend-redesign/motionsites/README.md` for the full provenance
-(the Phase 10 "no MCP session" note is superseded; its public-surface
-pattern set is corroborated by the fetched `price-calculator` spec).
-Automated verification of the combined tree (Session 3 effects + Tasks
-2/3/4/5 + Task 6) passes at the documented baseline: lint exit 0; typecheck
-= the 3 pre-existing errors; marketing suite 5 failed / 139 passed (same
-five pre-existing failures, `pricing/pricing.test.tsx` 4/4, chrome.test.tsx
-failing only on its pre-existing `OPEN_SCANNER_EVENT` import); production
-build exit 0, 52/52 pages (with `NEXT_PUBLIC_API_URL`/
-`NEXT_PUBLIC_SITE_URL` set in the building shell).
-Still pending: the desktop/mobile browser inspection below (including
-`/contact`, `/pricing`, the header pill, the drawer stagger and the footer
-reveals), and the JS-off and reduced-motion walkthrough
-of the About page. Do not label those passed until they are run.
-
-From the repository root on Ubuntu, run:
-
-```bash
-git switch hello
-git pull origin hello
-corepack pnpm@12.11.2 install --frozen-lockfile
-corepack pnpm@12.11.2 --filter web lint
-corepack pnpm@12.11.2 --filter web typecheck
-corepack pnpm@12.11.2 --filter web exec vitest run "src/app/(marketing)"
-```
-
-Then inspect `/`, `/services`, `/about`, `/contact` and `/pricing` at desktop
-and mobile widths. For About, check that reveals remain visible with JavaScript disabled and with `prefers-reduced-motion: reduce`; confirm tilt is inactive on touch and under reduced motion. For Pricing, check that the currency pill slides between options, prices crossfade on change, cards lift on hover, the aurora stays behind the header, and everything renders with JavaScript disabled and under reduced motion. For the chrome (Task 6), check on at least two pages that the header's active pill lands on the current route and slides between items on navigation, the drawer items stagger in on open (and appear instantly under reduced motion), the footer columns cascade in on scroll (visible immediately with JavaScript disabled), and footer links slide 2 px on hover. Report exact command output; do not label a check passed unless it was run.
-If any check fails, isolate whether it was introduced by Task 2, Task 3, the Session 3 effects, Task 4, Task 5 or Task 6, compare against the documented baseline, fix only the new regression, and rerun the affected check. Do not conceal existing baseline failures.
+**The browser inspection and Task 7 are complete** (Phase 12 in
+CHANGELOG.md; full per-check evidence in TEST-REPORT.md). The inspection
+found exactly one real regression — the B15 wipe reveal deadlock on
+Chrome ≥128 (IntersectionObserver accounts for the target's own
+clip-path, so the fully-clipped armed state could never trigger `is-in`;
+the Ecosystem heading stayed invisible) — and it is fixed: the clip moved
+to an inner `.vv-reveal-clip` wrapper, verified armed → intersecting → open
+in-browser, and re-verified no-JS on the rebuilt production bundle.
+Everything else passed: desktop motion battery, mobile drawer stagger and
+touch inactivity, JS-off against the production build, reduced-motion
+walkthrough, keyboard/contrast/landmark audit, and the automated baseline
+(lint 0 / typecheck 3 pre-existing / vitest 5 failed 139 passed — same
+five — / build 0 with 52/52 pages, three.js still lazy at 388 kB,
+homepage First Load JS 285 kB which a stash-rebuild shows already included
+the pre-fix tree).
 
 ## Remaining work queue
 
-After the browser inspection, continue one focused task at a time:
+The redesign task sequence (Tasks 1–7) is complete on `hello`.
+Candidate follow-ups, each a separate task with its own review:
 
-- Task 7: final accessibility, responsive, performance, and regression audit.
-- Candidate follow-up (separate task, needs its own review): the
-  `distill-scanner-comparison` motion-engine blueprint in
+- The `distill-scanner-comparison` motion-engine blueprint in
   `docs/frontend-redesign/motionsites/` for a scanner-facing surface.
+- A skip-to-content link for the marketing layout — the Task 7 audit
+  confirmed none has ever existed in this codebase (an earlier QA note
+  described one inaccurately).
+- Reposition/relabel the Zura widget launcher's place in the tab order
+  (pre-existing widget, pre-dates the redesign).
 
 Also outstanding, separate from the redesign:
 

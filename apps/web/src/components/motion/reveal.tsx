@@ -18,6 +18,15 @@ import './motion.css';
  *
  * The transition delay (stagger) is set via inline style only once armed, so
  * server-rendered markup stays clean.
+ *
+ * `wipe` carries its clip on an inner `.vv-reveal-clip` wrapper, not on the
+ * observed element: since Chrome 128 the IntersectionObserver intersection
+ * rect accounts for the target's own `clip-path`, so a fully-clipped armed
+ * element reports `intersectionRatio: 0` forever and could never trigger its
+ * own `.is-in` (found in browser QA — the Ecosystem heading stayed invisible).
+ * The observer targets the un-clipped outer box; the clip never hides the
+ * no-JS/reduced-motion markup because those paths never add the arming
+ * classes in the first place.
  */
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -71,6 +80,8 @@ export function Reveal({ children, className, delay = 0, variant = 'up' }: Revea
     return () => observer.disconnect();
   }, []);
 
+  const delayStyle = armed && delay > 0 ? { transitionDelay: `${delay}ms` } : undefined;
+
   return (
     <div
       ref={ref}
@@ -80,9 +91,15 @@ export function Reveal({ children, className, delay = 0, variant = 'up' }: Revea
           ? undefined
           : cn('vv-reveal', shown && 'is-in', variant === 'wipe' && 'vv-reveal--wipe'),
       )}
-      style={armed && delay > 0 ? { transitionDelay: `${delay}ms` } : undefined}
+      style={variant === 'up' ? delayStyle : undefined}
     >
-      {children}
+      {variant === 'wipe' ? (
+        <div className="vv-reveal-clip" style={delayStyle}>
+          {children}
+        </div>
+      ) : (
+        children
+      )}
     </div>
   );
 }

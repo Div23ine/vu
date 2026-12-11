@@ -272,3 +272,50 @@ no-preference` because the global kill-switch collapses durations but not
   scrub) is recorded as candidate material for a scanner-facing surface;
   deliberately not implemented in the chrome pass — it is feature-sized and
   needs its own task.
+
+## Phase 12 — Browser inspection, B15 wipe fix, and Task 7 final audit
+
+- Ran the previously-pending cross-browser inspection over `/`, `/services`,
+  `/about`, `/contact`, `/pricing` at desktop (1440×900) and mobile
+  (390×844, touch) widths, plus the JS-off and reduced-motion walkthroughs
+  (full per-check results in TEST-REPORT.md). Everything passed except one
+  real regression, which is fixed below. Harness notes: dev server + MSW
+  worker (regenerated for dev, deleted before builds) for interactive
+  checks; a throwaway port-8080 stub serving schema-valid plans/FX and 204
+  consent so the pricing island and consent flow could be exercised
+  end-to-end (QA harness only, never committed); JS-off verified against
+  the production build (`next start`), where the no-JS contract actually
+  lives; fine-pointer checks needed CDP `Emulation.setEmulatedMedia`
+  (`hover`/`pointer`) because headless Chrome reports `hover: none` — and
+  Tailwind v4 gates its `hover:` variants behind `@media (hover: hover)`.
+- **Fixed the B15 wipe deadlock** (found by the inspection; introduced with
+  the Session 3 effects): Chrome ≥128 shrinks the IntersectionObserver
+  intersection rect by the target's own `clip-path`, so the armed wipe state
+  (`inset(0 100% 0 0)` — zero visible width) could never reach the 0.15
+  threshold and the Ecosystem heading stayed invisible on JS-on loads. The
+  clip now lives on an inner `.vv-reveal-clip` wrapper (markup change only
+  for `variant="wipe"`; the observed outer element keeps `opacity: 1` and
+  no transform so its geometry is never clipped). No-JS and reduced-motion
+  never add the arming classes, so the wrapper is inert there — re-verified
+  on the rebuilt production bundle. The wipe's transition-delay (stagger)
+  inline style now rides the inner wrapper for the wipe variant.
+- Task 7 final audit: lint exit 0; typecheck = the 3 pre-existing errors;
+  marketing suite 5 failed / 139 passed (identical five pre-existing files
+  — page.test's failure re-read in full and confirmed as the roster
+  fixture, not the wipe markup); production build exit 0, 52/52 pages;
+  three.js still isolated in the lazy 388 kB chunk; homepage First Load JS
+  285 kB (a stash-rebuild without the fix measures the same 285 kB —
+  Tasks 5/6 had already grown it from the 284 kB Session 3 record; the fix
+  adds ~0.1 kB page chunk). Accessibility: tab order brand → nav, focus
+  rings, single h1, ordered headings, alt coverage, landmark completeness,
+  contrast 18:1 body / 8.56:1 pressed / 21:1 CTA, Escape-drawer close, aria
+  state sync — all pass.
+- Pre-existing gaps recorded by the audit, not fixed (all pre-date the
+  redesign, verified via `git log -S`): no skip-to-content link has ever
+  existed in this codebase (the Phase 6 QA note describing one was
+  inaccurate); the Zura widget launcher joins the tab order early when it
+  mounts; the CSP-nonce middleware ships `strict-dynamic` nonces that a
+  plain `next start` build never stamps on hydration chunks (dev-server CSP
+  relaxes; the Cloudflare target is where that contract lives); the five
+  marketing failures and three typecheck errors above. Responsive side:
+  no horizontal overflow on any page at 390 px.
