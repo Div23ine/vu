@@ -1,0 +1,126 @@
+/**
+ * Pricing page (Task 5, frontend redesign) — visual hierarchy and
+ * transitions. Scoped under `.vv-pricing`; page-scoped one-off literals
+ * live here, brand values come from tokens.css.
+ *
+ * Motion sources (docs/frontend-redesign/CHANGELOG.md — Task 5):
+ * the MotionSites pricing-design previews (rocket-pricing, saas-pricing-flow,
+ * smart-pricing, nimbus-pricing, nex-max-upgrade, 3d-studio-pricing) converge
+ * on one pattern language: a headline-first entrance with left-to-right card
+ * stagger, a billing toggle whose knob slides instead of teleporting, a soft
+ * price crossfade when the toggle changes, card hover lift with border
+ * brighten, and one slow ambient gradient behind the header. The aurora is
+ * adapted to VUNVAULT's light paper surface; nothing else here moves data —
+ * plan prices come from the live API and are never animated numerically.
+ *
+ * Everything degrades: the aurora is a static wash without JavaScript, the
+ * currency pill ships on the initially-selected currency from SSR, and the
+ * global reduced-motion rules below still every loop and swap.
+ */
+
+/* ——— Ambient aurora behind the page header (MotionSites pricing previews:
+ * one slow gradient drift, 8–14s; adapted to --brand on light paper) ——— */
+.vv-pricing {
+  position: relative;
+}
+.vv-pricing > * {
+  position: relative;
+}
+.vv-pricing-aurora {
+  position: absolute;
+  top: -140px;
+  left: 50%;
+  width: min(72rem, 120vw);
+  height: 460px;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(
+      46rem 22rem at 18% 30%,
+      color-mix(in srgb, var(--brand) 9%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      38rem 20rem at 82% 24%,
+      color-mix(in srgb, var(--brand-soft) 8%, transparent),
+      transparent 72%
+    );
+  filter: blur(52px);
+  opacity: 0.85;
+  pointer-events: none;
+  animation: vv-pricing-aurora-drift 14s var(--ease) infinite alternate;
+}
+@keyframes vv-pricing-aurora-drift {
+  from {
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  to {
+    transform: translateX(-46%) translateY(26px) scale(1.06);
+  }
+}
+
+/* ——— Currency toggle shared-layout pill (same vocabulary as the services
+ * tab pill: one decorative span morphs between buttons). The initially
+ * selected currency ships its pill from the server, so no-JS still paints
+ * the fill. ——— */
+.vv-currency-btn {
+  position: relative;
+  z-index: 0;
+}
+.vv-currency-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--r-sm);
+  background: var(--grad-brand);
+  pointer-events: none;
+}
+
+/* ——— Price display swap on currency change: one soft fade-and-rise per
+ * swap (0.35s). Prices are real API values — they crossfade; they are never
+ * counted up. ——— */
+.vv-price-swap {
+  display: inline-block;
+  animation: vv-price-in 0.35s var(--ease-out);
+}
+@keyframes vv-price-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ——— Plan card hover (MotionSites pricing previews: lift 2–4px + border
+ * brighten; mirrors the services page's `.vv-plan:hover`) ——— */
+.vv-price-card {
+  transition:
+    transform 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+.vv-price-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--brand-line);
+  box-shadow: var(--sh-card);
+}
+
+/* ——— Reduced motion: aurora becomes a static wash, the price swap renders
+ * instantly; the currency pill's shared-layout slide is already collapsed to
+ * an instant swap by `MotionConfig reducedMotion="user"` in the marketing
+ * layout, and hover transitions stay instant-on-change. ——— */
+@media (prefers-reduced-motion: reduce) {
+  .vv-pricing-aurora {
+    animation: none;
+  }
+  .vv-price-swap {
+    animation: none;
+  }
+  .vv-price-card,
+  .vv-price-card:hover {
+    transition: none;
+    transform: none;
+  }
+}
