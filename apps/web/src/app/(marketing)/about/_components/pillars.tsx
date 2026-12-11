@@ -1,7 +1,6 @@
 'use client';
 
 import { Check, Crosshair, GraduationCap, Scale } from 'lucide-react';
-import { cn } from '@vunvault/lib';
 import { REVEAL_STAGGER_MS, Reveal } from '../../../../components/motion/reveal';
 import { Tilt } from '../../../../components/motion/tilt';
 import '../_styles/about.css';
@@ -64,24 +63,24 @@ export function Pillars() {
             return (
               <Reveal key={pillar.num} delay={index * REVEAL_STAGGER_MS} className="h-full">
                 <Tilt max={2.2}>
-              <article className="vv-pillar h-full">
-                <div className="flex items-center gap-3">
-                  <span className="vv-pillar-icon" aria-hidden="true">
-                    <pillar.Icon size={22} />
-                  </span>
-                  <span className="vv-pillar-num">{pillar.num}</span>
-                </div>
-                <h3 className="vv-h3">{pillar.title}</h3>
-                <p className="vv-body">{pillar.text}</p>
-                <ul className="vv-pillar-list">
+                  <article className="vv-pillar h-full">
+                    <div className="flex items-center gap-3">
+                      <span className="vv-pillar-icon" aria-hidden="true">
+                        <pillar.Icon size={22} />
+                      </span>
+                      <span className="vv-pillar-num">{pillar.num}</span>
+                    </div>
+                    <h3 className="vv-h3">{pillar.title}</h3>
+                    <p className="vv-body">{pillar.text}</p>
+                    <ul className="vv-pillar-list">
                   {pillar.items.map((item) => (
-                    <li key={item}>
-                      <Check size={14} aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
+                      <li key={item}>
+                        <Check size={14} aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
                   ))}
-                </ul>
-              </article>
+                    </ul>
+                  </article>
                 </Tilt>
               </Reveal>
             );
