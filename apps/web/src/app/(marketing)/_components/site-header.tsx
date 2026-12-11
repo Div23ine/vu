@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { motion } from 'motion/react';
 import { cn } from '@vunvault/lib';
 import { isStaffRole } from '../../../lib/permissions';
 import { useSession } from '../../../lib/session';
@@ -24,6 +25,15 @@ import '../_styles/chrome.css';
  * route (`aria-current="page"`). The `Login` link is replaced by the session
  * profile chip when a session exists — and while the session query is still
  * loading, `Login` stays on screen so the row never shifts.
+ *
+ * Frontend redesign Task 6 (docs/frontend-redesign/): the active fill is one
+ * shared-layout `layoutId` pill (the services-tab / pricing-toggle vocabulary)
+ * that visibly slides between nav links as the route changes — the pill-nav
+ * pattern from the MotionSites securify hero spec, adapted to the light
+ * chrome. The `aria-current="page"` contract, hrefs and labels are unchanged;
+ * the server markup ships the pill on the active link so no-JS still paints
+ * the static fill, and `MotionConfig reducedMotion="user"` (marketing layout)
+ * collapses the slide to the same instant swap this row had before.
  */
 
 export const NAV_ITEMS: readonly NavItem[] = [
@@ -35,9 +45,11 @@ export const NAV_ITEMS: readonly NavItem[] = [
 ];
 
 const LINK_BASE =
-  'relative px-2.5 py-1 text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer rounded-full';
+  'relative isolate px-2.5 py-1 text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer rounded-full';
 const LINK_INACTIVE = 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100';
-const LINK_ACTIVE = 'text-neutral-900 font-bold bg-neutral-200/60';
+// The active background is painted by the shared `nav-active-pill` span
+// (chrome.css carries the fill), so the class only sets text emphasis.
+const LINK_ACTIVE = 'text-neutral-900 font-bold';
 
 export function isActiveRoute(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -96,6 +108,14 @@ export function SiteHeader() {
                 aria-current={active ? 'page' : undefined}
                 className={cn(LINK_BASE, active ? LINK_ACTIVE : LINK_INACTIVE)}
               >
+                {active ? (
+                  <motion.span
+                    layoutId="vv-nav-pill"
+                    className="nav-active-pill"
+                    aria-hidden="true"
+                    transition={{ type: 'spring', duration: 0.45, bounce: 0.12 }}
+                  />
+                ) : null}
                 {item.label}
               </Link>
             );
