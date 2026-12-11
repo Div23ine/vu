@@ -113,6 +113,28 @@ Browser QA (dev server, MSW browser mocks, Chrome 158):
   gates (SceneFrame never mounts, Reveal never arms) and covered by unit
   tests asserting reduced-motion behavior.
 
+## Remote end-to-end verification (final)
+
+The 28 files were synced to the remote `hello` branch through the GitHub API
+after sandbox recycles (the 472 kB lockfile was deferred — see Outstanding
+issues). To prove the remote state equals the verified local state, a fresh
+clone of the remote branch was checked out into a clean sandbox:
+
+```
+pnpm --filter web typecheck
+# → 3 errors — identical to baseline
+
+pnpm --filter web exec vitest run "src/app/(marketing)"
+# → Test Files 5 failed | 20 passed (25) / Tests 5 failed | 139 passed (144)
+# → identical to baseline (the same 5 pre-existing failures)
+
+NEXT_PUBLIC_API_URL=… NEXT_PUBLIC_SITE_URL=… pnpm --filter web build
+# → exit 0; 52/52 static pages generated
+```
+
+Conclusion: the remote `hello` branch behaves identically to the fully verified
+local state. `main` @ f98b939 untouched. Nothing deployed.
+
 ## Outstanding issues
 
 - The 3 baseline typecheck errors and the 40 full-suite test failures (incl.

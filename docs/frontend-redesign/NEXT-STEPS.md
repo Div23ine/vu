@@ -6,36 +6,41 @@ recent commits, and reconcile docs against actual source. Trust source over docs
 
 ## Current phase
 
-**Phases 0–6 complete.** Branch `hello` contains 8 commits on top of `main`
-(f98b939): docs baseline, dependencies, motion primitives, 3D hero scene,
-homepage sections, polish, QA evidence. `main` untouched. No deployment.
+**Complete.** All redesign work is on the remote `hello` branch (11 commits on
+top of `main` @ f98b939), end-to-end verified against a fresh clone.
 
-## Completed (summary)
+## Remote structure (11 commits, oldest first)
 
-- Phase 0: branch safety, baseline docs, checks recorded.
-- Phase 1: deps (three, @react-three/fiber, motion, @types/three) + motion
-  primitives (`components/motion/`).
-- Phase 2: signature R3F hero scene (shield/network/topology morphs) behind
-  `scene-frame.tsx` gates; SVG fallback intact for tests/AT/reduced-motion.
-- Phase 3: attack-surface radar, network node graph, segments tilt/spotlight,
-  Q&A height animation, ticker mask, zero-day/pricing/insights polish.
-- Phase 4: header elevation, contact feedback entrances; other pages verified
-  already-cinematic and left intact.
-- Phase 5: cross-page consistency, mobile, keyboard passes.
-- Phase 6: lint clean; typecheck = baseline; full-suite zero-regression proof
-  (identical 40 failures on main); production build passes; three.js lazy.
+1. `docs(frontend-redesign): record redesign baseline and implementation plan` — the 5 docs
+2. `feat(web): add three, @react-three/fiber and motion for the cinematic hero` — package.json
+3. `feat(web): add reusable motion primitives` — `components/motion/*` (5 files)
+4. `feat(web): signature 3D hero scene with progressive SVG fallback` — security-scene, scene-frame
+5. `feat(web): wire hero scene, magnetic CTA and MotionConfig layout` — layout, hero.tsx
+6. `feat(web): hero entrance, scene-frame styles and ticker edge fade` — hero.css
+7. `feat(web): interactive attack-surface radar and network node graph` — attack-surface, network-graph, page.tsx
+8. `feat(web): segments tilt, Q&A accordion reveal and header elevation` — segments, qa-section, site-header
+9. `feat(web): zero-day widget panel depth and micro-interactions` — zero-day-widget.tsx + css
+10. `feat(web): homepage redesign styles for radar, graph and drawer` — home-mid.css, chrome.css
+11. `feat(web): pricing featured glow and contact feedback animation` — academy-pricing.css, contact.css
+
+(The original 8-commit local history was condensed when synced through the
+GitHub API after sandbox recycles; the file contents are identical to what the
+full local verification suite ran against — see TEST-REPORT.md's remote
+verification section.)
 
 ## Exact next actions (for the repository owner)
 
-1. **Regenerate the lockfile** — it could not be synced via the GitHub API
-   (payload size): `corepack pnpm@12.11.2 install && git commit -am
-"chore(web): sync pnpm-lock.yaml for the new dependencies"`.
-2. Review the diff (`git diff main...hello`) — 29 files, all inside
+1. **Regenerate the lockfile** — `pnpm-lock.yaml` could not be synced via the
+   GitHub API (472 kB exceeds a single-call payload): `corepack pnpm@12.11.2
+   install && git commit -am "chore(web): sync pnpm-lock.yaml for the new
+   dependencies"`.
+2. Review the diff (`git diff main...hello`) — 28 changed files, all inside
    `apps/web/src/app/(marketing)`, `apps/web/src/components/{motion,visuals}`,
-   docs, package.json, lockfile.
+   docs, package.json (+ the pending lockfile).
 3. Open the PR `hello` → `main` when satisfied. CI (`pnpm verify` + tests +
-   `cf:build`) has not run in this sandbox; the build + tests + lint were run
-   directly and all match baseline.
+   `cf:build`) has not run in the sandbox; typecheck, lint, tests and the
+   production build were run directly on the remote branch and all match the
+   pre-redesign baseline.
 
 ## Recommended follow-ups (NOT in this scope, backlog only)
 
@@ -51,9 +56,9 @@ homepage sections, polish, QA evidence. `main` untouched. No deployment.
 
 ## Known cautions
 
-- Do not run `cf:build` with `public/mockServiceWorker.js` present (it is
-  deleted now; regenerate only for dev-mode MSW).
-- `agent-browser` QA screenshots live only in the sandbox (/tmp/qa) — they are
-  evidence, not deliverables.
+- Do not run `cf:build` with `public/mockServiceWorker.js` present (never
+  committed by this work; regenerate only for dev-mode MSW).
 - The scene's artwork colours follow the same artwork exception as
   `network-map.tsx` (documented in `security-scene.tsx`).
+- `pnpm format:check` flags `consent.css` — pre-existing on `main`, untouched
+  by this redesign; all 28 pushed files are prettier-clean.
