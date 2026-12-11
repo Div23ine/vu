@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Tilt } from '../../../../components/motion/tilt';
+import { Reveal } from '../../../../components/motion/reveal';
 import '../../_styles/home-mid.css';
 
 /**
@@ -46,12 +47,18 @@ export function Segments() {
           <span className="text-xs font-bold uppercase tracking-wider text-cyan-600 bg-cyan-50 px-3 py-1 rounded-full border border-cyan-200">
             Tailored Defense Strategies
           </span>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-neutral-900 tracking-tight">
-            How Can VUNVAULT Help You?
-          </h2>
-          <p className="text-neutral-500 text-sm md:text-base">
-            Select your organization type for customized vulnerability assessments.
-          </p>
+          {/* Section-heading reveal (blueprint E42) — the shared primitive's
+              default fade-up, copy untouched. */}
+          <Reveal>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-neutral-900 tracking-tight">
+              How Can VUNVAULT Help You?
+            </h2>
+          </Reveal>
+          <Reveal delay={90}>
+            <p className="text-neutral-500 text-sm md:text-base">
+              Select your organization type for customized vulnerability assessments.
+            </p>
+          </Reveal>
         </div>
         <div className="vv-seg-grid">
           {SEGMENTS.map((segment) => (

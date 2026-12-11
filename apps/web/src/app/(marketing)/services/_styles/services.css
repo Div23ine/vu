@@ -140,6 +140,8 @@
 }
 .vv-svc-tab {
   flex: 0 0 auto;
+  position: relative;
+  isolation: isolate; /* keeps the -1 pill behind the label, inside the button */
   padding: 7px 14px;
   font-size: 0.74rem;
   font-weight: 600;
@@ -159,10 +161,21 @@
   color: var(--brand-strong);
   background: var(--brand-tint);
 }
+/* The moving active fill: one shared `layoutId` span morphs between buttons
+ * (service-tabs.tsx). It carries the tint + border that `.is-active` used to
+ * paint, at exactly the same box, so the static state is pixel-identical
+ * to the pre-redesign row. */
+.vv-svc-tab-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--r-full);
+  background: var(--brand-tint);
+  border: 1px solid var(--brand-line);
+  pointer-events: none;
+}
 .vv-svc-tab.is-active {
   color: var(--brand-strong);
-  background: var(--brand-tint);
-  border-color: var(--brand-line);
   font-weight: 800;
 }
 .vv-svc-tab:focus-visible {

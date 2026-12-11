@@ -17,6 +17,7 @@ import { QaSection } from './_components/home/qa-section';
 import { JsonLd } from '../../lib/json-ld';
 import { faqJsonLd } from '../../lib/seo';
 import { HOME_QA } from './_components/qa-data';
+import { Reveal } from '../../components/motion/reveal';
 
 /**
  * The home route — every section assembled in the design's
@@ -60,13 +61,20 @@ export default function HomePage() {
       <section className="py-12 md:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-14 md:mb-18 space-y-3">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-neutral-900 tracking-tight">
-              Proactive Security Ecosystem
-            </h2>
-            <p className="text-neutral-500 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
-              Comprehensive tools designed to map, analyze, and secure your infrastructure
-              seamlessly.
-            </p>
+            {/* The band's signature heading uses the wipe reveal (blueprint
+                B15/E42): final layout from the first frame, the visible window
+                sweeps open once when scrolled into view. Copy untouched. */}
+            <Reveal variant="wipe">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-neutral-900 tracking-tight">
+                Proactive Security Ecosystem
+              </h2>
+            </Reveal>
+            <Reveal delay={90}>
+              <p className="text-neutral-500 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
+                Comprehensive tools designed to map, analyze, and secure your infrastructure
+                seamlessly.
+              </p>
+            </Reveal>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 items-start">

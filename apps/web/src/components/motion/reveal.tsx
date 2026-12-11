@@ -33,11 +33,19 @@ export interface RevealProps {
   className?: string;
   /** Stagger delay in ms; pass `index * REVEAL_STAGGER_MS` from a list. */
   delay?: number;
+  /**
+   * Presentation variant (blueprint Part 5):
+   * - `up` (default) — fade + 16px rise, the About page's vocabulary;
+   * - `wipe` — clip-path sweep (B15): the element keeps its final layout from
+   *   the first frame and only the visible window eases open. Use for
+   *   signature section headings, sparingly.
+   */
+  variant?: 'up' | 'wipe';
 }
 
 export const REVEAL_STAGGER_MS = 60;
 
-export function Reveal({ children, className, delay = 0 }: RevealProps) {
+export function Reveal({ children, className, delay = 0, variant = 'up' }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [armed, setArmed] = useState(false);
   const [shown, setShown] = useState(false);
@@ -66,7 +74,12 @@ export function Reveal({ children, className, delay = 0 }: RevealProps) {
   return (
     <div
       ref={ref}
-      className={cn(className, !armed ? undefined : shown ? 'vv-reveal is-in' : 'vv-reveal')}
+      className={cn(
+        className,
+        !armed
+          ? undefined
+          : cn('vv-reveal', shown && 'is-in', variant === 'wipe' && 'vv-reveal--wipe'),
+      )}
       style={armed && delay > 0 ? { transitionDelay: `${delay}ms` } : undefined}
     >
       {children}

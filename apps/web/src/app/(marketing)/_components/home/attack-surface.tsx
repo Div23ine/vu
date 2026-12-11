@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cn } from '@vunvault/lib';
+import { Scramble } from '../../../../components/motion/scramble';
 import '../../_styles/home-mid.css';
 
 /**
@@ -18,6 +19,18 @@ import '../../_styles/home-mid.css';
  * activate. Under reduced motion every transition collapses (with the
  * staggered `transition-delay`s zeroed by the stylesheet's reduced-motion
  * block, so nothing ever waits off-screen).
+ *
+ * Two scroll-choreography additions (blueprint B19 + D39):
+ * - When the section first scrolls into view, the radar plays its diagram
+ *   progression once (01 → 02 → 03, ~1s apart) so the storytelling reads
+ *   itself; the first user interaction takes over permanently (pending
+ *   timers are cancelled) and from then on the steps are purely manual.
+ *   One-shot: re-scrolling never replays it. Inert without
+ *   IntersectionObserver (jsdom) and under `prefers-reduced-motion`.
+ * - The decorative panel head decodes with a controlled character shuffle
+ *   (`Scramble`, D39) as each step lands — it always resolves to the same
+ *   constant label, so no information ever changes. Inert on first paint,
+ *   under reduced motion and without rAF.
  */
 
 const STEPS = [
@@ -58,11 +71,56 @@ function assetPoint(asset: (typeof ASSETS)[number]) {
   };
 }
 
+const HEADLINE = 'ILLUSTRATIVE RECONNAISSANCE VIEW';
+
 export function AttackSurface() {
   const [active, setActive] = useState(0);
+  const [userTookOver, setUserTookOver] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // One-shot scroll-based diagram progression (B19): plays the radar's story
+  // 01 → 02 → 03 a single time when the section first enters the viewport.
+  // Cancelled by the first user interaction and never re-armed.
+  useEffect(() => {
+    if (userTookOver) return;
+    if (typeof IntersectionObserver === 'undefined') return; // jsdom → manual only
+    if (
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    const node = sectionRef.current;
+    if (node === null) return;
+
+    const timers: number[] = [];
+    const play = () => {
+      timers.push(window.setTimeout(() => setActive(1), 1100));
+      timers.push(window.setTimeout(() => setActive(2), 2200));
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          play();
+        }
+      },
+      { threshold: 0.45 },
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      for (const t of timers) window.clearTimeout(t);
+    };
+  }, [userTookOver]);
+
+  const handleSelect = (index: number) => {
+    setUserTookOver(true); // any interaction permanently owns the diagram
+    setActive(index);
+  };
 
   return (
-    <section className="py-14 md:py-20 bg-paper border-t border-neutral-200/80">
+    <section ref={sectionRef} className="py-14 md:py-20 bg-paper border-t border-neutral-200/80">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="flex items-center gap-2">
           <span className="h-[2px] w-6 bg-cyan-600 rounded-full" />
@@ -89,7 +147,7 @@ export function AttackSurface() {
                   key={step.number}
                   type="button"
                   aria-pressed={isActive}
-                  onClick={() => setActive(index)}
+                  onClick={() => handleSelect(index)}
                   className={cn(
                     'vv-as-step w-full text-left py-5 sm:py-6 border-b border-neutral-200/80 flex items-start gap-6 sm:gap-10 px-3 rounded-xl transition-colors cursor-pointer group',
                     isActive ? 'is-active' : 'hover:bg-white/60',
@@ -118,7 +176,7 @@ export function AttackSurface() {
 
           <div className="vv-as-panel" data-step={active} aria-hidden="true">
             <div className="vv-as-head">
-              <span>ILLUSTRATIVE RECONNAISSANCE VIEW</span>
+              <Scramble text={HEADLINE} trigger={active} />
               <span className="vv-as-live-dot" />
             </div>
             <svg className="vv-as-radar" viewBox={`0 0 ${SIZE} ${SIZE}`} role="presentation">
