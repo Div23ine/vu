@@ -164,3 +164,16 @@ or backend calls were intentionally changed.
 rendering at desktop/mobile sizes, JavaScript-disabled visibility, and
 reduced-motion behavior. Phase 6 results above predate Task 2 and must not be
 used as evidence that these new changes pass.
+
+
+## Task 3 — About-page motion and depth pass (verification pending)
+
+The About page now uses the shared `Reveal` primitive for the hero copy and
+section introductions. Shared `Tilt` wrappers add restrained depth to the
+Mission/Vision, pillar, and team cards, with staggered reveal timing for the
+pillar and team collections.
+
+No runtime checks have been executed for Task 3 from the GitHub connector.
+Lint, typecheck, marketing tests, desktop/mobile browser rendering, JavaScript-
+disabled visibility, and reduced-motion/touch behavior remain to be verified.
+Task 2's verification also remains pending; Phase 6 results predate both tasks.
