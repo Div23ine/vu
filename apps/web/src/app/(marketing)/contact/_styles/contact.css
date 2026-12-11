@@ -275,6 +275,53 @@ textarea.zero-day-input {
   border-color: var(--danger-line);
 }
 
+/* Frontend redesign: feedback banners rise in once when they appear (the
+ * element toggles between display states, so the one-shot animation replays
+ * per appearance; the global kill-switch collapses it under reduced motion). */
+.vv-status {
+  animation: vv-fade-up 0.4s var(--ease-out);
+}
+
+/* Frontend redesign (Task 4): form feedback polish — quiet, one-shot cues
+ * that add no copy. The field label warms while its control is focused;
+ * invalid controls take a single corrective shake when the state first
+ * applies; the busy submit button breathes while the request is in flight.
+ * All are scoped to the page's `#contact` section and are killed by both
+ * the global reduced-motion switch and the local guard at the file end. */
+#contact .zero-day-label {
+  transition: color 0.2s var(--ease);
+}
+#contact .vv-field:focus-within .zero-day-label {
+  color: var(--brand-strong);
+}
+#contact .zero-day-input.is-invalid {
+  animation: vv-field-shake 0.28s var(--ease-out);
+}
+@keyframes vv-field-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+#contact .btn-get-started.vv-submit[disabled] {
+  animation: vv-submit-pulse 1.2s var(--ease) infinite;
+}
+@keyframes vv-submit-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
 /* ——— Direct-channel cards (reference) ——— */
 .vv-channel {
   display: flex;
@@ -458,5 +505,9 @@ a.vv-channel:hover .vv-channel-value {
   .btn-get-started,
   .vv-pgp-dl {
     transition: none !important;
+  }
+  #contact .zero-day-input.is-invalid,
+  #contact .btn-get-started.vv-submit[disabled] {
+    animation: none !important;
   }
 }

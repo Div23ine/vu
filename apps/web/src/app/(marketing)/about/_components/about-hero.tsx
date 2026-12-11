@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { MessageCircle } from 'lucide-react';
 import { cn } from '@vunvault/lib';
+import { Reveal } from '../../../../components/motion/reveal';
 import '../_styles/about.css';
 
 /**
@@ -77,7 +78,7 @@ export function AboutHero() {
   return (
     <section className="vv-hero">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 vv-hero-inner">
-        <div className="text-center max-w-4xl mx-auto space-y-6">
+        <Reveal className="text-center max-w-4xl mx-auto space-y-6">
           <span className="hero-eyebrow">Africa-rooted · Worldwide defense</span>
           <h1 className="vv-h1">We were built where the internet is hardest to defend.</h1>
           <p className="vv-lead max-w-3xl mx-auto">
@@ -95,7 +96,7 @@ export function AboutHero() {
               <span>Talk to an Engineer</span>
             </Link>
           </div>
-        </div>
+        </Reveal>
 
         <div ref={reveal.ref} className={cn('vv-stat-strip', reveal.className)}>
           {HERO_STATS.map((stat) => (

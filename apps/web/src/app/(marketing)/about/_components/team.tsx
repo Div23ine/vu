@@ -8,7 +8,8 @@
 import { Github, Linkedin } from 'lucide-react';
 import { cn } from '@vunvault/lib';
 import { TEAM_MEMBERS, type TeamBadge, type TeamMember } from '../_data/about-data';
-import { useReveal } from './about-hero';
+import { REVEAL_STAGGER_MS, Reveal } from '../../../../components/motion/reveal';
+import { Tilt } from '../../../../components/motion/tilt';
 import '../_styles/about.css';
 
 /**
@@ -28,10 +29,11 @@ const BADGE_CLASS: Record<TeamBadge['variant'], string> = {
   dark: 'vv-team-badge--dark',
 };
 
-function TeamCard({ member }: { member: TeamMember }) {
-  const reveal = useReveal<HTMLElement>();
+function TeamCard({ member, index }: { member: TeamMember; index: number }) {
   return (
-    <article ref={reveal.ref} className={cn('vv-team-card', reveal.className)}>
+    <Reveal delay={index * REVEAL_STAGGER_MS} className="h-full">
+      <Tilt max={2}>
+        <article className="vv-team-card h-full">
       <div className="vv-team-head">
         <div className="vv-team-avatar">
           <img
@@ -98,6 +100,8 @@ function TeamCard({ member }: { member: TeamMember }) {
         </div>
       </div>
     </article>
+      </Tilt>
+    </Reveal>
   );
 }
 
@@ -105,18 +109,18 @@ export function AboutTeam() {
   return (
     <section className="vv-section" id="contributors">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="max-w-3xl space-y-4">
+        <Reveal className="max-w-3xl space-y-4">
           <span className="vv-eyebrow">Contributors &amp; Core Team</span>
           <h2 className="vv-h2">The people behind the defense.</h2>
           <p className="vv-body max-w-2xl">
             Every engagement is staffed by the people below — not subcontracted, not anonymised
             behind a logo.
           </p>
-        </div>
+        </Reveal>
 
         <div className="vv-team-grid">
-          {TEAM_MEMBERS.map((member) => (
-            <TeamCard key={member.photo} member={member} />
+          {TEAM_MEMBERS.map((member, index) => (
+            <TeamCard key={member.photo} member={member} index={index} />
           ))}
         </div>
       </div>

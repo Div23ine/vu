@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { CONTACT_CATEGORY_LABELS, ContactBody, type ContactCategory } from '@vunvault/contracts';
 import { cn, isApiError } from '@vunvault/lib';
 import { Spinner } from '@vunvault/ui';
+import { Reveal } from '../../../../components/motion/reveal';
 import { contactReference, useSubmitContact, type ContactPayload } from '../_hooks/use-contact';
 import '../_styles/contact.css';
 
@@ -140,201 +141,203 @@ export function ContactForm() {
   });
 
   return (
-    <div className="glass-card rounded-3xl p-6 sm:p-8 border border-neutral-200/90 shadow-sm">
-      <div className="flex items-center gap-2 mb-2">
-        <span className="h-[2px] w-6 bg-cyan-600 rounded-full" />
-        <span className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-700">
-          Secure Request Form
-        </span>
-      </div>
-      <h2 className="text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight">
-        Tell us what you need
-      </h2>
-      <p className="mt-3 text-sm text-neutral-500 leading-relaxed max-w-xl">
-        Every submission is encrypted in transit and routed to the correct team. Journalist and
-        blogger requests go through manual verification before any publishing rights are granted.
-      </p>
-
-      <form id="contact-form" className="mt-7 space-y-5" onSubmit={onSubmit} noValidate>
-        <div className="vv-form-row">
-          <div className="vv-field">
-            <label className="zero-day-label" htmlFor="cf-name">
-              Full Name <span aria-hidden="true">*</span>
-            </label>
-            <input
-              className={cn('zero-day-input', errors.name !== undefined && 'is-invalid')}
-              id="cf-name"
-              type="text"
-              autoComplete="name"
-              placeholder="Jane Wanjiru"
-              aria-invalid={errors.name !== undefined}
-              {...register('name')}
-            />
-          </div>
-
-          <div className="vv-field">
-            <label className="zero-day-label" htmlFor="cf-email">
-              Business Email <span aria-hidden="true">*</span>
-            </label>
-            <input
-              className={cn('zero-day-input', errors.email !== undefined && 'is-invalid')}
-              id="cf-email"
-              type="email"
-              autoComplete="email"
-              placeholder="jane@company.co.ke"
-              aria-invalid={errors.email !== undefined}
-              {...register('email')}
-            />
-          </div>
-
-          <div className="vv-field">
-            <label className="zero-day-label" htmlFor="cf-org">
-              Organization
-            </label>
-            <input
-              className="zero-day-input"
-              id="cf-org"
-              type="text"
-              autoComplete="organization"
-              placeholder="Company, SACCO or newsroom"
-              {...register('organization')}
-            />
-          </div>
-
-          <div className="vv-field">
-            <label className="zero-day-label" htmlFor="cf-category">
-              Inquiry Category <span aria-hidden="true">*</span>
-            </label>
-            <select
-              className={cn('zero-day-input', errors.category !== undefined && 'is-invalid')}
-              id="cf-category"
-              aria-invalid={errors.category !== undefined}
-              {...register('category')}
-            >
-              <option value="">Select a category…</option>
-              {CATEGORY_OPTIONS.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="vv-field vv-field--full">
-            <label className="zero-day-label" htmlFor="cf-subject">
-              Subject
-            </label>
-            <input
-              className={cn('zero-day-input', errors.subject !== undefined && 'is-invalid')}
-              id="cf-subject"
-              type="text"
-              placeholder="Short summary of your request"
-              aria-invalid={errors.subject !== undefined}
-              {...register('subject')}
-            />
-          </div>
-
-          <div className="vv-field vv-field--full">
-            <label className="zero-day-label" htmlFor="cf-message">
-              Message Details <span aria-hidden="true">*</span>
-            </label>
-            <textarea
-              className={cn('zero-day-input', errors.message !== undefined && 'is-invalid')}
-              id="cf-message"
-              placeholder="Scope, target environments, deadlines, or the details of your disclosure…"
-              aria-invalid={errors.message !== undefined}
-              {...register('message')}
-            />
-          </div>
-        </div>
-
-        {errors.consent !== undefined ? (
-          <p className="vv-field-error" role="alert">
-            {errors.consent.message}
-          </p>
-        ) : null}
-        <label className="vv-check" htmlFor="cf-consent">
-          <input
-            type="checkbox"
-            id="cf-consent"
-            aria-invalid={errors.consent !== undefined}
-            {...register('consent')}
-          />
-          <span>
-            I confirm I am authorised to submit this request and I accept the VUNVAULT privacy
-            policy and responsible disclosure terms.
-          </span>
-        </label>
-
-        {/* Honeypot: never visible, never focusable, sent as-is (see header). */}
-        <div className="vv-hp" aria-hidden="true">
-          <label htmlFor="cf-website">Website</label>
-          <input
-            id="cf-website"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            {...register('website')}
-          />
-        </div>
-
-        <div className="vv-form-note" role="note">
-          <Info size={16} aria-hidden="true" />
-          <span>
-            <strong>
-              Every submission is queued locally and reviewed in User &amp; Access Management.
-            </strong>{' '}
-            Journalist / Blogger profile requests go through manual verification before any
-            publishing rights are granted.
+    <Reveal>
+      <div className="glass-card rounded-3xl p-6 sm:p-8 border border-neutral-200/90 shadow-sm">
+        <div className="flex items-center gap-2 mb-2">
+          <span className="h-[2px] w-6 bg-cyan-600 rounded-full" />
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-700">
+            Secure Request Form
           </span>
         </div>
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight">
+          Tell us what you need
+        </h2>
+        <p className="mt-3 text-sm text-neutral-500 leading-relaxed max-w-xl">
+          Every submission is encrypted in transit and routed to the correct team. Journalist and
+          blogger requests go through manual verification before any publishing rights are granted.
+        </p>
 
-        <div className="vv-form-actions">
-          <button
-            type="submit"
-            className="btn-get-started vv-submit"
-            id="cf-submit"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? <Spinner size="sm" aria-hidden="true" /> : null}
-            Send Secure Request
-          </button>
-          <span className="text-[11px] text-neutral-500 font-mono">
-            TLS 1.3 · Nothing is stored on this device
-          </span>
-        </div>
+        <form id="contact-form" className="mt-7 space-y-5" onSubmit={onSubmit} noValidate>
+          <div className="vv-form-row">
+            <div className="vv-field">
+              <label className="zero-day-label" htmlFor="cf-name">
+                Full Name <span aria-hidden="true">*</span>
+              </label>
+              <input
+                className={cn('zero-day-input', errors.name !== undefined && 'is-invalid')}
+                id="cf-name"
+                type="text"
+                autoComplete="name"
+                placeholder="Jane Wanjiru"
+                aria-invalid={errors.name !== undefined}
+                {...register('name')}
+              />
+            </div>
 
-        <div
-          className={cn(
-            'vv-status',
-            banner !== null && 'is-visible',
-            banner !== null && `vv-status--${banner.kind}`,
-          )}
-          id="cf-status"
-          role={banner?.kind === 'err' ? 'alert' : 'status'}
-          aria-live="polite"
-        >
-          {banner !== null ? (
-            <>
-              {banner.kind === 'ok' ? (
-                <CheckCircle2 size={16} aria-hidden="true" />
-              ) : (
-                <AlertCircle size={16} aria-hidden="true" />
-              )}
-              <span>
-                {banner.kind === 'ok' ? (
-                  <>
-                    Request received — reference <strong>{banner.reference}</strong>.{' '}
-                    {banner.detail}
-                  </>
-                ) : (
-                  banner.text
-                )}
-              </span>
-            </>
+            <div className="vv-field">
+              <label className="zero-day-label" htmlFor="cf-email">
+                Business Email <span aria-hidden="true">*</span>
+              </label>
+              <input
+                className={cn('zero-day-input', errors.email !== undefined && 'is-invalid')}
+                id="cf-email"
+                type="email"
+                autoComplete="email"
+                placeholder="jane@company.co.ke"
+                aria-invalid={errors.email !== undefined}
+                {...register('email')}
+              />
+            </div>
+
+            <div className="vv-field">
+              <label className="zero-day-label" htmlFor="cf-org">
+                Organization
+              </label>
+              <input
+                className="zero-day-input"
+                id="cf-org"
+                type="text"
+                autoComplete="organization"
+                placeholder="Company, SACCO or newsroom"
+                {...register('organization')}
+              />
+            </div>
+
+            <div className="vv-field">
+              <label className="zero-day-label" htmlFor="cf-category">
+                Inquiry Category <span aria-hidden="true">*</span>
+              </label>
+              <select
+                className={cn('zero-day-input', errors.category !== undefined && 'is-invalid')}
+                id="cf-category"
+                aria-invalid={errors.category !== undefined}
+                {...register('category')}
+              >
+                <option value="">Select a category…</option>
+                {CATEGORY_OPTIONS.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="vv-field vv-field--full">
+              <label className="zero-day-label" htmlFor="cf-subject">
+                Subject
+              </label>
+              <input
+                className={cn('zero-day-input', errors.subject !== undefined && 'is-invalid')}
+                id="cf-subject"
+                type="text"
+                placeholder="Short summary of your request"
+                aria-invalid={errors.subject !== undefined}
+                {...register('subject')}
+              />
+            </div>
+
+            <div className="vv-field vv-field--full">
+              <label className="zero-day-label" htmlFor="cf-message">
+                Message Details <span aria-hidden="true">*</span>
+              </label>
+              <textarea
+                className={cn('zero-day-input', errors.message !== undefined && 'is-invalid')}
+                id="cf-message"
+                placeholder="Scope, target environments, deadlines, or the details of your disclosure…"
+                aria-invalid={errors.message !== undefined}
+                {...register('message')}
+              />
+            </div>
+          </div>
+
+          {errors.consent !== undefined ? (
+            <p className="vv-field-error" role="alert">
+              {errors.consent.message}
+            </p>
           ) : null}
-        </div>
-      </form>
-    </div>
+          <label className="vv-check" htmlFor="cf-consent">
+            <input
+              type="checkbox"
+              id="cf-consent"
+              aria-invalid={errors.consent !== undefined}
+              {...register('consent')}
+            />
+            <span>
+              I confirm I am authorised to submit this request and I accept the VUNVAULT privacy
+              policy and responsible disclosure terms.
+            </span>
+          </label>
+
+          {/* Honeypot: never visible, never focusable, sent as-is (see header). */}
+          <div className="vv-hp" aria-hidden="true">
+            <label htmlFor="cf-website">Website</label>
+            <input
+              id="cf-website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              {...register('website')}
+            />
+          </div>
+
+          <div className="vv-form-note" role="note">
+            <Info size={16} aria-hidden="true" />
+            <span>
+              <strong>
+                Every submission is queued locally and reviewed in User &amp; Access Management.
+              </strong>{' '}
+              Journalist / Blogger profile requests go through manual verification before any
+              publishing rights are granted.
+            </span>
+          </div>
+
+          <div className="vv-form-actions">
+            <button
+              type="submit"
+              className="btn-get-started vv-submit"
+              id="cf-submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? <Spinner size="sm" aria-hidden="true" /> : null}
+              Send Secure Request
+            </button>
+            <span className="text-[11px] text-neutral-500 font-mono">
+              TLS 1.3 · Nothing is stored on this device
+            </span>
+          </div>
+
+          <div
+            className={cn(
+              'vv-status',
+              banner !== null && 'is-visible',
+              banner !== null && `vv-status--${banner.kind}`,
+            )}
+            id="cf-status"
+            role={banner?.kind === 'err' ? 'alert' : 'status'}
+            aria-live="polite"
+          >
+            {banner !== null ? (
+              <>
+                {banner.kind === 'ok' ? (
+                  <CheckCircle2 size={16} aria-hidden="true" />
+                ) : (
+                  <AlertCircle size={16} aria-hidden="true" />
+                )}
+                <span>
+                  {banner.kind === 'ok' ? (
+                    <>
+                      Request received — reference <strong>{banner.reference}</strong>.{' '}
+                      {banner.detail}
+                    </>
+                  ) : (
+                    banner.text
+                  )}
+                </span>
+              </>
+            ) : null}
+          </div>
+        </form>
+      </div>
+    </Reveal>
   );
 }

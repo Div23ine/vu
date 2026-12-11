@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Play } from 'lucide-react';
 import { cn } from '@vunvault/lib';
+import { Reveal } from '../../../../components/motion/reveal';
 import {
   INVALID_TARGET_LINE,
   useScanSimulation,
@@ -118,7 +119,8 @@ export function InlineCli() {
           </p>
         </div>
 
-        <div className="vv-cli-shell">
+        <Reveal>
+          <div className="vv-cli-shell">
           <div className="vv-cli-titlebar">
             <div className="vv-cli-dots" aria-hidden="true">
               <span className="vv-cli-dot vv-cli-dot--r" />
@@ -233,6 +235,7 @@ export function InlineCli() {
             </p>
           </div>
         </div>
+        </Reveal>
       </div>
     </section>
   );

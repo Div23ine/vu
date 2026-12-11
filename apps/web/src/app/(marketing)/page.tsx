@@ -6,6 +6,7 @@ import { Contributors } from './_components/home/contributors';
 import { ContactStrip } from './_components/home/contact-strip';
 import { Hero } from './_components/home/hero';
 import { InsightsGrid } from './_components/home/insights-grid';
+import { NetworkGraph } from './_components/home/network-graph';
 import { PressMedia } from './_components/home/press-media';
 import { Segments } from './_components/home/segments';
 import { ZeroDayWidget } from './_components/home/zero-day-widget';
@@ -16,6 +17,7 @@ import { QaSection } from './_components/home/qa-section';
 import { JsonLd } from '../../lib/json-ld';
 import { faqJsonLd } from '../../lib/seo';
 import { HOME_QA } from './_components/qa-data';
+import { Reveal } from '../../components/motion/reveal';
 
 /**
  * The home route — every section assembled in the design's
@@ -59,13 +61,20 @@ export default function HomePage() {
       <section className="py-12 md:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-14 md:mb-18 space-y-3">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-neutral-900 tracking-tight">
-              Proactive Security Ecosystem
-            </h2>
-            <p className="text-neutral-500 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
-              Comprehensive tools designed to map, analyze, and secure your infrastructure
-              seamlessly.
-            </p>
+            {/* The band's signature heading uses the wipe reveal (blueprint
+                B15/E42): final layout from the first frame, the visible window
+                sweeps open once when scrolled into view. Copy untouched. */}
+            <Reveal variant="wipe">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-neutral-900 tracking-tight">
+                Proactive Security Ecosystem
+              </h2>
+            </Reveal>
+            <Reveal delay={90}>
+              <p className="text-neutral-500 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
+                Comprehensive tools designed to map, analyze, and secure your infrastructure
+                seamlessly.
+              </p>
+            </Reveal>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 items-start">
@@ -117,16 +126,7 @@ export default function HomePage() {
                     unmapped connections.
                   </p>
                 </div>
-                <div className="my-6 rounded-2xl bg-neutral-950/90 p-4 border border-neutral-800 shadow-inner relative overflow-hidden min-h-[260px] flex items-center justify-center">
-                  <div className="absolute inset-0 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:16px_16px] opacity-30" />
-                  <Network size={56} aria-hidden="true" className="text-neutral-600" />
-                  <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between text-[10px] text-neutral-400 bg-neutral-900/90 px-2.5 py-1 rounded border border-neutral-800">
-                    <span>
-                      Selected Node: <strong className="text-cyan-400">Core-K8s</strong>
-                    </span>
-                    <span className="text-emerald-400">Auto-Discovered</span>
-                  </div>
-                </div>
+                <NetworkGraph />
                 <div>
                   <Link
                     href="/services"

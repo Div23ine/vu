@@ -1,8 +1,8 @@
 'use client';
 
 import { Check, Crosshair, GraduationCap, Scale } from 'lucide-react';
-import { cn } from '@vunvault/lib';
-import { useReveal } from './about-hero';
+import { REVEAL_STAGGER_MS, Reveal } from '../../../../components/motion/reveal';
+import { Tilt } from '../../../../components/motion/tilt';
 import '../_styles/about.css';
 
 /**
@@ -46,46 +46,43 @@ const PILLARS = [
 ] as const;
 
 export function Pillars() {
-  const reveals = [useReveal<HTMLElement>(), useReveal<HTMLElement>(), useReveal<HTMLElement>()];
-
   return (
     <section className="vv-section" id="pillars">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="max-w-3xl space-y-4">
+        <Reveal className="max-w-3xl space-y-4">
           <span className="vv-eyebrow">Core Pillars</span>
           <h2 className="vv-h2">Three disciplines. One engagement.</h2>
           <p className="vv-body max-w-2xl">
             Every VUNVAULT engagement is delivered against the same three pillars — the technical,
             the regulatory and the human. Drop one and the other two collapse.
           </p>
-        </div>
+        </Reveal>
 
         <div className="vv-pillar-grid">
           {PILLARS.map((pillar, index) => {
-            const reveal = reveals[index];
             return (
-              <article
-                key={pillar.num}
-                ref={reveal?.ref}
-                className={cn('vv-pillar', reveal?.className)}
-              >
-                <div className="flex items-center gap-3">
-                  <span className="vv-pillar-icon" aria-hidden="true">
-                    <pillar.Icon size={22} />
-                  </span>
-                  <span className="vv-pillar-num">{pillar.num}</span>
-                </div>
-                <h3 className="vv-h3">{pillar.title}</h3>
-                <p className="vv-body">{pillar.text}</p>
-                <ul className="vv-pillar-list">
+              <Reveal key={pillar.num} delay={index * REVEAL_STAGGER_MS} className="h-full">
+                <Tilt max={2.2}>
+                  <article className="vv-pillar h-full">
+                    <div className="flex items-center gap-3">
+                      <span className="vv-pillar-icon" aria-hidden="true">
+                        <pillar.Icon size={22} />
+                      </span>
+                      <span className="vv-pillar-num">{pillar.num}</span>
+                    </div>
+                    <h3 className="vv-h3">{pillar.title}</h3>
+                    <p className="vv-body">{pillar.text}</p>
+                    <ul className="vv-pillar-list">
                   {pillar.items.map((item) => (
-                    <li key={item}>
-                      <Check size={14} aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
+                      <li key={item}>
+                        <Check size={14} aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
                   ))}
-                </ul>
-              </article>
+                    </ul>
+                  </article>
+                </Tilt>
+              </Reveal>
             );
           })}
         </div>

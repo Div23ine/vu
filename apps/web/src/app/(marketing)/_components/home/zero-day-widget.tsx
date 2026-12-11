@@ -126,7 +126,7 @@ export function ZeroDayWidget() {
         </div>
       </div>
 
-      <div className="rounded-2xl bg-neutral-900/95 text-neutral-100 p-4 sm:p-5 border border-neutral-800 shadow-2xl overflow-hidden font-sans">
+      <div className="zdet-panel rounded-2xl bg-neutral-900/95 text-neutral-100 p-4 sm:p-5 border border-neutral-800 shadow-2xl overflow-hidden font-sans">
         {/* Window chrome: brand, title, UTC clock, live badge, operator chip. */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-neutral-800 text-xs">
           <div className="flex items-center gap-3">
@@ -182,7 +182,7 @@ export function ZeroDayWidget() {
             return (
               <article
                 key={stat.label}
-                className="rounded-xl bg-neutral-800/50 border border-neutral-700/60 p-3 hover:border-neutral-600 transition-colors"
+                className="zdet-stat rounded-xl bg-neutral-800/50 border border-neutral-700/60 p-3 hover:border-neutral-600 transition-colors"
               >
                 <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-400">
                   <Icon size={12} aria-hidden="true" />
@@ -219,7 +219,7 @@ export function ZeroDayWidget() {
                 <article
                   key={row.cve}
                   className={cn(
-                    'group p-2.5 sm:p-3 rounded-xl bg-neutral-800/60 hover:bg-neutral-800 border border-neutral-700/60 transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2',
+                    'zdet-feed-row group p-2.5 sm:p-3 rounded-xl bg-neutral-800/60 hover:bg-neutral-800 border border-neutral-700/60 transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2',
                     flashingCve === row.cve && 'zdet-flash',
                   )}
                 >
@@ -282,7 +282,7 @@ export function ZeroDayWidget() {
                 ))}
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-neutral-400">Sensors Online</span>
-                  <span className="text-emerald-400 text-[10px] font-semibold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800">
+                  <span className="emerald-400 text-[10px] font-semibold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800">
                     {SENSORS_ONLINE}
                   </span>
                 </div>
