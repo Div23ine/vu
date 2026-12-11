@@ -148,7 +148,6 @@ local state. `main` @ f98b939 untouched. Nothing deployed.
   it. Until then the branch's lockfile on the remote predates the new
   dependencies.
 
-
 ## Task 2 — Services-page motion pass (verification pending)
 
 The lockfile was subsequently regenerated on `hello`; the web importer now
@@ -164,7 +163,6 @@ or backend calls were intentionally changed.
 rendering at desktop/mobile sizes, JavaScript-disabled visibility, and
 reduced-motion behavior. Phase 6 results above predate Task 2 and must not be
 used as evidence that these new changes pass.
-
 
 ## Task 3 — About-page motion and depth pass (verification pending)
 
@@ -244,3 +242,41 @@ prettier --check <all 8 changed files>
   teleport.
 - Consent banner POST fails in the sandbox (no Fastify API — documented
   limitation, unchanged); `mockServiceWorker.js` was never generated.
+
+## Task 5 — Pricing-page visual hierarchy and transitions (automated)
+
+Tree: Session 3 effects + Tasks 2/3/4 + Task 5, `hello` @ this commit.
+
+```
+corepack pnpm@12.11.2 install --frozen-lockfile
+# → Done, workspace up to date
+
+corepack pnpm@12.11.2 --filter web lint
+# → exit 0, zero errors/warnings
+
+corepack pnpm@12.11.2 --filter web typecheck
+# → the same 3 pre-existing errors (portal-chrome showUamp, chrome.test
+#   OPEN_SCANNER_EVENT, coming-soon scanner/page import); nothing new
+
+corepack pnpm@12.11.2 --filter web exec vitest run "src/app/(marketing)"
+# → Test Files 5 failed | 20 passed (25) / Tests 5 failed | 139 passed (144)
+# → identical to baseline; pricing/pricing.test.tsx 4/4 green on the new
+#   markup (jsdom never arms Reveal/Tilt; layoutId pill renders inertly)
+
+NEXT_PUBLIC_API_URL=http://localhost:8080 NEXT_PUBLIC_SITE_URL=http://localhost:3000 \
+  corepack pnpm@12.11.2 --filter web build
+# → exit 0; ✓ Compiled successfully; ✓ Generating static pages (52/52)
+
+prettier --check on the 3 changed/added files
+# → unchanged (already clean)
+```
+
+Note: the sandbox was recycled between sessions, so the first build attempt
+failed with "Invalid public environment configuration" — the required public
+build vars live in the building shell, not in the repo. Setting them (as CI
+does) restored the exact baseline build; this is an environment requirement,
+not a regression.
+
+Desktop/mobile browser inspection of `/pricing` (pill slide, price
+crossfade, card hover, aurora layering, JS-off, reduced motion) is still
+pending and is deliberately not claimed here.

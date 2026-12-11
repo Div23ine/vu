@@ -177,3 +177,51 @@ sync in `3b4053b`, so only the effect work below was integrated onto `hello`.)
   suite 5 failed / 139 passed — identical to the documented baseline; production
   build exit 0 with 52/52 pages. Desktop/mobile browser inspection is still
   pending.
+
+## Phase 10 — Pricing-page visual hierarchy and transitions (Task 5)
+
+- MotionSites connection: the studio MCP endpoint
+  (`https://studio.motionsites.ai/api/mcp`) is OAuth-protected (Supabase
+  authorization server, anonymous sign-in disabled) and requires an
+  interactive MotionSites account sign-in, so no MCP session could be
+  established from this environment. The design content was obtained through
+  the studio's public, visitor-facing surfaces instead: the 768-design
+  catalogue (`/api/studio/designs`, 349 free designs) and the six
+  `category=Pricing` design previews (rocket-pricing, saas-pricing-flow,
+  smart-pricing, nimbus-pricing, nex-max-upgrade, 3d-studio-pricing), whose
+  public preview videos were frame-sampled and analysed to extract one
+  converged motion spec.
+- MotionSites pricing pattern set (extracted): headline-first entrance,
+  plan cards staggering left-to-right (~60–100 ms, fade + 12–24 px rise,
+  smooth ease-out, no bounce), a billing toggle whose knob slides with a
+  light spring, a soft price crossfade when the toggle flips, card hover
+  lift (2–4 px) with border brighten, gradient CTA on the highlighted tier,
+  and one slow ambient gradient (aurora) behind the header. Per the
+  blueprint guardrails the gaming/crypto excesses (parallax pinning, custom
+  cursor distortion) stay excluded, and no library was added.
+- Mapping onto VUNVAULT (CSS + `motion` only, no new dependency): the header
+  eyebrow, h1 and lede enter with the shared `Reveal` (60 ms stagger); the
+  three plan cards ride `Reveal` + the services page's restrained `Tilt`
+  (max 2°) with the shared `REVEAL_STAGGER_MS`; the currency toggle's active
+  fill is one shared-layout `layoutId` pill (the services-tab vocabulary,
+  `--grad-brand` under the white label) that slides between currencies and
+  collapses to the instant swap under `MotionConfig reducedMotion="user"`;
+  the displayed price crossfades once (0.35 s fade + 6 px rise) when the
+  currency changes — a presentation fade only, real API prices are never
+  animated numerically; cards gain the `.vv-plan:hover` treatment (lift 3 px,
+  `--brand-line` border, `--sh-card` shadow); and one aurora wash
+  (`--brand`/`--brand-soft` radials, 14 s ease-in-out alternate) sits behind
+  the page header. All of it is scoped under `.vv-pricing` in
+  `pricing/_styles/pricing.css` with explicit reduced-motion guards.
+- Preserved: plans/FX live fetches and schema validation, the cookie/geo
+  currency contract, `aria-pressed` and disabled-toggle semantics, all copy
+  (no invented "most popular" badge — the API exposes no featured tier, so
+  no fabricated hierarchy), checkout routes, `track()` analytics, FAQ
+  answers, and the no-JS story (server markup ships visible; the currency
+  pill ships on the initially-selected currency from SSR).
+- Verification on this tree: lint exit 0; typecheck = the same 3 pre-existing
+  baseline errors; marketing suite 5 failed / 139 passed — the same five
+  pre-existing failures, with `pricing/pricing.test.tsx` 4/4 green on the new
+  markup; production build exit 0 with 52/52 pages (with the required
+  `NEXT_PUBLIC_API_URL`/`NEXT_PUBLIC_SITE_URL` set in the building shell).
+  Desktop/mobile browser inspection remains pending and is not claimed.
