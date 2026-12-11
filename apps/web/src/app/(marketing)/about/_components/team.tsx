@@ -33,7 +33,7 @@ function TeamCard({ member, index }: { member: TeamMember; index: number }) {
   return (
     <Reveal delay={index * REVEAL_STAGGER_MS} className="h-full">
       <Tilt max={2}>
-    <article className="vv-team-card h-full">
+        <article className="vv-team-card h-full">
       <div className="vv-team-head">
         <div className="vv-team-avatar">
           <img
