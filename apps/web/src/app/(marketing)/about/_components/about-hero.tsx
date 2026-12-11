@@ -95,8 +95,8 @@ export function AboutHero() {
               <MessageCircle size={16} aria-hidden="true" />
               <span>Talk to an Engineer</span>
             </Link>
-          </Reveal>
-        </div>
+          </div>
+        </Reveal>
 
         <div ref={reveal.ref} className={cn('vv-stat-strip', reveal.className)}>
           {HERO_STATS.map((stat) => (
