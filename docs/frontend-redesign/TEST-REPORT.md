@@ -147,3 +147,20 @@ local state. `main` @ f98b939 untouched. Nothing deployed.
   `corepack pnpm@12.11.2 install` once to regenerate the lockfile, then commit
   it. Until then the branch's lockfile on the remote predates the new
   dependencies.
+
+
+## Task 2 — Services-page motion pass (verification pending)
+
+The lockfile was subsequently regenerated on `hello`; the web importer now
+contains the three runtime dependencies and `@types/three`.
+
+Task 2 adds the shared `Reveal` primitive to the Services hero, OSINT terminal,
+service-card grid, pricing-card grid, and final assessment CTA. The existing
+`Tilt` primitive is applied to service and pricing cards with a restrained
+maximum angle. No service copy, plan data, routes, CLI simulation behavior,
+or backend calls were intentionally changed.
+
+**Not yet verified:** lint, typecheck, focused marketing tests, browser
+rendering at desktop/mobile sizes, JavaScript-disabled visibility, and
+reduced-motion behavior. Phase 6 results above predate Task 2 and must not be
+used as evidence that these new changes pass.
