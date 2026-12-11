@@ -98,7 +98,6 @@ failures; full web suite 40 failed / 784 passed — IDENTICAL to `main`
 - `@react-three/drei` — unused helpers, bundle weight; scene uses raw three via R3F.
 - `gsap` — would duplicate the motion system (CSS + `motion/react` cover the needs).
 
-
 ## Phase 7 — Services-page motion pass (Task 2)
 
 - Verified the regenerated `pnpm-lock.yaml` now records `three`,
@@ -113,7 +112,6 @@ failures; full web suite 40 failed / 784 passed — IDENTICAL to `main`
   primitives; no new animation library or data fetch was introduced.
 - Runtime lint/typecheck/build/browser verification for this phase is pending;
   do not treat the earlier Phase 6 results as verification of these new edits.
-
 
 ## Phase 8 — About-page motion and depth pass (Task 3)
 
@@ -160,3 +158,22 @@ sync in `3b4053b`, so only the effect work below was integrated onto `hello`.)
   configurators/diagrams) map onto the implemented signature scene, radar
   progression and node graph; the gaming/crypto/e-commerce excesses stay
   excluded per the blueprint's "must not look like" guardrails.
+
+## Phase 9 — Contact-page interaction and form feedback polish (Task 4)
+
+- Contact hero, the secure-request form card and each direct-channel card now
+  ride the shared `Reveal` primitive; the channel column staggers with the
+  shared 60 ms constant. Server markup stays visible without JS and under
+  `prefers-reduced-motion`; copy, links, anchors and the `space-y-5` rhythm are
+  untouched, and the `role=alert`/`status` banner contracts are unchanged.
+- Form feedback polish, CSS-only and scoped to `#contact` (no new copy): the
+  field label warms to the brand colour while its control is focused
+  (`:focus-within`), invalid controls take a single 3 px corrective shake when
+  `.is-invalid` first applies, and the submit button breathes while the request
+  is in flight. All three die under `prefers-reduced-motion` (the global
+  kill-switch plus a local guard).
+- Verification on the combined tree (Session 3 effects + Tasks 2/3 + this
+  phase): lint exit 0; typecheck = the 3 pre-existing baseline errors; marketing
+  suite 5 failed / 139 passed — identical to the documented baseline; production
+  build exit 0 with 52/52 pages. Desktop/mobile browser inspection is still
+  pending.

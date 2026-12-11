@@ -30,11 +30,23 @@ recent commits, and reconcile the docs against source. Trust source over docs.
    and pricing cards.
 5. About-page motion and depth pass: `Reveal` on hero copy and section
    intros, `Tilt` depth on Mission/Vision, pillar and team cards.
+6. Contact-page interaction and form feedback polish: shared `Reveal`
+   cascade on the hero, form card and channel cards (60 ms stagger);
+   label focus emphasis, invalid-field shake and busy-submit pulse, all
+   reduced-motion-safe and copy-free.
 
 ## Current task
-**Task 2 verification remains pending. Task 3 implementation is committed remotely; verification is pending.** The user asked to continue before supplying Task 2 command output, so work proceeded without marking Task 2 as verified.
+
+**Task 4 is implemented on `hello`.** Automated verification of the combined
+tree (Session 3 effects + Tasks 2/3 + Task 4) passes at the documented
+baseline: lint exit 0; typecheck = the 3 pre-existing errors; marketing suite
+5 failed / 139 passed; production build exit 0, 52/52 pages. Still pending:
+the desktop/mobile browser inspection below (including `/contact`), and the
+JS-off and reduced-motion walkthrough of the About page. Do not label those
+passed until they are run.
 
 From the repository root on Ubuntu, run:
+
 ```bash
 git switch hello
 git pull origin hello
@@ -44,14 +56,13 @@ corepack pnpm@12.11.2 --filter web typecheck
 corepack pnpm@12.11.2 --filter web exec vitest run "src/app/(marketing)"
 ```
 
-Then inspect both `/services` and `/about` at desktop and mobile widths. For About, check that reveals remain visible with JavaScript disabled and with `prefers-reduced-motion: reduce`; confirm tilt is inactive on touch and under reduced motion. Report exact command output; do not label a check passed unless it was run.
-If any check fails, isolate whether it was introduced by Task 2 or Task 3, compare against the documented baseline, fix only the new regression, and rerun the affected check. Do not conceal existing baseline failures.
+Then inspect `/`, `/services`, `/about` and `/contact` at desktop and mobile widths. For About, check that reveals remain visible with JavaScript disabled and with `prefers-reduced-motion: reduce`; confirm tilt is inactive on touch and under reduced motion. Report exact command output; do not label a check passed unless it was run.
+If any check fails, isolate whether it was introduced by Task 2, Task 3, the Session 3 effects or Task 4, compare against the documented baseline, fix only the new regression, and rerun the affected check. Do not conceal existing baseline failures.
 
 ## Remaining work queue
 
-After Task 2 verification, continue one focused task at a time:
+After the browser inspection, continue one focused task at a time:
 
-- Task 4: Contact page interaction and form feedback polish.
 - Task 5: Pricing page visual hierarchy and transitions (preserve live API/FX
   data and checkout behavior).
 - Task 6: Header, footer, and cross-page continuity.
