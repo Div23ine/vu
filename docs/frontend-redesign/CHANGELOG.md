@@ -113,3 +113,16 @@ failures; full web suite 40 failed / 784 passed — IDENTICAL to `main`
   primitives; no new animation library or data fetch was introduced.
 - Runtime lint/typecheck/build/browser verification for this phase is pending;
   do not treat the earlier Phase 6 results as verification of these new edits.
+
+
+## Phase 8 — About-page motion and depth pass (Task 3)
+
+- Reused the shared `Reveal` primitive for the About hero copy and section
+  introductions, preserving server-visible content and reduced-motion behavior.
+- Added restrained shared `Tilt` depth to the Mission/Vision cards, the three
+  core-pillar cards, and the existing team-photo cards; list/card entrances use
+  the shared stagger constant.
+- Preserved all About-page copy, section anchors, team data/photos/names/roles,
+  telemetry fixture values and rotation behavior, CTAs, and route destinations.
+- No new dependencies, data requests, or backend changes.
+- Task 3 lint, typecheck, marketing tests, and browser verification are pending.
