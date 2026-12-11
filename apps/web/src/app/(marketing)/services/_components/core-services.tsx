@@ -1,4 +1,6 @@
 import { ClipboardCheck, Cloud, Globe, Radar, Shield, Wrench } from 'lucide-react';
+import { Reveal, REVEAL_STAGGER_MS } from '../../../../components/motion/reveal';
+import { Tilt } from '../../../../components/motion/tilt';
 import '../_styles/services.css';
 
 /**
@@ -60,21 +62,25 @@ export function CoreServices() {
         </div>
 
         <div className="vv-svc-grid">
-          {SERVICES.map((service) => (
-            <article key={service.title} className="vv-svc-card">
-              <span className="vv-svc-icon" aria-hidden="true">
-                <service.Icon size={22} />
-              </span>
-              <h3 className="vv-svc-title">{service.title}</h3>
-              <p className="vv-svc-text">{service.text}</p>
-              <div className="vv-svc-tags">
-                {service.tags.map((tag) => (
-                  <span key={tag} className="vv-skill">
-                    {tag}
+          {SERVICES.map((service, index) => (
+            <Reveal key={service.title} className="h-full" delay={index * REVEAL_STAGGER_MS}>
+              <Tilt className="h-full" max={2.5}>
+                <article className="vv-svc-card h-full">
+                  <span className="vv-svc-icon" aria-hidden="true">
+                    <service.Icon size={22} />
                   </span>
-                ))}
-              </div>
-            </article>
+                  <h3 className="vv-svc-title">{service.title}</h3>
+                  <p className="vv-svc-text">{service.text}</p>
+                  <div className="vv-svc-tags">
+                    {service.tags.map((tag) => (
+                      <span key={tag} className="vv-skill">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </article>
+              </Tilt>
+            </Reveal>
           ))}
         </div>
       </div>
