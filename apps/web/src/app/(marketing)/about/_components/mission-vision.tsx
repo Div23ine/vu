@@ -1,7 +1,6 @@
 'use client';
 
 import { Eye, Target } from 'lucide-react';
-import { cn } from '@vunvault/lib';
 import { Reveal } from '../../../../components/motion/reveal';
 import { Tilt } from '../../../../components/motion/tilt';
 import '../_styles/about.css';
@@ -24,7 +23,8 @@ export function MissionVision() {
         </Reveal>
 
         <div className="vv-mv-grid">
-          <Tilt max={2.2}><article className="vv-mv-card">
+          <Tilt max={2.2}>
+            <article className="vv-mv-card">
             <span className="vv-mv-icon" aria-hidden="true">
               <Target size={22} />
             </span>
@@ -39,9 +39,11 @@ export function MissionVision() {
               We do not sell fear. We map exposure, prove impact, and hand back a prioritised path
               out of the blast radius.
             </p>
-          </article></Tilt>
+          </article>
+          </Tilt>
 
-          <Tilt max={2.2} spotlight={false}><article className="vv-mv-card vv-mv-card--dark">
+          <Tilt max={2.2} spotlight={false}>
+            <article className="vv-mv-card vv-mv-card--dark">
             <span className="vv-mv-icon" aria-hidden="true">
               <Eye size={22} />
             </span>
