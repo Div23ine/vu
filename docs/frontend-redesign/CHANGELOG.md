@@ -97,3 +97,19 @@ failures; full web suite 40 failed / 784 passed — IDENTICAL to `main`
 
 - `@react-three/drei` — unused helpers, bundle weight; scene uses raw three via R3F.
 - `gsap` — would duplicate the motion system (CSS + `motion/react` cover the needs).
+
+
+## Phase 7 — Services-page motion pass (Task 2)
+
+- Verified the regenerated `pnpm-lock.yaml` now records `three`,
+  `@react-three/fiber`, `motion`, and `@types/three` in the web importer.
+- Added progressive scroll reveals to the Services hero, interactive OSINT
+  terminal, assessment cards, pricing cards, and closing assessment panel.
+- Added restrained pointer tilt/spotlight to service and pricing cards using
+  the existing shared `Tilt` primitive (2–2.5° maximum).
+- Kept the services catalogue, shared pricing constants, contact destinations,
+  CLI simulation engine, labels, and page section anchors unchanged.
+- Reduced-motion behavior is inherited from the shared `Reveal` and `Tilt`
+  primitives; no new animation library or data fetch was introduced.
+- Runtime lint/typecheck/build/browser verification for this phase is pending;
+  do not treat the earlier Phase 6 results as verification of these new edits.
