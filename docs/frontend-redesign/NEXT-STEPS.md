@@ -24,7 +24,7 @@ recent commits, and reconcile the docs against source. Trust source over docs.
 
 ## Current task
 
-**Task 2 implementation is committed remotely; verification is pending.**
+**Task 2 verification remains pending. Task 3 implementation is committed remotely; verification is pending.** The user asked to continue before supplying Task 2 command output, so work proceeded without marking Task 2 as verified.
 
 From the repository root on Ubuntu, run:
 
@@ -37,21 +37,14 @@ corepack pnpm@12.11.2 --filter web typecheck
 corepack pnpm@12.11.2 --filter web exec vitest run "src/app/(marketing)"
 ```
 
-Then start the web app and inspect `/services` at desktop and mobile widths.
-Check that reveal content remains visible with JavaScript disabled and with
-`prefers-reduced-motion: reduce`; confirm card tilt is inactive on touch and
-under reduced motion. Report exact command output; do not label a check passed
-unless it was run.
+Then inspect both `/services` and `/about` at desktop and mobile widths. For About, check that reveals remain visible with JavaScript disabled and with `prefers-reduced-motion: reduce`; confirm tilt is inactive on touch and under reduced motion. Report exact command output; do not label a check passed unless it was run.
 
-If any check fails, fix only the failure introduced by Task 2, compare against
-the documented baseline, and rerun the affected check. Do not conceal existing
-baseline failures.
+If any check fails, isolate whether it was introduced by Task 2 or Task 3, compare against the documented baseline, fix only the new regression, and rerun the affected check. Do not conceal existing baseline failures.
 
 ## Remaining work queue
 
 After Task 2 verification, continue one focused task at a time:
 
-- Task 3: About page motion and visual hierarchy.
 - Task 4: Contact page interaction and form feedback polish.
 - Task 5: Pricing page visual hierarchy and transitions (preserve live API/FX
   data and checkout behavior).
