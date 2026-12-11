@@ -225,3 +225,50 @@ sync in `3b4053b`, so only the effect work below was integrated onto `hello`.)
   markup; production build exit 0 with 52/52 pages (with the required
   `NEXT_PUBLIC_API_URL`/`NEXT_PUBLIC_SITE_URL` set in the building shell).
   Desktop/mobile browser inspection remains pending and is not claimed.
+
+## Phase 11 — Header, footer, and cross-page continuity (Task 6)
+
+- MotionSites MCP content, now actually pulled: the studio endpoint
+  (`https://studio.motionsites.ai/api/mcp`) was connected with a full OAuth
+  2.1 authorization-code flow (Supabase authorization server, dynamic
+  client registration, PKCE S256, RFC 8707 resource binding) after the
+  account holder authorized access interactively. The fetched specs are
+  stored verbatim under `docs/frontend-redesign/motionsites/` with the full
+  provenance and tool/cap record in its README. The account carries no
+  Studio plan: premium designs, DESIGN.md systems, background videos and
+  ready-made code stay gated, and the free tier caps design opens at 4/day
+  — the four fetched (`price-calculator`, `lumina-footer`, `securify-hero`,
+  `distill-comparison`) cover the surfaces this phase touches. No
+  third-party asset (font, video, CDN image) was adopted; patterns only.
+- Header active indicator: one shared-layout `layoutId` pill (`vv-nav-pill`
+  — the services-tab / pricing-toggle vocabulary; the MotionSites
+  `securify-hero` pill-navbar pattern adapted to the light chrome) slides
+  between the nav links as the route changes, carrying the same brand tint
+  - brand line fill as the services pill, so the header joins the one
+    motion/colour system instead of the old flat grey pill.
+    `aria-current="page"`, hrefs, labels, the scroll-elevation pass and the
+    Login/profile-chip behaviour are untouched; server markup ships the pill
+    on the active link (no-JS keeps the static fill), and
+    `MotionConfig reducedMotion="user"` collapses the slide to the same
+    instant swap this row had before.
+- Mobile drawer polish: items rise in sequence as the drawer opens
+  (60–260 ms stagger; CSS-only and class-driven in `chrome.css`, no markup
+  change). The stagger block sits inside `prefers-reduced-motion:
+no-preference` because the global kill-switch collapses durations but not
+  delays — under reduced motion items appear with the drawer exactly as
+  before. Escape/route-change close, `aria-expanded`, `nav-open` body class
+  and focus behaviour are untouched.
+- Footer continuity: the brand column, the four link columns and the bottom
+  bar ride the shared `Reveal` primitive with the `REVEAL_STAGGER_MS`
+  stagger — the MotionSites `lumina-footer` staggered-entrance pattern
+  (`opacity + y`, ease-out) mapped onto the repo's existing reveal system,
+  not a second motion vocabulary. Column links gain a quiet 2 px translate
+  slide on hover (transform only; the drawer arrow-slide vocabulary). All
+  labels, hrefs, headings, variant derivation, `Free Security Scan` /
+  `Scroll to top` buttons and copy are unchanged; no-JS and reduced-motion
+  render the footer fully visible (`Reveal` ships no hidden state).
+- `distill-scanner-comparison` (23 KB motion-engine blueprint: conveyor
+  belt, scanner line, pixel dissolve, drag inertia, reduced-motion-safe
+  scrub) is recorded as candidate material for a scanner-facing surface;
+  deliberately not implemented in the chrome pass — it is feature-sized and
+  needs its own task.

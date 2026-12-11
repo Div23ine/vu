@@ -280,3 +280,47 @@ not a regression.
 Desktop/mobile browser inspection of `/pricing` (pill slide, price
 crossfade, card hover, aurora layering, JS-off, reduced motion) is still
 pending and is deliberately not claimed here.
+
+## Task 6 — Header, footer, and cross-page continuity (automated)
+
+Tree: Session 3 effects + Tasks 2/3/4/5 + Task 6, `hello` @ this commit.
+
+```
+corepack pnpm@12.11.2 install --frozen-lockfile
+# → Done in 93ms (lockfile up to date, resolution skipped)
+
+corepack pnpm@12.11.2 --filter web lint
+# → exit 0, zero errors/warnings
+
+corepack pnpm@12.11.2 --filter web typecheck
+# → the same 3 pre-existing errors (portal-chrome showUamp, chrome.test
+#   OPEN_SCANNER_EVENT export, coming-soon scanner/page import); nothing new
+
+corepack pnpm@12.11.2 --filter web exec vitest run "src/app/(marketing)"
+# → Test Files 5 failed | 20 passed (25) / Tests 5 failed | 139 passed (144)
+# → identical to baseline. The five: page.test roster fixture,
+#   chrome.test "dispatches undefined from Free Security Scan" (the
+#   pre-existing OPEN_SCANNER_EVENT import — the file's other tests, i.e.
+#   the SiteHeader aria-current/drawer-contract/footer-variant suites,
+#   run and pass on the new layoutId pill + Reveal markup), about-b
+#   roster, home-end roster, zura LLM case. pricing.test.tsx 4/4 green.
+
+NEXT_PUBLIC_API_URL=http://localhost:8080 NEXT_PUBLIC_SITE_URL=http://localhost:3000 \
+  corepack pnpm@12.11.2 --filter web build
+# → exit 0; ✓ Compiled successfully in 36.4s; Generating static pages
+#   (52/52). The "[sitemap] content API unreachable" warning is the
+#   sandbox having no API to fetch — environmental, unchanged.
+
+prettier --write on site-footer.tsx / site-header.tsx / chrome.css
+# → site-footer.tsx reformatted; header and css already clean
+```
+
+Note: `chrome.test.tsx`'s header and drawer suites now execute against the
+new `layoutId` pill markup and pass; the footer variant/heading/link-mapping
+suites pass against the `Reveal`-wrapped columns. The file's single failing
+test is the pre-existing `OPEN_SCANNER_EVENT` import issue, unchanged from
+`main`.
+
+Desktop/mobile browser inspection of the header pill slide, drawer stagger,
+footer cascade (plus JS-off and reduced motion) is still pending and is
+deliberately not claimed here.
