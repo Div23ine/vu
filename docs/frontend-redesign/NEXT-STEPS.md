@@ -1,64 +1,75 @@
 # VUNVAULT Frontend Redesign — Next Steps
 
-Session-resumption protocol (Part 14): before resuming, read all five docs in
-`docs/frontend-redesign/`, run `git status`, check the branch (`hello`), inspect
-recent commits, and reconcile docs against actual source. Trust source over docs.
+Session-resumption protocol: before resuming, read all five docs in
+`docs/frontend-redesign/`, check the current branch and working tree, inspect
+recent commits, and reconcile the docs against source. Trust source over docs.
 
-## Current phase
+## Branch state
 
-**Complete.** All redesign work is on the remote `hello` branch (11 commits on
-top of `main` @ f98b939), end-to-end verified against a fresh clone.
+- Work branch: `hello`; base: `main` at `f98b93997481adcd40b74fe6858be1ad4139cc67`.
+- `main` has not been changed and nothing has been deployed.
+- The remote lockfile has now been regenerated and includes the new web
+  dependencies: `three`, `@react-three/fiber`, `motion`, and `@types/three`.
+- The branch has advanced beyond the original 11-commit documentation count;
+  always obtain the current count from Git rather than relying on this file.
 
-## Remote structure (11 commits, oldest first)
+## Completed task sequence
 
-1. `docs(frontend-redesign): record redesign baseline and implementation plan` — the 5 docs
-2. `feat(web): add three, @react-three/fiber and motion for the cinematic hero` — package.json
-3. `feat(web): add reusable motion primitives` — `components/motion/*` (5 files)
-4. `feat(web): signature 3D hero scene with progressive SVG fallback` — security-scene, scene-frame
-5. `feat(web): wire hero scene, magnetic CTA and MotionConfig layout` — layout, hero.tsx
-6. `feat(web): hero entrance, scene-frame styles and ticker edge fade` — hero.css
-7. `feat(web): interactive attack-surface radar and network node graph` — attack-surface, network-graph, page.tsx
-8. `feat(web): segments tilt, Q&A accordion reveal and header elevation` — segments, qa-section, site-header
-9. `feat(web): zero-day widget panel depth and micro-interactions` — zero-day-widget.tsx + css
-10. `feat(web): homepage redesign styles for radar, graph and drawer` — home-mid.css, chrome.css
-11. `feat(web): pricing featured glow and contact feedback animation` — academy-pricing.css, contact.css
+1. Baseline inventory and implementation plan.
+2. Shared motion primitives and signature 3D hero.
+3. Homepage interactive visual storytelling.
+4. Services-page motion pass: scroll reveals on the hero, OSINT terminal,
+   service cards, pricing cards and closing CTA; restrained tilt on service
+   and pricing cards.
 
-(The original 8-commit local history was condensed when synced through the
-GitHub API after sandbox recycles; the file contents are identical to what the
-full local verification suite ran against — see TEST-REPORT.md's remote
-verification section.)
+## Current task
 
-## Exact next actions (for the repository owner)
+**Task 2 implementation is committed remotely; verification is pending.**
 
-1. **Regenerate the lockfile** — `pnpm-lock.yaml` could not be synced via the
-   GitHub API (472 kB exceeds a single-call payload): `corepack pnpm@12.11.2
-   install && git commit -am "chore(web): sync pnpm-lock.yaml for the new
-   dependencies"`.
-2. Review the diff (`git diff main...hello`) — 28 changed files, all inside
-   `apps/web/src/app/(marketing)`, `apps/web/src/components/{motion,visuals}`,
-   docs, package.json (+ the pending lockfile).
-3. Open the PR `hello` → `main` when satisfied. CI (`pnpm verify` + tests +
-   `cf:build`) has not run in the sandbox; typecheck, lint, tests and the
-   production build were run directly on the remote branch and all match the
-   pre-redesign baseline.
+From the repository root on Ubuntu, run:
 
-## Recommended follow-ups (NOT in this scope, backlog only)
+```bash
+git switch hello
+git pull origin hello
+corepack pnpm@12.11.2 install --frozen-lockfile
+corepack pnpm@12.11.2 --filter web lint
+corepack pnpm@12.11.2 --filter web typecheck
+corepack pnpm@12.11.2 --filter web exec vitest run "src/app/(marketing)"
+```
 
-- Fix the 5 pre-existing marketing test failures (stale 8-vs-6 roster fixtures
-  ×3, `OPEN_SCANNER_EVENT` import, zura LLM case) — they fail identically on
-  `main` and are unrelated to the redesign.
-- A public stats endpoint would let `HERO_METRICS`/ticker values become real
-  (they are deliberately NOT animated today — blueprint requirement).
-- If the owner wants GSAP-style pinned storytelling later, add it as a separate
-  spike; the current system deliberately stays CSS + motion only.
-- Consider animating the services tab indicator with `motion` layoutId if the
-  tab row ever feels static (left untouched — it already moves via IO states).
+Then start the web app and inspect `/services` at desktop and mobile widths.
+Check that reveal content remains visible with JavaScript disabled and with
+`prefers-reduced-motion: reduce`; confirm card tilt is inactive on touch and
+under reduced motion. Report exact command output; do not label a check passed
+unless it was run.
 
-## Known cautions
+If any check fails, fix only the failure introduced by Task 2, compare against
+the documented baseline, and rerun the affected check. Do not conceal existing
+baseline failures.
 
-- Do not run `cf:build` with `public/mockServiceWorker.js` present (never
-  committed by this work; regenerate only for dev-mode MSW).
-- The scene's artwork colours follow the same artwork exception as
-  `network-map.tsx` (documented in `security-scene.tsx`).
-- `pnpm format:check` flags `consent.css` — pre-existing on `main`, untouched
-  by this redesign; all 28 pushed files are prettier-clean.
+## Remaining work queue
+
+After Task 2 verification, continue one focused task at a time:
+
+- Task 3: About page motion and visual hierarchy.
+- Task 4: Contact page interaction and form feedback polish.
+- Task 5: Pricing page visual hierarchy and transitions (preserve live API/FX
+  data and checkout behavior).
+- Task 6: Header, footer, and cross-page continuity.
+- Task 7: final accessibility, responsive, performance, and regression audit.
+
+Do not add pinned GSAP-style storytelling as an unapproved dependency or
+replace the current CSS + Motion architecture. Any larger scroll-choreography
+experiment must be separately evaluated first.
+
+## Non-negotiable boundaries
+
+- Stay on `hello`; do not merge to `main`, deploy, or change production
+  infrastructure.
+- Frontend only. Do not change API, database, authentication, billing,
+  payment providers, scan engines, workers, environment variables, or
+  deployment configuration.
+- Preserve VUNVAULT branding, logo, existing people/photos/names/roles,
+  copy contracts, route behavior, real API data flows, and accessibility.
+- Never represent fixture metrics, demo telemetry, or simulated CLI output as
+  live security data.
