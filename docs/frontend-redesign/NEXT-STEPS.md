@@ -10,6 +10,10 @@ recent commits, and reconcile the docs against source. Trust source over docs.
 - `main` has not been changed and nothing has been deployed.
 - The remote lockfile has now been regenerated and includes the new web
   dependencies: `three`, `@react-three/fiber`, `motion`, and `@types/three`.
+- Session 3's deferred-effects work is now integrated on `hello` on top
+  of the Task 2/3 work (see CHANGELOG.md); its pre-integration
+  verification is recorded in TEST-REPORT.md — re-run the checks below
+  on the combined tree.
 - The branch has advanced beyond the original 11-commit documentation count;
   always obtain the current count from Git rather than relying on this file.
 
@@ -17,17 +21,20 @@ recent commits, and reconcile the docs against source. Trust source over docs.
 
 1. Baseline inventory and implementation plan.
 2. Shared motion primitives and signature 3D hero.
-3. Homepage interactive visual storytelling.
+3. Homepage interactive visual storytelling — including the previously
+   deferred effects: services tab shared-layout `layoutId` pill,
+   `Reveal` wipe variant (B15) + E42 wiring, attack-surface one-shot
+   scroll progression (B19), and the `Scramble` decode primitive (D39).
 4. Services-page motion pass: scroll reveals on the hero, OSINT terminal,
    service cards, pricing cards and closing CTA; restrained tilt on service
    and pricing cards.
+5. About-page motion and depth pass: `Reveal` on hero copy and section
+   intros, `Tilt` depth on Mission/Vision, pillar and team cards.
 
 ## Current task
-
 **Task 2 verification remains pending. Task 3 implementation is committed remotely; verification is pending.** The user asked to continue before supplying Task 2 command output, so work proceeded without marking Task 2 as verified.
 
 From the repository root on Ubuntu, run:
-
 ```bash
 git switch hello
 git pull origin hello
@@ -38,7 +45,6 @@ corepack pnpm@12.11.2 --filter web exec vitest run "src/app/(marketing)"
 ```
 
 Then inspect both `/services` and `/about` at desktop and mobile widths. For About, check that reveals remain visible with JavaScript disabled and with `prefers-reduced-motion: reduce`; confirm tilt is inactive on touch and under reduced motion. Report exact command output; do not label a check passed unless it was run.
-
 If any check fails, isolate whether it was introduced by Task 2 or Task 3, compare against the documented baseline, fix only the new regression, and rerun the affected check. Do not conceal existing baseline failures.
 
 ## Remaining work queue
@@ -51,9 +57,20 @@ After Task 2 verification, continue one focused task at a time:
 - Task 6: Header, footer, and cross-page continuity.
 - Task 7: final accessibility, responsive, performance, and regression audit.
 
+Also outstanding, separate from the redesign:
+
+- Fix the 5 pre-existing marketing test failures (stale 8-vs-6 roster
+  fixtures ×3, `OPEN_SCANNER_EVENT` import, zura LLM case) — they fail
+  identically on `main` and are unrelated to the redesign.
+- A public stats endpoint would let `HERO_METRICS`/ticker values become
+  real (they are deliberately NOT animated today — blueprint requirement).
+
 Do not add pinned GSAP-style storytelling as an unapproved dependency or
 replace the current CSS + Motion architecture. Any larger scroll-choreography
-experiment must be separately evaluated first.
+experiment must be separately evaluated first. motionsites.ai was
+reviewed as the inspiration reference — its scroll-pinned product
+stories are the pattern a separately-approved GSAP spike would emulate;
+no library was added.
 
 ## Non-negotiable boundaries
 
@@ -66,3 +83,12 @@ experiment must be separately evaluated first.
   copy contracts, route behavior, real API data flows, and accessibility.
 - Never represent fixture metrics, demo telemetry, or simulated CLI output as
   live security data.
+
+## Operational notes
+
+- Do not run `cf:build` with `public/mockServiceWorker.js` present (never
+  committed by this work; regenerate only for dev-mode MSW).
+- The scene's artwork colours follow the same artwork exception as
+  `network-map.tsx` (documented in `security-scene.tsx`).
+- `pnpm format:check` flags `consent.css` — pre-existing on `main`, untouched
+  by this redesign; all pushed files are prettier-clean.

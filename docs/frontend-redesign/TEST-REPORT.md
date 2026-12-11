@@ -177,3 +177,70 @@ No runtime checks have been executed for Task 3 from the GitHub connector.
 Lint, typecheck, marketing tests, desktop/mobile browser rendering, JavaScript-
 disabled visibility, and reduced-motion/touch behavior remain to be verified.
 Task 2's verification also remains pending; Phase 6 results predate both tasks.
+
+## Session 3 — lockfile + deferred effects verification
+
+(The lockfile regenerated in Session 3 was verified byte-identical to
+the remote's own sync in `3b4053b`. The checks below ran on the
+Session 3 tree — before the Task 2/3 remote edits were integrated —
+so they do not verify the combined tree; re-run the suite after
+integration.)
+
+### Lockfile (the previously deferred artefact)
+
+```
+corepack pnpm@12.11.2 install --lockfile-only
+# → Lockfile passes supply-chain policies (1339 entries)
+corepack pnpm@12.11.2 install --frozen-lockfile
+# → Done — frozen install passes against the regenerated lockfile
+```
+
+Additive-safety analysis (YAML diff of `git show HEAD:pnpm-lock.yaml` vs the
+new file, scripted): `apps/web` importer gains exactly
+three/@react-three/fiber/motion + @types/three; every other importer is
+byte-identical except the removal of the stale `apps/recon` importer — recon
+was deleted on main in f98b939 but main's lockfile was never regenerated, so
+pnpm 12.11.2 correctly pruned it and its 37-entry transitive tree
+(fastify/openid-client/kubernetes-client/bare-* etc.). `zustand` keeps version
+5.0.16 and specifier; only its resolved peer-suffix variant gains
+`use-sync-external-store` (pulled by R3F's internal zustand). pnpm 12
+self-records its `@pnpm/exe.*` platform binaries — expected for the
+self-managed lockfile format.
+
+### Checks after the new effects (same commands as Phase 6)
+
+```
+corepack pnpm@12.11.2 --filter web typecheck
+# → 3 errors — identical to the pre-redesign baseline (retired-scanner fallout)
+
+corepack pnpm@12.11.2 --filter web lint
+# → exit 0, zero errors/warnings (full app)
+
+corepack pnpm@12.11.2 --filter web exec vitest run "src/app/(marketing)"
+# → Test Files 5 failed | 20 passed (25) / Tests 5 failed | 139 passed (144)
+# → identical to baseline (the same 5 pre-existing failures)
+
+NEXT_PUBLIC_API_URL=… NEXT_PUBLIC_SITE_URL=… pnpm --filter web build
+# → exit 0; three.js still isolated in the lazy 388 kB chunk, not in the
+#   shared first-load set; 52/52 pages generated
+
+prettier --check <all 8 changed files>
+# → all clean (one auto-fix applied to reveal.tsx)
+```
+
+### Browser QA of the new effects (dev server, Chrome 158)
+
+- `/` — zero page errors. Attack Surface: on scroll into view the radar
+  progressed 01→02→03 on schedule (`data-step` 0→1→2, `aria-pressed`
+  followed); a manual click took over and held (`data-step` stayed at the
+  clicked step 3s later — pending timers cancelled); the `Scramble` label
+  settled to the exact constant `ILLUSTRATIVE RECONNAISSANCE VIEW`.
+- Ecosystem heading wrapper: `vv-reveal vv-reveal--wipe` armed with an active
+  clip-path; Segments heading wrapper: `vv-reveal is-in`.
+- `/services` — zero page errors. Tab pill: present on the active tab with
+  `--brand-tint` fill, exactly 4 buttons, `aria-current` intact; clicking
+  `Core Services` moved the pill to it and a mid-flight sample read
+  `matrix(1.0687, 0, 0, 1, 31.8716, 0)` — the spring morph in motion, not a
+  teleport.
+- Consent banner POST fails in the sandbox (no Fastify API — documented
+  limitation, unchanged); `mockServiceWorker.js` was never generated.

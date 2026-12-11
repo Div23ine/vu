@@ -126,3 +126,37 @@ failures; full web suite 40 failed / 784 passed — IDENTICAL to `main`
   telemetry fixture values and rotation behavior, CTAs, and route destinations.
 - No new dependencies, data requests, or backend changes.
 - Task 3 lint, typecheck, marketing tests, and browser verification are pending.
+
+## Session 3 — Deferred effects completion
+
+(Session 3 ran in a sandbox without push access and regenerated the lockfile
+independently; that lockfile was verified byte-identical to the remote's own
+sync in `3b4053b`, so only the effect work below was integrated onto `hello`.)
+
+- **Services tab indicator (the documented follow-up):** the active
+  highlight is one shared-layout `motion.span` (`layoutId`, spring 0.45s /
+  bounce 0.12) that morphs between the four buttons. Tint + border moved
+  from `.is-active` to the pill at the identical box, so the static state
+  is pixel-identical; `is-active`, `aria-current`, the four buttons and the
+  click contract are untouched; reduced motion collapses to the old instant
+  swap via `MotionConfig reducedMotion="user"`.
+- **`Reveal` wipe variant (blueprint B15, clip-path reveals):** the primitive
+  gained `variant="wipe"` (final layout from the first armed frame, only the
+  visible window sweeps open, `--ease-out`), plus a reduced-motion guard.
+- **E42 wiring:** `Reveal` was previously dead code — now used by the homepage
+  Ecosystem band (h2 wipe + supporting paragraph fade-up, copy untouched) and
+  the Segments section heading + paragraph.
+- **Attack Surface scroll-based diagram progression (B19):** when the section
+  first scrolls into view the radar plays 01 → 02 → 03 once (~1.1s apart);
+  the first user interaction permanently takes over (pending timers are
+  cancelled, never re-armed). One-shot; inert in jsdom (no IntersectionObserver)
+  and under `prefers-reduced-motion`.
+- **`Scramble` primitive (D39, controlled technical-text decoding):** used on
+  the decorative radar head label — decodes per step change and always
+  resolves to the same constant text; never on first paint, never under
+  reduced motion or without rAF; frame loop cancelled on unmount.
+- **motionsites.ai reference (the original task list's item 4):** reviewed.
+  Its showcase patterns (3D hero scenes, scroll-driven storytelling, interactive
+  configurators/diagrams) map onto the implemented signature scene, radar
+  progression and node graph; the gaming/crypto/e-commerce excesses stay
+  excluded per the blueprint's "must not look like" guardrails.

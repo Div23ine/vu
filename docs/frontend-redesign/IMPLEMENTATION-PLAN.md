@@ -76,7 +76,12 @@ Existing page styles are extended in place: `hero.css`, `home-mid.css`,
 - B11–B20 scroll: `scroll-progress.tsx` (progress bar); hero panel parallax
   (subtle translateY via motion `useScroll`); Attack Surface step activation on
   scroll into view (IntersectionObserver); sticky tab row on Services already
-  exists — polished. No scroll-jacking; scrolling always native.
+  exists — polished; **B19 scroll-based diagram progression** (Session 3): the
+  radar plays its 01→02→03 story once when the section first enters view,
+  then hands control to the user permanently; **B15 clip-path reveals**
+  (Session 3): `Reveal variant="wipe"` — final layout from the first armed
+  frame, only the visible window sweeps. No scroll-jacking; scrolling always
+  native.
 - C21–C24 interactive architecture: Network Mapping card gets a clickable
   illustrative node graph (preserving `Selected Node: Core-K8s` /
   `Auto-Discovered` contract); Attack Surface gets an illustrative exposure
@@ -85,11 +90,19 @@ Existing page styles are extended in place: `hero.css`, `home-mid.css`,
   subtle tilt (max ~3deg), magnetic primary CTAs (hero + request band).
 - C28–C32: FAQ stays native `<details>` (+ height animation via CSS grid trick,
   markup unchanged); nav active indicator animated (header underline);
-  mobile drawer transitions already class-driven — kept, polished.
+  **Services tab indicator** (Session 3): one shared-layout `layoutId` pill
+  morphs between the four tabs (`motion/react` spring), `is-active`/`aria-current`
+  contracts untouched; mobile drawer transitions already class-driven — kept,
+  polished.
 - D33–D39 terminal: existing `inline-cli` preserved; presentation polish only.
   It is already clearly a simulation (IDLE/SCANNING/COMPLETE states).
-- E40–E45 typography: section-heading reveals via `reveal.tsx`; **no animated
-  counters** — hero metrics are fixtures and must not imply live measurement.
+  **D39** (Session 3): `Scramble` primitive — controlled character decode on the
+  radar head label, always resolving to the same constant text, never on first
+  paint, never under reduced motion.
+- E40–E45 typography: section-heading reveals via `reveal.tsx` — **wired in
+  Session 3** (Ecosystem band h2 uses the `wipe` variant, supporting copy and
+  the Segments heading use the default fade-up); **no animated counters** —
+  hero metrics are fixtures and must not imply live measurement.
 - F46–F57: route changes stay native Next (no blocking transitions); article
   image zoom on hover (CSS); skeleton states already exist; form feedback states
   already exist — focus/validation styling polished; nothing blocks content.
