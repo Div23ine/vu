@@ -9,6 +9,7 @@ import {
   NEXT_STEPS_AFTER_PAYMENT,
   OrderStatusResponseSchema,
   PlansResponseSchema,
+  PUBLIC_FX_CURRENCIES,
   VerifyOrderBodySchema,
   type OrderSummary,
 } from '@vunvault/contracts';
@@ -171,7 +172,7 @@ const ordersRoutes: FastifyPluginAsync<OrdersRoutesOptions> = async (fastify, op
   app.get('/fx-rates', {
     schema: { response: { 200: FxRatesResponseSchema } },
     handler: async (_request, reply) => {
-      const currencies = ['KES', 'NGN', 'GHS', 'ZAR'] as const;
+      const currencies = PUBLIC_FX_CURRENCIES.filter((currency) => currency !== 'USD');
       const ratesOut: Record<string, string> = { USD: '1.00000000' };
       for (const currency of currencies) {
         try {
