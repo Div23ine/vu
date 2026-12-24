@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { DisplayCurrency } from '@vunvault/contracts';
 import { HttpError } from '../../../lib/http-error.js';
+import { isProviderError } from '../../../providers/error.js';
 import type { PaystackClient, PaystackTransaction } from '../../../billing/providers/paystack.js';
 import type { FxRateSource } from '../../../billing/fx-rates.js';
 import type { GuestOrderRow, OrdersRepo, PlanRow } from './repo.js';
@@ -119,8 +120,15 @@ export class OrdersService {
         reference,
         metadata: { plan_code: order.plan_code, display_currency: order.display_currency },
       });
-    } catch {
-      await this.deps.repo.failGuestOrder(reference, 'Paystack checkout initialization failed');
+    } catch (error) {
+      // A timeout, network failure, rate limit or provider 5xx is ambiguous:
+      // Paystack may have created the transaction even though this API did not
+      // receive its response. Keep the order pending so a later signed webhook
+      // can still fulfil it. Only a definitive non-retryable provider rejection
+      // is safe to mark failed.
+      if (isProviderError(error) && !error.retryable) {
+        await this.deps.repo.failGuestOrder(reference, 'Paystack checkout initialization was rejected');
+      }
       throw new HttpError(
         502,
         'payment_provider_unavailable',
