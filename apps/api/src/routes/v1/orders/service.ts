@@ -147,7 +147,10 @@ export class OrdersService {
     }
 
     const transitioned = await this.deps.repo.fulfillGuestOrder(reference, this.now());
-    const fresh = transitioned ? await this.deps.repo.findGuestOrder(reference) : order;
+    // A signed webhook may have fulfilled the order while Paystack verification
+    // was in flight. Read the persisted state even when this request did not win
+    // the pending -> paid transition, so the callback never returns stale status.
+    const fresh = await this.deps.repo.findGuestOrder(reference);
     return { order: fresh ?? order, transitioned };
   }
 

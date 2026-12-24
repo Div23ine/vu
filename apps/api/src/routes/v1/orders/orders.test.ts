@@ -159,6 +159,38 @@ describe('verifyOrder', () => {
     await expect(svc.verifyOrder(created.reference)).rejects.toMatchObject({ status: 409 });
   });
 
+  it('returns the latest paid order when a webhook wins the verification race', async () => {
+    const repo = new FakeRepo();
+    let resolveVerification!: (value: PaystackTransaction) => void;
+    const verification = new Promise<PaystackTransaction>((resolve) => {
+      resolveVerification = resolve;
+    });
+    let markVerificationStarted!: () => void;
+    const verificationStarted = new Promise<void>((resolve) => {
+      markVerificationStarted = resolve;
+    });
+    const svc = service(
+      repo,
+      fakePaystack(() => {
+        markVerificationStarted();
+        return verification;
+      }),
+    );
+    const created = await svc.createOrder({ planCode: 'starter_scan', email: 'b@example.test' });
+
+    // Pause the browser's verification after it has read "pending", then let
+    // the signed-webhook path fulfil the order before verification resumes.
+    const pendingVerification = svc.verifyOrder(created.reference);
+    await verificationStarted;
+    expect(await repo.fulfillGuestOrder(created.reference, new Date('2026-10-18T12:00:00Z'))).toBe(true);
+    resolveVerification(txn({}));
+
+    const result = await pendingVerification;
+    expect(result.transitioned).toBe(false);
+    expect(result.order.status).toBe('paid');
+    expect(repo.orders.get(created.reference)?.status).toBe('paid');
+  });
+
   it('pays once: the second verify is idempotent', async () => {
     const repo = new FakeRepo();
     const svc = service(
