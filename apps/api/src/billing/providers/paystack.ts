@@ -62,6 +62,7 @@ export class PaystackClient {
     email: string;
     amountUsdCents: number;
     reference: string;
+    callbackUrl: string;
     channels?: string[];
     metadata?: Record<string, unknown>;
   }): Promise<{ authorizationUrl: string; accessCode: string; reference: string }> {
@@ -73,6 +74,7 @@ export class PaystackClient {
       amount: input.amountUsdCents,
       currency: PAYSTACK_CURRENCY,
       reference: input.reference,
+      callback_url: input.callbackUrl,
       channels: input.channels ?? ['card'],
       metadata: input.metadata ?? {},
     });
