@@ -613,7 +613,7 @@ export function readAmount(
   if (typeof value === 'number' && Number.isSafeInteger(value)) return value;
   // Paystack's refund webhook example serializes amount as a decimal-free
   // integer string (minor units). Never coerce arbitrary strings or fractions.
-  if (provider === 'paystack' && typeof value === 'string' && /^\\d+$/.test(value)) {
+  if (provider === 'paystack' && typeof value === 'string' && /^\d+$/.test(value)) {
     const parsed = Number(value);
     if (Number.isSafeInteger(parsed)) return parsed;
   }
