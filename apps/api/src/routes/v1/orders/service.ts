@@ -110,11 +110,15 @@ export class OrdersService {
         metadata: { plan_code: order.plan_code, display_currency: order.display_currency },
       });
     } catch {
-      await this.deps.repo.failGuestOrder(order.reference, 'Paystack checkout initialization failed');
+      // A timeout or network failure is ambiguous: Paystack may have created
+      // the transaction even though this API never received its response.
+      // Keep the order pending so a later signed webhook or verification can
+      // still fulfil it. Never turn an uncertain provider outcome into a
+      // terminal failure.
       throw new HttpError(
         502,
         'payment_provider_unavailable',
-        'Paystack could not initialize this checkout',
+        'Paystack could not confirm checkout initialization. Keep this reference and check its payment status before retrying.',
       );
     }
 
