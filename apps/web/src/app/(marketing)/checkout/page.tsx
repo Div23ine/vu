@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { CreateOrderResponseSchema } from '@vunvault/contracts';
 import { apiPost } from '../../../lib/api';
 import { track } from '../../../lib/analytics';
-import { CURRENCY_OPTIONS, type CurrencyOption } from '../pricing/plans-client';
+import { CURRENCY_OPTIONS, type CurrencyOption } from '../../../lib/currency';
 
 /**
  * Guest checkout entry: pick nothing here but your email — the plan arrives
