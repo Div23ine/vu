@@ -138,6 +138,40 @@ describe('createOrder', () => {
     expect(orderWasPersisted).toBe(true);
   });
 
+  it('keeps the pending order visible before the Paystack initialization call', async () => {
+    const repo = new FakeRepo();
+    let svc!: OrdersService;
+    let webhookSawPendingOrder = false;
+    const paystack = fakePaystack(
+      async () => txn({}),
+      async (input) => {
+        const visible = await repo.findGuestOrder(input.reference);
+        webhookSawPendingOrder = visible?.status === 'pending';
+        // Model a signed charge notification arriving while checkout setup is
+        // still in flight. The persisted order must already be discoverable.
+        const captured = await svc.fulfillFromWebhook(input.reference, 29_900, 'USD');
+        expect(captured?.transitioned).toBe(true);
+        return {
+          authorizationUrl: `https://checkout.paystack.com/${input.reference}`,
+          accessCode: 'ac',
+          reference: input.reference,
+        };
+      },
+    );
+    svc = service(repo, paystack);
+
+    const pending = await svc.prepareOrder({
+      planCode: 'starter_scan',
+      email: 'buyer@example.test',
+    });
+    expect(pending.order.status).toBe('pending');
+
+    const checkout = await svc.initializeCheckout(pending.reference);
+    expect(webhookSawPendingOrder).toBe(true);
+    expect(checkout.authorizationUrl).toContain(pending.reference);
+    expect(repo.orders.get(pending.reference)?.status).toBe('paid');
+  });
+
   it('marks the order failed when Paystack initialization fails', async () => {
     const repo = new FakeRepo();
     const paystack = fakePaystack(async () => txn({}), async () => {
