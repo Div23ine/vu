@@ -24,11 +24,13 @@ const PLANS: PlanRow[] = [
 
 class FakeRepo implements OrdersRepo {
   orders = new Map<string, GuestOrderRow>();
+  operations: string[] = [];
 
   async listActivePlans(): Promise<PlanRow[]> {
     return PLANS;
   }
   async createGuestOrder(input: NewGuestOrder): Promise<void> {
+    this.operations.push('create');
     this.orders.set(input.reference, {
       reference: input.reference,
       plan_code: input.planCode,
@@ -44,6 +46,7 @@ class FakeRepo implements OrdersRepo {
     });
   }
   async findGuestOrder(reference: string): Promise<GuestOrderRow | null> {
+    this.operations.push('find');
     return this.orders.get(reference) ?? null;
   }
   async fulfillGuestOrder(reference: string, paidAt: Date): Promise<boolean> {
@@ -53,20 +56,31 @@ class FakeRepo implements OrdersRepo {
     return true;
   }
   async failGuestOrder(reference: string, reason: string): Promise<void> {
+    this.operations.push('fail');
     const order = this.orders.get(reference);
     if (order === undefined || order.status !== 'pending') return;
     this.orders.set(reference, { ...order, status: 'failed', failure_reason: reason });
   }
 }
 
-function fakePaystack(verify: () => Promise<PaystackTransaction>): PaystackClient {
+function fakePaystack(
+  verify: () => Promise<PaystackTransaction>,
+  initialize?: (input: { email: string; reference: string }) => Promise<{
+    authorizationUrl: string;
+    accessCode: string;
+    reference: string;
+  }>,
+): PaystackClient {
   return {
-    initializeTransaction: async (input: { email: string; reference: string }) => ({
+    initializeTransaction: initialize ?? (async (input: { email: string; reference: string }) => ({
       authorizationUrl: `https://checkout.paystack.com/${input.reference}`,
       accessCode: 'ac',
       reference: input.reference,
-    }),
-    verifyTransaction: verify,
+    })),
+    verifyTransaction: async (reference: string) => {
+      const result = await verify();
+      return result.reference === 'vv-test' ? { ...result, reference } : result;
+    },
   } as unknown as PaystackClient;
 }
 
@@ -96,6 +110,58 @@ function txn(over: Partial<PaystackTransaction>): PaystackTransaction {
 }
 
 describe('createOrder', () => {
+  it('persists the order before initializing Paystack checkout', async () => {
+    const repo = new FakeRepo();
+    const paystack = fakePaystack(
+      async () => txn({}),
+      async (input) => {
+        expect(repo.orders.has(input.reference)).toBe(true);
+        expect(repo.operations[0]).toBe('create');
+        return {
+          authorizationUrl: `https://checkout.paystack.com/${input.reference}`,
+          accessCode: 'ac',
+          reference: input.reference,
+        };
+      },
+    );
+    const created = await service(repo, paystack).createOrder({
+      planCode: 'starter_scan',
+      email: 'buyer@example.test',
+    });
+    expect(created.order.status).toBe('pending');
+  });
+
+  it('marks the persisted order failed when checkout initialization fails', async () => {
+    const repo = new FakeRepo();
+    const paystack = fakePaystack(async () => txn({}), async () => {
+      throw new Error('provider unavailable');
+    });
+    await expect(
+      service(repo, paystack).createOrder({
+        planCode: 'starter_scan',
+        email: 'buyer@example.test',
+      }),
+    ).rejects.toMatchObject({ status: 502, code: 'payment_provider_unavailable' });
+    expect(repo.orders.size).toBe(1);
+    expect([...repo.orders.values()][0]?.status).toBe('failed');
+  });
+
+  it('rejects a checkout URL if Paystack changes the requested reference', async () => {
+    const repo = new FakeRepo();
+    const paystack = fakePaystack(async () => txn({}), async () => ({
+      authorizationUrl: 'https://checkout.paystack.com/wrong',
+      accessCode: 'ac',
+      reference: 'vv-provider-substituted',
+    }));
+    await expect(
+      service(repo, paystack).createOrder({
+        planCode: 'starter_scan',
+        email: 'buyer@example.test',
+      }),
+    ).rejects.toMatchObject({ status: 502 });
+    expect([...repo.orders.values()][0]?.status).toBe('failed');
+  });
+
   it('prices from the plan catalogue and locks a display conversion', async () => {
     const repo = new FakeRepo();
     const created = await service(
@@ -136,6 +202,17 @@ describe('verifyOrder', () => {
         fakePaystack(async () => txn({})),
       ).verifyOrder('vv-forged'),
     ).rejects.toBeInstanceOf(HttpError);
+  });
+
+  it('rejects a successful-looking transaction whose provider reference differs', async () => {
+    const repo = new FakeRepo();
+    const svc = service(
+      repo,
+      fakePaystack(async () => txn({ reference: 'vv-another-order' })),
+    );
+    const created = await svc.createOrder({ planCode: 'starter_scan', email: 'b@example.test' });
+    await expect(svc.verifyOrder(created.reference)).rejects.toMatchObject({ status: 409 });
+    expect(repo.orders.get(created.reference)?.status).toBe('failed');
   });
 
   it('rejects a successful-looking transaction whose amount does not match', async () => {
@@ -184,7 +261,6 @@ describe('verifyOrder', () => {
     await verificationStarted;
     expect(await repo.fulfillGuestOrder(created.reference, new Date('2026-10-18T12:00:00Z'))).toBe(true);
     resolveVerification(txn({}));
-
     const result = await pendingVerification;
     expect(result.transitioned).toBe(false);
     expect(result.order.status).toBe('paid');

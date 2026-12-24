@@ -11,9 +11,9 @@ import type { GuestOrderRow, OrdersRepo, PlanRow } from './repo.js';
  * Money rules, in order of importance: settlement is USD cents from the
  * `plans` table (never from the client); the display currency is a locked
  * conversion snapshot taken at order creation; and a Paystack transaction is
- * trusted only after `verifyTransaction` confirms status, currency and the
- * exact amount against the stored order. The client-side callback is a
- * rumour; the verify call and the signed webhook are the facts.
+ * trusted only after `verifyTransaction` confirms its reference, status,
+ * currency and exact amount against the stored order. The client-side callback
+ * is a rumour; the verify call and the signed webhook are the facts.
  */
 
 export interface OrderDependencies {
@@ -86,13 +86,9 @@ export class OrdersService {
         : minorUnits(plan.monthly_usd_cents, rateLocalPerUsd, currency);
 
     const reference = `vv-${randomUUID().replace(/-/g, '')}`;
-    const initialized = await this.deps.paystack.initializeTransaction({
-      email: input.email,
-      amountUsdCents: plan.monthly_usd_cents,
-      reference,
-      metadata: { plan_code: plan.code, display_currency: currency },
-    });
 
+    // Persist the pending order before creating a provider-side checkout. This
+    // guarantees that a fast payment/webhook can always resolve its reference.
     await this.deps.repo.createGuestOrder({
       reference,
       planCode: plan.code,
@@ -105,7 +101,34 @@ export class OrdersService {
 
     const order = await this.deps.repo.findGuestOrder(reference);
     if (order === null) throw new HttpError(500, 'order_missing', 'Order row vanished');
-    return { reference, authorizationUrl: initialized.authorizationUrl, order };
+
+    try {
+      const initialized = await this.deps.paystack.initializeTransaction({
+        email: input.email,
+        amountUsdCents: plan.monthly_usd_cents,
+        reference,
+        metadata: { plan_code: plan.code, display_currency: currency },
+      });
+      // Do not return a checkout URL tied to a different provider reference.
+      if (initialized.reference !== reference) {
+        throw new Error('Paystack returned a different checkout reference');
+      }
+      return { reference, authorizationUrl: initialized.authorizationUrl, order };
+    } catch {
+      // A failed initialization must not leave an indefinitely pending order.
+      // The failure is best-effort so it cannot mask the provider error.
+      try {
+        await this.deps.repo.failGuestOrder(reference, 'Paystack checkout initialization failed');
+      } catch {
+        // The order remains safely unfulfilled; operational reconciliation can
+        // identify it by the persisted reference.
+      }
+      throw new HttpError(
+        502,
+        'payment_provider_unavailable',
+        'Paystack could not initialize this checkout',
+      );
+    }
   }
 
   /**
@@ -132,6 +155,7 @@ export class OrdersService {
     }
 
     const problems: string[] = [];
+    if (txn.reference !== reference) problems.push(`reference ${txn.reference} vs expected ${reference}`);
     if (txn.status !== 'success') problems.push(`status ${txn.status}`);
     if (txn.currency.toUpperCase() !== 'USD') problems.push(`currency ${txn.currency}`);
     if (txn.amount !== order.usd_cents) {
