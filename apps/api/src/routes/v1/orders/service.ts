@@ -57,11 +57,11 @@ export class OrdersService {
     return this.deps.repo.listActivePlans();
   }
 
-  async createOrder(input: {
+  async createPendingOrder(input: {
     planCode: string;
     email: string;
     displayCurrency?: DisplayCurrency;
-  }): Promise<CreatedOrder> {
+  }): Promise<GuestOrderRow> {
     const plan = (await this.deps.repo.listActivePlans()).find(
       (candidate) => candidate.code === input.planCode,
     );
@@ -75,8 +75,6 @@ export class OrdersService {
       try {
         rateLocalPerUsd = await this.deps.fx.getRate(currency);
       } catch {
-        // No rate, no guess: the order proceeds in USD display and the UI
-        // says equivalents are temporarily unavailable.
         rateLocalPerUsd = null;
       }
     }
@@ -84,12 +82,8 @@ export class OrdersService {
       rateLocalPerUsd === null
         ? null
         : minorUnits(plan.monthly_usd_cents, rateLocalPerUsd, currency);
-
     const reference = `vv-${randomUUID().replace(/-/g, '')}`;
 
-    // Persist the pending order before asking Paystack to create a checkout.
-    // Paystack can complete a charge immediately; its webhook must always be
-    // able to find the durable order, even if the browser never returns.
     await this.deps.repo.createGuestOrder({
       reference,
       planCode: plan.code,
@@ -102,17 +96,21 @@ export class OrdersService {
 
     const order = await this.deps.repo.findGuestOrder(reference);
     if (order === null) throw new HttpError(500, 'order_missing', 'Order row vanished');
+    return order;
+  }
 
+  /** Call only after createPendingOrder has committed its transaction. */
+  async initializeCheckout(order: GuestOrderRow): Promise<CreatedOrder> {
     let initialized: Awaited<ReturnType<PaystackClient['initializeTransaction']>>;
     try {
       initialized = await this.deps.paystack.initializeTransaction({
-        email: input.email,
-        amountUsdCents: plan.monthly_usd_cents,
-        reference,
-        metadata: { plan_code: plan.code, display_currency: currency },
+        email: order.email,
+        amountUsdCents: order.usd_cents,
+        reference: order.reference,
+        metadata: { plan_code: order.plan_code, display_currency: order.display_currency },
       });
     } catch {
-      await this.deps.repo.failGuestOrder(reference, 'Paystack checkout initialization failed');
+      await this.deps.repo.failGuestOrder(order.reference, 'Paystack checkout initialization failed');
       throw new HttpError(
         502,
         'payment_provider_unavailable',
@@ -120,10 +118,8 @@ export class OrdersService {
       );
     }
 
-    // Never hand out a checkout URL for a different provider reference. The
-    // webhook and verification paths are keyed to the reference we persisted.
-    if (initialized.reference !== reference) {
-      await this.deps.repo.failGuestOrder(reference, 'Paystack returned a different transaction reference');
+    if (initialized.reference !== order.reference) {
+      await this.deps.repo.failGuestOrder(order.reference, 'Paystack returned a different transaction reference');
       throw new HttpError(
         502,
         'payment_reference_mismatch',
@@ -131,9 +127,18 @@ export class OrdersService {
       );
     }
 
-    return { reference, authorizationUrl: initialized.authorizationUrl, order };
+    return { reference: order.reference, authorizationUrl: initialized.authorizationUrl, order };
   }
 
+  /** Convenience composition for callers that do not need an explicit transaction boundary. */
+  async createOrder(input: {
+    planCode: string;
+    email: string;
+    displayCurrency?: DisplayCurrency;
+  }): Promise<CreatedOrder> {
+    const order = await this.createPendingOrder(input);
+    return this.initializeCheckout(order);
+  }
   /**
    * Server-side verification. Every number comes back from Paystack and is
    * compared with the stored order — a forged or replayed reference fails
