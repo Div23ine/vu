@@ -144,7 +144,11 @@ export class OrdersService {
    * compared with the stored order — a forged or replayed reference fails
    * closed.
    */
-  async verifyOrder(reference: string): Promise<VerifiedOrder> {
+  async verifyOrder(
+    reference: string,
+    fulfill: (reference: string, paidAt: Date) => Promise<boolean> = (orderReference, paidAt) =>
+      this.deps.repo.fulfillGuestOrder(orderReference, paidAt),
+  ): Promise<VerifiedOrder> {
     const order = await this.deps.repo.findGuestOrder(reference);
     if (order === null) {
       throw new HttpError(404, 'order_not_found', `No order with reference ${reference}`);
@@ -153,6 +157,7 @@ export class OrdersService {
 
     let txn: PaystackTransaction;
     try {
+      // The provider call happens before any caller-owned database transaction.
       txn = await this.deps.paystack.verifyTransaction(reference);
     } catch {
       throw new HttpError(
@@ -162,9 +167,16 @@ export class OrdersService {
       );
     }
 
+    // A signed webhook may have completed the order while verification was in
+    // flight. Never let a stale browser response undo or misreport that capture.
+    const latest = await this.deps.repo.findGuestOrder(reference);
+    if (latest === null) {
+      throw new HttpError(404, 'order_not_found', `No order with reference ${reference}`);
+    }
+    if (latest.status === 'paid') return { order: latest, transitioned: false };
+
     const problems: string[] = [];
     if (txn.reference !== reference) problems.push(`reference ${txn.reference} vs expected ${reference}`);
-    if (txn.status !== 'success') problems.push(`status ${txn.status}`);
     if (txn.currency.toUpperCase() !== 'USD') problems.push(`currency ${txn.currency}`);
     if (txn.amount !== order.usd_cents) {
       problems.push(`amount ${txn.amount} vs expected ${order.usd_cents}`);
@@ -178,12 +190,26 @@ export class OrdersService {
       );
     }
 
-    const transitioned = await this.deps.repo.fulfillGuestOrder(reference, this.now());
-    // A signed webhook may have fulfilled the order while Paystack verification
-    // was in flight. Read the persisted state even when this request did not win
-    // the pending -> paid transition, so the callback never returns stale status.
+    if (txn.status !== 'success') {
+      // Only provider-confirmed terminal states fail an order. Pending, ongoing,
+      // and unfamiliar future statuses remain pending and can be checked again.
+      if (['failed', 'abandoned', 'reversed'].includes(txn.status.toLowerCase())) {
+        await this.deps.repo.failGuestOrder(reference, `status ${txn.status}`);
+        throw new HttpError(
+          409,
+          'payment_verification_failed',
+          `Paystack reports this payment as ${txn.status}`,
+        );
+      }
+      const fresh = await this.deps.repo.findGuestOrder(reference);
+      return { order: fresh ?? latest, transitioned: false };
+    }
+
+    const transitioned = await fulfill(reference, this.now());
+    // Read the persisted state even when a webhook or another verifier won the
+    // pending -> paid transition, so the callback never returns stale status.
     const fresh = await this.deps.repo.findGuestOrder(reference);
-    return { order: fresh ?? order, transitioned };
+    return { order: fresh ?? latest, transitioned };
   }
 
   /** Webhook path: fulfil without re-calling Paystack (signature already proved it). */
