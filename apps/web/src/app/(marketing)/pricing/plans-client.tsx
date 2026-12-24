@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { PlanSummary } from '@vunvault/contracts';
 import { track } from '../../../lib/analytics';
+import { CURRENCY_OPTIONS, type CurrencyOption } from '../../../lib/currency';
 
 /**
  * Pricing tiers + currency toggle (client island).
@@ -14,9 +15,6 @@ import { track } from '../../../lib/analytics';
  * persists in the `vv_currency` cookie (a service preference, documented in
  * the Cookie Policy); the default comes from the edge geolocation hint.
  */
-
-export const CURRENCY_OPTIONS = ['USD', 'KES', 'NGN', 'GHS', 'ZAR'] as const;
-export type CurrencyOption = (typeof CURRENCY_OPTIONS)[number];
 
 const COPY: Record<string, { deliverables: string[]; timeline: string; cta: string }> = {
   starter_scan: {
