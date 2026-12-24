@@ -86,7 +86,11 @@ const checkoutRoutes: FastifyPluginAsync<CheckoutRoutesOptions> = async (fastify
 
   function checkoutServiceFor(executor?: SqlExecutor): CheckoutService {
     const payments = options.payments ?? (app.hasDecorator('payments') ? app.payments : undefined);
-    return new CheckoutService({ repo: repoFor(executor), payments, webOrigin: app.env.WEB_ORIGIN });
+    return new CheckoutService({
+      repo: repoFor(executor),
+      payments,
+      webOrigin: app.env.WEB_ORIGIN,
+    });
   }
 
   // ------------------------------------------------------------- fx quotes
