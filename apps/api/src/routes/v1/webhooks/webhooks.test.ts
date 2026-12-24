@@ -950,6 +950,7 @@ describe('a refund the provider reports', () => {
       id: 'paystack_refund_1',
       transaction: { reference: PAYSTACK_REFERENCE },
       amount: 50_000,
+      currency: 'USD',
       status: 'refunded',
     });
     const response = await sendPaystack(body, paystackSignature(body));
@@ -967,6 +968,7 @@ describe('a refund the provider reports', () => {
       id: 'paystack_refund_2',
       transaction: { reference: PAYSTACK_REFERENCE },
       amount: 25_000,
+      currency: 'USD',
       status: 'refunded',
     });
     const second = await sendPaystack(secondBody, paystackSignature(secondBody));
