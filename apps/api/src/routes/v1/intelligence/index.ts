@@ -14,6 +14,13 @@ const InvestigationBody = z.object({
 });
 const InvestigationResponse = z.object({ data: z.unknown() });
 
+type IntelligenceAuditResult = {
+  data: unknown;
+  type: z.infer<typeof InvestigationBody>['type'];
+  policyVersion: string;
+  fingerprint: string;
+};
+
 const intelligenceRoutes: FastifyPluginAsync = async (fastify) => {
   const app = fastify.withTypeProvider<ZodTypeProvider>();
 
@@ -27,7 +34,7 @@ const intelligenceRoutes: FastifyPluginAsync = async (fastify) => {
         response: { 200: InvestigationResponse },
       },
     },
-    audited(
+    audited<FastifyRequest, IntelligenceAuditResult>(
       {
         eventType: 'INTELLIGENCE_LOOKUP',
         subject: (_request, result) => result.fingerprint,
