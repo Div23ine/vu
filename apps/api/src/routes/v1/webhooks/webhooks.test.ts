@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
 import Fastify, { type FastifyInstance } from 'fastify';
+import rateLimit from '@fastify/rate-limit';
 import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Env } from '../../../config/env.js';
@@ -341,6 +342,9 @@ async function makeHarness(): Promise<Harness> {
 
   await app.register(rawBodyPlugin);
   await app.register(errorHandler);
+  // Mirror the production global limiter with a deliberately tiny budget.
+  // Provider webhooks must still reach signature verification on repeated deliveries.
+  await app.register(rateLimit, { global: true, max: 1, timeWindow: '1 minute' });
   await app.register(
     async (scope) => {
       await scope.register(webhooksRoutes, { repo, ledger, guestOrders: guestOrderRepo });
@@ -426,6 +430,18 @@ function seedCaptured(overrides: Partial<WebhookAttemptRow> = {}): void {
 // ------------------------------------------------------------------ signature
 
 describe('webhook signature verification', () => {
+  it('does not apply the global rate limit to signed provider webhook endpoints', async () => {
+    const firstBody = stripeEvent('payment_intent.succeeded', { id: INTENT_ID }, 'evt_rate_1');
+    const secondBody = stripeEvent('payment_intent.succeeded', { id: INTENT_ID }, 'evt_rate_2');
+    const first = await sendStripe(firstBody, 'invalid-signature');
+    const second = await sendStripe(secondBody, 'invalid-signature');
+
+    // Both requests must reach signature verification (401), not be rejected
+    // by the global limiter (429) on the second delivery.
+    expect(first.statusCode).toBe(401);
+    expect(second.statusCode).toBe(401);
+  });
+
   it('rejects an invalid Stripe signature with 401 and audits it', async () => {
     const body = stripeEvent('payment_intent.succeeded', { id: INTENT_ID });
     const response = await sendStripe(body, stripeSignature(body, 'whsec_wrong_secret'));

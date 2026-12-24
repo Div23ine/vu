@@ -137,13 +137,13 @@ const webhooksRoutes: FastifyPluginAsync<WebhooksRoutesOptions> = async (fastify
   (paystackHandler as unknown as Record<symbol, boolean>)[AUDITED] = true;
 
   app.post('/webhooks/stripe', {
-    config: { rawBody: true, csrf: false, rateLimitPolicy: 'webhook' },
+    config: { rawBody: true, csrf: false, rateLimit: false, rateLimitPolicy: 'webhook' },
     schema: { response: { 200: WebhookAck } },
     handler: stripeHandler,
   });
 
   app.post('/webhooks/paystack', {
-    config: { rawBody: true, csrf: false, rateLimitPolicy: 'webhook' },
+    config: { rawBody: true, csrf: false, rateLimit: false, rateLimitPolicy: 'webhook' },
     schema: { response: { 200: WebhookAck } },
     handler: paystackHandler,
   });
