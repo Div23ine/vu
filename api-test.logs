@@ -1,98 +1,184 @@
 vunvault@instance-20261201-0106:~/vu$ pnpm --filter api test
 
-Scope: 5 of 14 workspace projects
-✓ Lockfile passes supply-chain policies (1339 entries in 10.9s)
-Lockfile is up to date, resolution step is skipped
-Already up to date
-. prepare$ husky
-└─ Done in 373ms
-Done in 13.6s using pnpm v12.11.2
 $ vitest run --passWithNoTests
 
  RUN  v3.2.7 /home/vunvault/vu/apps/api
 
- ❯ src/routes/v1/auth/auth.test.ts (68 tests | 5 failed) 2328ms
-   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > answers 202, creates a pending_verification record and sets NO cookies 275ms
-   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > enqueues the OTP email and keeps the code out of the HTTP response 27ms
-   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > names the organisation after the person for an individual account 13ms
-   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > rejects a breached password with 422 17ms
-   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > rejects an ACTIVE duplicate email with 409 14ms
-   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > REPLACES a pending_verification signup for the same email 15ms
-   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > rejects mismatched passwords and a weak one 35ms
+ ❯ src/plugins/auth.test.ts (31 tests | 1 failed) 3062ms
+   ✓ authentication > rejects a request with no cookie  402ms
+   ✓ authentication > ignores a valid bearer token in the Authorization header 191ms
+   ✓ authentication > ignores a token smuggled in the query string 251ms
+   ✓ authentication > accepts a valid cookie and exposes the principal 197ms
+   ✓ authentication > uses the database profile role instead of optional JWT authorization claims 137ms
+   ✓ authentication > rejects an expired token 134ms
+   ✓ authentication > rejects a token minted for the wrong audience 96ms
+   ✓ authentication > rejects a token from another issuer or signed with another secret 138ms
+   ✓ authentication > rejects a revoked session, a suspended account and a soft-deleted profile  653ms
+   ✓ authentication > treats an in-house MFA verification on the session as AAL2 51ms
+   ✓ optionalAuth > never rejects, with or without a usable cookie 72ms
+   ✓ authorisation guards > requires every permission listed and 403s without one 63ms
+   ✓ authorisation guards > reports a client without the permission as forbidden 60ms
+   ✓ authorisation guards > accepts any one of the listed permissions 44ms
+   ✓ authorisation guards > enforces the role list 65ms
+   ✓ authorisation guards > refuses staff on AAL1 with mfa_required, and clients outright 63ms
+   ✓ authorisation guards > classifies staff roles 1ms
+   ✓ session registry > caches for 30 seconds and consults the database on a miss 2ms
+   ✓ session registry > throttles last_seen_at to once per minute and never awaits it 1ms
+   × 0024_auth_hook.sql > mirrors ROLE_PERMISSIONS exactly for every role 21ms
+     → super_admin: expected [ 'audit:read', 'audit:verify', …(18) ] to deeply equal [ 'audit:read', 'audit:verify', …(20) ]
+   ✓ 0024_auth_hook.sql > only grants permissions that exist in the catalogue 5ms
+   ✓ 0024_auth_hook.sql > fails safe to client with no permissions 0ms
+   ✓ 0024_auth_hook.sql > is security definer, stable, and granted only to the auth admin 2ms
+   ✓ HttpError guards > produces the documented codes 0ms
+   ✓ MFA setup deadline enforcement (Task 2e) > lets an administrator through WHILE the window is open 62ms
+   ✓ MFA setup deadline enforcement (Task 2e) > rejects an administrator once the window has closed with no factor enrolled 63ms
+   ✓ MFA setup deadline enforcement (Task 2e) > treats the deadline instant itself as closed 49ms
+   ✓ MFA setup deadline enforcement (Task 2e) > ignores a closed window once the factor IS enrolled 63ms
+   ✓ MFA setup deadline enforcement (Task 2e) > never applies to the exempt super admin — no window, no block 61ms
+   ✓ MFA setup deadline enforcement (Task 2e) > does not disturb an account that never had a window 63ms
+   ✓ MFA setup deadline enforcement (Task 2e) > also fails closed on optionalAuth — no identity leaks past a closed window 46ms
+ ❯ src/routes/v1/auth/auth.test.ts (68 tests | 5 failed) 1523ms
+   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > answers 202, creates a pending_verification record and sets NO cookies 157ms
+   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > enqueues the OTP email and keeps the code out of the HTTP response 25ms
+   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > names the organisation after the person for an individual account 12ms
+   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > rejects a breached password with 422 12ms
+   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > rejects an ACTIVE duplicate email with 409 16ms
+   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > REPLACES a pending_verification signup for the same email 16ms
+   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > rejects mismatched passwords and a weak one 18ms
    ✓ POST /api/v1/auth/magic-link > emails a single-use sign-in link to a registered address and audits the issuance 15ms
-   ✓ POST /api/v1/auth/magic-link > answers registered and unregistered addresses with byte-identical bodies 13ms
-   ✓ POST /api/v1/auth/magic-link > sends exactly one signup invitation per cooldown window to an unregistered address 28ms
-   ✓ POST /api/v1/auth/magic-link > never emails an UNPROVISIONED staff-domain address — identical 200, no link, no invite (work order Q3) 11ms
-   ✓ POST /api/v1/auth/magic-link > staff-domain suppression is case-proof and consumes no cooldown budget 13ms
-   ✓ POST /api/v1/auth/magic-link > rejects a password field outright — no login endpoint accepts one 11ms
-   ✓ POST /api/v1/auth/magic-link > a newer link kills the previous one for the same address 43ms
-   ✓ POST /api/v1/auth/magic-link (provider rejection — enumeration-proof contract) > unregistered address: rejected invite send → generic 200, no SIGNUP_INVITE_SENT 50ms
-   ✓ POST /api/v1/auth/magic-link (provider rejection — enumeration-proof contract) > registered address: rejected link send → generic 200, no MAGIC_LINK_ISSUED 68ms
-   ✓ GET /api/v1/auth/magic-link/verify > opens the pre-MFA challenge: 302 to the MFA screen, vv_mfa and nothing else 30ms
-   ✓ GET /api/v1/auth/magic-link/verify > guarantees a six-digit code path for an enrolled normal user 12ms
-   ✓ GET /api/v1/auth/magic-link/verify > routes an UNENROLLED normal user straight to the verify screen — never timed, never gated 8ms
-   ✓ GET /api/v1/auth/magic-link/verify > a replayed token fails 16ms
-   ✓ GET /api/v1/auth/magic-link/verify > an expired token fails with a clear error 20ms
-   ✓ GET /api/v1/auth/magic-link/verify > a forged or malformed token fails without touching a session 15ms
-   ✓ GET /api/v1/auth/magic-link/verify > refuses a suspended or blocked account at the verify leg 31ms
-   ✓ GET /api/v1/auth/magic-link/verify > treats a soft-deleted account as unregistered — an invite, never a link 28ms
-   ✓ GET /api/v1/auth/magic-link/verify > a soft-deleted STAFF-DOMAIN account is never emailed at all (work order Q3) 12ms
+   ✓ POST /api/v1/auth/magic-link > answers registered and unregistered addresses with byte-identical bodies 30ms
+   ✓ POST /api/v1/auth/magic-link > sends exactly one signup invitation per cooldown window to an unregistered address 20ms
+   ✓ POST /api/v1/auth/magic-link > never emails an UNPROVISIONED staff-domain address — identical 200, no link, no invite (work order Q3) 19ms
+   ✓ POST /api/v1/auth/magic-link > staff-domain suppression is case-proof and consumes no cooldown budget 16ms
+   ✓ POST /api/v1/auth/magic-link > rejects a password field outright — no login endpoint accepts one 12ms
+   ✓ POST /api/v1/auth/magic-link > a newer link kills the previous one for the same address 19ms
+   ✓ POST /api/v1/auth/magic-link (provider rejection — enumeration-proof contract) > unregistered address: rejected invite send → generic 200, no SIGNUP_INVITE_SENT 29ms
+   ✓ POST /api/v1/auth/magic-link (provider rejection — enumeration-proof contract) > registered address: rejected link send → generic 200, no MAGIC_LINK_ISSUED 55ms
+   ✓ GET /api/v1/auth/magic-link/verify > opens the pre-MFA challenge: 302 to the MFA screen, vv_mfa and nothing else 16ms
+   ✓ GET /api/v1/auth/magic-link/verify > guarantees a six-digit code path for an enrolled normal user 15ms
+   ✓ GET /api/v1/auth/magic-link/verify > routes an UNENROLLED normal user straight to the verify screen — never timed, never gated 12ms
+   ✓ GET /api/v1/auth/magic-link/verify > a replayed token fails 18ms
+   ✓ GET /api/v1/auth/magic-link/verify > an expired token fails with a clear error 12ms
+   ✓ GET /api/v1/auth/magic-link/verify > a forged or malformed token fails without touching a session 9ms
+   ✓ GET /api/v1/auth/magic-link/verify > refuses a suspended or blocked account at the verify leg 30ms
+   ✓ GET /api/v1/auth/magic-link/verify > treats a soft-deleted account as unregistered — an invite, never a link 42ms
+   ✓ GET /api/v1/auth/magic-link/verify > a soft-deleted STAFF-DOMAIN account is never emailed at all (work order Q3) 9ms
    ✓ GET /api/v1/auth/magic-link/verify > refuses a pending_verification account with account_inactive 13ms
-   ✓ GET /api/v1/auth/magic-link/verify > carries a sanitised next from the request through the link to the MFA screen 9ms
-   ✓ GET /api/v1/auth/magic-link/verify > drops an open-redirect next 25ms
-   ✓ POST /api/v1/auth/mfa/verify > issues session cookies after a correct TOTP code 56ms
-   ✓ POST /api/v1/auth/mfa/verify > deletes the challenge on the fifth wrong code 22ms
-   ✓ POST /api/v1/auth/mfa/verify > locks the challenge with exponential backoff after the second failure (Phase 4) 19ms
+   ✓ GET /api/v1/auth/magic-link/verify > carries a sanitised next from the request through the link to the MFA screen 14ms
+   ✓ GET /api/v1/auth/magic-link/verify > drops an open-redirect next 13ms
+   ✓ POST /api/v1/auth/mfa/verify > issues session cookies after a correct TOTP code 16ms
+   ✓ POST /api/v1/auth/mfa/verify > deletes the challenge on the fifth wrong code 17ms
+   ✓ POST /api/v1/auth/mfa/verify > locks the challenge with exponential backoff after the second failure (Phase 4) 43ms
    ✓ POST /api/v1/auth/mfa/verify > expires a missing challenge with 410 45ms
-   ✓ POST /api/v1/auth/mfa/verify > returns 501 for webauthn until Task 27 registers a real verifier 61ms
-   ✓ POST /api/v1/auth/mfa/verify > sends an email OTP once per minute and verifies the digest 142ms
-   ✓ POST /api/v1/auth/refresh > rotates both cookies and touches the session row 20ms
-   ✓ POST /api/v1/auth/refresh > rejects an unknown refresh token 25ms
-   ✓ POST /api/v1/auth/logout > revokes the session row and clears every cookie 141ms
-   ✓ POST /api/v1/auth/logout > requires a session 12ms
-   × GET /api/v1/auth/session > returns the session user with the MFA summary 80ms
+   ✓ POST /api/v1/auth/mfa/verify > returns 501 for webauthn until Task 27 registers a real verifier 10ms
+   ✓ POST /api/v1/auth/mfa/verify > sends an email OTP once per minute and verifies the digest 16ms
+   ✓ POST /api/v1/auth/refresh > rotates both cookies and touches the session row 8ms
+   ✓ POST /api/v1/auth/refresh > rejects an unknown refresh token 11ms
+   ✓ POST /api/v1/auth/logout > revokes the session row and clears every cookie 53ms
+   ✓ POST /api/v1/auth/logout > requires a session 8ms
+   × GET /api/v1/auth/session > returns the session user with the MFA summary 75ms
      → expected { …(8) } to match object { …(5) }
 (4 matching properties omitted from actual)
-   ✓ GET /api/v1/auth/session > is 401 without a cookie 30ms
-   × Phase 2 — magic-link verify routes unenrolled accounts to setup > an unenrolled ADMINISTRATOR gets a full session, the homepage, and an armed 5:00 window 32ms
+   ✓ GET /api/v1/auth/session > is 401 without a cookie 19ms
+   × Phase 2 — magic-link verify routes unenrolled accounts to setup > an unenrolled ADMINISTRATOR gets a full session, the homepage, and an armed 5:00 window 61ms
      → expected 'https://www.vunvault.test/admin' to be 'https://www.vunvault.test/' // Object.is equality
-   × Phase 2 — magic-link verify routes unenrolled accounts to setup > a NON-ROSTER admin-role account still gets the standard 5:00 window 35ms
+   × Phase 2 — magic-link verify routes unenrolled accounts to setup > a NON-ROSTER admin-role account still gets the standard 5:00 window 33ms
      → expected 'https://www.vunvault.test/admin' to be 'https://www.vunvault.test/' // Object.is equality
-   × Phase 2 — magic-link verify routes unenrolled accounts to setup > the primary super admin (divine@) receives the first-login MFA setup window 26ms
+   × Phase 2 — magic-link verify routes unenrolled accounts to setup > the primary super admin (divine@) receives the first-login MFA setup window 44ms
      → expected 'https://www.vunvault.test/admin' to be 'https://www.vunvault.test/' // Object.is equality
-   ✓ Phase 2 — magic-link verify routes unenrolled accounts to setup > an ENROLLED divine@ takes the normal challenge like everyone else 74ms
-   ✓ Phase 2 — magic-link verify routes unenrolled accounts to setup > an ENROLLED administrator takes the normal challenge 21ms
-   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > options enrols a TOTP factor against the pre-MFA session 32ms
-   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > options on an ORDINARY (non-setup) challenge is refused 403 15ms
-   × Phase 2 — POST /api/v1/auth/mfa/setup/* > verify with the first correct code enrols, rotates cookies and opens the full session 22ms
+   ✓ Phase 2 — magic-link verify routes unenrolled accounts to setup > an ENROLLED divine@ takes the normal challenge like everyone else 36ms
+   ✓ Phase 2 — magic-link verify routes unenrolled accounts to setup > an ENROLLED administrator takes the normal challenge 11ms
+   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > options enrols a TOTP factor against the pre-MFA session 16ms
+   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > options on an ORDINARY (non-setup) challenge is refused 403 11ms
+   × Phase 2 — POST /api/v1/auth/mfa/setup/* > verify with the first correct code enrols, rotates cookies and opens the full session 17ms
      → expected { …(8) } to match object { email: 'daniel@vunvault.com', …(3) }
 (5 matching properties omitted from actual)
-   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > wrong codes burn the attempt budget; the exhausted challenge dies 17ms
+   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > wrong codes burn the attempt budget; the exhausted challenge dies 15ms
    ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > the setup leg honours the same exponential-backoff lock (Phase 4) 15ms
-   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > abandon blocks an administrator inside the timed window 35ms
-   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > abandon refuses a non-setup challenge — clients never enter the timed flow 26ms
-   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > a closed window blocks lazily on the next setup touch (410 setup_expired) 22ms
-   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > a missed window blocks on the NEXT magic-link verify even if setup is never touched again 39ms
-   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > setup endpoints without a challenge cookie answer 410/404-shaped refusals, never 500 18ms
-   ✓ Phase 4 — signup refuses admin-roster emails > rejects a populated roster slot with the spec copy and does no signup work 23ms
-   ✓ Phase 4 — signup refuses admin-roster emails > is case-insensitive and covers every populated slot including the super admin 22ms
-   ✓ Phase 4 — signup refuses admin-roster emails > leaves ordinary addresses to the untouched signup flow 21ms
-   ✓ Phase 4 — signup refuses admin-roster emails > refuses the WHOLE staff domain, not only populated roster slots (work order Task 1) 17ms
-   ✓ Phase 4 — signup refuses admin-roster emails > lets look-alike domains through to the ordinary signup flow (they are not the staff domain) 43ms
-   ✓ Phase 4 — signup refuses admin-roster emails > refuses trailing-dot and non-ASCII staff-domain variants at the schema or the guard — never a signup 11ms
-   ✓ Phase 4 — magic-link anti-abuse (honeypot, timing, per-address window) > silently drops a honeypot-filled submission: identical 200, no email, audited as a bot 16ms
-   ✓ Phase 4 — magic-link anti-abuse (honeypot, timing, per-address window) > silently drops an inhumanely fast submission (timing signal) 18ms
-   ✓ Phase 4 — magic-link anti-abuse (honeypot, timing, per-address window) > ignores a formTs far in the future (clock skew) and sends normally 22ms
-   ✓ Phase 4 — magic-link anti-abuse (honeypot, timing, per-address window) > suppresses issuance past the per-address window with the identical 200 31ms
-   ✓ Phase 4 — captcha soft limit (TURNSTILE_ENFORCE on) > flags captchaRequired past the soft limit — identically for registered and unregistered — and accepts a solved token 42ms
-   ✓ Phase 4 — captcha soft limit (TURNSTILE_ENFORCE on) > fails closed when the token is rejected: generic 400 captcha_failed, audited 69ms
-   ✓ Phase 4 — captcha soft limit (TURNSTILE_ENFORCE on) > stays inert when enforcement is off: the soft limit never demands a token 22ms
- ✓ src/routes/v1/scans/scans.test.ts (34 tests) 726ms
- ✓ src/routes/v1/checkout/checkout.test.ts (40 tests) 691ms
- ❯ src/routes/v1/users/users.test.ts (38 tests | 4 failed) 90ms
-   ✓ initials > strips a title before taking the first and last letters 3ms
+   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > abandon blocks an administrator inside the timed window 13ms
+   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > abandon refuses a non-setup challenge — clients never enter the timed flow 11ms
+   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > a closed window blocks lazily on the next setup touch (410 setup_expired) 12ms
+   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > a missed window blocks on the NEXT magic-link verify even if setup is never touched again 31ms
+   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > setup endpoints without a challenge cookie answer 410/404-shaped refusals, never 500 19ms
+   ✓ Phase 4 — signup refuses admin-roster emails > rejects a populated roster slot with the spec copy and does no signup work 17ms
+   ✓ Phase 4 — signup refuses admin-roster emails > is case-insensitive and covers every populated slot including the super admin 9ms
+   ✓ Phase 4 — signup refuses admin-roster emails > leaves ordinary addresses to the untouched signup flow 8ms
+   ✓ Phase 4 — signup refuses admin-roster emails > refuses the WHOLE staff domain, not only populated roster slots (work order Task 1) 8ms
+   ✓ Phase 4 — signup refuses admin-roster emails > lets look-alike domains through to the ordinary signup flow (they are not the staff domain) 11ms
+   ✓ Phase 4 — signup refuses admin-roster emails > refuses trailing-dot and non-ASCII staff-domain variants at the schema or the guard — never a signup 7ms
+   ✓ Phase 4 — magic-link anti-abuse (honeypot, timing, per-address window) > silently drops a honeypot-filled submission: identical 200, no email, audited as a bot 21ms
+   ✓ Phase 4 — magic-link anti-abuse (honeypot, timing, per-address window) > silently drops an inhumanely fast submission (timing signal) 8ms
+   ✓ Phase 4 — magic-link anti-abuse (honeypot, timing, per-address window) > ignores a formTs far in the future (clock skew) and sends normally 14ms
+   ✓ Phase 4 — magic-link anti-abuse (honeypot, timing, per-address window) > suppresses issuance past the per-address window with the identical 200 14ms
+   ✓ Phase 4 — captcha soft limit (TURNSTILE_ENFORCE on) > flags captchaRequired past the soft limit — identically for registered and unregistered — and accepts a solved token 19ms
+   ✓ Phase 4 — captcha soft limit (TURNSTILE_ENFORCE on) > fails closed when the token is rejected: generic 400 captcha_failed, audited 21ms
+   ✓ Phase 4 — captcha soft limit (TURNSTILE_ENFORCE on) > stays inert when enforcement is off: the soft limit never demands a token 20ms
+ ❯ src/plugins/infra.test.ts (16 tests | 1 failed) 1071ms
+   × SECRET_NAMES > lists exactly the secrets the API may read 24ms
+     → expected [ 'DATABASE_URL', …(21) ] to deeply equal [ 'DATABASE_URL', …(20) ]
+   ✓ EnvSecretProvider > reads the environment and reports a missing secret by name 3ms
+   ✓ OciVaultSecretProvider > decodes the base64 bundle content 1ms
+   ✓ OciVaultSecretProvider > caches for five minutes and refetches after 1ms
+   ✓ OciVaultSecretProvider > throws when the OCID is not in the map and never writes to process.env 1ms
+   ✓ OciVaultSecretProvider > parses OCI_SECRET_MAP and rejects malformed JSON 1ms
+   ✓ createSecretProvider > selects the Vault provider only for oci-vault 0ms
+   ✓ redis connection options > derives Upstash-compatible options from the URL 0ms
+   ✓ redis connection options > defaults the port and decodes credentials 0ms
+   ✓ queue job options > retries three times with exponential backoff, but never retries a scan 1ms
+   ✓ infrastructure plugins > decorates db, withTx, redis, queues, email and sms  394ms
+   ✓ infrastructure plugins > creates a fresh connection per createRedis and closes them all 161ms
+   ✓ infrastructure plugins > reports ready through the db and redis probes 220ms
+   ✓ infrastructure plugins > reports not_ready when the database probe fails 138ms
+   ✓ infrastructure plugins > pingDb fails when the driver client is unavailable 1ms
+   ✓ infrastructure plugins > can be skipped entirely for HTTP-layer tests 114ms
+ ❯ src/routes/v1/webhooks/webhooks.test.ts (26 tests | 1 failed) 394ms
+   ✓ webhook signature verification > rejects an invalid Stripe signature with 401 and audits it 171ms
+   ✓ webhook signature verification > rejects a missing signature header 9ms
+   ✓ webhook signature verification > rejects a signature over re-serialised bytes 8ms
+   ✓ webhook signature verification > rejects a Stripe signature that is too old 7ms
+   ✓ webhook signature verification > accepts the modern Paystack-Signature header with the dashboard signing secret 14ms
+   ✓ webhook signature verification > rejects an invalid Paystack signature and accepts a valid one 10ms
+   ✓ a captured payment > pays the invoice, unblocks the scan and posts exactly one ledger entry 9ms
+   ✓ a captured payment > fulfils a guest order from a signed Paystack webhook without a browser return 8ms
+   ✓ a captured payment > does not send a duplicate guest-order receipt when Paystack retries a signed webhook 9ms
+   ✓ a captured payment > fails a guest order when the Paystack webhook amount does not match 8ms
+   ✓ a captured payment > credits the Paystack clearing account for a Paystack charge 8ms
+   ✓ a captured payment > leaves the invoice open when the balance is not settled 6ms
+   ✓ a captured payment > processes a replayed event id once 17ms
+   ✓ an amount or currency the platform did not ask for > fails the attempt and posts nothing when the amount differs 5ms
+   ✓ an amount or currency the platform did not ask for > fails the attempt when the currency is not USD 6ms
+   ✓ an amount or currency the platform did not ask for > ignores an event for an attempt it has never seen 6ms
+   ✓ other provider events > records a failed charge and tells the billing contacts 13ms
+   ✓ other provider events > moves an attempt to requires_action without posting or auditing 11ms
+   ✓ other provider events > stores and ignores an event type it does not handle 12ms
+   ✓ other provider events > answers 500 and rolls the event row back when processing fails 7ms
+   ✓ a refund the provider reports > posts a refund entry for one made outside the platform 8ms
+   ✓ a refund the provider reports > posts only the delta when Stripe reports cumulative partial refunds 8ms
+   ✓ a refund the provider reports > does nothing when the refund was already issued here 5ms
+   ✓ a refund the provider reports > ignores a refund webhook reported in a non-USD currency 4ms
+   ✓ a refund the provider reports > ignores a reported refund larger than the payment 4ms
+   × a refund the provider reports > reconciles a Paystack refund by transaction reference 18ms
+     → Cannot read properties of undefined (reading 'kind')
+ ❯ src/routes/v1/payments-admin/payments-admin.test.ts (14 tests | 1 failed) 281ms
+   × POST /api/v1/admin/payments/:attemptId/refund > requests a full refund and waits for the provider webhook before changing the ledger 170ms
+     → expected 'Refund requested: 2499.00 on VV-INV-2…' to be 'Refund requested: $2499.00 on VV-INV-…' // Object.is equality
+   ✓ POST /api/v1/admin/payments/:attemptId/refund > keeps a partially refunded invoice paid 7ms
+   ✓ POST /api/v1/admin/payments/:attemptId/refund > uses the next refund sequence only after a previous refund is confirmed 13ms
+   ✓ POST /api/v1/admin/payments/:attemptId/refund > refuses a refund above what is left of the payment 7ms
+   ✓ POST /api/v1/admin/payments/:attemptId/refund > refuses a refund of more than the attempt captured 11ms
+   ✓ POST /api/v1/admin/payments/:attemptId/refund > refuses to refund an attempt that never succeeded 7ms
+   ✓ POST /api/v1/admin/payments/:attemptId/refund > answers 404 for an attempt that does not exist 8ms
+   ✓ POST /api/v1/admin/payments/:attemptId/refund > requires a reason of at least ten characters 9ms
+   ✓ POST /api/v1/admin/payments/:attemptId/refund > refuses a client, a staff member on one factor, and an unauthenticated caller 12ms
+   ✓ POST /api/v1/admin/payments/:attemptId/refund > routes a Paystack refund to Paystack 9ms
+   ✓ POST /api/v1/admin/payments/reconcile > reports an unbalanced entry, a missing capture, an orphan capture and a bad status 8ms
+   ✓ POST /api/v1/admin/payments/reconcile > reports a clean ledger as clean 7ms
+   ✓ POST /api/v1/admin/payments/reconcile > is read-only: no ledger entry, no audit entry, no provider call 5ms
+   ✓ POST /api/v1/admin/payments/reconcile > is staff-only, like the refund 7ms
+ ❯ src/routes/v1/users/users.test.ts (38 tests | 4 failed) 83ms
+   ✓ initials > strips a title before taking the first and last letters 2ms
    ✓ permission grants > gives users:manage only to super_admin, so an admin cannot suspend anyone 2ms
-   ✓ roster > lists staff only, computes initials and filters by role and MFA 4ms
+   ✓ roster > lists staff only, computes initials and filters by role and MFA 3ms
    ✓ roster > includes a pending invitation as a pending_invite row 3ms
    ✓ summary > computes every number from the fixtures 0ms
    ✓ summary > reports zero percent rather than dividing by zero 0ms
@@ -104,14 +190,14 @@ $ vitest run --passWithNoTests
    ✓ invitations > refuses to let a non-super-admin invite an administrator 1ms
    ✓ invitations > requires the mandatory-MFA checklist item 0ms
    ✓ invitations > resends with a rotated token up to five times, then refuses 2ms
-   ✓ invitations > revokes an invitation and refuses to revoke an accepted one 1ms
+   ✓ invitations > revokes an invitation and refuses to revoke an accepted one 0ms
    ✓ invitation preview > shows the role and team labels for a live invitation 1ms
    ✓ invitation preview > answers an identical 404 for unknown, expired and used tokens 1ms
-   ✓ invitation acceptance > creates a confirmed user, an active profile and an aal1 session 4ms
-   ✓ invitation acceptance > refuses a short or breached password without creating anything 4ms
-   ✓ invitation acceptance > compensates: deletes the confirmed auth user when sign-in withholds the session 1ms
+   ✓ invitation acceptance > creates a confirmed user, an active profile and an aal1 session 3ms
+   ✓ invitation acceptance > refuses a short or breached password without creating anything 5ms
+   ✓ invitation acceptance > compensates: deletes the confirmed auth user when sign-in withholds the session 2ms
    ✓ invitation acceptance > cannot be replayed: the token is spent 0ms
-   ✓ account actions > suspends a colleague and revokes every one of their sessions 2ms
+   ✓ account actions > suspends a colleague and revokes every one of their sessions 1ms
    ✓ account actions > refuses self-suspension, self-role-change and self-deletion 1ms
    ✓ account actions > protects the last active super administrator 1ms
    ✓ account actions > allows a demotion while another super administrator remains 0ms
@@ -119,200 +205,108 @@ $ vitest run --passWithNoTests
    ✓ account actions > enforces MFA only on an account that has not enrolled 1ms
    ✓ account actions > soft-deletes a colleague and revokes their sessions 0ms
    ✓ account actions > answers 404 for an account that does not exist 0ms
-   ✓ unblockMfa (Phase 2 unblock path) > returns a blocked administrator to active (the next sign-in restarts the window) 2ms
+   ✓ unblockMfa (Phase 2 unblock path) > returns a blocked administrator to active (the next sign-in restarts the window) 0ms
    ✓ unblockMfa (Phase 2 unblock path) > refuses accounts that are not blocked on setup 0ms
    ✓ unblockMfa (Phase 2 unblock path) > refuses a suspended account (that is reactivate territory) 0ms
    ✓ unblockMfa (Phase 2 unblock path) > answers 404 for an account that does not exist 0ms
-   × provisionAdminRoster (Phase 2 provisioning) > creates the four filled slots and ignores the five placeholders 20ms
+   × provisionAdminRoster (Phase 2 provisioning) > creates the four filled slots and ignores the five placeholders 24ms
      → expected [ 'daniel@vunvault.com', …(6) ] to deeply equal [ 'daniel@vunvault.com', …(3) ]
-   × provisionAdminRoster (Phase 2 provisioning) > is idempotent: a second pass creates nothing 14ms
+   × provisionAdminRoster (Phase 2 provisioning) > is idempotent: a second pass creates nothing 9ms
      → expected [ 'daniel@vunvault.com', …(6) ] to have a length of 4 but got 7
-   × provisionAdminRoster (Phase 2 provisioning) > corrects a drifted role instead of recreating the identity 4ms
+   × provisionAdminRoster (Phase 2 provisioning) > corrects a drifted role instead of recreating the identity 5ms
      → expected [ { …(4) }, { …(4) }, { …(4) }, …(3) ] to have a length of 3 but got 6
    × provisionAdminRoster (Phase 2 provisioning) > leaves the existing staff roster untouched 3ms
      → expected [ { …(16) }, { …(16) }, …(8) ] to have a length of 7 but got 10
-   ✓ provisionAdminRoster (Phase 2 provisioning) > compensates: a failed profile write never leaves the auth user behind 3ms
- ✓ src/routes/v1/advisories/advisories.test.ts (32 tests) 822ms
- ❯ src/routes/v1/webhooks/webhooks.test.ts (25 tests | 1 failed) 414ms
-   ✓ webhook signature verification > rejects an invalid Stripe signature with 401 and audits it 195ms
-   ✓ webhook signature verification > rejects a missing signature header 10ms
-   ✓ webhook signature verification > rejects a signature over re-serialised bytes 8ms
-   ✓ webhook signature verification > rejects a Stripe signature that is too old 8ms
-   ✓ webhook signature verification > accepts the modern Paystack-Signature header with the dashboard signing secret 12ms
-   ✓ webhook signature verification > rejects an invalid Paystack signature and accepts a valid one 10ms
-   ✓ a captured payment > pays the invoice, unblocks the scan and posts exactly one ledger entry 9ms
-   ✓ a captured payment > fulfils a guest order from a signed Paystack webhook without a browser return 12ms
-   ✓ a captured payment > fails a guest order when the Paystack webhook amount does not match 10ms
-   ✓ a captured payment > credits the Paystack clearing account for a Paystack charge 8ms
-   ✓ a captured payment > leaves the invoice open when the balance is not settled 8ms
-   ✓ a captured payment > processes a replayed event id once 7ms
-   ✓ an amount or currency the platform did not ask for > fails the attempt and posts nothing when the amount differs 16ms
-   ✓ an amount or currency the platform did not ask for > fails the attempt when the currency is not USD 7ms
-   ✓ an amount or currency the platform did not ask for > ignores an event for an attempt it has never seen 5ms
-   ✓ other provider events > records a failed charge and tells the billing contacts 4ms
-   ✓ other provider events > moves an attempt to requires_action without posting or auditing 9ms
-   ✓ other provider events > stores and ignores an event type it does not handle 12ms
-   ✓ other provider events > answers 500 and rolls the event row back when processing fails 11ms
-   ✓ a refund the provider reports > posts a refund entry for one made outside the platform 7ms
-   ✓ a refund the provider reports > posts only the delta when Stripe reports cumulative partial refunds 8ms
-   ✓ a refund the provider reports > does nothing when the refund was already issued here 5ms
-   ✓ a refund the provider reports > ignores a refund webhook reported in a non-USD currency 4ms
-   ✓ a refund the provider reports > ignores a reported refund larger than the payment 4ms
-   × a refund the provider reports > reconciles a Paystack refund by transaction reference 18ms
-     → Cannot read properties of undefined (reading 'kind')
- ✓ src/routes/v1/auth/oauth.test.ts (16 tests) 493ms
- ✓ src/billing/billing.test.ts (30 tests) 52ms
- ✓ src/routes/v1/account-security/account-security.test.ts (23 tests) 48ms
- ✓ src/routes/v1/store/store.test.ts (12 tests) 368ms
- ✓ src/audit/audit.test.ts (31 tests) 335ms
- ✓ src/routes/v1/internal-scans/internal-scans.test.ts (24 tests) 421ms
- ❯ src/plugins/auth.test.ts (31 tests | 1 failed) 3475ms
-   ✓ authentication > rejects a request with no cookie  565ms
-   ✓ authentication > ignores a valid bearer token in the Authorization header  313ms
-   ✓ authentication > ignores a token smuggled in the query string 200ms
-   ✓ authentication > accepts a valid cookie and exposes the principal 158ms
-   ✓ authentication > uses the database profile role instead of optional JWT authorization claims 174ms
-   ✓ authentication > rejects an expired token 95ms
-   ✓ authentication > rejects a token minted for the wrong audience 81ms
-   ✓ authentication > rejects a token from another issuer or signed with another secret 281ms
-   ✓ authentication > rejects a revoked session, a suspended account and a soft-deleted profile  650ms
-   ✓ authentication > treats an in-house MFA verification on the session as AAL2 56ms
-   ✓ optionalAuth > never rejects, with or without a usable cookie 99ms
-   ✓ authorisation guards > requires every permission listed and 403s without one 93ms
-   ✓ authorisation guards > reports a client without the permission as forbidden 84ms
-   ✓ authorisation guards > accepts any one of the listed permissions 63ms
-   ✓ authorisation guards > enforces the role list 73ms
-   ✓ authorisation guards > refuses staff on AAL1 with mfa_required, and clients outright 68ms
-   ✓ authorisation guards > classifies staff roles 1ms
-   ✓ session registry > caches for 30 seconds and consults the database on a miss 2ms
-   ✓ session registry > throttles last_seen_at to once per minute and never awaits it 2ms
-   × 0024_auth_hook.sql > mirrors ROLE_PERMISSIONS exactly for every role 21ms
-     → super_admin: expected [ 'audit:read', 'audit:verify', …(18) ] to deeply equal [ 'audit:read', 'audit:verify', …(20) ]
-   ✓ 0024_auth_hook.sql > only grants permissions that exist in the catalogue 5ms
-   ✓ 0024_auth_hook.sql > fails safe to client with no permissions 0ms
-   ✓ 0024_auth_hook.sql > is security definer, stable, and granted only to the auth admin 1ms
-   ✓ HttpError guards > produces the documented codes 0ms
-   ✓ MFA setup deadline enforcement (Task 2e) > lets an administrator through WHILE the window is open 60ms
-   ✓ MFA setup deadline enforcement (Task 2e) > rejects an administrator once the window has closed with no factor enrolled 59ms
-   ✓ MFA setup deadline enforcement (Task 2e) > treats the deadline instant itself as closed 39ms
-   ✓ MFA setup deadline enforcement (Task 2e) > ignores a closed window once the factor IS enrolled 63ms
-   ✓ MFA setup deadline enforcement (Task 2e) > never applies to the exempt super admin — no window, no block 56ms
-   ✓ MFA setup deadline enforcement (Task 2e) > does not disturb an account that never had a window 57ms
-   ✓ MFA setup deadline enforcement (Task 2e) > also fails closed on optionalAuth — no identity leaks past a closed window 45ms
- ✓ src/routes/v1/studio/studio.test.ts (21 tests) 363ms
- ✓ src/routes/v1/content/content.test.ts (19 tests) 369ms
- ✓ src/routes/v1/auth/signup-verify.test.ts (11 tests) 372ms
- ✓ src/routes/v1/public/public.test.ts (21 tests) 420ms
- ✓ src/routes/v1/dashboard/dashboard.test.ts (23 tests) 563ms
- ✓ src/routes/v1/audit/audit-routes.test.ts (21 tests) 471ms
- ❯ src/routes/v1/payments-admin/payments-admin.test.ts (14 tests | 1 failed) 277ms
-   × POST /api/v1/admin/payments/:attemptId/refund > requests a full refund and waits for the provider webhook before changing the ledger 165ms
-     → expected 'Refund requested: 2499.00 on VV-INV-2…' to be 'Refund requested: $2499.00 on VV-INV-…' // Object.is equality
-   ✓ POST /api/v1/admin/payments/:attemptId/refund > keeps a partially refunded invoice paid 10ms
-   ✓ POST /api/v1/admin/payments/:attemptId/refund > uses the next refund sequence only after a previous refund is confirmed 9ms
-   ✓ POST /api/v1/admin/payments/:attemptId/refund > refuses a refund above what is left of the payment 7ms
-   ✓ POST /api/v1/admin/payments/:attemptId/refund > refuses a refund of more than the attempt captured 10ms
-   ✓ POST /api/v1/admin/payments/:attemptId/refund > refuses to refund an attempt that never succeeded 7ms
-   ✓ POST /api/v1/admin/payments/:attemptId/refund > answers 404 for an attempt that does not exist 7ms
-   ✓ POST /api/v1/admin/payments/:attemptId/refund > requires a reason of at least ten characters 13ms
-   ✓ POST /api/v1/admin/payments/:attemptId/refund > refuses a client, a staff member on one factor, and an unauthenticated caller 11ms
-   ✓ POST /api/v1/admin/payments/:attemptId/refund > routes a Paystack refund to Paystack 6ms
-   ✓ POST /api/v1/admin/payments/reconcile > reports an unbalanced entry, a missing capture, an orphan capture and a bad status 10ms
-   ✓ POST /api/v1/admin/payments/reconcile > reports a clean ledger as clean 7ms
-   ✓ POST /api/v1/admin/payments/reconcile > is read-only: no ledger entry, no audit entry, no provider call 4ms
-   ✓ POST /api/v1/admin/payments/reconcile > is staff-only, like the refund 6ms
- ✓ src/routes/v1/scan-stream/session.test.ts (25 tests) 44ms
- ✓ src/plugins/security.test.ts (28 tests) 2188ms
-   ✓ CSRF > rejects a session-bound mutation without the header  399ms
- ✓ src/routes/v1/content/content-public.test.ts (11 tests) 241ms
- ✓ src/routes/v1/billing/billing.test.ts (15 tests) 58ms
- ✓ src/routes/v1/contact-admin/contact-admin.test.ts (10 tests) 313ms
- ✓ src/routes/v1/scan-stream/scan-stream.test.ts (13 tests) 334ms
- ✓ src/routes/v1/newsletter/newsletter.test.ts (11 tests) 240ms
- ✓ src/routes/v1/client/client.test.ts (17 tests) 1378ms
-   ✓ onboarding > stores the recovery answer as scrypt and never as plaintext  772ms
-   ✓ onboarding > maps the entity onto the account type and records the declarations  434ms
- ✓ src/conformance/route-table.test.ts (12 tests) 422ms
- ✓ src/routes/v1/account-sessions/account-sessions.test.ts (12 tests) 45ms
- ✓ src/app.test.ts (22 tests) 2700ms
-   ✓ request ids > echoes a valid inbound id and regenerates a malformed one  386ms
-   ✓ OpenAPI > serves a 3.1 document with both security schemes  384ms
-   ✓ OpenAPI > serves the interactive UI outside production and hides it in production  392ms
- ❯ src/plugins/infra.test.ts (16 tests | 1 failed) 1152ms
-   × SECRET_NAMES > lists exactly the secrets the API may read 17ms
-     → expected [ 'DATABASE_URL', …(21) ] to deeply equal [ 'DATABASE_URL', …(20) ]
-   ✓ EnvSecretProvider > reads the environment and reports a missing secret by name 3ms
-   ✓ OciVaultSecretProvider > decodes the base64 bundle content 1ms
-   ✓ OciVaultSecretProvider > caches for five minutes and refetches after 1ms
-   ✓ OciVaultSecretProvider > throws when the OCID is not in the map and never writes to process.env 1ms
-   ✓ OciVaultSecretProvider > parses OCI_SECRET_MAP and rejects malformed JSON 1ms
-   ✓ createSecretProvider > selects the Vault provider only for oci-vault 0ms
-   ✓ redis connection options > derives Upstash-compatible options from the URL 1ms
-   ✓ redis connection options > defaults the port and decodes credentials 1ms
-   ✓ queue job options > retries three times with exponential backoff, but never retries a scan 1ms
-   ✓ infrastructure plugins > decorates db, withTx, redis, queues, email and sms  333ms
-   ✓ infrastructure plugins > creates a fresh connection per createRedis and closes them all 256ms
-   ✓ infrastructure plugins > reports ready through the db and redis probes 231ms
-   ✓ infrastructure plugins > reports not_ready when the database probe fails 185ms
-   ✓ infrastructure plugins > pingDb fails when the driver client is unavailable 1ms
-   ✓ infrastructure plugins > can be skipped entirely for HTTP-layer tests 115ms
- ✓ src/routes/v1/nodes/nodes.test.ts (16 tests) 269ms
- ✓ src/lib/jwt.test.ts (20 tests) 50ms
- ✓ src/routes/v1/audit/sse.test.ts (15 tests) 66ms
- ✓ src/routes/v1/advisories/broadcast-sse.test.ts (14 tests) 49ms
- ✓ src/plugins/email-guard.test.ts (13 tests) 51ms
- ✓ src/routes/v1/account-settings/account-settings.test.ts (13 tests) 37ms
- ✓ src/plugins/redis-offline.test.ts (16 tests) 1000ms
-   ✓ booting with Redis offline (A3.1, A3.5) > boots, reports memory mode, and answers /health  456ms
- ↓ src/plugins/redis-live.test.ts (9 tests | 9 skipped)
- ✓ src/routes/v1/internal-scans/hmac-auth.test.ts (13 tests) 39ms
- ✓ src/providers/providers.test.ts (15 tests) 34ms
- ✓ src/routes/v1/scans/gate.test.ts (20 tests) 27ms
- ✓ src/lib/notify.test.ts (12 tests) 62ms
- ✓ src/routes/v1/orders/orders.test.ts (9 tests) 16ms
- ✓ src/routes/v1/uamp/service.test.ts (9 tests) 14ms
- ✓ src/plugins/origin-verify.test.ts (10 tests) 205ms
- ❯ src/audit/events.test.ts (8 tests | 1 failed) 54ms
-   ✓ AUDIT_EVENTS catalog > assigns every event a known category and severity 25ms
-   ✓ AUDIT_EVENTS catalog > keeps the security-critical classifications exact 3ms
-   × AUDIT_EVENTS catalog > groups events into the five database categories 18ms
+   ✓ provisionAdminRoster (Phase 2 provisioning) > compensates: a failed profile write never leaves the auth user behind 2ms
+ ❯ src/lib/admin-roster.test.ts (8 tests | 4 failed) 40ms
+   × admin roster — shape > carries exactly nine slots: seven populated, two null placeholders 25ms
+     → expected [ { …(5) }, { …(5) }, { …(5) }, …(7) ] to have a length of 9 but got 10
+   × admin roster — shape > pins the hard constraint: divine@vunvault.com is Divine Gospel, SUPER ADMIN, EXEMPT 4ms
+     → expected 300 to be null
+   × admin roster — shape > pins the login work order: gospelu214+vu6@gmail.com is a SUPER ADMIN, EXEMPT 1ms
+     → expected 300 to be null
+   ✓ admin roster — shape > gives every populated non-exempt slot the visible 5:00 window 2ms
+   ✓ admin roster — shape > resolves roster names, including the explicitly supplied new admin name 2ms
+   ✓ admin roster — lookups > matches emails case-insensitively and tolerates whitespace 0ms
+   ✓ admin roster — lookups > never matches addresses that are not on the roster 0ms
+   × admin roster — lookups > exposes exactly the two exempt super-admin identities 2ms
+     → expected [] to have a length of 2 but got +0
+ ❯ src/audit/events.test.ts (8 tests | 1 failed) 76ms
+   ✓ AUDIT_EVENTS catalog > assigns every event a known category and severity 35ms
+   ✓ AUDIT_EVENTS catalog > keeps the security-critical classifications exact 4ms
+   × AUDIT_EVENTS catalog > groups events into the five database categories 25ms
      → expected 6 to be 5 // Object.is equality
    ✓ AUDIT_EVENTS catalog > classifies the store and newsletter events added by Task 40c 1ms
    ✓ AUDIT_EVENTS catalog > classifies the contact-triage event added by Task 40f 0ms
    ✓ AUDIT_EVENTS catalog > classifies the scan control event added by Task 95 0ms
-   ✓ AUDIT_EVENTS catalog > covers the events the fixed audit fixtures use 3ms
+   ✓ AUDIT_EVENTS catalog > covers the events the fixed audit fixtures use 1ms
    ✓ AUDIT_EVENTS catalog > orders severity so an override can only raise it 0ms
- ❯ src/lib/admin-roster.test.ts (8 tests | 4 failed) 45ms
-   × admin roster — shape > carries exactly nine slots: seven populated, two null placeholders 21ms
-     → expected [ { …(5) }, { …(5) }, { …(5) }, …(7) ] to have a length of 9 but got 10
-   × admin roster — shape > pins the hard constraint: divine@vunvault.com is Divine Gospel, SUPER ADMIN, EXEMPT 5ms
-     → expected 300 to be null
-   × admin roster — shape > pins the login work order: gospelu214+vu6@gmail.com is a SUPER ADMIN, EXEMPT 1ms
-     → expected 300 to be null
-   ✓ admin roster — shape > gives every populated non-exempt slot the visible 5:00 window 1ms
-   ✓ admin roster — shape > resolves roster names, including the explicitly supplied new admin name 2ms
-   ✓ admin roster — lookups > matches emails case-insensitively and tolerates whitespace 0ms
-   ✓ admin roster — lookups > never matches addresses that are not on the roster 2ms
-   × admin roster — lookups > exposes exactly the two exempt super-admin identities 1ms
-     → expected [] to have a length of 2 but got +0
- ✓ src/routes/v1/content/state-machine.test.ts (78 tests) 75ms
- ✓ src/routes/v1/diagnostics/diagnostics.test.ts (2 tests) 626ms
-   ✓ POST /api/v1/admin/diagnostics/email-test > is registered, and is NOT public  432ms
- ✓ src/billing/money.test.ts (14 tests) 29ms
- ✓ src/routes/v1/advisories/validation.test.ts (18 tests) 24ms
- ✓ src/lib/totp.test.ts (6 tests) 26ms
- ✓ src/routes/v1/dashboard/threat-level.test.ts (17 tests) 9ms
- ✓ src/lib/session-registry.test.ts (6 tests) 29ms
- ✓ src/routes/v1/auth/device.test.ts (7 tests) 10ms
- ✓ src/lib/secret-hash.test.ts (8 tests) 88ms
- ✓ src/routes/v1/account-security/recovery-codes.test.ts (8 tests) 117ms
- ✓ src/plugins/request-context.test.ts (8 tests) 10ms
- ✓ src/routes/v1/users/tokens.test.ts (7 tests) 31ms
- ✓ src/lib/staff.test.ts (5 tests) 24ms
- ✓ src/routes/v1/analytics/analytics.test.ts (2 tests) 160ms
- ✓ src/lib/supabase-admin.test.ts (3 tests) 6ms
- ✓ src/audit/repo.test.ts (2 tests) 12ms
- ✓ src/routes/v1/intelligence/index.test.ts (2 tests) 5ms
+ ✓ src/app.test.ts (22 tests) 2625ms
+   ✓ request ids > echoes a valid inbound id and regenerates a malformed one  378ms
+   ✓ OpenAPI > serves the interactive UI outside production and hides it in production  452ms
+ ✓ src/plugins/security.test.ts (28 tests) 2441ms
+   ✓ CSRF > rejects a session-bound mutation without the header  444ms
+   ✓ CSRF > accepts a session-bound mutation with a matching header  334ms
+ ✓ src/routes/v1/client/client.test.ts (17 tests) 1419ms
+   ✓ onboarding > stores the recovery answer as scrypt and never as plaintext  780ms
+   ✓ onboarding > maps the entity onto the account type and records the declarations  434ms
+ ✓ src/routes/v1/advisories/advisories.test.ts (32 tests) 834ms
+ ✓ src/plugins/redis-offline.test.ts (16 tests) 1013ms
+   ✓ booting with Redis offline (A3.1, A3.5) > boots, reports memory mode, and answers /health  462ms
+ ✓ src/routes/v1/scans/scans.test.ts (34 tests) 695ms
+ ✓ src/routes/v1/diagnostics/diagnostics.test.ts (2 tests) 692ms
+   ✓ POST /api/v1/admin/diagnostics/email-test > is registered, and is NOT public  485ms
+ ✓ src/routes/v1/dashboard/dashboard.test.ts (23 tests) 474ms
+ ✓ src/conformance/route-table.test.ts (12 tests) 469ms
+ ✓ src/routes/v1/checkout/checkout.test.ts (40 tests) 535ms
+ ✓ src/routes/v1/audit/audit-routes.test.ts (21 tests) 501ms
+ ✓ src/routes/v1/internal-scans/internal-scans.test.ts (24 tests) 563ms
+ ✓ src/routes/v1/public/public.test.ts (21 tests) 447ms
+ ✓ src/routes/v1/auth/signup-verify.test.ts (11 tests) 400ms
+ ✓ src/routes/v1/auth/oauth.test.ts (16 tests) 403ms
+ ✓ src/routes/v1/studio/studio.test.ts (21 tests) 374ms
+ ✓ src/routes/v1/content/content.test.ts (19 tests) 446ms
+ ✓ src/routes/v1/nodes/nodes.test.ts (16 tests) 305ms
+ ✓ src/routes/v1/content/content-public.test.ts (11 tests) 241ms
+ ✓ src/routes/v1/contact-admin/contact-admin.test.ts (10 tests) 299ms
+ ✓ src/audit/audit.test.ts (31 tests) 298ms
+ ✓ src/routes/v1/store/store.test.ts (12 tests) 279ms
+ ✓ src/routes/v1/scan-stream/scan-stream.test.ts (13 tests) 308ms
+ ✓ src/routes/v1/newsletter/newsletter.test.ts (11 tests) 283ms
+ ✓ src/routes/v1/analytics/analytics.test.ts (2 tests) 227ms
+ ✓ src/plugins/origin-verify.test.ts (10 tests) 218ms
+ ✓ src/routes/v1/account-security/recovery-codes.test.ts (8 tests) 107ms
+ ✓ src/routes/v1/billing/billing.test.ts (15 tests) 45ms
+ ✓ src/lib/jwt.test.ts (20 tests) 80ms
+ ✓ src/routes/v1/audit/sse.test.ts (15 tests) 53ms
+ ✓ src/routes/v1/content/state-machine.test.ts (78 tests) 71ms
+ ✓ src/routes/v1/account-security/account-security.test.ts (23 tests) 42ms
+ ✓ src/billing/billing.test.ts (30 tests) 61ms
+ ✓ src/lib/secret-hash.test.ts (8 tests) 65ms
+ ✓ src/routes/v1/internal-scans/hmac-auth.test.ts (13 tests) 27ms
+ ✓ src/routes/v1/scan-stream/session.test.ts (25 tests) 44ms
+ ✓ src/routes/v1/advisories/broadcast-sse.test.ts (14 tests) 34ms
+ ✓ src/lib/totp.test.ts (6 tests) 42ms
+ ✓ src/lib/notify.test.ts (12 tests) 49ms
+ ✓ src/routes/v1/scans/gate.test.ts (20 tests) 38ms
+ ✓ src/routes/v1/account-settings/account-settings.test.ts (13 tests) 40ms
+ ✓ src/plugins/email-guard.test.ts (13 tests) 25ms
+ ✓ src/providers/providers.test.ts (15 tests) 21ms
+ ✓ src/routes/v1/orders/orders.test.ts (10 tests) 26ms
+ ✓ src/routes/v1/account-sessions/account-sessions.test.ts (12 tests) 24ms
+ ✓ src/audit/repo.test.ts (2 tests) 13ms
+ ✓ src/lib/session-registry.test.ts (6 tests) 15ms
+ ✓ src/routes/v1/users/tokens.test.ts (7 tests) 20ms
+ ✓ src/routes/v1/auth/device.test.ts (7 tests) 14ms
+ ✓ src/lib/supabase-admin.test.ts (3 tests) 4ms
+ ✓ src/plugins/request-context.test.ts (8 tests) 13ms
+ ✓ src/routes/v1/uamp/service.test.ts (9 tests) 10ms
+ ✓ src/routes/v1/advisories/validation.test.ts (18 tests) 21ms
+ ✓ src/billing/money.test.ts (14 tests) 14ms
+ ✓ src/lib/staff.test.ts (5 tests) 9ms
+ ✓ src/routes/v1/dashboard/threat-level.test.ts (17 tests) 8ms
+ ✓ src/routes/v1/intelligence/index.test.ts (2 tests) 4ms
+ ↓ src/plugins/redis-live.test.ts (9 tests | 9 skipped)
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 18 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
 
@@ -663,25 +657,28 @@ AssertionError: expected [ { …(16) }, { …(16) }, …(8) ] to have a length o
 
  FAIL  src/routes/v1/webhooks/webhooks.test.ts > a refund the provider reports > reconciles a Paystack refund by transaction reference
 TypeError: Cannot read properties of undefined (reading 'kind')
- ❯ src/routes/v1/webhooks/webhooks.test.ts:914:18
-    912|     expect(response.statusCode).toBe(200);
-    913|     const entry = harness.ledger[0] as LedgerEntryInput;
-    914|     expect(entry.kind).toBe('refund');
+ ❯ src/routes/v1/webhooks/webhooks.test.ts:958:18
+    956|     expect(response.statusCode).toBe(200);
+    957|     const entry = harness.ledger[0] as LedgerEntryInput;
+    958|     expect(entry.kind).toBe('refund');
        |                  ^
-    915|     expect(entry.lines?.[1]).toMatchObject({ accountCode: 'cash_paystack_clearing' });
-    916|     // A partial refund leaves the invoice alone.
+    959|     expect(entry.lines?.[1]).toMatchObject({ accountCode: 'cash_paystack_clearing' });
+    960|     // A partial refund leaves the invoice alone.
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/18]⎯
 
 
  Test Files  8 failed | 57 passed | 1 skipped (66)
-      Tests  18 failed | 1112 passed | 9 skipped (1139)
-   Start at  12:02:56
-   Duration  110.73s (transform 6.20s, setup 0ms, collect 45.71s, tests 25.51s, environment 35ms, prepare 12.65s)
+      Tests  18 failed | 1114 passed | 9 skipped (1141)
+   Start at  13:28:14
+   Duration  108.95s (transform 5.69s, setup 0ms, collect 44.84s, tests 24.36s, environment 33ms, prepare 12.92s)
 
 [ELIFECYCLE] Test failed. See above for more details.
 Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
 
   × "pnpm recursive run" failed in /home/vunvault/vu/apps/api
 
-vunvault@instance-20261201-0106:~/vu$ {
+vunvault@instance-20261201-0106:~/vu$
+
+
+
