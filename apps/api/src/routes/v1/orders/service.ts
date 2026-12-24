@@ -86,13 +86,10 @@ export class OrdersService {
         : minorUnits(plan.monthly_usd_cents, rateLocalPerUsd, currency);
 
     const reference = `vv-${randomUUID().replace(/-/g, '')}`;
-    const initialized = await this.deps.paystack.initializeTransaction({
-      email: input.email,
-      amountUsdCents: plan.monthly_usd_cents,
-      reference,
-      metadata: { plan_code: plan.code, display_currency: currency },
-    });
 
+    // Persist the pending order before asking Paystack to create a checkout.
+    // Paystack can complete a charge immediately; its webhook must always be
+    // able to find the durable order, even if the browser never returns.
     await this.deps.repo.createGuestOrder({
       reference,
       planCode: plan.code,
@@ -105,6 +102,35 @@ export class OrdersService {
 
     const order = await this.deps.repo.findGuestOrder(reference);
     if (order === null) throw new HttpError(500, 'order_missing', 'Order row vanished');
+
+    let initialized: Awaited<ReturnType<PaystackClient['initializeTransaction']>>;
+    try {
+      initialized = await this.deps.paystack.initializeTransaction({
+        email: input.email,
+        amountUsdCents: plan.monthly_usd_cents,
+        reference,
+        metadata: { plan_code: plan.code, display_currency: currency },
+      });
+    } catch {
+      await this.deps.repo.failGuestOrder(reference, 'Paystack checkout initialization failed');
+      throw new HttpError(
+        502,
+        'payment_provider_unavailable',
+        'Paystack could not initialize this checkout',
+      );
+    }
+
+    // Never hand out a checkout URL for a different provider reference. The
+    // webhook and verification paths are keyed to the reference we persisted.
+    if (initialized.reference !== reference) {
+      await this.deps.repo.failGuestOrder(reference, 'Paystack returned a different transaction reference');
+      throw new HttpError(
+        502,
+        'payment_reference_mismatch',
+        'Paystack returned an unexpected transaction reference',
+      );
+    }
+
     return { reference, authorizationUrl: initialized.authorizationUrl, order };
   }
 
