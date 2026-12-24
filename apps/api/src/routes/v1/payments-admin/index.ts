@@ -121,7 +121,7 @@ const paymentsAdminRoutes: FastifyPluginAsync<PaymentsAdminRoutesOptions> = asyn
         eventType: 'REFUND_ISSUED',
         subject: (_req, res) => res.data.attemptId,
         message: (req, res) =>
-          `Refund requested: ${usd(res.data.refundedUsdCents)} on ${res.invoiceNumber} — ${reasonOf(req)} (provider: ${res.data.providerStatus})`,
+          `Refund requested: $${usd(res.data.refundedUsdCents)} on ${res.invoiceNumber} — ${reasonOf(req)} (provider: ${res.data.providerStatus})`,
         details: (_req, res) => ({
           usdCents: res.data.refundedUsdCents,
           totalRefundedUsdCents: res.data.totalRefundedUsdCents,
