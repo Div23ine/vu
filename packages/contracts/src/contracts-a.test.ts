@@ -428,13 +428,18 @@ describe('scan schemas', () => {
     expect(ScanListQuery.safeParse({ gate: 'released' }).success).toBe(false);
   });
 
-  it('requires a signed authorisation to create a scan and defaults priority', () => {
+  it('requires either self-service confirmation or a signed document and defaults priority', () => {
     const created = CreateScanBody.parse({
       targetHost: 'api.horizonsacco.co.ke',
       scanType: 'api',
       authorisationDocKey: 'authorisations/2026/horizon-sacco.pdf',
     });
     expect(created.priority).toBe('medium');
+    expect(CreateScanBody.parse({
+      targetHost: 'api.horizonsacco.co.ke',
+      scanType: 'external',
+      confirmAuthorisation: true,
+    }).confirmAuthorisation).toBe(true);
     expect(
       CreateScanBody.safeParse({ targetHost: 'api.horizonsacco.co.ke', scanType: 'api' }).success,
     ).toBe(false);
@@ -589,6 +594,7 @@ describe('ROUTES_A', () => {
       'DELETE /api/v1/admin/users/:id',
       'GET /api/v1/scans',
       'POST /api/v1/scans',
+      'GET /api/v1/scans/:id/report.pdf',
       'GET /api/v1/admin/scans',
       'GET /api/v1/admin/scans/summary',
       'POST /api/v1/admin/scans/:id/gate-decision',

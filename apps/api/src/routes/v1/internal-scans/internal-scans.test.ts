@@ -80,6 +80,7 @@ class FakeInternalScansRepo implements InternalScansRepo {
     progress: 0,
     authorisationDocKey: 'authorisations/doc-1.pdf',
     authorisationExpiresAt: '2026-12-01T00:00:00Z',
+    selfServiceAuthorisedAt: null,
     requestedBy: 'c0000000-0000-4000-8000-000000000011',
     startedAt: null,
   };
@@ -191,9 +192,9 @@ class FakeInternalScansRepo implements InternalScansRepo {
       run.abortReason = input.abortReason;
     }
   }
-  async latestRun(): Promise<{ attempt: number } | null> {
+  async latestRun(): Promise<{ attempt: number; queueJobId: string | null } | null> {
     const run = this.runs.at(-1);
-    return run === undefined ? null : { attempt: run.attempt };
+    return run === undefined ? null : { attempt: run.attempt, queueJobId: run.queueJobId };
   }
   async reviewerIds(): Promise<string[]> {
     return [...this.reviewers];
@@ -428,6 +429,23 @@ describe('claim', () => {
     const started = harness.audits.filter((entry) => entry.eventType === 'SCAN_STARTED');
     expect(started).toHaveLength(1);
     expect(started[0]).toMatchObject({ actorLabel: 'scan-controller', subject: JOB_CODE });
+  });
+
+  it('reclaims the same running queue job after a stalled-worker retry without duplicating the run', async () => {
+    await claim();
+    const response = await signedInject(claimPath, { queueJobId: 'bull-1', podName: 'scan-pod-retry' });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({ data: { attempt: 1 } });
+    expect(harness.repo.runs).toHaveLength(1);
+    expect(harness.audits.filter((entry) => entry.eventType === 'SCAN_STARTED')).toHaveLength(1);
+  });
+
+  it('claims a self-service job without a signed PDF when its attestation is present', async () => {
+    harness.repo.job.authorisationDocKey = null;
+    harness.repo.job.selfServiceAuthorisedAt = '2026-12-08T12:00:00.000Z';
+    const response = await signedInject(claimPath, { queueJobId: 'bull-self-service' });
+    expect(response.statusCode).toBe(200);
+    expect(harness.repo.job.status).toBe('running');
   });
 
   it('answers 409 not_claimable on a second claim', async () => {

@@ -23,7 +23,7 @@ import { SqlInternalScansRepo, type InternalScansRepo } from './repo.js';
 import { InternalScansService, type NotifyInput } from './service.js';
 
 /**
- * Internal scan-controller callbacks (Task 40g).
+ * Internal scan-worker callbacks.
  *
  * No session, no cookies, no CSRF: the HMAC-SHA256 signature over
  * `timestamp.method.path.sha256hex(rawBody)` IS the authentication (see
@@ -252,6 +252,19 @@ const internalScansRoutes: FastifyPluginAsync<InternalScansRoutesOptions> = asyn
       return serviceFor(executor).complete(executor, id, body, clientIpOf(request));
     });
     await dispatchAll(outcome.notifications);
+    if (outcome.renderReport && app.hasDecorator('queues')) {
+      try {
+        await app.queues.pdf.add('report', { kind: 'report', refId: id }, {
+          jobId: `scan-report:${id}`,
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 1000,
+          removeOnFail: 5000,
+        });
+      } catch (error) {
+        app.log.error({ err: error, jobId: id }, 'could not enqueue the self-service scan PDF');
+      }
+    }
     return { data: outcome.data };
   };
   (completeHandler as unknown as Record<symbol, boolean>)[AUDITED] = true;

@@ -20,6 +20,7 @@ export interface InternalJobRow {
   progress: number;
   authorisationDocKey: string | null;
   authorisationExpiresAt: string | null;
+  selfServiceAuthorisedAt: string | null;
   requestedBy: string | null;
   startedAt: string | null;
 }
@@ -73,7 +74,7 @@ export interface InternalScansRepo {
     cancelled: boolean;
     abortReason: ScanAbortReason;
   }): Promise<void>;
-  latestRun(jobId: string): Promise<{ attempt: number } | null>;
+  latestRun(jobId: string): Promise<{ attempt: number; queueJobId: string | null } | null>;
   /** Active admin / super_admin profiles — the `scans:review` holders. */
   reviewerIds(): Promise<string[]>;
 }
@@ -84,6 +85,7 @@ const JOB_COLUMNS = `
          sj.environment::text as environment, sj.status::text as status,
          sj.progress::int as progress,
          sj.authorisation_doc_key, sj.authorisation_expires_at::text as authorisation_expires_at,
+         sj.self_service_authorised_at::text as self_service_authorised_at,
          sj.requested_by::text as requested_by, sj.started_at::text as started_at
   from scan_jobs sj`;
 
@@ -98,6 +100,7 @@ interface SqlJobRow {
   progress: number;
   authorisation_doc_key: string | null;
   authorisation_expires_at: string | null;
+  self_service_authorised_at: string | null;
   requested_by: string | null;
   started_at: string | null;
 }
@@ -114,6 +117,7 @@ function mapJob(row: SqlJobRow): InternalJobRow {
     progress: row.progress,
     authorisationDocKey: row.authorisation_doc_key,
     authorisationExpiresAt: row.authorisation_expires_at,
+    selfServiceAuthorisedAt: row.self_service_authorised_at,
     requestedBy: row.requested_by,
     startedAt: row.started_at,
   };
@@ -159,7 +163,10 @@ export class SqlInternalScansRepo implements InternalScansRepo {
     );
     await this.executor.unsafe(
       `insert into scan_runs (job_id, attempt, queue_job_id, pod_name, started_at)
-       values ($1::uuid, $2, $3, $4, $5)`,
+       values ($1::uuid, $2, $3, $4, $5)
+       on conflict (job_id, attempt) do update
+         set queue_job_id = excluded.queue_job_id, pod_name = excluded.pod_name,
+             started_at = coalesce(scan_runs.started_at, excluded.started_at)`,
       [input.jobId, input.attempt, input.queueJobId, input.podName, input.now],
     );
   }
@@ -247,7 +254,8 @@ export class SqlInternalScansRepo implements InternalScansRepo {
     await this.executor.unsafe(
       `update scan_jobs
        set status = 'completed', progress = 100, completed_at = $2, eta_seconds = null,
-           review_gate_state = 'in_review', updated_at = now()
+           review_gate_state = case when self_service_authorised_at is not null then 'not_eligible'::review_gate_state else 'in_review'::review_gate_state end,
+           updated_at = now()
        where id = $1::uuid`,
       [input.jobId, input.now],
     );
@@ -294,12 +302,13 @@ export class SqlInternalScansRepo implements InternalScansRepo {
     );
   }
 
-  async latestRun(jobId: string): Promise<{ attempt: number } | null> {
-    const rows = await this.executor.unsafe<Array<{ attempt: number }>>(
-      `select attempt from scan_runs where job_id = $1::uuid order by attempt desc limit 1`,
+  async latestRun(jobId: string): Promise<{ attempt: number; queueJobId: string | null } | null> {
+    const rows = await this.executor.unsafe<Array<{ attempt: number; queue_job_id: string | null }>>(
+      `select attempt, queue_job_id from scan_runs where job_id = $1::uuid order by attempt desc limit 1`,
       [jobId],
     );
-    return rows[0] ?? null;
+    const row = rows[0];
+    return row === undefined ? null : { attempt: row.attempt, queueJobId: row.queue_job_id };
   }
 
   async reviewerIds(): Promise<string[]> {

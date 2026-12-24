@@ -27,7 +27,7 @@ export default function PortalHomePage() {
               Your Security Reports
             </h1>
             <p className="text-neutral-500 text-base sm:text-lg leading-relaxed">
-              Released penetration test and vulnerability assessment reports for your organisation.
+              Security scan reports for your organisation.
             </p>
           </div>
         </div>

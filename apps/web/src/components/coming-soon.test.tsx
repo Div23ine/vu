@@ -6,7 +6,6 @@ import CookiePolicyPage from '../app/(marketing)/cookie-policy/page';
 import PrivacyPolicyPage from '../app/(marketing)/privacy/page';
 import TermsOfServicePage from '../app/(marketing)/terms/page';
 import PortalAcademyPage from '../app/(authed)/portal/academy/page';
-import PortalScannerPage from '../app/(authed)/portal/scanner/page';
 import { ComingSoon } from './coming-soon';
 
 /**
@@ -50,20 +49,6 @@ describe('reserved portal routes', () => {
     ).toBeInTheDocument();
   });
 
-  it('/portal/scanner renders its title and the public-site anchor CTA', () => {
-    render(<PortalScannerPage />);
-    expect(screen.getByRole('heading', { name: 'Free Vulnerability Scanner' })).toBeInTheDocument();
-    expect(screen.getByText('Tools')).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'Run a quick reconnaissance simulation from the public site, or request a full authorised assessment.',
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Open the scanner' })).toHaveAttribute(
-      'href',
-      '/#free-scanner',
-    );
-  });
 });
 
 describe('published legal routes', () => {

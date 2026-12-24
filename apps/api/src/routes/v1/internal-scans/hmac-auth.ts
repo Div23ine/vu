@@ -3,7 +3,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { HttpError } from '../../../lib/http-error.js';
 
 /**
- * HMAC authentication for the internal scan-controller callbacks (Task 40g).
+ * HMAC authentication for internal scan-worker callbacks.
  *
  * The controller runs where untrusted targets are scanned and holds NO
  * database credentials; the signature IS its identity. Every request carries:

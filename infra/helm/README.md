@@ -1,4 +1,4 @@
-# `infra/helm` — the five service charts (Task 100)
+# `infra/helm` — the five OKE service charts
 
 One library chart (`vv-lib`) carries the workload and security templates, so
 the hardening contract (non-root 65532, read-only rootfs + `/tmp` emptyDir,
@@ -12,7 +12,7 @@ cannot drift per service. Task 104's checker enforces it textually.
 | `broadcast-worker`   | OKE     | `vunvault` | ExternalSecret `vv-broadcast-worker-secrets`                                                                                                                      |
 | `notify-worker`      | OKE     | `vunvault` | ExternalSecret `vv-notify-worker-secrets`                                                                                                                         |
 | `maintenance-worker` | OKE     | `vunvault` | ExternalSecret `vv-maintenance-worker-secrets`                                                                                                                    |
-| `scan-controller`    | k3s     | `vv-scans` | singleton; envFrom the Terraform-built `vv-scan-controller-secrets`; carries the Task 86 guard rails (RBAC without `pods/exec`, default-deny, limit-range, quota) |
+| `uamp-worker`         | OKE     | `vunvault` | UAMP queue worker chart; separate from the scan worker.                                                     |
 
 **Workers have no probes.** They expose no HTTP surface (pure BullMQ loops)
 and the distroless image has no shell for an exec probe; liveness is the
@@ -37,12 +37,6 @@ for w in broadcast-worker notify-worker maintenance-worker; do
     --set-json vaultSecrets='<name→OCID map for this worker>'
 done
 
-# k3s scan cluster (namespace + secrets pre-exist from Terraform):
-helm upgrade --install --atomic --wait -n vv-scans \
-  vv-scan-controller ./scan-controller \
-  --set image.repository=<registry>/vv/scan-controller --set image.tag=<GIT_SHA> \
-  --set config.apiInternalUrl=https://api.<zone>
-```
 
 ## Rules
 
@@ -53,6 +47,4 @@ helm upgrade --install --atomic --wait -n vv-scans \
   passes the immutable GIT_SHA tag (Task 102); `latest` is not deployable.
 - Library-chart dependency is `file://../vv-lib` at an exact version — run
   `helm dependency update <chart>` after editing `vv-lib`.
-- The scan-namespace static manifests in `apps/scan-worker/k8s/` remain the
-  test-pinned reference (`isolation.test.ts`); the chart templates mirror
-  them and are what a cluster ever sees.
+- The self-service scan worker is built from the API workspace and run as a separate Docker Compose process; it is not deployed through these Helm charts.

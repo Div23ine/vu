@@ -1,4 +1,4 @@
-import type { FastifyPluginAsync } from 'fastify';
+import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
 import fp from 'fastify-plugin';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
@@ -14,6 +14,13 @@ const InvestigationBody = z.object({
 });
 const InvestigationResponse = z.object({ data: z.unknown() });
 
+type IntelligenceAuditResult = {
+  data: unknown;
+  type: 'ip' | 'domain' | 'bitcoin' | 'evm';
+  policyVersion: string;
+  fingerprint: string;
+};
+
 const intelligenceRoutes: FastifyPluginAsync = async (fastify) => {
   const app = fastify.withTypeProvider<ZodTypeProvider>();
 
@@ -27,7 +34,7 @@ const intelligenceRoutes: FastifyPluginAsync = async (fastify) => {
         response: { 200: InvestigationResponse },
       },
     },
-    audited(
+    audited<FastifyRequest, IntelligenceAuditResult>(
       {
         eventType: 'INTELLIGENCE_LOOKUP',
         subject: (_request, result) => result.fingerprint,

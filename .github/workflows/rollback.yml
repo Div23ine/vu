@@ -16,7 +16,7 @@ on:
         required: true
         type: choice
         options:
-          [vv-api, vv-broadcast-worker, vv-notify-worker, vv-maintenance-worker, vv-scan-controller]
+          [vv-api, vv-broadcast-worker, vv-notify-worker, vv-maintenance-worker]
       revision:
         description: Revision number (empty = previous)
         required: false
@@ -48,12 +48,7 @@ jobs:
         run: |
           set -euo pipefail
           RELEASE="${{ inputs.release }}"
-          if [ "$RELEASE" = "vv-scan-controller" ]; then
-            BASTION_ID="${{ vars.SCAN_BASTION_ID }}" bash scripts/deploy/oci-bastion-tunnel.sh k3s
-            NAMESPACE=vv-scans
-          else
-            BASTION_ID="${{ vars.OKE_BASTION_ID }}" bash scripts/deploy/oci-bastion-tunnel.sh oke
-            NAMESPACE=vunvault
-          fi
+          BASTION_ID="${{ vars.OKE_BASTION_ID }}" bash scripts/deploy/oci-bastion-tunnel.sh oke
+          NAMESPACE=vunvault
           REVISION="${{ inputs.revision }}"
           helm rollback "$RELEASE" "${REVISION:-0}" --namespace "$NAMESPACE" --wait --timeout 10m

@@ -8,6 +8,8 @@
     "provision:admins": "tsx --env-file=.env scripts/provision-admins.ts",
     "build": "tsc -p tsconfig.build.json",
     "start": "node --import tsx dist/server.js",
+    "dev:scan-worker": "tsx watch src/workers/scan-worker.ts",
+    "start:scan-worker": "node dist/workers/scan-worker.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run --passWithNoTests"

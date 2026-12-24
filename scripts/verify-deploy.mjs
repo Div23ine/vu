@@ -24,7 +24,7 @@ const HELM_DIR = path.join(REPO_ROOT, 'infra/helm');
 
 /** Bake target → chart directory. The intelligence engine is currently a
  * private Docker-network service and is built locally; it is not Helm-deployed. */
-export const NON_HELM_TARGETS = new Set(['scan-runner', 'intelligence-engine']);
+export const NON_HELM_TARGETS = new Set(['scan-worker', 'scan-runner', 'intelligence-engine']);
 
 export const TARGET_TO_CHART = {
   api: 'api',

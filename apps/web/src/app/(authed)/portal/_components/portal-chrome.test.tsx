@@ -52,7 +52,7 @@ function renderPortalChrome() {
   const queryClient = createQueryClient();
   return render(
     <QueryClientProvider client={queryClient}>
-      <PortalHeader />
+      <PortalHeader showUamp={false} />
       <RequestPenTestDialog />
     </QueryClientProvider>,
   );

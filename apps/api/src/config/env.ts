@@ -100,8 +100,8 @@ export const EnvSchema = z
     FX_QUOTE_TTL_SECONDS: z.coerce.number().int().positive().optional(),
 
     /**
-     * Comma-separated CIDR allow-list for the internal scan-controller
-     * callbacks (Task 40g). Empty/absent = no IP restriction.
+     * Comma-separated CIDR allow-list for the internal scan-worker
+     * callbacks. Empty/absent = no IP restriction.
      */
     SCAN_CONTROLLER_CIDRS: z.string().optional(),
   })

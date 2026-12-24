@@ -25,8 +25,25 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
+  changes:
+    name: detect infrastructure changes
+    runs-on: ubuntu-24.04
+    outputs:
+      terraform: ${{ steps.filter.outputs.terraform }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            terraform:
+              - 'infra/terraform/**'
+
   dockerfiles:
     name: dockerfiles
     runs-on: ubuntu-24.04
@@ -68,7 +85,7 @@ jobs:
         # satisfy the imageRef guard without inventing a real image.
         run: |
           set -euo pipefail
-          for chart in api broadcast-worker notify-worker maintenance-worker uamp-worker scan-controller; do
+          for chart in api broadcast-worker notify-worker maintenance-worker uamp-worker; do
             helm dependency update "infra/helm/$chart"
             helm lint "infra/helm/$chart" \
               --set image.repository=example.test/vv/$chart --set image.tag=deadbeef
@@ -85,6 +102,8 @@ jobs:
           kubeconform -strict -summary -ignore-missing-schemas /tmp/*.yaml
 
   terraform:
+    needs: changes
+    if: needs.changes.outputs.terraform == 'true'
     name: terraform (${{ matrix.stack }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15

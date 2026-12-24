@@ -3,12 +3,12 @@
 ARG NODE_BUILD_IMAGE
 ARG DISTROLESS_IMAGE
 
-FROM \${NODE_BUILD_IMAGE} AS build
+FROM ${NODE_BUILD_IMAGE} AS build
 WORKDIR /app
 COPY apps/intelligence-engine/server.mjs apps/intelligence-engine/targets.mjs ./
 RUN node --check server.mjs && node --check targets.mjs
 
-FROM \${DISTROLESS_IMAGE} AS runtime
+FROM ${DISTROLESS_IMAGE} AS runtime
 WORKDIR /app
 COPY --from=build --chown=65532:65532 /app /app
 USER 65532:65532

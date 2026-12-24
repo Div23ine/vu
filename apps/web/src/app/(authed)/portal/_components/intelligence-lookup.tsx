@@ -2,18 +2,11 @@
 
 import { useState, type FormEvent } from 'react';
 import { apiPost, isApiError } from '../../../../lib/api';
-
-type InvestigationType = 'ip' | 'domain' | 'bitcoin' | 'evm';
-
-interface InvestigationResult {
-  type: InvestigationType;
-  target: string;
-  summary: Record<string, unknown>;
-  attribution: Record<string, unknown>;
-  sources: Array<{ name: string; status: string; error?: string }>;
-  observedAt: string;
-  disclaimer: string;
-}
+import {
+  downloadInvestigationPdf,
+  type InvestigationResult,
+  type InvestigationType,
+} from './intelligence-report-pdf';
 
 const TYPE_LABELS: Record<InvestigationType, string> = {
   ip: 'IP address',
@@ -29,6 +22,7 @@ export function IntelligenceLookup() {
   const [result, setResult] = useState<InvestigationResult | null>(null);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
+  const [pdfPending, setPdfPending] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -52,6 +46,19 @@ export function IntelligenceLookup() {
       );
     } finally {
       setPending(false);
+    }
+  }
+
+  async function downloadPdf() {
+    if (result === null || pdfPending) return;
+    setError('');
+    setPdfPending(true);
+    try {
+      await downloadInvestigationPdf(result);
+    } catch {
+      setError('The PDF could not be generated in this browser. Please try again or use another browser.');
+    } finally {
+      setPdfPending(false);
     }
   }
 
@@ -133,9 +140,19 @@ export function IntelligenceLookup() {
 
       {result ? (
         <div className="mt-6 grid gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-bold text-neutral-950">Investigation result</h3>
-            <span className="text-xs text-neutral-500">{new Date(result.observedAt).toLocaleString()}</span>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="font-bold text-neutral-950">Investigation result</h3>
+              <span className="text-xs text-neutral-500">{new Date(result.observedAt).toLocaleString()}</span>
+            </div>
+            <button
+              type="button"
+              onClick={downloadPdf}
+              disabled={pdfPending}
+              className="inline-flex h-10 items-center justify-center rounded-lg border border-neutral-300 bg-white px-4 text-sm font-bold text-neutral-900 transition hover:bg-neutral-50 disabled:cursor-wait disabled:opacity-60"
+            >
+              {pdfPending ? 'Preparing PDF…' : 'Download PDF'}
+            </button>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <ResultCard title="Summary" value={result.summary} />
