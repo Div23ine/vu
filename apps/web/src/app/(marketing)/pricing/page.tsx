@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { PlansResponseSchema, FxRatesResponseSchema } from '@vunvault/contracts';
 import { env } from '../../../env';
-import { CURRENCY_OPTIONS, PlansClient, type CurrencyOption } from './plans-client';
+import { CURRENCY_OPTIONS, type CurrencyOption } from '../../../lib/currency';
+import { PlansClient } from './plans-client';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/pricing' },
