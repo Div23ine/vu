@@ -133,6 +133,8 @@ export class FxService {
 export interface CheckoutServiceDeps {
   repo: CheckoutRepo;
   payments?: PaymentProviders;
+  /** Public web origin used for the hosted Paystack return URL. */
+  webOrigin: string;
   now?: () => Date;
   randomUuid?: () => string;
 }
@@ -149,12 +151,14 @@ export interface CheckoutOutcome {
 export class CheckoutService {
   private readonly repo: CheckoutRepo;
   private readonly payments: PaymentProviders | undefined;
+  private readonly webOrigin: string;
   private readonly now: () => Date;
   private readonly randomUuid: () => string;
 
   constructor(deps: CheckoutServiceDeps) {
     this.repo = deps.repo;
     this.payments = deps.payments;
+    this.webOrigin = deps.webOrigin;
     this.now = deps.now ?? (() => new Date());
     this.randomUuid = deps.randomUuid ?? (() => crypto.randomUUID());
   }
@@ -386,6 +390,7 @@ export class CheckoutService {
       // The reference is the attempt id, so a webhook can be matched to the row
       // without a lookup table.
       reference: attemptId,
+      callbackUrl: `${this.webOrigin.replace(/\/+$/, '')}/checkout/callback`,
       channels: PAYSTACK_CHANNELS[body.channel],
       metadata: { invoiceId: body.invoiceId, channel: body.channel },
     });
