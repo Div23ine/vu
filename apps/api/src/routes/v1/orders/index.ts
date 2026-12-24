@@ -1,7 +1,6 @@
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import fp from 'fastify-plugin';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
-import type { z } from 'zod';
 import {
   CreateOrderBodySchema,
   CreateOrderResponseSchema,
@@ -13,7 +12,7 @@ import {
   VerifyOrderBodySchema,
   type OrderSummary,
 } from '@vunvault/contracts';
-import { AUDITED, audited } from '../../../audit/audited.js';
+import { AUDITED } from '../../../audit/audited.js';
 import { asExecutor, type SqlExecutor } from '../../../audit/repo.js';
 import { HttpFxRateSource, type FxCache, type FxRateSource } from '../../../billing/fx-rates.js';
 import type { PaystackClient } from '../../../billing/providers/paystack.js';
@@ -188,41 +187,79 @@ const ordersRoutes: FastifyPluginAsync<OrdersRoutesOptions> = async (fastify, op
   });
 
   // ------------------------------------------------------------ create order
-  app.post(
-    '/orders',
-    {
-      config: { rateLimitPolicy: 'public_form' },
-      schema: {
-        body: CreateOrderBodySchema,
-        response: { 201: CreateOrderResponseSchema },
-      },
-    },
-    audited<FastifyRequest, z.infer<typeof CreateOrderResponseSchema>>(
-      {
+  // Commit the pending order and its audit record before calling Paystack.
+  // Paystack can emit charge.success immediately after initialization; that
+  // webhook must see the committed guest_orders row on its first attempt.
+  const createOrderHandler = async (request: FastifyRequest, reply: FastifyReply) => {
+    const body = CreateOrderBodySchema.parse(request.body);
+    const order = await app.withTx(async (tx: Tx) => {
+      const executor = asExecutor(tx);
+      const pending = await serviceFor(executor).createPendingOrder(body);
+      await app.audit.append(executor, {
         eventType: 'PAYMENT_ATTEMPT_CREATED',
-        subject: (_req, res) => res.data.reference,
-        message: (_req, res) =>
-          `Guest order ${res.data.reference} created for plan ${res.data.planCode} at ${res.data.usdCents} USD cents`,
-        details: (_req, res) => ({
-          planCode: res.data.planCode,
-          usdCents: res.data.usdCents,
-          displayCurrency: res.data.display?.currency ?? 'USD',
-        }),
-      },
-      async (request, reply, ctx) => {
-        const body = CreateOrderBodySchema.parse(request.body);
-        const created = await serviceFor(asExecutor(ctx.tx)).createOrder(body);
-        reply.status(201);
-        return CreateOrderResponseSchema.parse({
-          data: {
-            ...toSummary(created.order),
-            authorizationUrl: created.authorizationUrl,
-          },
-        });
-      },
-    ),
-  );
+        actor: { id: null, label: 'external' },
+        subject: pending.reference,
+        message: `Guest order ${pending.reference} created for plan ${pending.plan_code} at ${pending.usd_cents} USD cents`,
+        details: {
+          planCode: pending.plan_code,
+          usdCents: pending.usd_cents,
+          displayCurrency: pending.display_currency,
+        },
+        ip: request.clientIp === '' ? request.ip : request.clientIp,
+      });
+      return pending;
+    });
 
+    let created;
+    try {
+      // This call intentionally uses the pool-backed repository, not the
+      // transaction executor above. The pending row is already committed.
+      created = await serviceFor().initializeCheckout(order);
+    } catch (error) {
+      // Record provider initialization failures separately, after the failed
+      // status update has committed. Do not roll back the original order.
+      try {
+        await app.withTx(async (tx: Tx) => {
+          const executor = asExecutor(tx);
+          const failed = await repoFor(executor).findGuestOrder(order.reference);
+          if (failed?.status === 'failed') {
+            await app.audit.append(executor, {
+              eventType: 'PAYMENT_FAILED',
+              actor: { id: null, label: 'external' },
+              subject: order.reference,
+              message: `Guest order ${order.reference} checkout initialization failed`,
+              details: { provider: 'paystack', planCode: order.plan_code },
+              ip: request.clientIp === '' ? request.ip : request.clientIp,
+            });
+          }
+        });
+      } catch (auditError) {
+        app.log.error(
+          { err: auditError, requestId: request.id, reference: order.reference },
+          'could not audit Paystack checkout initialization failure',
+        );
+      }
+      throw error;
+    }
+
+    reply.status(201);
+    return CreateOrderResponseSchema.parse({
+      data: {
+        ...toSummary(created.order),
+        authorizationUrl: created.authorizationUrl,
+      },
+    });
+  };
+  (createOrderHandler as unknown as Record<symbol, boolean>)[AUDITED] = true;
+
+  app.post('/orders', {
+    config: { rateLimitPolicy: 'public_form' },
+    schema: {
+      body: CreateOrderBodySchema,
+      response: { 201: CreateOrderResponseSchema },
+    },
+    handler: createOrderHandler,
+  });
   // ------------------------------------------------------------ verify order
   /**
    * Conditionally audited (same pattern as checkout): the audit entry is
