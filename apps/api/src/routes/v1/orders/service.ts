@@ -158,6 +158,7 @@ export class OrdersService {
     }
 
     const problems: string[] = [];
+    if (txn.reference !== reference) problems.push(`reference ${txn.reference} vs expected ${reference}`);
     if (txn.status !== 'success') problems.push(`status ${txn.status}`);
     if (txn.currency.toUpperCase() !== 'USD') problems.push(`currency ${txn.currency}`);
     if (txn.amount !== order.usd_cents) {
