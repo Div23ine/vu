@@ -166,18 +166,29 @@ describe('createOrder', () => {
     expect(orderWasPersisted).toBe(true);
   });
 
-  it('marks the order failed when Paystack initialization fails', async () => {
+  it('keeps the order pending after an ambiguous Paystack initialization failure so a webhook can still fulfil it', async () => {
     const repo = new FakeRepo();
     const paystack = fakePaystack(async () => txn({}), async () => {
-      throw new Error('provider unavailable');
+      // The request may have reached Paystack even though its response was lost.
+      throw new Error('network timeout after request was sent');
     });
+    const svc = service(repo, paystack);
     await expect(
-      service(repo, paystack).createOrder({
+      svc.createOrder({
         planCode: 'starter_scan',
         email: 'buyer@example.test',
       }),
     ).rejects.toMatchObject({ status: 502, code: 'payment_provider_unavailable' });
-    expect([...repo.orders.values()].map((order) => order.status)).toEqual(['failed']);
+
+    const [order] = [...repo.orders.values()];
+    expect(order?.status).toBe('pending');
+    expect(order).toBeDefined();
+
+    // If Paystack did create and the customer completed the transaction, the
+    // signed-webhook path must not be blocked by the lost initialization reply.
+    const webhook = await svc.fulfillFromWebhook(order!.reference, 29_900, 'USD');
+    expect(webhook?.transitioned).toBe(true);
+    expect(repo.orders.get(order!.reference)?.status).toBe('paid');
   });
 
   it('rejects and fails the order if Paystack returns a different reference', async () => {
