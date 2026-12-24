@@ -140,9 +140,9 @@ export class WebhookService {
 
   /**
    * Verify a Paystack signature (HMAC-SHA512 over the raw body) and normalise the
-   * event. Paystack sends no event id, so the dedupe key is derived from the event
-   * type and the transaction reference — which is exactly the pair that identifies
-   * one notification.
+   * event. Paystack sends no top-level event id. Refund events use the unique
+   * refund_reference so multiple partial refunds against one transaction remain
+   * distinct; other events fall back to type plus transaction reference.
    */
   parsePaystack(
     rawBody: Buffer | string | undefined,
