@@ -1,19 +1,30 @@
 import { HERO_METRICS } from './home-data';
 import { NetworkMap } from './network-map';
+import { SceneFrame } from '../../../../components/visuals/scene-frame';
+import { Magnetic } from '../../../../components/motion/magnetic';
 import '../../_styles/hero.css';
 
 /**
  * Home hero — headline, CTA and the animated Live Attack Surface
- * panel. Server component: every animated piece is CSS-only (pulse, dash,
- * scanline, ping), driven from `hero.css`, with the global reduced-motion
- * block as the fallback. The `Get Started` CTA targets the `#get-started`
- * anchor that follows the assembled home sections .
+ * panel. Server component: the copy, status, metrics and the SVG network map
+ * render on the server exactly as before (tests and assistive tech depend on
+ * them). Two client-side layers enhance it without ever blocking paint
+ * (docs/frontend-redesign/):
+ *
+ * - `SceneFrame` swaps the SVG map for the WebGL security-architecture scene
+ *   after hydration, only when motion is allowed, the viewport is large and
+ *   WebGL exists — otherwise the SVG map IS the hero visual (reduced motion,
+ *   small screens, jsdom, no-JS).
+ * - `Magnetic` gives the Get Started CTA a subtle pointer nudge, inert on
+ *   touch and reduced motion.
+ *
+ * Copy entrance is CSS-only (one staggered rise on load, `hero.css`).
  */
 export function Hero() {
   return (
     <section className="relative pt-12 pb-16 md:pt-20 md:pb-24 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-4xl mx-auto space-y-6">
+        <div className="hero-copy text-center max-w-4xl mx-auto space-y-6">
           <span className="hero-eyebrow">Africa-rooted · Worldwide defense</span>
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-extrabold text-neutral-900 tracking-tight leading-[1.1]">
             We Find The Cracks Before They Do
@@ -23,9 +34,11 @@ export function Hero() {
             strategies.
           </p>
           <div className="flex items-center justify-center pt-4">
-            <a href="#get-started" className="btn-get-started">
-              Get Started
-            </a>
+            <Magnetic strength={8}>
+              <a href="#get-started" className="btn-get-started">
+                Get Started
+              </a>
+            </Magnetic>
           </div>
         </div>
 
@@ -49,7 +62,9 @@ export function Hero() {
               </div>
 
               <div className="hero-visual-stage">
-                <NetworkMap />
+                <SceneFrame className="hero-scene">
+                  <NetworkMap />
+                </SceneFrame>
                 <span className="hero-scanline" aria-hidden="true" />
               </div>
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import { cn } from '@vunvault/lib';
 import '../_styles/services.css';
 
@@ -17,6 +18,15 @@ import '../_styles/services.css';
  * The row's pill styling is authored in `services.css` (`.vv-svc-tabs`): the
  * catalog specifies the behaviour and the `ServiceTab` shape but embeds no
  * markup for the row itself.
+ *
+ * The active highlight is a single shared-layout element (`layoutId`, the
+ * documented redesign follow-up): one decorative `motion.span` morphs
+ * between the buttons as `is-active` moves, so the fill visibly slides
+ * instead of teleporting. The `is-active` class contract, `aria-current`
+ * and the exact four buttons are unchanged; under `MotionConfig
+ * reducedMotion="user"` (the marketing layout) the slide collapses to the
+ * same instant swap this row had before. No-JS: the server markup ships
+ * the pill on the first tab, and its CSS paints the static fill.
  */
 
 export interface ServiceTab {
@@ -71,17 +81,28 @@ export function ServiceTabs() {
     <nav className="vv-svc-tabs" aria-label="Services sections">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="vv-svc-tabs-row no-scrollbar">
-          {SERVICE_TABS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              className={cn('vv-svc-tab', activeId === tab.id && 'is-active')}
-              aria-current={activeId === tab.id ? 'true' : undefined}
-              onClick={() => handleSelect(tab.id)}
-            >
-              {tab.label}
-            </button>
-          ))}
+          {SERVICE_TABS.map((tab) => {
+            const isActive = activeId === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                className={cn('vv-svc-tab', isActive && 'is-active')}
+                aria-current={isActive ? 'true' : undefined}
+                onClick={() => handleSelect(tab.id)}
+              >
+                {isActive ? (
+                  <motion.span
+                    layoutId="vv-svc-tab-pill"
+                    className="vv-svc-tab-pill"
+                    aria-hidden="true"
+                    transition={{ type: 'spring', duration: 0.45, bounce: 0.12 }}
+                  />
+                ) : null}
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
       </div>
     </nav>

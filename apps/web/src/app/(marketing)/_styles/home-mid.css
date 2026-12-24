@@ -286,3 +286,278 @@
     animation: none;
   }
 }
+
+/* ==========================================================================
+  Frontend redesign (docs/frontend-redesign/) — attack-surface radar,
+  network-graph panel, Q&A accordion, insights thumb zoom. All tokens from
+  tokens.css; artwork literals (cyan/emerald node colours) follow the same
+  artwork exception as network-map.tsx.
+  ========================================================================== */
+
+/* ——— Insights: restrained image zoom inside the card frame ——— */
+.vv-article-thumb > img,
+.vv-article-thumb > svg {
+  transition: transform 0.45s var(--ease);
+}
+.vv-article-card:hover .vv-article-thumb > img,
+.vv-article-card:hover .vv-article-thumb > svg {
+  transform: scale(1.03);
+}
+
+/* ——— Q&A: native <details> with a smooth height reveal (no JS) ——— */
+.vv-qa-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s var(--ease-out);
+}
+details[open] > .vv-qa-panel {
+  grid-template-rows: 1fr;
+}
+.vv-qa-panel > p {
+  overflow: hidden;
+}
+details summary:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ——— Attack surface: interactive steps + illustrative radar ——— */
+.vv-as-step {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+.vv-as-step:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.vv-as-step.is-active {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.vv-as-panel {
+  position: relative;
+  border-radius: var(--r-lg);
+  background: linear-gradient(160deg, var(--dark) 0%, var(--dark-deep) 100%);
+  border: 1px solid var(--brand-line);
+  box-shadow: 0 24px 60px -34px rgba(0, 0, 0, 0.7);
+  padding: 14px;
+}
+.vv-as-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 10px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--slate-muted);
+  font-family: var(--font-mono);
+}
+.vv-as-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--ok);
+  animation: vv-pulse 1.8s var(--ease) infinite;
+}
+.vv-as-radar {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+}
+.vv-as-ring {
+  fill: none;
+  stroke: rgba(59, 153, 252, 0.14);
+  stroke-width: 1;
+}
+.vv-as-cross {
+  stroke-dasharray: 4 6;
+}
+.vv-as-link {
+  stroke: rgba(34, 211, 238, 0.32);
+  stroke-width: 1;
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.7s var(--ease-out) calc(var(--i) * 80ms),
+    opacity 0.4s var(--ease-out);
+}
+[data-step='1'] .vv-as-link,
+[data-step='2'] .vv-as-link {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+.vv-as-dot circle:first-child {
+  fill: rgba(34, 211, 238, 0.08);
+  stroke: rgba(34, 211, 238, 0.35);
+  stroke-width: 1;
+  transform: scale(0);
+  transform-origin: center;
+  transform-box: fill-box;
+  transition: transform 0.5s var(--ease-out) calc(var(--i) * 90ms);
+}
+.vv-as-dot-core {
+  fill: #22d3ee;
+  transition: fill 0.4s var(--ease);
+}
+[data-step='0'] .vv-as-dot circle:first-child,
+[data-step='1'] .vv-as-dot circle:first-child,
+[data-step='2'] .vv-as-dot circle:first-child {
+  transform: scale(1);
+}
+[data-step='2'] .vv-as-dot--crit .vv-as-dot-core {
+  fill: var(--critical);
+}
+[data-step='2'] .vv-as-dot--crit circle:first-child {
+  fill: rgba(244, 63, 94, 0.1);
+  stroke: rgba(244, 63, 94, 0.5);
+}
+[data-step='2'] .vv-as-dot--warn .vv-as-dot-core {
+  fill: var(--high);
+}
+[data-step='2'] .vv-as-dot--warn circle:first-child {
+  fill: rgba(245, 158, 11, 0.1);
+  stroke: rgba(245, 158, 11, 0.5);
+}
+[data-step='2'] .vv-as-dot--ok .vv-as-dot-core {
+  fill: var(--ok);
+}
+[data-step='2'] .vv-as-dot--ok circle:first-child {
+  fill: rgba(16, 185, 129, 0.1);
+  stroke: rgba(16, 185, 129, 0.45);
+}
+.vv-as-core circle:first-child {
+  fill: rgba(59, 153, 252, 0.1);
+  stroke: rgba(59, 153, 252, 0.5);
+  stroke-width: 1;
+}
+.vv-as-core circle:last-child {
+  fill: #3b99fc;
+  animation: vv-pulse 2.4s var(--ease) infinite;
+}
+.vv-as-rank rect {
+  opacity: 0;
+  transform: translateX(10px);
+  transition:
+    opacity 0.45s var(--ease-out) calc(var(--i, 0) * 90ms),
+    transform 0.45s var(--ease-out) calc(var(--i, 0) * 90ms);
+}
+[data-step='2'] .vv-as-rank rect {
+  opacity: 1;
+  transform: none;
+}
+.vv-as-rank-crit {
+  fill: var(--critical);
+}
+.vv-as-rank-warn {
+  fill: var(--high);
+}
+.vv-as-rank-ok {
+  fill: var(--ok);
+}
+.vv-as-note {
+  margin-top: 10px;
+  padding: 0 4px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--slate-muted);
+  font-family: var(--font-mono);
+}
+
+/* ——— Network Mapping: illustrative node graph ——— */
+.vv-ng-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 190px;
+}
+.vv-ng-link {
+  stroke: rgba(34, 211, 238, 0.2);
+  stroke-width: 1.2;
+  transition: stroke 0.25s var(--ease);
+}
+.vv-ng-link.is-active {
+  stroke: rgba(34, 211, 238, 0.65);
+}
+.vv-ng-halo {
+  fill: rgba(34, 211, 238, 0.08);
+  transition: fill 0.25s var(--ease);
+}
+.vv-ng-node--data .vv-ng-halo {
+  fill: rgba(52, 211, 153, 0.08);
+}
+.vv-ng-node.is-selected .vv-ng-halo {
+  fill: rgba(34, 211, 238, 0.22);
+}
+.vv-ng-core {
+  fill: #22d3ee;
+}
+.vv-ng-node--data .vv-ng-core {
+  fill: #34d399;
+}
+.vv-ng-label {
+  fill: #93a2b5;
+  font-size: 7.5px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+.vv-ng-node.is-selected .vv-ng-label {
+  fill: #67e8f9;
+}
+.vv-ng-select {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  padding-bottom: 28px;
+}
+.vv-ng-chip {
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: var(--r-full);
+  cursor: pointer;
+  transition:
+    color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    background-color 0.2s var(--ease);
+}
+.vv-ng-chip:hover {
+  color: var(--white);
+  border-color: rgba(34, 211, 238, 0.4);
+}
+.vv-ng-chip.is-active {
+  color: #67e8f9;
+  background: rgba(34, 211, 238, 0.12);
+  border-color: rgba(34, 211, 238, 0.5);
+}
+.vv-ng-chip:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* ——— Reduced-motion companions: staggered delays must never hold content ——— */
+@media (prefers-reduced-motion: reduce) {
+  .vv-as-link,
+  .vv-as-dot circle:first-child,
+  .vv-as-rank rect,
+  .vv-article-thumb > img,
+  .vv-article-thumb > svg {
+    transition-delay: 0ms;
+  }
+  .vv-qa-panel {
+    transition: none;
+  }
+}

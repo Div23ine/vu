@@ -1,27 +1,15 @@
 import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import { cn, formatUsdWhole } from '@vunvault/lib';
+import { Reveal, REVEAL_STAGGER_MS } from '../../../../components/motion/reveal';
+import { Tilt } from '../../../../components/motion/tilt';
 import { PLANS, type Plan } from '../../_components/pricing-data';
 import '../_styles/services.css';
 
 /**
- * Services pricing — replaces the an earlier iteration stub.
- *
- * CATALOG CONFLICT, resolved per its Behaviour + Tests sections (documented
- * in the run report): the embedded design markup shows a four-tier table
- * ($249 / $299 / $1,499 / Custom) whose copy cross-references prices that
- * contradict the shared constants ("Everything in Starter ($249), plus …"),
- * while the Behaviour mandates "prices come from the shared constants of
- * an earlier iteration (`pricing-data.ts`, `formatUsdWhole`)" and the Tests pin "three
- * plans show $299, $899, $2,499". One canonical price set wins: this section
- * renders an earlier iteration's three PLANS in the services styling (the reference
- * `.vv-plan*`/`.vv-price-grid` CSS ships in this task for exactly that), with
- * the services header, the shared footnote and CTAs carrying the
- * penetration-testing category query.
- *
- * CTA labels per the Behaviour text: the starter plan is `Start with
- * Starter`, the other tiers `Request Assessment`; both route to
- * `/contact?category=penetration_testing_request#contact-form`.
+ * Services pricing — renders the canonical shared plans and prices.
+ * Pricing data, feature lists and checkout/contact destinations remain
+ * sourced from the existing shared constants and routes.
  */
 
 const CONTACT_HREF = '/contact?category=penetration_testing_request#contact-form';
@@ -45,36 +33,37 @@ export function ServicesPricing() {
         </div>
 
         <div className="vv-price-grid">
-          {PLANS.map((plan) => (
-            <article
-              key={plan.code}
-              className={cn('vv-plan', plan.featured === true && 'vv-plan--featured')}
-            >
-              <header className="vv-plan-head">
-                <h3 className="vv-plan-name">{plan.name}</h3>
-                {plan.tag !== undefined ? <span className="vv-plan-tag">{plan.tag}</span> : null}
-              </header>
-              <div className="vv-plan-price">
-                <span className="vv-plan-amount">{formatUsdWhole(plan.priceUsdCents)}</span>
-                <span className="vv-plan-period">/ {plan.unit}</span>
-              </div>
-              <p className="vv-plan-desc">{plan.description}</p>
-              <div className="vv-plan-scope">
-                <span className="vv-plan-scope-label">Scope &amp; deliverables</span>
-                <ul className="vv-plan-list vv-plan-list--tight">
-                  {plan.features.map((feature) => (
-                    <li key={feature}>
-                      <Check size={14} aria-hidden="true" />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <Link href={CONTACT_HREF} className="vv-plan-cta">
-                <span>{ctaLabel(plan)}</span>
-                <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-            </article>
+          {PLANS.map((plan, index) => (
+            <Reveal key={plan.code} className="h-full" delay={index * REVEAL_STAGGER_MS}>
+              <Tilt className="h-full" max={2}>
+                <article className={cn('vv-plan h-full', plan.featured === true && 'vv-plan--featured')}>
+                  <header className="vv-plan-head">
+                    <h3 className="vv-plan-name">{plan.name}</h3>
+                    {plan.tag !== undefined ? <span className="vv-plan-tag">{plan.tag}</span> : null}
+                  </header>
+                  <div className="vv-plan-price">
+                    <span className="vv-plan-amount">{formatUsdWhole(plan.priceUsdCents)}</span>
+                    <span className="vv-plan-period">/ {plan.unit}</span>
+                  </div>
+                  <p className="vv-plan-desc">{plan.description}</p>
+                  <div className="vv-plan-scope">
+                    <span className="vv-plan-scope-label">Scope &amp; deliverables</span>
+                    <ul className="vv-plan-list vv-plan-list--tight">
+                      {plan.features.map((feature) => (
+                        <li key={feature}>
+                          <Check size={14} aria-hidden="true" />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <Link href={CONTACT_HREF} className="vv-plan-cta">
+                    <span>{ctaLabel(plan)}</span>
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
+                </article>
+              </Tilt>
+            </Reveal>
           ))}
         </div>
 

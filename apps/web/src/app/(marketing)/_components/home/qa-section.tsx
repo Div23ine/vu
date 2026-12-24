@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { HOME_QA } from '../qa-data';
+import '../../_styles/home-mid.css';
 
 /**
  * Home Q&A band — "Questions buyers actually ask".
@@ -55,7 +56,9 @@ export function QaSection() {
                   +
                 </span>
               </summary>
-              <p className="mt-3 text-sm leading-relaxed text-neutral-600">{entry.a}</p>
+              <div className="vv-qa-panel">
+                <p className="mt-3 text-sm leading-relaxed text-neutral-600">{entry.a}</p>
+              </div>
             </details>
           ))}
         </div>

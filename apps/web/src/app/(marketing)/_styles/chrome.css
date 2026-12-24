@@ -216,3 +216,74 @@
   font-weight: 600;
   color: var(--ink-soft);
 }
+
+/* ——— Frontend redesign: header elevation ———
+ * The sticky header gains a quiet shadow once the page scrolls past 8px
+ * (`site-header.tsx` toggles `is-scrolled`). The header's own
+ * `transition-all duration-200` smooths the change; the global kill-switch
+ * collapses it under reduced motion. */
+header.is-scrolled {
+  background: rgba(252, 251, 249, 0.92);
+  box-shadow: 0 10px 30px -18px rgba(10, 13, 18, 0.25);
+}
+
+/* ——— Frontend redesign Task 6: animated active nav pill ———
+ * One shared-layout `layoutId` span (`site-header.tsx`) morphs between the
+ * nav links as the route changes — the services-tab vocabulary, fed by the
+ * MotionSites securify-hero pill-navbar pattern. The fill uses the same
+ * brand tokens as the services pill (`.vv-svc-tab-pill`), so the header's
+ * active state joins the redesign's one motion/colour system instead of the
+ * old flat grey. `isolation: isolate` lives on the link itself (LINK_BASE),
+ * keeping the -1 pill behind the label and inside the link's box. No-JS: the
+ * server markup ships the span on the active link and this rule paints the
+ * static fill; `MotionConfig reducedMotion="user"` collapses the slide to an
+ * instant swap. */
+.nav-active-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--r-full);
+  background: var(--brand-tint);
+  border: 1px solid var(--brand-line);
+  pointer-events: none;
+}
+
+/* ——— Frontend redesign Task 6: drawer item stagger ———
+ * Drawer items rise in sequence as the drawer opens — class-driven, no
+ * markup change (the mobile-menu drawer and its contracts in
+ * `mobile-menu.tsx` are untouched). The whole block sits behind a
+ * `no-preference` media query because the global reduced-motion kill-switch
+ * collapses durations but not delays: under reduced motion the items simply
+ * appear with the drawer, exactly as before. No-JS behaviour is unchanged —
+ * the drawer only ever opens through the button. */
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-menu-list li {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      opacity 0.26s var(--ease),
+      transform 0.3s var(--ease);
+  }
+  .mobile-menu.is-open .mobile-menu-list li {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .mobile-menu.is-open .mobile-menu-list li:nth-child(1) {
+    transition-delay: 60ms;
+  }
+  .mobile-menu.is-open .mobile-menu-list li:nth-child(2) {
+    transition-delay: 100ms;
+  }
+  .mobile-menu.is-open .mobile-menu-list li:nth-child(3) {
+    transition-delay: 140ms;
+  }
+  .mobile-menu.is-open .mobile-menu-list li:nth-child(4) {
+    transition-delay: 180ms;
+  }
+  .mobile-menu.is-open .mobile-menu-list li:nth-child(5) {
+    transition-delay: 220ms;
+  }
+  .mobile-menu.is-open .mobile-menu-list li:nth-child(6) {
+    transition-delay: 260ms;
+  }
+}

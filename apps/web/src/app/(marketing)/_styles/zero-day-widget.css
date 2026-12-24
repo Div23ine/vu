@@ -88,6 +88,30 @@
   }
 }
 
+/* ——— Frontend redesign: panel depth + hover micro-interactions ———
+ * Classes added to the markup without any structural or textual change. */
+.zdet-panel {
+  background: linear-gradient(165deg, #0d1420 0%, var(--dark-abyss) 100%);
+  border-color: rgba(59, 153, 252, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 30px 70px -40px rgba(0, 0, 0, 0.9);
+}
+.zdet-stat {
+  transition:
+    transform 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+.zdet-stat:hover {
+  transform: translateY(-2px);
+  border-color: rgba(59, 153, 252, 0.4);
+  box-shadow: 0 12px 28px -18px var(--brand-glow);
+}
+.zdet-feed-row:hover {
+  border-color: rgba(34, 211, 238, 0.4);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vv-article-card,
   .vv-track,

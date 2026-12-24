@@ -203,6 +203,10 @@
 .vv-plan--featured {
   background: linear-gradient(160deg, var(--dark), var(--dark-abyss));
   border-color: rgba(59, 153, 252, 0.45);
+  /* Frontend redesign: the recommended plan reads as the lit centre of the grid. */
+  box-shadow:
+    0 0 0 1px rgba(59, 153, 252, 0.22),
+    0 34px 80px -46px rgba(59, 153, 252, 0.45);
 }
 .vv-plan-head {
   display: flex;

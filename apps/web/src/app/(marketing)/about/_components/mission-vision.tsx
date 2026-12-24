@@ -1,8 +1,8 @@
 'use client';
 
 import { Eye, Target } from 'lucide-react';
-import { cn } from '@vunvault/lib';
-import { useReveal } from './about-hero';
+import { Reveal } from '../../../../components/motion/reveal';
+import { Tilt } from '../../../../components/motion/tilt';
 import '../_styles/about.css';
 
 /**
@@ -10,23 +10,21 @@ import '../_styles/about.css';
  * card is the dark variant; copy is verbatim, both cards scroll-reveal.
  */
 export function MissionVision() {
-  const mission = useReveal<HTMLElement>();
-  const vision = useReveal<HTMLElement>();
-
   return (
     <section className="vv-section" id="mission">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="max-w-3xl space-y-4">
+        <Reveal className="max-w-3xl space-y-4">
           <span className="vv-eyebrow">Mission &amp; Vision</span>
           <h2 className="vv-h2">Security work that survives contact with reality.</h2>
           <p className="vv-body max-w-2xl">
             Most assessments are written for auditors. Ours are written for the engineer who has to
             ship the fix before Monday. That single bias shapes everything below.
           </p>
-        </div>
+        </Reveal>
 
         <div className="vv-mv-grid">
-          <article ref={mission.ref} className={cn('vv-mv-card', mission.className)}>
+          <Tilt max={2.2}>
+            <article className="vv-mv-card">
             <span className="vv-mv-icon" aria-hidden="true">
               <Target size={22} />
             </span>
@@ -42,8 +40,10 @@ export function MissionVision() {
               out of the blast radius.
             </p>
           </article>
+          </Tilt>
 
-          <article ref={vision.ref} className={cn('vv-mv-card vv-mv-card--dark', vision.className)}>
+          <Tilt max={2.2} spotlight={false}>
+            <article className="vv-mv-card vv-mv-card--dark">
             <span className="vv-mv-icon" aria-hidden="true">
               <Eye size={22} />
             </span>
@@ -57,7 +57,7 @@ export function MissionVision() {
               We are building the sensor network, the academy and the tooling to close that gap
               permanently.
             </p>
-          </article>
+          </article></Tilt>
         </div>
       </div>
     </section>
