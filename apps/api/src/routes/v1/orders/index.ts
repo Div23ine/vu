@@ -268,21 +268,27 @@ const ordersRoutes: FastifyPluginAsync<OrdersRoutesOptions> = async (fastify, op
    */
   const verifyHandler = async (request: FastifyRequest, reply: FastifyReply) => {
     const body = VerifyOrderBodySchema.parse(request.body);
-    const result = await app.withTx(async (tx: Tx) => {
-      const executor = asExecutor(tx);
-      const verified = await serviceFor(executor).verifyOrder(body.reference);
-      if (verified.transitioned) {
-        await app.audit.append(executor, {
-          eventType: 'PAYMENT_CAPTURED',
-          actor: { id: null, label: 'external' },
-          subject: verified.order.reference,
-          message: `Guest order ${verified.order.reference} verified success for ${verified.order.usd_cents} USD cents`,
-          details: { planCode: verified.order.plan_code, source: 'verify' },
-          ip: request.clientIp === '' ? request.ip : request.clientIp,
-        });
-      }
-      return verified;
-    });
+    const result = await serviceFor().verifyOrder(body.reference, async (reference, paidAt) =>
+      app.withTx(async (tx: Tx) => {
+        const executor = asExecutor(tx);
+        const order = await repoFor(executor).findGuestOrder(reference);
+        if (order === null) {
+          throw new HttpError(404, 'order_not_found', `No order with reference ${reference}`);
+        }
+        const transitioned = await repoFor(executor).fulfillGuestOrder(reference, paidAt);
+        if (transitioned) {
+          await app.audit.append(executor, {
+            eventType: 'PAYMENT_CAPTURED',
+            actor: { id: null, label: 'external' },
+            subject: reference,
+            message: `Guest order ${reference} verified success for ${order.usd_cents} USD cents`,
+            details: { planCode: order.plan_code, source: 'verify' },
+            ip: request.clientIp === '' ? request.ip : request.clientIp,
+          });
+        }
+        return transitioned;
+      }),
+    );
     if (result.transitioned) {
       await sendReceipt(result.order.email, toSummary(result.order)).catch(() => undefined);
     }
