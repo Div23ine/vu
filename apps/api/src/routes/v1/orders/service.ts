@@ -57,11 +57,15 @@ export class OrdersService {
     return this.deps.repo.listActivePlans();
   }
 
-  async createOrder(input: {
+  /**
+   * Create and persist the pending order. The caller must commit this write
+   * before contacting Paystack so a fast charge webhook can always find it.
+   */
+  async prepareOrder(input: {
     planCode: string;
     email: string;
     displayCurrency?: DisplayCurrency;
-  }): Promise<CreatedOrder> {
+  }): Promise<{ reference: string; order: GuestOrderRow }> {
     const plan = (await this.deps.repo.listActivePlans()).find(
       (candidate) => candidate.code === input.planCode,
     );
@@ -75,8 +79,6 @@ export class OrdersService {
       try {
         rateLocalPerUsd = await this.deps.fx.getRate(currency);
       } catch {
-        // No rate, no guess: the order proceeds in USD display and the UI
-        // says equivalents are temporarily unavailable.
         rateLocalPerUsd = null;
       }
     }
@@ -86,10 +88,6 @@ export class OrdersService {
         : minorUnits(plan.monthly_usd_cents, rateLocalPerUsd, currency);
 
     const reference = `vv-${randomUUID().replace(/-/g, '')}`;
-
-    // Persist the pending order before asking Paystack to create a checkout.
-    // Paystack can complete a charge immediately; its webhook must always be
-    // able to find the durable order, even if the browser never returns.
     await this.deps.repo.createGuestOrder({
       reference,
       planCode: plan.code,
@@ -102,14 +100,24 @@ export class OrdersService {
 
     const order = await this.deps.repo.findGuestOrder(reference);
     if (order === null) throw new HttpError(500, 'order_missing', 'Order row vanished');
+    return { reference, order };
+  }
+
+  /**
+   * Initialize Paystack only after prepareOrder's database transaction commits.
+   * Provider latency must never hold the order/audit transaction open.
+   */
+  async initializeCheckout(reference: string): Promise<{ authorizationUrl: string }> {
+    const order = await this.deps.repo.findGuestOrder(reference);
+    if (order === null) throw new HttpError(404, 'order_not_found', `No order with reference ${reference}`);
 
     let initialized: Awaited<ReturnType<PaystackClient['initializeTransaction']>>;
     try {
       initialized = await this.deps.paystack.initializeTransaction({
-        email: input.email,
-        amountUsdCents: plan.monthly_usd_cents,
+        email: order.email,
+        amountUsdCents: order.usd_cents,
         reference,
-        metadata: { plan_code: plan.code, display_currency: currency },
+        metadata: { plan_code: order.plan_code, display_currency: order.display_currency },
       });
     } catch {
       await this.deps.repo.failGuestOrder(reference, 'Paystack checkout initialization failed');
@@ -120,8 +128,6 @@ export class OrdersService {
       );
     }
 
-    // Never hand out a checkout URL for a different provider reference. The
-    // webhook and verification paths are keyed to the reference we persisted.
     if (initialized.reference !== reference) {
       await this.deps.repo.failGuestOrder(reference, 'Paystack returned a different transaction reference');
       throw new HttpError(
@@ -131,7 +137,19 @@ export class OrdersService {
       );
     }
 
-    return { reference, authorizationUrl: initialized.authorizationUrl, order };
+    return { authorizationUrl: initialized.authorizationUrl };
+  }
+
+  /** Convenience orchestration for service consumers; HTTP routes use the
+   * two phases separately so the audit/order transaction commits before Paystack. */
+  async createOrder(input: {
+    planCode: string;
+    email: string;
+    displayCurrency?: DisplayCurrency;
+  }): Promise<CreatedOrder> {
+    const pending = await this.prepareOrder(input);
+    const checkout = await this.initializeCheckout(pending.reference);
+    return { ...pending, authorizationUrl: checkout.authorizationUrl };
   }
 
   /**
