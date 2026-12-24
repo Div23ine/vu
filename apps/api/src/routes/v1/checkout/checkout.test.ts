@@ -872,7 +872,7 @@ describe('POST /api/v1/billing/checkout', () => {
     repo.attempts.push(winner);
     repo.uniqueViolationFor = IDEMPOTENCY_KEY;
 
-    const service = new CheckoutService({ repo, payments: harness.payments });
+    const service = new CheckoutService({ repo, payments: harness.payments, webOrigin: TEST_ENV.WEB_ORIGIN });
     const outcome = await service.checkout(ORG_A, USER_A, {
       invoiceId: INVOICE_A,
       provider: 'stripe',
@@ -971,6 +971,7 @@ describe('POST /api/v1/billing/checkout', () => {
       currency: 'USD',
       channels: ['mobile_money'],
       email: 'billing@acmefintech.co.ke',
+      callback_url: 'https://www.vunvault.test/checkout/callback',
     });
     // The reference is the attempt id, so a webhook needs no lookup table.
     expect(harness.repo.attempts[0]?.id).toBe(sent.reference);
