@@ -151,6 +151,10 @@ export type PaymentAttemptStatus = z.infer<typeof PaymentAttemptStatusSchema>;
 export const DisplayCurrencySchema = z.enum(DISPLAY_CURRENCIES);
 export type DisplayCurrency = z.infer<typeof DisplayCurrencySchema>;
 
+/** Currencies backed by the public FX endpoint and pricing selector. */
+export const PUBLIC_FX_CURRENCIES = ['USD', 'KES', 'NGN', 'GHS', 'ZAR'] as const satisfies readonly DisplayCurrency[];
+export type PublicFxCurrency = (typeof PUBLIC_FX_CURRENCIES)[number];
+
 export const LedgerDirectionSchema = z.enum(LEDGER_DIRECTIONS);
 export type LedgerDirection = z.infer<typeof LedgerDirectionSchema>;
 
