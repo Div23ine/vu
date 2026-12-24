@@ -160,13 +160,17 @@ export class WebhookService {
     }
     const type = typeof body.event === 'string' ? body.event : '';
     const data = (body.data ?? {}) as Record<string, unknown>;
-    const reference = readReference(data, 'paystack');
-    const providerObjectId = data.id;
+    const isRefund = type.startsWith('refund.');
+    const reference = readReference(data, 'paystack', isRefund ? 'refunded' : 'charged');
+    // Paystack's documented refund payload identifies a refund with
+    // refund_reference and its original charge with transaction_reference.
+    // Keep data.id as a compatibility fallback for older payload variants.
+    const refundId = data.refund_reference ?? data.id;
     const id =
       typeof body.id === 'string'
         ? body.id
-        : type === 'refund.processed' && (typeof providerObjectId === 'string' || typeof providerObjectId === 'number')
-          ? `${type}:${providerObjectId}`
+        : isRefund && (typeof refundId === 'string' || typeof refundId === 'number')
+          ? `${type}:${refundId}`
           : `${type}:${reference}`;
     return { id, type, payload: data };
   }
@@ -576,6 +580,11 @@ export function readReference(
 ): string {
   if (provider === 'paystack') {
     if (shape === 'refunded') {
+      // Current Paystack refund webhooks use transaction_reference. Accept the
+      // nested transaction.reference form as a compatibility fallback.
+      if (typeof payload.transaction_reference === 'string') {
+        return payload.transaction_reference;
+      }
       const transaction = payload.transaction as { reference?: unknown } | undefined;
       if (typeof transaction?.reference === 'string') return transaction.reference;
     }
@@ -601,7 +610,14 @@ export function readAmount(
         : 'amount_received'
       : 'amount';
   const value = payload[field];
-  return typeof value === 'number' && Number.isSafeInteger(value) ? value : Number.NaN;
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value;
+  // Paystack's refund webhook example serializes amount as a decimal-free
+  // integer string (minor units). Never coerce arbitrary strings or fractions.
+  if (provider === 'paystack' && typeof value === 'string' && /^\\d+$/.test(value)) {
+    const parsed = Number(value);
+    if (Number.isSafeInteger(parsed)) return parsed;
+  }
+  return Number.NaN;
 }
 
 /** Both providers name the field `currency`. */
