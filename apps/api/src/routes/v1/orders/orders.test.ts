@@ -116,6 +116,34 @@ describe('createOrder', () => {
     expect(created.authorizationUrl).toContain(created.reference);
   });
 
+  it('separates durable order creation from the external Paystack call', async () => {
+    const repo = new FakeRepo();
+    let initializeCalls = 0;
+    const paystack = fakePaystack(
+      async () => txn({}),
+      async (input) => {
+        initializeCalls += 1;
+        expect(repo.orders.has(input.reference)).toBe(true);
+        return {
+          authorizationUrl: `https://checkout.paystack.com/${input.reference}`,
+          accessCode: 'ac',
+          reference: input.reference,
+        };
+      },
+    );
+    const svc = service(repo, paystack);
+
+    const pending = await svc.createPendingOrder({
+      planCode: 'starter_scan',
+      email: 'buyer@example.test',
+    });
+    expect(pending.status).toBe('pending');
+    expect(initializeCalls).toBe(0);
+
+    const checkout = await svc.initializeCheckout(pending);
+    expect(initializeCalls).toBe(1);
+    expect(checkout.reference).toBe(pending.reference);
+  });
   it('persists the pending order before initializing Paystack', async () => {
     const repo = new FakeRepo();
     let orderWasPersisted = false;
