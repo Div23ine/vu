@@ -212,9 +212,16 @@ const ordersRoutes: FastifyPluginAsync<OrdersRoutesOptions> = async (fastify, op
       return { pending, auditView: toView(auditRow) };
     });
 
-    // Publish only after the transaction has committed. Provider latency and
-    // failures can no longer roll back the order or its audit trail.
-    await app.audit.publish(committed.auditView);
+    // Publish only after the transaction has committed. A live-stream failure
+    // must not prevent checkout initialization for an already-persisted order.
+    try {
+      await app.audit.publish(committed.auditView);
+    } catch (error) {
+      app.log.error(
+        { err: error, requestId: request.id, reference: committed.pending.reference },
+        'could not publish the checkout audit event',
+      );
+    }
 
     const checkout = await serviceFor().initializeCheckout(committed.pending.reference);
     reply.status(201);
