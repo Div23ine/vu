@@ -59,13 +59,16 @@ class FakeRepo implements OrdersRepo {
   }
 }
 
-function fakePaystack(verify: () => Promise<PaystackTransaction>): PaystackClient {
+function fakePaystack(
+  verify: () => Promise<PaystackTransaction>,
+  initialize?: (input: { email: string; reference: string }) => Promise<{ authorizationUrl: string; accessCode: string; reference: string }>,
+): PaystackClient {
   return {
-    initializeTransaction: async (input: { email: string; reference: string }) => ({
+    initializeTransaction: initialize ?? (async (input: { email: string; reference: string }) => ({
       authorizationUrl: `https://checkout.paystack.com/${input.reference}`,
       accessCode: 'ac',
       reference: input.reference,
-    }),
+    })),
     verifyTransaction: verify,
   } as unknown as PaystackClient;
 }
@@ -111,6 +114,58 @@ describe('createOrder', () => {
     expect(created.order.rate_local_per_usd).toBe('129.00000000');
     expect(created.order.display_minor).toBe(3_857_100);
     expect(created.authorizationUrl).toContain(created.reference);
+  });
+
+  it('persists the pending order before initializing Paystack', async () => {
+    const repo = new FakeRepo();
+    let orderWasPersisted = false;
+    const paystack = fakePaystack(
+      async () => txn({}),
+      async (input) => {
+        orderWasPersisted = repo.orders.has(input.reference);
+        return {
+          authorizationUrl: `https://checkout.paystack.com/${input.reference}`,
+          accessCode: 'ac',
+          reference: input.reference,
+        };
+      },
+    );
+
+    await service(repo, paystack).createOrder({
+      planCode: 'starter_scan',
+      email: 'buyer@example.test',
+    });
+    expect(orderWasPersisted).toBe(true);
+  });
+
+  it('marks the order failed when Paystack initialization fails', async () => {
+    const repo = new FakeRepo();
+    const paystack = fakePaystack(async () => txn({}), async () => {
+      throw new Error('provider unavailable');
+    });
+    await expect(
+      service(repo, paystack).createOrder({
+        planCode: 'starter_scan',
+        email: 'buyer@example.test',
+      }),
+    ).rejects.toMatchObject({ status: 502, code: 'payment_provider_unavailable' });
+    expect([...repo.orders.values()].map((order) => order.status)).toEqual(['failed']);
+  });
+
+  it('rejects and fails the order if Paystack returns a different reference', async () => {
+    const repo = new FakeRepo();
+    const paystack = fakePaystack(async () => txn({}), async () => ({
+      authorizationUrl: 'https://checkout.paystack.com/unexpected',
+      accessCode: 'ac',
+      reference: 'vv-unexpected',
+    }));
+    await expect(
+      service(repo, paystack).createOrder({
+        planCode: 'starter_scan',
+        email: 'buyer@example.test',
+      }),
+    ).rejects.toMatchObject({ status: 502, code: 'payment_reference_mismatch' });
+    expect([...repo.orders.values()].map((order) => order.status)).toEqual(['failed']);
   });
 
   it('rejects an unknown plan', async () => {
