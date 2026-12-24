@@ -13,7 +13,8 @@ import {
   VerifyOrderBodySchema,
   type OrderSummary,
 } from '@vunvault/contracts';
-import { AUDITED, audited } from '../../../audit/audited.js';
+import { AUDITED } from '../../../audit/audited.js';
+import { toView } from '../../../audit/service.js';
 import { asExecutor, type SqlExecutor } from '../../../audit/repo.js';
 import { HttpFxRateSource, type FxCache, type FxRateSource } from '../../../billing/fx-rates.js';
 import type { PaystackClient } from '../../../billing/providers/paystack.js';
@@ -188,6 +189,45 @@ const ordersRoutes: FastifyPluginAsync<OrdersRoutesOptions> = async (fastify, op
   });
 
   // ------------------------------------------------------------ create order
+  const createOrderHandler = async (request: FastifyRequest, reply: FastifyReply) => {
+    const body = CreateOrderBodySchema.parse(request.body);
+
+    // Persist the order and its audit event atomically, then COMMIT before
+    // making the network call to Paystack. This guarantees that a charge
+    // webhook can see the pending order even if it arrives immediately.
+    const committed = await app.withTx(async (tx: Tx) => {
+      const executor = asExecutor(tx);
+      const pending = await serviceFor(executor).prepareOrder(body);
+      const auditRow = await app.audit.append(executor, {
+        eventType: 'PAYMENT_ATTEMPT_CREATED',
+        actor: { id: null, label: 'external' },
+        subject: pending.reference,
+        message: `Guest order ${pending.reference} created for plan ${pending.order.plan_code} at ${pending.order.usd_cents} USD cents`,
+        details: {
+          planCode: pending.order.plan_code,
+          usdCents: pending.order.usd_cents,
+          displayCurrency: pending.order.display_currency,
+        },
+        ip: request.clientIp === '' ? request.ip : request.clientIp,
+      });
+      return { pending, auditView: toView(auditRow) };
+    });
+
+    // Publish only after the transaction has committed. Provider latency and
+    // failures can no longer roll back the order or its audit trail.
+    await app.audit.publish(committed.auditView);
+
+    const checkout = await serviceFor().initializeCheckout(committed.pending.reference);
+    reply.status(201);
+    return CreateOrderResponseSchema.parse({
+      data: {
+        ...toSummary(committed.pending.order),
+        authorizationUrl: checkout.authorizationUrl,
+      },
+    });
+  };
+  (createOrderHandler as unknown as Record<symbol, boolean>)[AUDITED] = true;
+
   app.post(
     '/orders',
     {
@@ -197,30 +237,7 @@ const ordersRoutes: FastifyPluginAsync<OrdersRoutesOptions> = async (fastify, op
         response: { 201: CreateOrderResponseSchema },
       },
     },
-    audited<FastifyRequest, z.infer<typeof CreateOrderResponseSchema>>(
-      {
-        eventType: 'PAYMENT_ATTEMPT_CREATED',
-        subject: (_req, res) => res.data.reference,
-        message: (_req, res) =>
-          `Guest order ${res.data.reference} created for plan ${res.data.planCode} at ${res.data.usdCents} USD cents`,
-        details: (_req, res) => ({
-          planCode: res.data.planCode,
-          usdCents: res.data.usdCents,
-          displayCurrency: res.data.display?.currency ?? 'USD',
-        }),
-      },
-      async (request, reply, ctx) => {
-        const body = CreateOrderBodySchema.parse(request.body);
-        const created = await serviceFor(asExecutor(ctx.tx)).createOrder(body);
-        reply.status(201);
-        return CreateOrderResponseSchema.parse({
-          data: {
-            ...toSummary(created.order),
-            authorizationUrl: created.authorizationUrl,
-          },
-        });
-      },
-    ),
+    createOrderHandler,
   );
 
   // ------------------------------------------------------------ verify order
