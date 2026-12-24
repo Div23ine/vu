@@ -61,7 +61,7 @@ class FakeRepo implements OrdersRepo {
 
 function fakePaystack(
   verify: () => Promise<PaystackTransaction>,
-  initialize?: (input: { email: string; reference: string }) => Promise<{ authorizationUrl: string; accessCode: string; reference: string }>,
+  initialize?: (input: { email: string; reference: string; callbackUrl: string }) => Promise<{ authorizationUrl: string; accessCode: string; reference: string }>,
 ): PaystackClient {
   return {
     initializeTransaction: initialize ?? (async (input: { email: string; reference: string }) => ({
@@ -164,6 +164,30 @@ describe('createOrder', () => {
       email: 'buyer@example.test',
     });
     expect(orderWasPersisted).toBe(true);
+  });
+
+
+  it('passes the configured public checkout callback URL to Paystack', async () => {
+    const repo = new FakeRepo();
+    let callbackUrl: string | undefined;
+    const paystack = fakePaystack(
+      async () => txn({}),
+      async (input) => {
+        callbackUrl = input.callbackUrl;
+        return {
+          authorizationUrl: `https://checkout.paystack.com/${input.reference}`,
+          accessCode: 'ac',
+          reference: input.reference,
+        };
+      },
+    );
+
+    await service(repo, paystack).createOrder({
+      planCode: 'starter_scan',
+      email: 'buyer@example.test',
+    });
+
+    expect(callbackUrl).toBe('https://www.vunvault.test/checkout/callback');
   });
 
   it('keeps the order pending after an ambiguous Paystack initialization failure so a webhook can still fulfil it', async () => {

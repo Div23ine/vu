@@ -107,6 +107,7 @@ export class OrdersService {
         email: order.email,
         amountUsdCents: order.usd_cents,
         reference: order.reference,
+        callbackUrl: `${this.deps.webOrigin.replace(/\/+$/, '')}/checkout/callback`,
         metadata: { plan_code: order.plan_code, display_currency: order.display_currency },
       });
     } catch {

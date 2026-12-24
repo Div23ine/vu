@@ -531,6 +531,7 @@ describe('PaystackClient', () => {
       email: 'w.kamau@acmefintech.co.ke',
       amountUsdCents: 250000,
       reference: 'ref-1',
+      callbackUrl: 'https://www.vunvault.test/checkout/callback',
       metadata: { invoiceId: 'inv-1' },
     });
     expect(result.authorizationUrl).toBe('https://checkout.paystack.com/abc');
@@ -545,6 +546,7 @@ describe('PaystackClient', () => {
     expect(payload.currency).toBe('USD');
     expect(payload.amount).toBe(250000);
     expect(payload.reference).toBe('ref-1');
+    expect(payload.callback_url).toBe('https://www.vunvault.test/checkout/callback');
   });
 
   it('verifies a transaction and refunds in cents', async () => {
