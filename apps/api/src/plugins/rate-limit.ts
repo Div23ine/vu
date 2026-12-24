@@ -169,6 +169,10 @@ const rateLimitPlugin: FastifyPluginAsync<RateLimitPluginOptions> = async (app, 
     nameSpace: RATE_LIMIT_KEY_PREFIX,
     keyGenerator: (request) => resolveClientIp(request),
     ...(redisIsLive ? { redis: app.redis } : {}),
+    // Upstash quota/network failures must not turn every API request into a 500.
+    // Rate limiting fails open when its backing store is unavailable; the
+    // route-specific policies below also log their own storage failures.
+    skipOnError: true,
     errorResponseBuilder: (_request, context) => ({
       error: 'rate_limited',
       message: `Too many requests. Try again in ${context.after}.`,
