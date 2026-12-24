@@ -221,6 +221,30 @@ describe('verifyOrder', () => {
     ).rejects.toBeInstanceOf(HttpError);
   });
 
+  it('keeps an order pending when Paystack verification is still processing', async () => {
+    const repo = new FakeRepo();
+    const svc = service(repo, fakePaystack(async () => txn({ status: 'pending' })));
+    const created = await svc.createOrder({ planCode: 'starter_scan', email: 'b@example.test' });
+
+    const result = await svc.verifyOrder(created.reference);
+
+    expect(result.transitioned).toBe(false);
+    expect(result.order.status).toBe('pending');
+    expect(repo.orders.get(created.reference)?.status).toBe('pending');
+  });
+
+  it('marks an order failed only for a terminal Paystack failure status', async () => {
+    const repo = new FakeRepo();
+    const svc = service(repo, fakePaystack(async () => txn({ status: 'failed' })));
+    const created = await svc.createOrder({ planCode: 'starter_scan', email: 'b@example.test' });
+
+    await expect(svc.verifyOrder(created.reference)).rejects.toMatchObject({
+      status: 409,
+      code: 'payment_verification_failed',
+    });
+    expect(repo.orders.get(created.reference)?.status).toBe('failed');
+  });
+
   it('rejects a successful-looking transaction whose amount does not match', async () => {
     const repo = new FakeRepo();
     const svc = service(
