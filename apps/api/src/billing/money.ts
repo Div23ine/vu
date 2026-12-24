@@ -1,4 +1,8 @@
-import { PUBLIC_FX_CURRENCIES, type DisplayCurrency, type PublicFxCurrency } from '@vunvault/contracts';
+import {
+  PUBLIC_FX_CURRENCIES,
+  type DisplayCurrency,
+  type PublicFxCurrency,
+} from '@vunvault/contracts';
 
 /**
  * Display-currency money maths (Task 33).
