@@ -1,4 +1,8 @@
-import type { DisplayCurrency } from '@vunvault/contracts';
+import {
+  PUBLIC_FX_CURRENCIES,
+  type DisplayCurrency,
+  type PublicFxCurrency,
+} from '@vunvault/contracts';
 
 /**
  * Display-currency money maths (Task 33).
@@ -24,8 +28,10 @@ const HALF = RATE_SCALE / 2n;
 export const USD_RATE = '1.00000000';
 
 /** Currencies the portal may display. Only USD is ever charged. */
-export const LOCAL_DISPLAY_CURRENCIES = ['KES', 'NGN', 'GHS', 'ZAR'] as const;
-export const DISPLAY_CURRENCIES = ['USD', ...LOCAL_DISPLAY_CURRENCIES] as const;
+export const LOCAL_DISPLAY_CURRENCIES = PUBLIC_FX_CURRENCIES.filter(
+  (currency): currency is Exclude<PublicFxCurrency, 'USD'> => currency !== 'USD',
+);
+export const DISPLAY_CURRENCIES = PUBLIC_FX_CURRENCIES;
 
 export type LocalDisplayCurrency = (typeof LOCAL_DISPLAY_CURRENCIES)[number];
 

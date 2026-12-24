@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PUBLIC_FX_CURRENCIES } from '@vunvault/contracts';
 import {
   DISPLAY_CURRENCIES,
   isDisplayCurrency,
@@ -95,7 +96,8 @@ describe('toRateString', () => {
 
 describe('currency guards', () => {
   it('lists exactly the currencies the portal may display', () => {
-    expect(DISPLAY_CURRENCIES).toEqual(['USD', 'KES', 'NGN', 'GHS', 'ZAR']);
+    expect(PUBLIC_FX_CURRENCIES).toEqual(['USD', 'KES', 'NGN', 'GHS', 'ZAR']);
+    expect(DISPLAY_CURRENCIES).toEqual(PUBLIC_FX_CURRENCIES);
   });
 
   it('separates the local currencies from the settlement currency', () => {
