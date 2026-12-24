@@ -182,13 +182,13 @@ describe('createOrder', () => {
 
     const [order] = [...repo.orders.values()];
     expect(order?.status).toBe('pending');
-    expect(order).toBeDefined();
+    if (order === undefined) throw new Error('Expected the pending guest order to exist');
 
     // If Paystack did create and the customer completed the transaction, the
     // signed-webhook path must not be blocked by the lost initialization reply.
-    const webhook = await svc.fulfillFromWebhook(order!.reference, 29_900, 'USD');
+    const webhook = await svc.fulfillFromWebhook(order.reference, 29_900, 'USD');
     expect(webhook?.transitioned).toBe(true);
-    expect(repo.orders.get(order!.reference)?.status).toBe('paid');
+    expect(repo.orders.get(order.reference)?.status).toBe('paid');
   });
 
   it('rejects and fails the order if Paystack returns a different reference', async () => {
