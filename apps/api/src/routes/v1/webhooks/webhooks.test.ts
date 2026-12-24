@@ -598,6 +598,50 @@ describe('a captured payment', () => {
     expect(harness.ledger).toHaveLength(0);
   });
 
+  it('does not send a duplicate guest-order receipt when Paystack retries a signed webhook', async () => {
+    const reference = 'vv-guest-order-webhook-retry-001';
+    harness.guestOrders.set(reference, {
+      reference,
+      plan_code: 'growth',
+      email: 'buyer-retry@example.com',
+      status: 'pending',
+      usd_cents: USD_CENTS,
+      display_currency: 'USD',
+      rate_local_per_usd: null,
+      display_minor: null,
+      paid_at: null,
+      failure_reason: null,
+      created_at: new Date().toISOString(),
+    });
+    const body = paystackEvent('charge.success', {
+      reference,
+      amount: USD_CENTS,
+      currency: 'USD',
+    });
+    const signature = paystackSignature(body);
+
+    const first = await sendPaystack(body, signature);
+    const retry = await sendPaystack(body, signature);
+
+    expect(first.statusCode).toBe(200);
+    expect(retry.statusCode).toBe(200);
+    expect(harness.guestOrders.get(reference)?.status).toBe('paid');
+    expect(harness.notifications.filter((notice) => notice.to === 'buyer-retry@example.com')).toEqual([
+      {
+        channel: 'email',
+        to: 'buyer-retry@example.com',
+        template: 'payment_receipt',
+        vars: {
+          invoiceNumber: 'Guest order growth',
+          txnCode: reference,
+          provider: 'paystack',
+        },
+      },
+    ]);
+    expect(harness.audits.filter((audit) => audit.eventType === 'PAYMENT_CAPTURED')).toHaveLength(1);
+    expect(harness.repo.events.size).toBe(1);
+  });
+
   it('fails a guest order when the Paystack webhook amount does not match', async () => {
     const reference = 'vv-guest-order-mismatch-001';
     harness.guestOrders.set(reference, {
