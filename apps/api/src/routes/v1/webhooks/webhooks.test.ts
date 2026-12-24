@@ -947,10 +947,11 @@ describe('a refund the provider reports', () => {
   it('reconciles a Paystack refund by transaction reference', async () => {
     seedCaptured({ provider: 'paystack', providerReference: PAYSTACK_REFERENCE });
     const body = paystackEvent('refund.processed', {
-      id: 'paystack_refund_1',
-      transaction: { reference: PAYSTACK_REFERENCE },
-      amount: 50_000,
-      status: 'refunded',
+      refund_reference: 'paystack_refund_1',
+      transaction_reference: PAYSTACK_REFERENCE,
+      amount: '50000',
+      currency: 'USD',
+      status: 'processed',
     });
     const response = await sendPaystack(body, paystackSignature(body));
     expect(response.statusCode).toBe(200);
@@ -964,10 +965,11 @@ describe('a refund the provider reports', () => {
     // and is not mistaken for a replay of the first notification.
     harness.repo.refunds = [{ attemptId: ATTEMPT_A, amountUsdCents: 50_000 }];
     const secondBody = paystackEvent('refund.processed', {
-      id: 'paystack_refund_2',
-      transaction: { reference: PAYSTACK_REFERENCE },
-      amount: 25_000,
-      status: 'refunded',
+      refund_reference: 'paystack_refund_2',
+      transaction_reference: PAYSTACK_REFERENCE,
+      amount: '25000',
+      currency: 'USD',
+      status: 'processed',
     });
     const second = await sendPaystack(secondBody, paystackSignature(secondBody));
     expect(second.statusCode).toBe(200);
