@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { PlansResponseSchema, FxRatesResponseSchema } from '@vunvault/contracts';
 import { env } from '../../../env';
-import { PlansClient, type CurrencyOption } from './plans-client';
+import { CURRENCY_OPTIONS, type CurrencyOption } from '../../../lib/currency';
+import { PlansClient } from './plans-client';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/pricing' },
@@ -68,14 +69,15 @@ export default async function PricingPage() {
     .find((part) => part.startsWith('vv_currency='))
     ?.slice('vv_currency='.length);
   const country = head.get('x-vv-country');
-  const geoDefault: CurrencyOption = country === 'KE' ? 'KES' : 'USD';
-  const initial =
-    cookieCurrency === 'KES' ||
-    cookieCurrency === 'GBP' ||
-    cookieCurrency === 'EUR' ||
-    cookieCurrency === 'USD'
-      ? cookieCurrency
-      : geoDefault;
+  const geoDefault: CurrencyOption =
+    country === 'KE' ? 'KES' :
+    country === 'NG' ? 'NGN' :
+    country === 'GH' ? 'GHS' :
+    country === 'ZA' ? 'ZAR' :
+    'USD';
+  const initial: CurrencyOption = CURRENCY_OPTIONS.includes(cookieCurrency as CurrencyOption)
+    ? (cookieCurrency as CurrencyOption)
+    : geoDefault;
 
   return (
     <section className="py-14 md:py-20 bg-paper">

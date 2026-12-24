@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { CreateOrderResponseSchema } from '@vunvault/contracts';
 import { apiPost } from '../../../lib/api';
 import { track } from '../../../lib/analytics';
+import { CURRENCY_OPTIONS, type CurrencyOption } from '../../../lib/currency';
 
 /**
  * Guest checkout entry: pick nothing here but your email — the plan arrives
@@ -13,6 +14,15 @@ import { track } from '../../../lib/analytics';
  * checkout URL and the browser hands over; card data never passes through
  * VUNVAULT servers or this bundle.
  */
+
+function selectedDisplayCurrency(): CurrencyOption {
+  const preference = document.cookie
+    .split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith('vv_currency='))
+    ?.slice('vv_currency='.length);
+  return CURRENCY_OPTIONS.find((currency) => currency === preference) ?? 'USD';
+}
 
 function CheckoutForm() {
   const params = useSearchParams();
@@ -34,6 +44,7 @@ function CheckoutForm() {
       const created = await apiPost<unknown>('/api/v1/orders', {
         planCode: plan,
         email,
+        displayCurrency: selectedDisplayCurrency(),
       });
       const parsed = CreateOrderResponseSchema.safeParse(created);
       if (!parsed.success) throw new Error('Unexpected checkout response');

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { PlanSummary } from '@vunvault/contracts';
 import { track } from '../../../lib/analytics';
+import { CURRENCY_OPTIONS, type CurrencyOption } from '../../../lib/currency';
 
 /**
  * Pricing tiers + currency toggle (client island).
@@ -14,9 +15,6 @@ import { track } from '../../../lib/analytics';
  * persists in the `vv_currency` cookie (a service preference, documented in
  * the Cookie Policy); the default comes from the edge geolocation hint.
  */
-
-export const CURRENCY_OPTIONS = ['USD', 'KES', 'GBP', 'EUR'] as const;
-export type CurrencyOption = (typeof CURRENCY_OPTIONS)[number];
 
 const COPY: Record<string, { deliverables: string[]; timeline: string; cta: string }> = {
   starter_scan: {
@@ -53,7 +51,14 @@ const COPY: Record<string, { deliverables: string[]; timeline: string; cta: stri
 
 function formatLocal(usdCents: number, currency: CurrencyOption, rate: number): string {
   const major = (usdCents / 100) * rate;
-  return new Intl.NumberFormat(currency === 'KES' ? 'en-KE' : 'en-GB', {
+  const locale: Record<CurrencyOption, string> = {
+    USD: 'en-US',
+    KES: 'en-KE',
+    NGN: 'en-NG',
+    GHS: 'en-GH',
+    ZAR: 'en-ZA',
+  };
+  return new Intl.NumberFormat(locale[currency], {
     style: 'currency',
     currency,
     maximumFractionDigits: currency === 'USD' ? 0 : 0,
