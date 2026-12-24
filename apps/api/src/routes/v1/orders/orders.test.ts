@@ -204,6 +204,17 @@ describe('verifyOrder', () => {
     expect(repo.orders.get(created.reference)?.status).toBe('failed');
   });
 
+  it('rejects a Paystack verification response for a different reference', async () => {
+    const repo = new FakeRepo();
+    const svc = service(
+      repo,
+      fakePaystack(async () => txn({ reference: 'vv-someone-elses-order' })),
+    );
+    const created = await svc.createOrder({ planCode: 'starter_scan', email: 'b@example.test' });
+    await expect(svc.verifyOrder(created.reference)).rejects.toMatchObject({ status: 409 });
+    expect(repo.orders.get(created.reference)?.status).toBe('failed');
+  });
+
   it('rejects a non-USD settlement', async () => {
     const repo = new FakeRepo();
     const svc = service(
