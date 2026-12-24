@@ -872,7 +872,11 @@ describe('POST /api/v1/billing/checkout', () => {
     repo.attempts.push(winner);
     repo.uniqueViolationFor = IDEMPOTENCY_KEY;
 
-    const service = new CheckoutService({ repo, payments: harness.payments, webOrigin: TEST_ENV.WEB_ORIGIN });
+    const service = new CheckoutService({
+      repo,
+      payments: harness.payments,
+      webOrigin: TEST_ENV.WEB_ORIGIN,
+    });
     const outcome = await service.checkout(ORG_A, USER_A, {
       invoiceId: INVOICE_A,
       provider: 'stripe',
