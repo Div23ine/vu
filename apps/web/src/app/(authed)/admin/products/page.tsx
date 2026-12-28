@@ -100,6 +100,7 @@ export default function AdminProductsPage() {
   const { user } = useSession();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<AdminProduct | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
   const [form, setForm] = useState<ProductForm>(EMPTY_FORM);
   const [uploadingId, setUploadingId] = useState<string | null>(null);
   const isSuperAdmin = user?.role === 'super_admin';
@@ -119,6 +120,7 @@ export default function AdminProductsPage() {
       void queryClient.invalidateQueries({ queryKey: PRODUCTS_KEY });
       toast({ kind: 'ok', title: editing ? 'Product updated' : 'Product created', message: 'Catalogue changes have been saved.' });
       setEditing(null);
+      setEditorOpen(false);
       setForm(EMPTY_FORM);
     },
     onError: (error) => toast({ kind: 'error', title: 'Could not save product', message: errorMessage(error) }),
@@ -156,11 +158,13 @@ export default function AdminProductsPage() {
   const beginCreate = () => {
     setEditing(null);
     setForm(EMPTY_FORM);
+    setEditorOpen(true);
   };
 
   const beginEdit = (product: AdminProduct) => {
     setEditing(product);
     setForm(toForm(product));
+    setEditorOpen(true);
   };
 
   const saveForm = (event: React.FormEvent<HTMLFormElement>) => {
@@ -240,14 +244,14 @@ export default function AdminProductsPage() {
         <div><span>Archived</span><strong>{counts.archived}</strong></div>
       </section>
 
-      {(editing !== null || (form !== EMPTY_FORM && form.name !== '')) ? (
+      {editorOpen ? (
         <section className="ap-editor" aria-labelledby="ap-editor-title">
           <div className="ap-editor-head">
             <div>
               <p className="ap-eyebrow">{editing ? 'Edit catalogue entry' : 'New catalogue entry'}</p>
               <h2 id="ap-editor-title">{editing ? `Edit ${editing.name}` : 'Create a product'}</h2>
             </div>
-            <button type="button" className="ap-icon-btn" aria-label="Close editor" onClick={() => { setEditing(null); setForm(EMPTY_FORM); }}>
+            <button type="button" className="ap-icon-btn" aria-label="Close editor" onClick={() => { setEditing(null); setEditorOpen(false); setForm(EMPTY_FORM); }}>
               <X size={18} />
             </button>
           </div>
@@ -261,7 +265,7 @@ export default function AdminProductsPage() {
             <label className="ap-wide">Description<textarea required minLength={10} maxLength={4000} rows={4} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} /></label>
             <label className="ap-wide">Features (one per line)<textarea rows={4} value={form.features} onChange={(event) => setForm({ ...form, features: event.target.value })} placeholder="Automated asset discovery&#10;Continuous monitoring&#10;Exportable reports" /></label>
             <div className="ap-form-actions ap-wide">
-              <button type="button" className="adm-btn adm-btn-ghost" onClick={() => { setEditing(null); setForm(EMPTY_FORM); }}>Cancel</button>
+              <button type="button" className="adm-btn adm-btn-ghost" onClick={() => { setEditing(null); setEditorOpen(false); setForm(EMPTY_FORM); }}>Cancel</button>
               <button type="submit" className="adm-btn adm-btn-primary" disabled={save.isPending}>{save.isPending ? 'Saving…' : editing ? 'Save changes' : 'Create draft'}</button>
             </div>
           </form>
