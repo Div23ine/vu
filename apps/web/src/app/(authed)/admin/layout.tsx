@@ -5,7 +5,7 @@ import './_styles/admin-chrome.css';
 
 /**
  * `(authed)/admin` — the Command Center: `/admin` (dashboard),
- * `/admin/scan-queue`, `/admin/zero-day`, `/admin/users`, `/admin/content`,
+ * `/admin/zero-day`, `/admin/users`, `/admin/content`,
  * `/admin/audit`, `/admin/profile`, `/admin/payments`.
  *
  * an earlier iteration chrome: the server-side STAFF guard runs first — `requireSession`

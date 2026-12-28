@@ -78,7 +78,26 @@ describe('PricingPage', () => {
     expect(screen.getByRole('heading', { name: 'Enterprise Retainer' })).toBeInTheDocument();
     expect(screen.getByText('Questions buyers actually ask')).toBeInTheDocument();
     expect(screen.getByText(/What happens after payment/)).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: /Book|Start the Retainer/ })).toHaveLength(3);
+    expect(screen.getAllByRole('link', { name: /Book|Start the Retainer/ })).toHaveLength(2);
+  });
+
+  it('shows the scan plan call to action as inert text, not a link', async () => {
+    render(await PricingPage());
+    const comingSoon = screen.getByText('Coming soon');
+    expect(comingSoon.tagName).toBe('SPAN');
+    expect(comingSoon).toHaveAttribute('aria-disabled', 'true');
+    expect(comingSoon.getAttribute('href')).toBeNull();
+    expect(comingSoon.closest('a')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Book the Starter Assessment' })).toBeNull();
+    // The other two plans still link to checkout exactly as before.
+    expect(screen.getByRole('link', { name: 'Book the Compliance Assessment' })).toHaveAttribute(
+      'href',
+      '/checkout?plan=sacco_fintech_compliance',
+    );
+    expect(screen.getByRole('link', { name: 'Start the Retainer Conversation' })).toHaveAttribute(
+      'href',
+      '/checkout?plan=enterprise_retainer',
+    );
   });
 
   it('shows USD-only with an honest note when rates are unreachable', async () => {

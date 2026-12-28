@@ -3,7 +3,7 @@
  * the code is user-facing, a generated column; these helpers are the single place
  * the string form is built and parsed.
  *
- * `JOB-4471` · `VV-INV-2026-0841` · `VV-PT-000123` · `VV-CL-48210`
+ * `VV-INV-2026-0841` · `VV-CL-48210`
  */
 
 function pad(value: number, width: number): string {
@@ -17,19 +17,8 @@ function parseDigits(pattern: RegExp, value: string): number | null {
   return Number.isSafeInteger(parsed) ? parsed : null;
 }
 
-const JOB_CODE_PATTERN = /^JOB-(\d{4,})$/;
 const INVOICE_NUMBER_PATTERN = /^VV-INV-(\d{4})-(\d{4,})$/;
-const PENTEST_REF_PATTERN = /^VV-PT-(\d{6,})$/;
 const CLIENT_CODE_PATTERN = /^VV-CL-(\d{5,})$/;
-
-/** `"JOB-4471"` — at least four digits, zero-padded. */
-export function formatJobCode(n: number): string {
-  return `JOB-${pad(n, 4)}`;
-}
-
-export function parseJobCode(value: string): number | null {
-  return parseDigits(JOB_CODE_PATTERN, value);
-}
 
 /** `"VV-INV-2026-0841"` — sequence padded to four digits. */
 export function formatInvoiceNumber(year: number, n: number): string {
@@ -45,15 +34,6 @@ export function parseInvoiceNumber(value: string): { year: number; n: number } |
   const n = Number(sequenceText);
   if (!Number.isSafeInteger(year) || !Number.isSafeInteger(n)) return null;
   return { year, n };
-}
-
-/** `"VV-PT-000123"` — sequence padded to six digits. */
-export function formatPentestRef(n: number): string {
-  return `VV-PT-${pad(n, 6)}`;
-}
-
-export function parsePentestRef(value: string): number | null {
-  return parseDigits(PENTEST_REF_PATTERN, value);
 }
 
 /** `"VV-CL-48210"` — sequence padded to five digits. */

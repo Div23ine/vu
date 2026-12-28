@@ -17,7 +17,7 @@ environment secret; migrations and images only).
 | -------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `NODE_ENV`                                         | C     | `development` \| `test` \| `production` (default development)                                                                        |
 | `PORT`                                             | C     | HTTP listen port (default 8080)                                                                                                      |
-| `REDIS_OPTIONAL`                                    | C     | `true` allows API startup without Redis for local/test-only modes; production must keep Redis configured                              |
+| `REDIS_OPTIONAL`                                   | C     | `true` allows API startup without Redis for local/test-only modes; production must keep Redis configured                             |
 | `LOG_LEVEL`                                        | C     | pino level (default info)                                                                                                            |
 | `WEB_ORIGIN`                                       | C     | exact web origin — CORS + the Task 95 WS Origin check                                                                                |
 | `COOKIE_DOMAIN`                                    | C     | session cookie domain (empty allowed in dev)                                                                                         |
@@ -33,7 +33,6 @@ environment secret; migrations and images only).
 | `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_PUBLIC_BASE_URL` | C     | media storage coordinates                                                                                                            |
 | `FX_API_URL`                                       | C     | optional FX quote source override                                                                                                    |
 | `FX_QUOTE_TTL_SECONDS`                             | C     | FX quote cache TTL                                                                                                                   |
-| `SCAN_CONTROLLER_CIDRS`                            | C     | NAT egress CIDR(s) of the k3s cluster — the internal-callback allow-list                                                             |
 | `DIRECT_URL`                                       | D     | Supabase DIRECT connection — DDL/migrations only (`pnpm --filter @vunvault/db db:migrate`)                                           |
 
 The Vault-backed secrets the API reads at runtime through
@@ -108,18 +107,3 @@ Everything the broadcast-worker has (same channels), plus:
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`         | V     | as above                                         |
 | `AUDIT_HMAC_KEY_ID`, `AUDIT_HMAC_KEY`              | C/V   | chain VERIFICATION key (appends stay in the API) |
 | `AUDIT_ALERT_EMAIL`                                | C     | optional — chain-mismatch page destination       |
-
-## scan-worker / controller (`apps/scan-worker/src/config/env.ts`)
-
-| Variable                                                      | Class | Purpose / default                                         |
-| ------------------------------------------------------------- | ----- | --------------------------------------------------------- |
-| `REDIS_URL`                                                   | V*    | BullMQ scan queue + the stream Pub/Sub                    |
-| `API_INTERNAL_URL`                                            | C     | the API's internal callback base                          |
-| `SCAN_CONTROLLER_HMAC_KEY`                                    | V*    | signs the internal callbacks (the API holds the same key) |
-| `WORKER_SLOTS_TOTAL`                                          | C     | queue capacity signal (default 4)                         |
-| `REDIS_KEY_PREFIX`, `API_TIMEOUT_MS`, `NODE_ENV`, `LOG_LEVEL` | C     | as above                                                  |
-| `VV_SCAN_FIREWALL_SOCKET`, `VV_SCAN_FIREWALL_GID` | C | host-only Unix socket + group ID for the nftables helper; accessible only to the Docker host broker |\n| `VV_DOCKER_BROKER_SOCKET`, `VV_DOCKER_SOCKET` | C | host-only private controller socket, socket group ID, and raw Docker socket path for the body-validating host broker |
-
-\* On the k3s cluster these arrive via the Terraform-built
-`vv-scan-controller-secrets` Kubernetes Secret (Task 98) — the scan nodes have
-NO Vault access by design.

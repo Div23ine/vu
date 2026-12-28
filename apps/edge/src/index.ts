@@ -15,10 +15,9 @@ import { writeMetric, type AnalyticsSink } from './metrics';
  *     edge's own values are added. A client that sends `x-origin-verify` is
  *     trying to look like the edge; a client that sends `x-forwarded-for` is
  *     trying to pick its rate-limit bucket. Neither gets through.
- *  2. WebSocket upgrades and SSE streams are returned exactly as the origin
- *     produced them — no header rewriting, no body reading, no added
- *     timeouts. The audit tail (Task 93) and the scan terminal (Task 96) are
- *     long-lived streams; buffering or "improving" them breaks both.
+ *  2. SSE streams are returned exactly as the origin produced them — no header
+ *     rewriting, no body reading, no added timeouts. The audit tail (Task 93)
+ *     is a long-lived stream; buffering or "improving" it breaks it.
  *
  * The secret itself lives in `wrangler secret put` (OCI Vault → CI), never in
  * wrangler.jsonc and never in this repository.
@@ -52,10 +51,6 @@ function jsonResponse(status: number, error: string): Response {
     status,
     headers: { 'content-type': 'application/json' },
   });
-}
-
-function isUpgradeRequest(request: Request): boolean {
-  return request.headers.get('upgrade')?.toLowerCase() === 'websocket';
 }
 
 function isSseRequest(request: Request): boolean {
@@ -132,7 +127,7 @@ export default {
     }
 
     // 4 — streams pass through EXACTLY as produced.
-    if (isUpgradeRequest(request) || isSseRequest(request)) {
+    if (isSseRequest(request)) {
       return finish(upstreamResponse);
     }
 

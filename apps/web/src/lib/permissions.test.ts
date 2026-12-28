@@ -8,8 +8,8 @@ import {
   type PermissionHolder,
 } from './permissions';
 
-const scansReader: PermissionHolder = { permissions: ['scans:read', 'profile:read'] };
-const releaseAuthority: PermissionHolder = { permissions: ['scans:release'] };
+const usersReader: PermissionHolder = { permissions: ['users:read', 'profile:read'] };
+const userManager: PermissionHolder = { permissions: ['users:manage'] };
 
 describe('STAFF_ROLES / isStaffRole', () => {
   it('lists the six staff roles and excludes the client role', () => {
@@ -47,20 +47,20 @@ describe('homeFor', () => {
 
 describe('can / canAny', () => {
   it('follows the permission list', () => {
-    expect(can(scansReader, 'scans:read')).toBe(true);
-    expect(can(scansReader, 'scans:release')).toBe(false);
-    expect(can(releaseAuthority, 'scans:release')).toBe(true);
+    expect(can(usersReader, 'users:read')).toBe(true);
+    expect(can(usersReader, 'users:manage')).toBe(false);
+    expect(can(userManager, 'users:manage')).toBe(true);
   });
 
   it('denies everything for a missing user', () => {
-    expect(can(null, 'scans:read')).toBe(false);
+    expect(can(null, 'users:read')).toBe(false);
     expect(can(undefined, 'profile:read')).toBe(false);
-    expect(canAny(null, ['scans:read', 'profile:read'])).toBe(false);
+    expect(canAny(null, ['users:read', 'profile:read'])).toBe(false);
   });
 
   it('canAny needs only one match, and an empty list denies', () => {
-    expect(canAny(scansReader, ['users:read', 'scans:read'])).toBe(true);
-    expect(canAny(scansReader, ['users:read', 'audit:read'])).toBe(false);
-    expect(canAny(scansReader, [])).toBe(false);
+    expect(canAny(usersReader, ['users:manage', 'users:read'])).toBe(true);
+    expect(canAny(usersReader, ['users:manage', 'audit:read'])).toBe(false);
+    expect(canAny(usersReader, [])).toBe(false);
   });
 });

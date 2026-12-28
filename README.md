@@ -8,7 +8,7 @@ pnpm + Turborepo monorepo for the VUNVAULT security operations platform.
 - `apps/uamp-web` — `uamp-web` — standalone UAMP HQ Next.js frontend, with its own `.next` / `.open-next` build output, Wrangler Worker and manual staging/production deployment workflow; deployed at `uamp.vunvault.com`
 - `apps/api` — `api` — Fastify 5 API (Drizzle + Supabase Postgres)
 - `apps/edge` — `@vunvault/edge` — the Cloudflare Worker in front of the API (allow-list, origin lock, metrics)
-- `apps/scan-worker` · `apps/broadcast-worker` · `apps/notify-worker` · `apps/maintenance-worker` — background workers
+- `apps/broadcast-worker` · `apps/notify-worker` · `apps/maintenance-worker` — background workers
 - `packages/ui` — `@vunvault/ui` — design tokens and React primitives
 - `packages/lib` — `@vunvault/lib` — helpers, API client, query keys
 - `packages/db` — `@vunvault/db` — Drizzle schema, enums, migration runner

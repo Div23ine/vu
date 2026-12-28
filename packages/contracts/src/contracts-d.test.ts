@@ -329,23 +329,6 @@ describe('ROUTES_D', () => {
     ]);
   });
 
-  it('documents the six Task 40g internal scan-callback endpoints', () => {
-    expect(ROUTES_D).toHaveLength(16);
-    expect(ROUTES_D.slice(10).map((route) => `${route.method} ${route.path}`)).toEqual([
-      'POST /api/v1/internal/scans/:id/claim',
-      'POST /api/v1/internal/scans/:id/progress',
-      'POST /api/v1/internal/scans/:id/findings',
-      'POST /api/v1/internal/scans/:id/log-url',
-      'POST /api/v1/internal/scans/:id/complete',
-      'POST /api/v1/internal/scans/:id/fail',
-    ]);
-    // No session permission names them: the HMAC signature is the identity.
-    for (const route of ROUTES_D.slice(10)) {
-      expect(route.permission).toBeUndefined();
-      expect(route.notes).toContain('HMAC-signed');
-    }
-  });
-
   it('names a permission for the two routes that need one, and no more', () => {
     const guarded = ROUTES_D.filter((route) => route.permission !== undefined);
     expect(guarded.map((route) => route.path)).toEqual(['/api/v1/products/:id/purchase']);

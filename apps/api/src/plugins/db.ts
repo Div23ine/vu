@@ -41,7 +41,7 @@ export interface DbPluginOptions {
  * The connection string comes from the secrets provider and points at the Supavisor
  * transaction pooler on port 6543, which is why `@vunvault/db` sets
  * `prepare: false`. `withTx` is the only way a route should write to more than one
- * table: the audit chain, the ledger and the review gate all depend on all-or-nothing.
+ * table: the audit chain and the ledger both depend on all-or-nothing.
  */
 const dbPlugin: FastifyPluginAsync<DbPluginOptions> = async (app, options) => {
   const db = options.db ?? createDb(await app.secrets.get('DATABASE_URL'));

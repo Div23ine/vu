@@ -10,8 +10,7 @@ into the k3s control node.
 1. Put the new value: `oci vault secret update-base64-content --secret-id <ocid> --secret-content <base64> --stage CURRENT` (or create a NEW version — Vault keeps the old one readable as `PREVIOUS`).
 2. Workers: ESO re-syncs within 15 min; to force it, `kubectl -n vunvault annotate externalsecret vv-<worker>-secrets force-sync=$(date +%s)` then `kubectl -n vunvault rollout restart deploy/vv-<worker>`.
 3. API: restart the deployment (`kubectl -n vunvault rollout restart deploy/vv-api`) — the in-process cache is 5 minutes, the restart skips the window.
-4. k3s controller secret: re-run the Task 98 Terraform (`-target=module.k8s_bootstrap`) then `helm upgrade` the scan-controller (or `kubectl -n vv-scans rollout restart deploy/vv-scan-controller`).
-5. Verify: one smoke pass (`node scripts/deploy/smoke.mjs --api … --web …`) and the worker logs show a clean reconnect.
+4. Verify: one smoke pass (`node scripts/deploy/smoke.mjs --api … --web …`) and the worker logs show a clean reconnect.
 
 ## Rotate the audit HMAC key (dual-key window — never a bare swap)
 
@@ -59,11 +58,9 @@ oci bastion session create-ported --bastion-id <OKE_BASTION_ID> \
 # then run the printed ssh command; it forwards a local port to the API.
 ```
 
-## Scale a node pool / scan agents
+## Scale a node pool
 
-OKE: `node_count` in the Task 98 stack (plan → apply). k3s agents:
-`scan_agent_count` — new agents join with the SAME cloud-init token; after
-scaling, verify `kubectl get nodes -l vv/pool=scan` and the taint.
+OKE: `node_count` in the Task 98 stack (plan → apply).
 
 ## Incident contacts
 

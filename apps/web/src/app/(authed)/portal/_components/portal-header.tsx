@@ -5,9 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LogOut, ShieldCheck } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { cn } from '@vunvault/lib';
-import { usePentestDialog } from './request-pentest-dialog';
 import { apiPost } from '../../../../lib/api';
 import { toast } from '@vunvault/ui';
 import '../_styles/portal-chrome.css';
@@ -20,11 +19,9 @@ import '../_styles/portal-chrome.css';
 /**
  * Client-portal header .
  *
- * Same sticky chrome as the marketing header, but the nav is the portal's four
- * reserved routes and the CTA opens the Request PenTest dialog — from the
- * desktop button (`vbb-navcta`) and from the drawer's `+ Request PenTest`
- * item, both through the shared `usePentestDialog` store. Active item = the
- * current route. The drawer behaves exactly like the marketing one: toggles
+ * Same sticky chrome as the marketing header, but the nav is the portal's
+ * reserved routes and the `vbb-navcta` action signs the client out. Active
+ * item = the current route. The drawer behaves exactly like the marketing one: toggles
  * `.is-open`/`.is-active`, syncs `aria-expanded`, closes on route change and
  * on Escape, parks `nav-open` on `<body>` while open.
  */
@@ -55,7 +52,6 @@ export function PortalHeader({ showUamp }: { showUamp: boolean }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [loggingOut, setLoggingOut] = useState(false);
-  const openDialog = usePentestDialog((state) => state.openDialog);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
@@ -88,11 +84,6 @@ export function PortalHeader({ showUamp }: { showUamp: boolean }) {
       toast({ kind: 'crit', title: 'Sign out failed', message: 'Please try again.' });
       setLoggingOut(false);
     }
-  };
-
-  const requestPenTest = () => {
-    closeDrawer();
-    openDialog();
   };
 
   return (
@@ -147,15 +138,6 @@ export function PortalHeader({ showUamp }: { showUamp: boolean }) {
             <span>{loggingOut ? 'Signing out…' : 'Logout'}</span>
           </button>
           <button
-            type="button"
-            className="vbb-navcta"
-            aria-controls="requestPenTestModal"
-            onClick={openDialog}
-          >
-            <ShieldCheck size={14} aria-hidden="true" />
-            <span>Request PenTest</span>
-          </button>
-          <button
             id="mobile-menu-toggle"
             type="button"
             onClick={() => setDrawerOpen((value) => !value)}
@@ -191,14 +173,14 @@ export function PortalHeader({ showUamp }: { showUamp: boolean }) {
             </li>
           ))}
           <li>
-            <button type="button" className="mobile-menu-login" onClick={() => void logout()} disabled={loggingOut}>
+            <button
+              type="button"
+              className="mobile-menu-login"
+              onClick={() => void logout()}
+              disabled={loggingOut}
+            >
               <LogOut size={14} aria-hidden="true" />
               {loggingOut ? 'Signing out…' : 'Logout'}
-            </button>
-          </li>
-          <li>
-            <button type="button" className="mobile-menu-login" onClick={requestPenTest}>
-              + Request PenTest
             </button>
           </li>
         </ul>

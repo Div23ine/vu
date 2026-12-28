@@ -6,16 +6,15 @@ contract between `apps/api`, `apps/web` and the three workers.
 ## Schemas
 
 ```ts
-import { ScanJob, GateDecisionBody, ROLE_LABELS } from '@vunvault/contracts';
+import { StaffMember, ChangeRoleBody, ROLE_LABELS } from '@vunvault/contracts';
 
-type ScanJob = z.infer<typeof ScanJob>; // every schema exports a matching type
-const row = ScanJob.parse(response.data); // validate at the boundary
+type StaffMember = z.infer<typeof StaffMember>; // every schema exports a matching type
+const row = StaffMember.parse(response.data); // validate at the boundary
 ```
 
 ## Fixtures
 
 ```ts
-import { scanJobs, staffMembers } from '@vunvault/contracts/fixtures/scans';
 import { staffMembers, clientProfile } from '@vunvault/contracts/fixtures';
 ```
 

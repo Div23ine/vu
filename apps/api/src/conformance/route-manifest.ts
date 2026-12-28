@@ -82,15 +82,6 @@ export const PUBLIC_ROUTES: readonly string[] = [
   'POST /api/v1/webhooks/paystack',
   // Signed by the node's Ed25519 key.
   'POST /api/v1/nodes/heartbeat',
-  // Task 40g: signed by the scan controller's HMAC-SHA256 over
-  // timestamp.method.path.body-hash, replay-guarded by nonce, optionally
-  // IP-restricted by SCAN_CONTROLLER_CIDRS, and per-IP rate-capped (600/min).
-  'POST /api/v1/internal/scans/:id/claim',
-  'POST /api/v1/internal/scans/:id/progress',
-  'POST /api/v1/internal/scans/:id/findings',
-  'POST /api/v1/internal/scans/:id/log-url',
-  'POST /api/v1/internal/scans/:id/complete',
-  'POST /api/v1/internal/scans/:id/fail',
 ];
 
 /**
@@ -118,8 +109,6 @@ export const AUDIT_EXEMPT: readonly string[] = [
   'POST /api/v1/webhooks/paystack',
   // A heartbeat is telemetry: 400 a minute of these would bury the chain.
   'POST /api/v1/nodes/heartbeat',
-  // Issues a presigned URL. Nothing is stored until the upload lands.
-  'POST /api/v1/scans/authorisation-url',
   // Anonymous waitlist signup: identical 202 for new and duplicate pairs, so
   // an audit entry would only be an enumeration oracle for who signed up.
   'POST /api/v1/waitlist',
@@ -144,14 +133,6 @@ export const AUDIT_EXEMPT: readonly string[] = [
   // the CONFIRMATION, which is audited as `NEWSLETTER_SUBSCRIBED`; auditing every
   // form post would fill the chain with addresses that never confirmed.
   'POST /api/v1/newsletter',
-  // Task 40g: high-frequency scan telemetry — a pod posts progress every few
-  // seconds and findings in batches; burying the chain in them would hide the
-  // entries that matter. The STATE changes around them ARE audited by the
-  // service with the system actor (SCAN_STARTED / SCAN_COMPLETE / SCAN_FAILED /
-  // SCAN_CANCELLED), and log-url only issues a presigned PUT.
-  'POST /api/v1/internal/scans/:id/progress',
-  'POST /api/v1/internal/scans/:id/findings',
-  'POST /api/v1/internal/scans/:id/log-url',
 ];
 
 /**
@@ -170,8 +151,6 @@ export const NO_BODY_MUTATIONS: readonly string[] = [
   'POST /api/v1/webhooks/stripe',
   'POST /api/v1/webhooks/paystack',
   'POST /api/v1/admin/payments/reconcile',
-  'POST /api/v1/admin/scans/:id/request-payment',
-  'POST /api/v1/admin/scans/:id/cancel',
   'POST /api/v1/studio/drafts/:id/submit',
   'POST /api/v1/admin/advisories/:id/estimate',
   'POST /api/v1/advisories/:id/acknowledge',
@@ -198,8 +177,6 @@ export const NO_JSON_RESPONSE: readonly string[] = [
   'POST /api/v1/auth/mfa/webauthn/options',
   'GET /api/v1/admin/audit/export',
   'GET /api/v1/admin/audit/stream',
-  // Task 95: a WebSocket upgrade. Frames are contract schemas, not the envelope.
-  'GET /api/v1/scans/:id/stream',
   // Task 94: an SSE stream — the frames are BroadcastStreamEvent, not the JSON
   // envelope, and the reply is hijacked before any serializer runs.
   'GET /api/v1/admin/advisories/:id/broadcasts/stream',
@@ -223,14 +200,6 @@ export const CSRF_EXEMPT: readonly string[] = [
   // cookie must equal the query parameter AND the Redis record).
   'GET /api/v1/auth/oauth/:provider/start',
   'GET /api/v1/auth/oauth/callback',
-  // Task 40g: the scan controller is a machine with no cookie jar; the HMAC
-  // over the raw bytes is the binding.
-  'POST /api/v1/internal/scans/:id/claim',
-  'POST /api/v1/internal/scans/:id/progress',
-  'POST /api/v1/internal/scans/:id/findings',
-  'POST /api/v1/internal/scans/:id/log-url',
-  'POST /api/v1/internal/scans/:id/complete',
-  'POST /api/v1/internal/scans/:id/fail',
 ];
 
 /**
@@ -262,16 +231,10 @@ export const AUDIT_VERIFY_ROUTE = 'POST /api/v1/admin/audit/verify';
 
 /**
  * Documented in `ROUTES_A`/`ROUTES_B`/`ROUTES_C` but owned by a layer that has not
- * been built yet (L10 scan worker relay, L11 workers, L12 real-time). The suite
- * reports any OTHER documented route that is missing.
+ * been built yet (L12 real-time). The suite reports any OTHER documented route
+ * that is missing.
  */
-export const NOT_YET_IMPLEMENTED: readonly string[] = [
-  // Task 95 ships this route; Fastify registers it as GET with `websocket: true`,
-  // so the live table carries the GET line and only the documented `WS` alias
-  // still needs the exemption.
-  'WS /api/v1/scans/:id/stream',
-  'GET /api/v1/admin/audit/stream',
-];
+export const NOT_YET_IMPLEMENTED: readonly string[] = ['GET /api/v1/admin/audit/stream'];
 
 /** Import specifiers that must not appear anywhere under `apps/api/src`. */
 export const FORBIDDEN_IMPORTS: readonly string[] = [

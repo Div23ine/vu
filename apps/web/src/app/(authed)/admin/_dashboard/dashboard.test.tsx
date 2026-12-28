@@ -12,9 +12,7 @@ import {
   dashboardKpis,
   endpointStats,
   nodes as nodesFixture,
-  pipelineSummary,
   revenueSummary,
-  runningScans,
   threatLevel,
   trafficSummary,
   transactions,
@@ -27,7 +25,7 @@ import AdminDashboardPage from '../page';
 /**
  * Command Center tests — the spec's list: KPI values + USD
  * formatting from MSW, each panel renders its rows, a 403 HIDES its panel,
- * Refresh Metrics sends `refresh=1` on all nine queries (with the verbatim
+ * Refresh Metrics sends `refresh=1` on all seven queries (with the verbatim
  * toast), and no charting library exists in the dependency tree. Every
  * expected figure is fixture-derived — no design number is hard-coded.
  */
@@ -69,14 +67,14 @@ beforeEach(() => {
 });
 
 describe('/admin — KPI strip', () => {
-  it('renders the six tiles with API-driven values and USD formatting', async () => {
+  it('renders the three tiles with API-driven values and USD formatting', async () => {
     renderDashboard();
     await screen.findByRole('heading', { name: 'Administrative Command Center' });
     // The tiles appear once the kpis query resolves.
     await screen.findByText('▲ 18 new this month');
 
     const kpis = kpiSection();
-    expect(within(kpis).getAllByRole('article')).toHaveLength(6);
+    expect(within(kpis).getAllByRole('article')).toHaveLength(3);
     expect(within(kpis).getByText('Total Paid Clients')).toBeInTheDocument();
     expect(within(kpis).getByText('312')).toBeInTheDocument();
     // Total Revenue via formatUsd — cents included.
@@ -84,13 +82,6 @@ describe('/admin — KPI strip', () => {
       within(kpis).getByText(formatUsd(dashboardKpis.totalRevenueUsdCents)),
     ).toBeInTheDocument();
     expect(within(kpis).getByText('▲ 12.4% vs. last quarter')).toBeInTheDocument();
-    expect(within(kpis).getByText('Completed Jobs')).toBeInTheDocument();
-    expect(within(kpis).getByText('1,842')).toBeInTheDocument();
-    expect(within(kpis).getByText('▲ 96 closed this week')).toBeInTheDocument();
-    expect(within(kpis).getByText('Pending Review')).toBeInTheDocument();
-    expect(within(kpis).getByText('● Awaiting mandatory admin review')).toBeInTheDocument();
-    expect(within(kpis).getByText('Active Running Scans')).toBeInTheDocument();
-    expect(within(kpis).getByText('● 12 of 24 worker slots in use')).toBeInTheDocument();
     expect(within(kpis).getByText('Critical CVEs Tracked')).toBeInTheDocument();
     expect(within(kpis).getByText('46')).toBeInTheDocument();
     expect(within(kpis).getByText('▲ 9 unpatched · escalation advised')).toBeInTheDocument();
@@ -165,7 +156,7 @@ describe('/admin — panels', () => {
   it('the endpoints table renders rows and the computed aggregate', async () => {
     renderDashboard();
     const endpoints = await cardWhenLoaded('Top Endpoints by Load');
-    expect(within(endpoints).getByText('/api/v1/scan/submit')).toBeInTheDocument();
+    expect(within(endpoints).getByText('/api/v1/orders')).toBeInTheDocument();
     expect(within(endpoints).getByText('412,880')).toBeInTheDocument();
     expect(within(endpoints).getByText('168 ms')).toBeInTheDocument();
     expect(within(endpoints).getByText('0.21%')).toBeInTheDocument();
@@ -211,60 +202,6 @@ describe('/admin — panels', () => {
     expect(screen.getAllByText('High Load').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Drift Warning').length).toBeGreaterThan(0);
     expect(screen.getAllByText('±19 ms').length).toBeGreaterThan(0);
-  });
-
-  it('the pipeline card renders the dl and the computed distribution', async () => {
-    renderDashboard();
-    const pipeline = await cardWhenLoaded('Job Progress & Status');
-    expect(
-      within(pipeline).getByText(`${pipelineSummary.unreviewedJobs} Awaiting Review`),
-    ).toBeInTheDocument();
-    expect(within(pipeline).getByText('96 closed in the last 7 days')).toBeInTheDocument();
-    expect(within(pipeline).getByText('Queued, not yet assigned')).toBeInTheDocument();
-    expect(within(pipeline).getByText('Admin review required before release')).toBeInTheDocument();
-    expect(within(pipeline).getByText('12 of 24 worker slots occupied')).toBeInTheDocument();
-    expect(within(pipeline).getByText('Pipeline Distribution')).toBeInTheDocument();
-
-    const total =
-      pipelineSummary.distribution.completed +
-      pipelineSummary.distribution.pending +
-      pipelineSummary.distribution.unreviewed +
-      pipelineSummary.distribution.running;
-    const completedShare = Math.round((pipelineSummary.distribution.completed / total) * 100);
-    expect(within(pipeline).getAllByText(`${completedShare}%`).length).toBeGreaterThan(0);
-    expect(
-      within(pipeline).getByText(
-        'Unreviewed jobs are held for a maximum of 72 hours before automatic escalation to the on-call lead.',
-      ),
-    ).toBeInTheDocument();
-  });
-
-  it('the running-scans monitor renders telemetry rows and the shown/total note', async () => {
-    renderDashboard();
-    const scans = await cardWhenLoaded('Active Running Scans Monitor');
-    expect(within(scans).getByText('12 Active')).toBeInTheDocument();
-    expect(within(scans).getByText('JOB-4471')).toBeInTheDocument();
-    expect(within(scans).getByText('api.horizonsacco.co.ke')).toBeInTheDocument();
-    expect(within(scans).getByText('External')).toBeInTheDocument();
-    expect(within(scans).getByText('e.reed')).toBeInTheDocument();
-    expect(within(scans).getByText('78%')).toBeInTheDocument();
-    expect(within(scans).getByText('4m 12s')).toBeInTheDocument();
-    expect(within(scans).getByText('13m 05s')).toBeInTheDocument();
-    expect(
-      within(scans).getByText(
-        `Showing ${runningScans.shown} of ${runningScans.total} active jobs · ${
-          runningScans.total - runningScans.shown
-        } more running on the secondary worker pool`,
-      ),
-    ).toBeInTheDocument();
-    expect(within(scans).getByRole('link', { name: 'Open Scan Queue' })).toHaveAttribute(
-      'href',
-      '/admin/scan-queue',
-    );
-    expect(within(scans).getByRole('progressbar', { name: 'JOB-4471 progress' })).toHaveAttribute(
-      'aria-valuenow',
-      '78',
-    );
   });
 
   it('the threat card renders the meter, the escalation line and the blocked bars', async () => {
@@ -315,7 +252,7 @@ describe('/admin — panels', () => {
     // …while its section-mates still render.
     expect(screen.getByText('Recent Payment Transactions')).toBeInTheDocument();
     expect(
-      await screen.findByRole('heading', { name: 'Job Progress & Status' }),
+      await screen.findByRole('heading', { name: 'Top Endpoints by Load' }),
     ).toBeInTheDocument();
   });
 
@@ -344,8 +281,6 @@ describe('/admin — refresh', () => {
       traffic: { data: trafficSummary },
       endpoints: { data: endpointStats },
       nodes: nodesFixture,
-      pipeline: { data: pipelineSummary },
-      'running-scans': runningScans,
       'threat-level': { data: threatLevel },
     } as const;
     for (const [section, payload] of Object.entries(sections)) {

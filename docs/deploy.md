@@ -7,10 +7,10 @@
 
 ## Environments
 
-| GitHub environment | Trigger                      | Reviewers                                  | Deploys to                                                                           |
-| ------------------ | ---------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `staging`          | push to `main`               | none                                       | OKE staging namespace set, k3s staging, `api.staging.<zone>`, `vunvault-web-staging` |
-| `production`       | `workflow_dispatch` (choice) | **required** (the org's release approvers) | the production estate                                                                |
+| GitHub environment | Trigger                      | Reviewers                                  | Deploys to                                                              |
+| ------------------ | ---------------------------- | ------------------------------------------ | ----------------------------------------------------------------------- |
+| `staging`          | push to `main`               | none                                       | OKE staging namespace set, `api.staging.<zone>`, `vunvault-web-staging` |
+| `production`       | `workflow_dispatch` (choice) | **required** (the org's release approvers) | the production estate                                                   |
 
 Every deploy-shaped job (`migrate`, `deploy-*`, `smoke`, `rollback`) declares
 `environment:` — that key is what attaches the reviewer gate and the scoped
@@ -28,31 +28,27 @@ Deployment credentials, the only material GitHub is allowed to hold:
 
 Repository VARIABLES (not secret, operator-set, pinned):
 `OCIR_REGISTRY`, `OCI_REGION`, `COMPARTMENT_OCID`, `OKE_BASTION_ID`,
-`SCAN_BASTION_ID`, `SECRET_OCIDS_JSON` (Task 98 `secret_ocids` output),
+`SECRET_OCIDS_JSON` (Task 98 `secret_ocids` output),
 `EDGE_ORIGIN_SECRET_OCID`, `NODE_BUILD_IMAGE`, `DISTROLESS_IMAGE` (digests),
-`NMAP_VERSION`/`NMAP_PACKAGE`, `NUCLEI_VERSION`/`NUCLEI_SHA256`,
-`HTTPX_VERSION`/`HTTPX_SHA256`, `TESTSSL_VERSION`/`TESTSSL_SHA256`,
-`NUCLEI_TEMPLATES_REF`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`,
-`NEXT_PUBLIC_R2_HOST`, `STRIPE_PUBLISHABLE_KEY`, `API_URL`, `WEB_URL`.
+`NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_R2_HOST`,
+`STRIPE_PUBLISHABLE_KEY`, `API_URL`, `WEB_URL`.
 
 **Application secrets are NOT here.** They live in OCI Vault and reach pods at
-runtime (API: resource principal; workers: External Secrets; k3s controller:
-the Terraform-built Kubernetes secret). `EDGE_ORIGIN_SECRET` travels
+runtime (API: resource principal; workers: External Secrets). `EDGE_ORIGIN_SECRET` travels
 Vault → CI memory (`::add-mask::`) → `wrangler secret put` and is never
 printed or stored in GitHub.
 
 ## Sequence (deploy.yml)
 
-1. `release` — bake + push six images pinned by digest, Trivy-gate each,
+1. `release` — bake + push five images pinned by digest, Trivy-gate each,
    cosign-sign keyless, publish `digests.json`.
 2. `migrate` — `verify-migrations` (additive-only gate), then
    `pnpm --filter @vunvault/db db:migrate` over the direct URL.
 3. `deploy-oke` — bastion tunnel → `helm-deploy.sh` api → broadcast →
    notify → maintenance, each `--atomic --wait` (self-rollback on failure).
-4. `deploy-k3s` — tunnel → scan-controller.
-5. `deploy-edge` — Vault fetch → `wrangler secret put` → `wrangler deploy`.
-6. `deploy-web` — `cf:build` (`@opennextjs/cloudflare`) → `wrangler deploy --env <environment>`.
-7. `smoke` — the seven property checks in `scripts/deploy/smoke.mjs`; on
+4. `deploy-edge` — Vault fetch → `wrangler secret put` → `wrangler deploy`.
+5. `deploy-web` — `cf:build` (`@opennextjs/cloudflare`) → `wrangler deploy --env <environment>`.
+6. `smoke` — the five property checks in `scripts/deploy/smoke.mjs`; on
    failure the `rollback` job `helm rollback`s the OKE releases to the
    previous revision.
 

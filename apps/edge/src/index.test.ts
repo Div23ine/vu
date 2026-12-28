@@ -114,7 +114,7 @@ describe('vv-edge — routing', () => {
 describe('vv-edge — header hygiene', () => {
   it('strips client-sent forwarding headers and stamps the edge secret', async () => {
     await worker.fetch(
-      request('/api/v1/scans', {
+      request('/api/v1/billing/invoices', {
         headers: {
           'x-origin-verify': 'guessed',
           'x-forwarded-for': '1.2.3.4',
@@ -140,7 +140,7 @@ describe('vv-edge — header hygiene', () => {
   });
 
   it('adds x-edge and HSTS to ordinary responses and no CORS', async () => {
-    const response = await worker.fetch(request('/api/v1/scans'), env(), context());
+    const response = await worker.fetch(request('/api/v1/billing/invoices'), env(), context());
     expect(response.headers.get('x-edge')).toBe('vv');
     expect(response.headers.get('strict-transport-security')).toBe(
       'max-age=63072000; includeSubDomains; preload',
@@ -150,23 +150,6 @@ describe('vv-edge — header hygiene', () => {
 });
 
 describe('vv-edge — pass-through streams', () => {
-  it('returns a WebSocket upgrade response untouched', async () => {
-    // undici cannot construct a 101 Response; the identity assertion is the
-    // real contract — the handler must hand back the origin object as-is.
-    const upgradeResponse = new Response(null, {
-      status: 200,
-      headers: { upgrade: 'websocket' },
-    });
-    upstreamResponse = upgradeResponse;
-    const response = await worker.fetch(
-      request('/api/v1/scans/x/stream', { headers: { upgrade: 'websocket' } }),
-      env(),
-      context(),
-    );
-    expect(response).toBe(upgradeResponse); // the SAME object — no rebuilding
-    expect(response.headers.get('x-edge')).toBeNull();
-  });
-
   it('returns an SSE response untouched', async () => {
     const sse = new Response('event: entry\ndata: {}\n\n', {
       status: 200,
@@ -187,7 +170,7 @@ describe('vv-edge — metrics', () => {
     const writeDataPoint = vi.fn();
     const ctx = context();
     await worker.fetch(
-      request('/api/v1/scans/6f1c0a2e-9d4a-4e7b-8c2f-1a5d6e7f8090/stream'),
+      request('/api/v1/billing/invoices/6f1c0a2e-9d4a-4e7b-8c2f-1a5d6e7f8090/pdf'),
       env({ writeDataPoint }),
       ctx,
     );
@@ -195,7 +178,7 @@ describe('vv-edge — metrics', () => {
 
     expect(writeDataPoint).toHaveBeenCalledWith(
       metricPayload({
-        template: '/api/v1/scans/:id/stream',
+        template: '/api/v1/billing/invoices/:id/pdf',
         method: 'GET',
         latencyMs: expect.any(Number) as unknown as number,
         status: 200,
@@ -203,7 +186,7 @@ describe('vv-edge — metrics', () => {
     );
     const point = writeDataPoint.mock.calls[0]?.[0] as { indexes: string[]; blobs: string[] };
     expect(point.indexes).toEqual(['api']);
-    expect(point.blobs).toEqual(['/api/v1/scans/:id/stream', 'GET']);
+    expect(point.blobs).toEqual(['/api/v1/billing/invoices/:id/pdf', 'GET']);
   });
 
   it('a throwing sink never changes the response', async () => {

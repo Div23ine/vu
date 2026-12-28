@@ -49,8 +49,6 @@ export const AuditSummary = z.object({
   authAttempts: z.number().int().nonnegative(),
   failedAuth: z.number().int().nonnegative(),
   lockedOut: z.number().int().nonnegative(),
-  scanCompletions: z.number().int().nonnegative(),
-  reportReleases: z.number().int().nonnegative(),
   chainIntegrityPercent: z.number().min(0).max(100),
   hashMismatches: z.number().int().nonnegative(),
   retentionYears: z.number().int().positive(),

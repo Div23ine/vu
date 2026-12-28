@@ -8,7 +8,8 @@ import type { PdfRenderer } from '../ports';
  * `renderToBuffer` is the Node entry point — it runs yoga layout and font
  * subsetting in-process and resolves with the finished PDF. Tests replace this
  * adapter with a fake; `src/pdf/render.test.ts` exercises the real renderer
- * against both documents so a broken layout fails CI, not the first customer.
+ * against the invoice document so a broken layout fails CI, not the first
+ * customer invoice.
  */
 export class ReactPdfRenderer implements PdfRenderer {
   async render(document: unknown): Promise<Uint8Array> {

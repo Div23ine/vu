@@ -195,21 +195,6 @@ export const ROUTES_C = [
   },
   {
     method: 'GET',
-    path: '/api/v1/admin/dashboard/pipeline',
-    response: 'PipelineSummary',
-    successStatus: 200,
-    permission: 'dashboard:read',
-  },
-  {
-    method: 'GET',
-    path: '/api/v1/admin/dashboard/running-scans',
-    response: 'RunningScansResponse',
-    successStatus: 200,
-    permission: 'dashboard:read',
-    notes: 'Accepts `?limit=5`.',
-  },
-  {
-    method: 'GET',
     path: '/api/v1/admin/dashboard/threat-level',
     response: 'ThreatLevel',
     successStatus: 200,

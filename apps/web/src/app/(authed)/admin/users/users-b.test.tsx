@@ -203,15 +203,9 @@ describe('RoleMatrix', () => {
       'Support',
     ]);
 
-    // Five category rows, thirteen capability rows.
-    expect(within(table).getAllByRole('row')).toHaveLength(1 + 5 + 13);
-    for (const category of [
-      'Scan Operations',
-      'Review & Release',
-      'Zero-Day Advisory',
-      'Identity & Administration',
-      'Client Data',
-    ]) {
+    // Three category rows, seven capability rows.
+    expect(within(table).getAllByRole('row')).toHaveLength(1 + 3 + 7);
+    for (const category of ['Zero-Day Advisory', 'Identity & Administration', 'Client Data']) {
       expect(within(table).getByText(category)).toBeInTheDocument();
     }
   });
@@ -221,13 +215,8 @@ describe('RoleMatrix', () => {
     // Spot-check the derivation across roles and capabilities — the checked
     // state must equal the contract map, so a contract change moves the cell.
     const cases: Array<[string, string, boolean]> = [
-      ['Super Admin can clear review gate', 'super_admin', true],
       ['Admin cannot provision new members', 'admin', false], // allExcept users:manage
-      ['Analyst can initiate system scan', 'security_analyst', true],
-      ['Analyst cannot clear review gate', 'security_analyst', false],
-      ['Operator can pause all workers', 'soc_operator', true],
       ['Auditor can read audit logs', 'compliance_auditor', true],
-      ['Auditor cannot initiate system scan', 'compliance_auditor', false],
       ['Support cannot read audit logs', 'support_engineer', false],
     ];
     for (const [label, role, expected] of cases) {
@@ -238,7 +227,7 @@ describe('RoleMatrix', () => {
     }
     // The contract map is the single source: recompute one row wholesale.
     const releaseBoxes = within(table).getAllByRole('checkbox', {
-      name: /can release report to client|cannot release report to client/i,
+      name: /can read audit logs|cannot read audit logs/i,
     });
     expect(releaseBoxes).toHaveLength(6);
     const expectedByRole = [
@@ -248,9 +237,7 @@ describe('RoleMatrix', () => {
       'soc_operator',
       'compliance_auditor',
       'support_engineer',
-    ].map((role) =>
-      ROLE_PERMISSIONS[role as keyof typeof ROLE_PERMISSIONS].includes('scans:release'),
-    );
+    ].map((role) => ROLE_PERMISSIONS[role as keyof typeof ROLE_PERMISSIONS].includes('audit:read'));
     expect(releaseBoxes.map((box) => (box as HTMLInputElement).checked)).toEqual(expectedByRole);
   });
 });

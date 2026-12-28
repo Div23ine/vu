@@ -93,8 +93,8 @@ describe('configureApi', () => {
 describe('credentials and headers', () => {
   it('sends credentials: "include" on every call', async () => {
     stubFetch(() => fakeResponse({ status: 204 }));
-    await apiGet('/api/v1/scans');
-    await apiPost('/api/v1/scans', { targetHost: 'api.example.test' });
+    await apiGet('/api/v1/advisories');
+    await apiPost('/api/v1/advisories', { targetHost: 'api.example.test' });
     await apiPut('/api/v1/profile', {});
     await apiPatch('/api/v1/profile', {});
     await apiDelete('/api/v1/admin/users/1');
@@ -104,25 +104,25 @@ describe('credentials and headers', () => {
 
   it('sets Accept and a JSON Content-Type only for object bodies', async () => {
     stubFetch(() => fakeResponse({ body: {} }));
-    await apiGet('/api/v1/scans');
+    await apiGet('/api/v1/advisories');
     expect(headersOf(calls[0] as CapturedCall).accept).toBe('application/json');
     expect(headersOf(calls[0] as CapturedCall)['content-type']).toBeUndefined();
 
-    await apiPost('/api/v1/scans', { targetHost: 'api.example.test' });
+    await apiPost('/api/v1/advisories', { targetHost: 'api.example.test' });
     expect(headersOf(calls[1] as CapturedCall)['content-type']).toBe('application/json');
     expect(calls[1]?.init.body).toBe(JSON.stringify({ targetHost: 'api.example.test' }));
   });
 
   it('never attaches an Authorization header, even if a caller tries', async () => {
     stubFetch(() => fakeResponse({ body: {} }));
-    await apiFetch('/api/v1/scans', { headers: { Authorization: 'Bearer leaked' } });
+    await apiFetch('/api/v1/advisories', { headers: { Authorization: 'Bearer leaked' } });
     expect(headersOf(calls[0] as CapturedCall).authorization).toBeUndefined();
   });
 
   it('forwards an AbortSignal', async () => {
     stubFetch(() => fakeResponse({ body: {} }));
     const controller = new AbortController();
-    await apiGet('/api/v1/scans', { signal: controller.signal });
+    await apiGet('/api/v1/advisories', { signal: controller.signal });
     expect(calls[0]?.init.signal).toBe(controller.signal);
   });
 });
@@ -132,10 +132,10 @@ describe('CSRF double submit', () => {
     setCsrfCookie('csrf-token-value');
     stubFetch(() => fakeResponse({ body: {} }));
 
-    await apiGet('/api/v1/scans');
+    await apiGet('/api/v1/advisories');
     expect(headersOf(calls[0] as CapturedCall)[CSRF_HEADER_NAME]).toBeUndefined();
 
-    await apiPost('/api/v1/scans', { targetHost: 'api.example.test' });
+    await apiPost('/api/v1/advisories', { targetHost: 'api.example.test' });
     expect(headersOf(calls[1] as CapturedCall)[CSRF_HEADER_NAME]).toBe('csrf-token-value');
   });
 
@@ -152,7 +152,7 @@ describe('CSRF double submit', () => {
 
   it('omits the header when the cookie is absent', async () => {
     stubFetch(() => fakeResponse({ body: {} }));
-    await apiPost('/api/v1/scans', {});
+    await apiPost('/api/v1/advisories', {});
     expect(headersOf(calls[0] as CapturedCall)[CSRF_HEADER_NAME]).toBeUndefined();
   });
 });
@@ -222,14 +222,14 @@ describe('errors', () => {
 
   it('falls back to a generic code when the error body is not JSON', async () => {
     stubFetch(() => fakeResponse({ status: 502, rawText: '<html>bad gateway</html>' }));
-    const error = await apiGet('/api/v1/scans').catch((caught: unknown) => caught);
+    const error = await apiGet('/api/v1/advisories').catch((caught: unknown) => caught);
     expect((error as ApiError).status).toBe(502);
     expect((error as ApiError).code).toBe('request_failed');
   });
 
   it('defaults a 401 without a body to the unauthorized code', async () => {
     stubFetch(() => fakeResponse({ status: 401, rawText: '' }));
-    const error = await apiGet('/api/v1/scans').catch((caught: unknown) => caught);
+    const error = await apiGet('/api/v1/advisories').catch((caught: unknown) => caught);
     expect((error as ApiError).code).toBe('unauthorized');
   });
 });
@@ -240,13 +240,6 @@ describe('queryKeys', () => {
     expect(queryKeys.profile()).toEqual(['profile']);
     expect(queryKeys.users.list({ page: 1 })).toEqual(['users', 'list', { page: 1 }]);
     expect(queryKeys.users.invitations()).toEqual(['users', 'invitations']);
-    expect(queryKeys.scans.detail('job-1')).toEqual(['scans', 'detail', 'job-1']);
-    expect(queryKeys.scans.adminQueue({ status: 'running' })).toEqual([
-      'scans',
-      'admin-queue',
-      { status: 'running' },
-    ]);
-    expect(queryKeys.scans.summary()).toEqual(['scans', 'summary']);
     expect(queryKeys.billing.fxQuote('inv-1', 'KES')).toEqual([
       'billing',
       'fx-quote',

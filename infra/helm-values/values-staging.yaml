@@ -15,7 +15,6 @@ replicaCount: 1 # staging runs single-replica; production doubles it
 config:
   webOrigin: https://www.staging.vunvault.example
   apiUrl: https://api.staging.vunvault.example
-  apiInternalUrl: https://api.staging.vunvault.example
 
 ingress:
   enabled: true

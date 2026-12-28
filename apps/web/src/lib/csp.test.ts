@@ -23,7 +23,7 @@ describe('buildCsp', () => {
     expect(csp).toContain("font-src 'self'");
     expect(csp).toContain('https://*.r2.cloudflarestorage.com');
     expect(csp).toContain(
-      "connect-src 'self' https://api.vunvault.test wss://api.vunvault.test " +
+      "connect-src 'self' https://api.vunvault.test " +
         'https://*.r2.cloudflarestorage.com https://api.stripe.com https://api.paystack.co https://*.ingest.sentry.io',
     );
     expect(csp).toContain(
@@ -41,8 +41,8 @@ describe('buildCsp', () => {
     expect(buildCsp({ ...baseOptions, dev: true })).toContain("'unsafe-eval'");
   });
 
-  it('derives the wss:// host from the API origin, port included', () => {
+  it('carries the API origin into connect-src verbatim, port included', () => {
     const csp = buildCsp({ ...baseOptions, apiOrigin: 'https://api.example.com:8443' });
-    expect(csp).toContain('wss://api.example.com:8443');
+    expect(csp).toContain("connect-src 'self' https://api.example.com:8443 ");
   });
 });

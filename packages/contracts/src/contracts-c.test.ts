@@ -10,10 +10,8 @@ import {
   dashboardKpis,
   endpointStats,
   nodes,
-  pipelineSummary,
   recentTransactions,
   revenueSummary,
-  runningScans,
   threatLevel,
   trafficSummary,
   transactions,
@@ -57,10 +55,8 @@ import {
   NodeHeartbeatBody,
   NodesResponse,
   NODE_STATUS_LABELS,
-  PipelineSummary,
   RecentTransaction,
   RevenueSummary,
-  RunningScansResponse,
   THREAT_ESCALATION_LEVEL,
   THREAT_LEVEL_LABELS,
   ThreatLevel,
@@ -392,9 +388,7 @@ describe('dashboard schemas', () => {
     expect(DashboardKpis.parse(dashboardKpis)).toEqual(dashboardKpis);
     expect(RevenueSummary.parse(revenueSummary)).toEqual(revenueSummary);
     expect(TrafficSummary.parse(trafficSummary)).toEqual(trafficSummary);
-    expect(PipelineSummary.parse(pipelineSummary)).toEqual(pipelineSummary);
     expect(NodesResponse.parse(nodes)).toEqual(nodes);
-    expect(RunningScansResponse.parse(runningScans)).toEqual(runningScans);
     expect(ThreatLevel.parse(threatLevel)).toEqual(threatLevel);
     expect(TransactionsResponse.parse(transactions)).toEqual(transactions);
     for (const stat of endpointStats) expect(EndpointStat.parse(stat)).toEqual(stat);
@@ -413,12 +407,6 @@ describe('dashboard schemas', () => {
       TransactionsResponse.safeParse({
         ...transactions,
         data: [{ ...recentTransactions[0], txnCode: 'TX-90241' }],
-      }).success,
-    ).toBe(false);
-    expect(
-      RunningScansResponse.safeParse({
-        ...runningScans,
-        data: [{ ...runningScans.data[0], progress: 120 }],
       }).success,
     ).toBe(false);
   });
@@ -893,8 +881,6 @@ describe('ROUTES_C', () => {
       'GET /api/v1/admin/dashboard/traffic',
       'GET /api/v1/admin/dashboard/endpoints',
       'GET /api/v1/admin/dashboard/nodes',
-      'GET /api/v1/admin/dashboard/pipeline',
-      'GET /api/v1/admin/dashboard/running-scans',
       'GET /api/v1/admin/dashboard/threat-level',
       'POST /api/v1/nodes/heartbeat',
       'POST /api/v1/account/password',
@@ -931,7 +917,7 @@ describe('ROUTES_C', () => {
       expect(paths, expected).toContain(expected);
     }
     // 56 since Task 94 documented the broadcast progress SSE relay.
-    expect(ROUTES_C).toHaveLength(55);
+    expect(ROUTES_C).toHaveLength(53);
   });
 
   it('gates broadcasting on intel:broadcast and never offers a delete', () => {

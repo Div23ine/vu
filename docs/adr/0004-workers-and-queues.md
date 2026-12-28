@@ -1,4 +1,4 @@
-# 0004 — Background work is five BullMQ workers on one Redis, at-least-once and idempotent
+# 0004 — Background work is four BullMQ queues on one Redis, at-least-once and idempotent
 
 **Status:** Accepted
 **Date:** 2026-10 (Tasks 89–92 shipped; recorded in Task 109)
@@ -8,7 +8,7 @@
 
 The platform's slow and consequential work — delivering zero-day broadcasts to
 a national client estate, sending mail/SMS, rendering invoice and report PDFs,
-twelve maintenance sweeps, running scans — cannot share the API's request
+twelve maintenance sweeps — cannot share the API's request
 budget, and several of its steps (a SEV-1 broadcast) are exactly the ones that
 must not be lost when a pod dies mid-flight. The estate is small: one Redis
 provider (Upstash), one Kubernetes platform cluster, a team that reads every
@@ -16,9 +16,8 @@ queue it owns.
 
 ## Decision
 
-1. **Five queues, five workers, one Redis.** `scan`, `broadcast`, `notify`,
-   `pdf`, `maintenance` — one deployment each (scan-controller separately on
-   k3s, ADR 0006). BullMQ owns retries, backoff, stalled-job recovery and
+1. **Four queues, one Redis.** `broadcast`, `notify`, `pdf`, `maintenance` —
+   one deployment each. BullMQ owns retries, backoff, stalled-job recovery and
    delayed jobs; nothing hand-rolls a retry loop.
 2. **At-least-once everywhere, so idempotency is a job-level invariant.**
    Every handler assumes it may run twice: stable jobIds (`broadcast:<id>`,
@@ -36,8 +35,8 @@ queue it owns.
    lock (`maint:scheduler:lock`) so exactly one replica schedules while all of
    them process. No crontab, no external scheduler to forget when the cluster
    is rebuilt.
-5. **Telemetry never blocks delivery.** Progress frames (broadcast counters,
-   scan lines) are fire-and-forget: a Redis blip drops a frame, never a
+5. **Telemetry never blocks delivery.** Progress frames (broadcast counters)
+   are fire-and-forget: a Redis blip drops a frame, never a
    delivery. The database row remains the truth; frames only make it live.
 6. **Graceful shutdown is a contract.** SIGTERM/SIGINT stop fetching, finish
    the active job within 25 s, close connections — Kubernetes' 30 s grace

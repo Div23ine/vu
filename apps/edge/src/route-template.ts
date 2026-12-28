@@ -2,7 +2,7 @@
  * Route templates for Analytics Engine (Task 99).
  *
  * The dataset is grouped by blob1, so a raw path would explode its
- * cardinality — one series per scan id, per invoice number, per token. Every
+ * cardinality — one series per invoice number, per token. Every
  * identifier-shaped segment collapses to `:id` or `:token` instead, which is
  * what makes the maintenance worker's rollup (Task 91) a GROUP BY rather than
  * a memory leak.

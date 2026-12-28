@@ -30,9 +30,9 @@ export function OnboardingHero() {
             <span>your VUNVAULT workspace.</span>
           </h1>
           <p className="ob-sub">
-            Tell us who you are and how you work. This information shapes your scan scope, your
-            compliance mapping and the reporting format you receive. It takes about two minutes —
-            and nothing is shared outside VUNVAULT.
+            Tell us who you are and how you work. This information shapes your compliance mapping
+            and the reporting format you receive. It takes about two minutes — and nothing is shared
+            outside VUNVAULT.
           </p>
           <div className="ob-meta-row">
             {META_CHIPS.map(({ Icon, label }) => (

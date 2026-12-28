@@ -135,7 +135,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .trivy-rendered
-          for chart in api broadcast-worker notify-worker maintenance-worker uamp-worker scan-controller; do
+          for chart in api broadcast-worker notify-worker maintenance-worker uamp-worker; do
             helm dependency update "infra/helm/$chart"
             helm template "vv-$chart" "infra/helm/$chart" -n vunvault \
               --set image.repository=example.test/vv/$chart --set image.tag=deadbeef \

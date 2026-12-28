@@ -13,7 +13,12 @@ import { CURRENCY_OPTIONS, type CurrencyOption } from '../../../lib/currency';
  * preselected via `?plan=`. Creating the order returns Paystack's hosted
  * checkout URL and the browser hands over; card data never passes through
  * VUNVAULT servers or this bundle.
+ *
+ * The scan plan (`starter_scan`, also the default when no plan is given) is
+ * not sold online yet: it renders a "Coming soon" state and makes no request.
  */
+
+const SCAN_PLAN_CODE = 'starter_scan';
 
 function selectedDisplayCurrency(): CurrencyOption {
   const preference = document.cookie
@@ -24,9 +29,28 @@ function selectedDisplayCurrency(): CurrencyOption {
   return CURRENCY_OPTIONS.find((currency) => currency === preference) ?? 'USD';
 }
 
-function CheckoutForm() {
-  const params = useSearchParams();
-  const plan = params.get('plan') ?? 'starter_scan';
+function CheckoutComingSoon() {
+  return (
+    <section className="py-14 md:py-20 bg-paper">
+      <div className="max-w-md mx-auto px-4 sm:px-6">
+        <h1 className="text-3xl font-extrabold text-neutral-900 tracking-tight">Coming soon</h1>
+        <p className="mt-3 text-sm leading-relaxed text-neutral-600">
+          Online checkout for this plan is not available yet. Until it is, you can{' '}
+          <Link className="font-bold text-cyan-700" href="/#pricing">
+            go back to pricing
+          </Link>{' '}
+          or{' '}
+          <Link className="font-bold text-cyan-700" href="/contact">
+            talk to us
+          </Link>{' '}
+          first.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function CheckoutForm({ plan }: { plan: string }) {
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -117,10 +141,17 @@ function CheckoutForm() {
   );
 }
 
+function Checkout() {
+  const params = useSearchParams();
+  const plan = params.get('plan') ?? SCAN_PLAN_CODE;
+  if (plan === SCAN_PLAN_CODE) return <CheckoutComingSoon />;
+  return <CheckoutForm plan={plan} />;
+}
+
 export default function CheckoutPage() {
   return (
     <Suspense fallback={null}>
-      <CheckoutForm />
+      <Checkout />
     </Suspense>
   );
 }

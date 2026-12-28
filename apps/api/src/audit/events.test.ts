@@ -115,9 +115,9 @@ describe('AUDIT_EVENTS catalog', () => {
   });
 
   it('classifies the scan control event added by Task 95', () => {
-    // Forwarding abort/pause/resume/kill is routine operation on the scan
-    // terminal, so it belongs to the scan lifecycle at informational severity —
-    // the consequences (SCAN_CANCELLED, SCAN_HELD) carry their own weight.
+    // A legacy type: the scan terminal is gone and nothing emits this any more,
+    // but historical entries carry it, so its definition must stay stable. It
+    // belonged to the scan lifecycle at informational severity.
     expect(eventDefinition('SCAN_CONTROL_SENT')).toEqual({
       category: 'scan_completion',
       severity: 'info',

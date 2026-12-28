@@ -8,10 +8,9 @@
  *
  *  1. DISPATCHER templates — `NotificationDispatcher` (apps/api/src/lib/notify.ts)
  *     enqueues e-mail jobs with `template: <event>` and `vars: { title, body }`
- *     for the eleven `NotificationEvent` names:
- *       signin_new_device, credentials_changed, failed_auth, scan_completed,
- *       job_awaiting_review, critical_finding, advisory_broadcast,
- *       threat_level_change, content_awaiting_moderation,
+ *     for the eight `NotificationEvent` names:
+ *       signin_new_device, credentials_changed, failed_auth,
+ *       advisory_broadcast, threat_level_change, content_awaiting_moderation,
  *       team_member_provisioned, weekly_digest
  *     They render `title`/`body` straight through. `credentials_changed` is
  *     ALSO enqueued directly by the auth and account-security routes with
@@ -67,13 +66,10 @@ const dispatcherFamily: TemplateRenderer = (vars) => ({
   text: lines(clip(vars.body)),
 });
 
-/** The eleven `NotificationEvent` names the dispatcher uses as templates. */
+/** The `NotificationEvent` names the dispatcher uses as templates. */
 const DISPATCHER_TEMPLATES = [
   'signin_new_device',
   'failed_auth',
-  'scan_completed',
-  'job_awaiting_review',
-  'critical_finding',
   'advisory_broadcast',
   'threat_level_change',
   'content_awaiting_moderation',

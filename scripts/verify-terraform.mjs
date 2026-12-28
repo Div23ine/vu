@@ -12,12 +12,9 @@
  *  4. every `oci_vault_secret` resource carries `ignore_changes` on its
  *     content — secret VALUES are an operator concern, never a plan output;
  *  5. `0.0.0.0/0` as an NSG rule SOURCE appears only in the OKE load-balancer
- *     NSG, and only for TCP 80/443; inside `modules/network-scan` the string
- *     may appear ONLY in the NAT route table — never in a security rule,
- *     because the scan egress allow-list is the whole point of that module;
- *  6. the scan module contains no DRG or peering resource of any kind;
- *  7. NSG security rules in the scan module carry no IPv4 literal — every
- *     destination comes from a variable or the generated allow-list.
+ *     NSG, and only for TCP 80/443;
+ *  6. NSG security rules carry no IPv4 literal besides that wildcard — every
+ *     other source or destination comes from a variable or a local.
  *
  * Usage:
  *   node scripts/verify-terraform.mjs   → repo-wide, OK/FAIL + exit code
@@ -104,7 +101,6 @@ function enclosingResource(text, offset) {
 export function checkTerraformFile(relativePath, text) {
   const violations = [];
   const code = stripComments(text);
-  const inScanModule = relativePath.includes('modules/network-scan/');
   const inOkeNetwork = relativePath.endsWith('modules/network-oke/main.tf');
 
   // 1 — stray tfvars (checked in checkTree, but also here for direct calls).
@@ -153,41 +149,17 @@ export function checkTerraformFile(relativePath, text) {
       }
     }
 
-    // 5b — inside the scan module, the wildcard may appear ONLY in the route
-    // table (the NAT default route). Anywhere else defeats the allow-list.
-    if (inScanModule) {
-      for (const match of code.matchAll(/0\.0\.0\.0\/0/g)) {
-        const resource = enclosingResource(code, match.index ?? 0);
-        if (resource !== 'oci_core_route_table') {
-          violations.push(
-            `wildcard: 0.0.0.0/0 in the scan module outside a route table (${resource ?? 'top level'})`,
-          );
-        }
-      }
-
-      // 6 — no peering of any kind.
-      if (
-        /resource\s+"oci_core_(drg|drg_attachment|local_peering_gateway|remote_peering_connection)"/.test(
-          code,
-        )
-      ) {
-        violations.push('isolation: the scan module must not create DRG/peering resources');
-      }
-      if (/peering/.test(code)) {
-        violations.push('isolation: the scan module must not mention peering at all');
-      }
-
-      // 7 — NSG rules carry no IPv4 literal: destinations come from locals,
-      // variables or the generated allow-list.
-      for (const block of blocksOf(
-        code,
-        /resource\s+"oci_core_network_security_group_security_rule"/g,
-      )) {
-        if (IPV4_CIDR.test(block.body)) {
-          violations.push(
-            `literals: NSG rule "${block.header.trim()}" contains an IPv4 literal — use local.scan_egress_cidrs or a variable`,
-          );
-        }
+    // 6 — NSG rules carry no IPv4 literal besides the `0.0.0.0/0` wildcard
+    // rule 5 governs: every other source or destination comes from a
+    // variable or a local.
+    for (const block of blocksOf(
+      code,
+      /resource\s+"oci_core_network_security_group_security_rule"/g,
+    )) {
+      if (IPV4_CIDR.test(block.body.replace(/0\.0\.0\.0\/0/g, ''))) {
+        violations.push(
+          `literals: NSG rule "${block.header.trim()}" contains an IPv4 literal — use a variable or a local`,
+        );
       }
     }
   }

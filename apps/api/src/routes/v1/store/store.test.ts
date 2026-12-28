@@ -577,7 +577,6 @@ describe('the webhook that pays for a licence', () => {
       invoiceId,
       invoiceNumber: 'VV-INV-2026-0001',
       invoiceStatus: 'pending',
-      scanJobId: null,
       orgId: ORG,
       provider: 'stripe',
       channel: 'card',
@@ -600,7 +599,6 @@ describe('the webhook that pays for a licence', () => {
         outstandingUsdCents: 0,
       }),
       setInvoiceStatus: async () => undefined,
-      getScanJob: async () => null,
       billingContacts: async () => [],
     } as unknown as PaymentsRepo;
 

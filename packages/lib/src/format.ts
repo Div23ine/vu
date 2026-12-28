@@ -2,7 +2,7 @@
  * Date, time and ETA formatting.
  *
  * Every function is pure and every function reads UTC fields only: VUNVAULT
- * stores `timestamptz` and renders queue, audit and scan timestamps in UTC so
+ * stores `timestamptz` and renders queue and audit timestamps in UTC so
  * that an analyst in Nairobi and a client in Lagos read the same wall clock.
  */
 
@@ -75,15 +75,6 @@ export function formatLongDate(date: Date): string {
 /** `"Mar 2024"` */
 export function formatMonthYear(date: Date): string {
   return `${monthName(date)} ${date.getUTCFullYear()}`;
-}
-
-/**
- * Scan ETA: whole minutes plus zero-padded seconds.
- * `252 → "4m 12s"` · `785 → "13m 05s"` · `107 → "1m 47s"` · `45 → "0m 45s"`
- */
-export function formatEta(seconds: number): string {
-  const total = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
-  return `${Math.floor(total / 60)}m ${pad2(total % 60)}s`;
 }
 
 /**

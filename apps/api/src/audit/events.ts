@@ -49,19 +49,22 @@ export const AUDIT_EVENTS = {
   CSRF_REJECTED: { category: 'security_event', severity: 'warning' },
   WEBHOOK_SIGNATURE_INVALID: { category: 'security_event', severity: 'warning' },
 
-  // --- scan lifecycle ---
+  // --- scan lifecycle (legacy) ---
+  // The scan feature was removed without a database change. These event types are
+  // no longer emitted by any route, but historical `audit_entries` rows still
+  // carry them, so the definitions stay: anything that looks an event up by name
+  // must keep resolving them.
   SCAN_REQUESTED: { category: 'scan_completion', severity: 'info' },
   SCAN_STARTED: { category: 'scan_completion', severity: 'info' },
   SCAN_COMPLETE: { category: 'scan_completion', severity: 'ok' },
   SCAN_CANCELLED: { category: 'scan_completion', severity: 'info' },
   SCAN_HELD: { category: 'scan_completion', severity: 'warning' },
   SCAN_FAILED: { category: 'scan_completion', severity: 'warning' },
-  // Task 95: a whitelisted control signal (abort/pause/resume/kill) forwarded
-  // from the scan terminal to the controller. Routine operation, but it is a
-  // human reaching into a running job — the chain records who and which.
+  // A control signal (abort/pause/resume/kill) that was forwarded from the scan
+  // terminal to the controller. Legacy, like the rest of this section.
   SCAN_CONTROL_SENT: { category: 'scan_completion', severity: 'info' },
 
-  // --- review gate and release ---
+  // --- review gate and release (legacy; see above) ---
   GATE_DECISION: { category: 'report_release', severity: 'info' },
   REPORT_RELEASED: { category: 'report_release', severity: 'ok' },
 
@@ -86,6 +89,7 @@ export const AUDIT_EVENTS = {
   ADVISORY_RETRACTED: { category: 'administrative', severity: 'warning', sevLevel: 2 },
   CONTENT_REVIEWED: { category: 'administrative', severity: 'info' },
   CONTENT_PUBLISHED: { category: 'administrative', severity: 'ok' },
+  // Legacy (scan feature removed; kept for historical entries).
   PENTEST_REQUESTED: { category: 'administrative', severity: 'info' },
   CONTACT_RECEIVED: { category: 'administrative', severity: 'info' },
   // Task 40f: an administrator changed a contact message's status or assignee.
@@ -105,6 +109,7 @@ export const AUDIT_EVENTS = {
   CONTENT_SUBMITTED: { category: 'administrative', severity: 'info' },
   AVATAR_UPDATED: { category: 'administrative', severity: 'info' },
   ONBOARDING_COMPLETED: { category: 'administrative', severity: 'info' },
+  // Legacy (scan feature removed; kept for historical entries).
   SCAN_PAYMENT_REQUESTED: { category: 'administrative', severity: 'info' },
   BULK_SCAN_ACTION: { category: 'administrative', severity: 'info' },
   FINDING_REVIEWED: { category: 'administrative', severity: 'info' },

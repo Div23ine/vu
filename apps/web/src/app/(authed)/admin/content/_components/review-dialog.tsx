@@ -20,7 +20,7 @@ import { NOTE_MIN, NOTE_TOO_SHORT, reportError, toastFor } from './row-actions';
 /**
  * Editorial review dialog — the queue's only door onto a decision.
  *
- * Structure mirrors an earlier iteration's review gate, because the rule is the same shape:
+ * Structure follows the shared decision-dialog pattern, because the rule is the same shape:
  * five mandatory checks, a decision, a reviewer note, and a live status line
  * that walks the four verbatim states. `Approve` additionally requires all five
  * checks (the spec's UI rule — the API enforces separation of duties on its own

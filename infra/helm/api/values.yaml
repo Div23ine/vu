@@ -21,7 +21,6 @@ config:
   webOrigin: https://www.vunvault.example
   apiUrl: https://api.vunvault.example
   sentryDsn: '' # optional; empty = Sentry stays off
-  scanControllerCidrs: '' # the k3s NAT egress IP(s) for internal callbacks
 
 # name -> OCI Vault secret OCID (the Task 98 `secret_ocids` output).
 # OCIDs are identifiers, not secrets; the pod fetches VALUES at runtime with

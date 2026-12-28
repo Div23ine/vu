@@ -25,9 +25,7 @@ breach.
    `scan-egress` NSG carries the 103 generated CIDRs that are the exact
    complement of the ranges the controller's own target guard blocks
    (RFC1918, link-local/IMDS, CGNAT, loopback, benchmark, documentation,
-   multicast, reserved). `scripts/gen-scan-egress.mjs` computes it with BigInt
-   arithmetic, the result is committed, and CI fails if the committed list
-   drifts from the generator. Host firewalls in cloud-init drop
+   multicast, reserved). Host firewalls in cloud-init drop
    link-local/RFC1918 FORWARD traffic as defence in depth.
 3. **Cloudflare is the only front door.** The web app is a Cloudflare Worker
    (see the amendment at the foot of this record — it was originally a Pages
@@ -58,8 +56,7 @@ breach.
    `repo@sha256:…` from the digests the release job actually pushed. Base
    images arrive as build args with no defaults, so a build without an
    operator-supplied digest fails instead of floating. Every image is
-   distroless, non-root (65532), read-only-rootfs — except the scan runner,
-   which carries checksum-verified tools instead.
+   distroless, non-root (65532), read-only-rootfs.
 7. **The scan tier is fenced inside its own cluster too.** Namespace `vv-scans`
    enforces Pod Security `restricted`; a default-deny NetworkPolicy leaves only
    per-job egress policies; the controller's Role has eight verbs and no
@@ -82,20 +79,13 @@ breach.
 
 ## Enforcement
 
-- `scripts/verify-terraform.mjs`: no DRG or peering resource in the scan
-  module, no IPv4 literal in its NSG rules, the single wildcard ingress
+- `scripts/verify-terraform.mjs`: no IPv4 literal in NSG rules, the single wildcard ingress
   confined to the LB's 80/443, Vault secrets locked with `ignore_changes`,
   strict TLS and the 2555-day audit lock.
-- `scripts/gen-scan-egress.mjs`: the allow-list is generated, not written, and
-  CI fails on drift.
 - `scripts/verify-dockerfiles.mjs` + `scripts/verify-deploy.mjs`: the image and
   chart hardening contracts (non-root, distroless, digest-pinned, resource
   bounds, atomic upgrades).
-- `apps/scan-worker/src/conformance/isolation.test.ts`: the pod manifests the
-  controller actually creates.
-- `scripts/deploy/smoke.mjs`: the deployed estate must answer with the headers,
-  the dead `/docs`, the refused unauthenticated WebSocket upgrade and the
-  rejected unsigned callback — on every deploy.
+- `scripts/deploy/smoke.mjs`: the deployed estate must answer with the headers and the dead `/docs` — on every deploy.
 
 ## Amendment (2026-10): the web app is a Worker, not a Pages project
 
@@ -131,3 +121,11 @@ runs Next's Node.js runtime on workerd under `nodejs_compat`. Consequences:
   (`~> 4.40`) predates assets-Worker support. `plan-fixtures.md` item 2 now
   asserts that no plan creates a www/apex record, because that would collide
   with the Worker's custom domain.
+
+## Amendment (2026-12): the scan application tier was removed
+
+The scan controller and the scan pods that decisions 1, 4, 5 and 7 and the
+scan-tier consequences describe were removed from the platform together with
+the scan worker (ADR 0003); the application no longer runs scans. The k3s
+cluster, its network and its bastion remain defined in Terraform pending the
+infrastructure phase. A new scanning implementation will get its own ADR.

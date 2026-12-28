@@ -39,12 +39,4 @@ docker run --rm --read-only --cap-drop ALL --user 65532:65532 \
   --tmpfs /tmp -e HEALTH_PORT=8081 -e REDIS_URL=redis://invalid \
   -e DATABASE_URL=postgres://invalid -p 8081:8081 vv/maintenance-worker:manual &
 sleep 3 && curl -fsS http://localhost:8081/healthz || echo "expected: exits on invalid infra — check logs, not the probe"
-
-# 6. The scan runner (Task 87 recipe) still verifies its downloads.
-docker build -f apps/scan-worker/Dockerfile.runner \
-  --build-arg NMAP_VERSION=… --build-arg NUCLEI_VERSION=… --build-arg NUCLEI_SHA256=… \
-  --build-arg HTTPX_VERSION=… --build-arg HTTPX_SHA256=… --build-arg TESTSSL_VERSION=… \
-  --build-arg TESTSSL_SHA256=… --build-arg NUCLEI_TEMPLATES_REF=… -t vv/scan-runner:manual .
-docker run --rm --read-only --cap-drop ALL --user 65532:65532 --tmpfs /tmp \
-  --entrypoint /usr/bin/nmap vv/scan-runner:manual --version        # → nmap banner
 ```

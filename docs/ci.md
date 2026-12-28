@@ -2,12 +2,12 @@
 
 ## Workflows
 
-| Workflow       | Trigger                                                                            | What it does                                                                                                                                                                                                                                                                                                                                                                         |
-| -------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ci.yml`       | PR, push to `main`                                                                 | `verify` (policy scripts → lint → typecheck), then `test`, `build` (OpenNext web Worker), `validate-edge-worker` (staging + production Wrangler dry-runs), UAMP build/typecheck and contract conformance |
-| `iac.yml`      | PR/push touching `infra/**`, `docker/**`, `docker-bake.hcl`, `apps/scan-worker/**` | hadolint + `verify-dockerfiles` + `bake --print`; `helm lint`/`template` + kubeconform per chart; per-stack Terraform `fmt`/`validate`/tflint/checkov + `verify-terraform` + the egress drift gate                                                                                                                                                                                   |
-| `security.yml` | PR, push to `main`, weekly                                                         | gitleaks, CodeQL (`security-extended`), dependency-review (PRs), `pnpm audit --prod`, Trivy fs + misconfig (SARIF)                                                                                                                                                                                                                                                                   |
-| `deploy.yml`   | push to `main` (staging), manual dispatch (production)                            | images → OCIR via bake, Helm deploys through bastion-forwarded kubeconfigs, Cloudflare edge + OpenNext web Workers, smoke tests                                                                                                                                                                                                                                                                        |
+| Workflow       | Trigger                                                     | What it does                                                                                                                                                                                             |
+| -------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`       | PR, push to `main`                                          | `verify` (policy scripts → lint → typecheck), then `test`, `build` (OpenNext web Worker), `validate-edge-worker` (staging + production Wrangler dry-runs), UAMP build/typecheck and contract conformance |
+| `iac.yml`      | PR/push touching `infra/**`, `docker/**`, `docker-bake.hcl` | hadolint + `verify-dockerfiles` + `bake --print`; `helm lint`/`template` + kubeconform per chart; per-stack Terraform `fmt`/`validate`/tflint/checkov + `verify-terraform`                               |
+| `security.yml` | PR, push to `main`, weekly                                  | gitleaks, CodeQL (`security-extended`), dependency-review (PRs), `pnpm audit --prod`, Trivy fs + misconfig (SARIF)                                                                                       |
+| `deploy.yml`   | push to `main` (staging), manual dispatch (production)      | images → OCIR via bake, Helm deploys through bastion-forwarded kubeconfigs, Cloudflare edge + OpenNext web Workers, smoke tests                                                                          |
 
 ## Required checks protecting `main`
 
@@ -43,7 +43,7 @@ Task 108, converts tags to SHAs weekly).
 ## Local equivalents
 
 ```sh
-pnpm verify            # every policy script (html, stack, docker, terraform, egress, workflows)
+pnpm verify            # every policy script (html, stack, docker, terraform, workflows)
 pnpm lint && pnpm typecheck && pnpm test
 node --test scripts/*.test.mjs
 ```
@@ -52,6 +52,6 @@ node --test scripts/*.test.mjs
 
 GitHub holds ONLY deployment credentials (environment secrets): the OCI
 deployer key/auth-token, the Cloudflare API token, the Supabase direct URL for
-migrations, the k3s kubeconfig material. Application secrets never touch CI —
-they live in OCI Vault and reach pods at runtime (Task 98/100). No workflow
-echoes a secret; `verify-workflows.mjs` fails the build if one tries.
+migrations. Application secrets never touch CI — they live in OCI Vault and
+reach pods at runtime (Task 98/100). No workflow echoes a secret;
+`verify-workflows.mjs` fails the build if one tries.

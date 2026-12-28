@@ -6,7 +6,6 @@ replicaCount: 2
 config:
   webOrigin: https://www.vunvault.example
   apiUrl: https://api.vunvault.example
-  apiInternalUrl: https://api.vunvault.example
 
 ingress:
   enabled: true

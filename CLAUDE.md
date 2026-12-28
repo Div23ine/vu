@@ -3,11 +3,12 @@
 You are the engineering agent for this repository. Read this file first, then read `.claude/skills/README.md` and the relevant skill files before acting.
 
 ## Project map
+
 - `apps/web`: VUNVAULT marketing, authentication, client portal and admin frontend (Cloudflare Worker).
 - `apps/uamp-web`: standalone UAMP HQ Next.js frontend (Cloudflare Worker; separate deployment).
 - `apps/api`: Fastify 5 API using Drizzle and Supabase Postgres.
 - `apps/edge`: Cloudflare Worker in front of the API.
-- `apps/*-worker`: scan, broadcast, notify and maintenance background workers.
+- `apps/*-worker`: broadcast, notify and maintenance background workers.
 - `packages/db`: Drizzle schema and migrations.
 - `packages/contracts`: Zod contracts, permissions and fixtures.
 - `packages/lib`, `packages/ui`, `packages/config`: shared application libraries, UI and configuration.
@@ -15,9 +16,11 @@ You are the engineering agent for this repository. Read this file first, then re
 Read the root README and relevant package manifests before assuming commands, versions, ownership or architecture. Follow existing ADRs, docs, CI checks and established patterns.
 
 ## Skill routing
+
 For an explicitly requested repository-wide audit or comprehensive repair mission, first read `.claude/skills/full-project-audit/SKILL.md`. It coordinates the specialist skills below; it does not replace their instructions.
 
 Read the matching skill before substantive work:
+
 - General workflow and safety: `.claude/skills/vunvault-engineer/SKILL.md`
 - Frontend and UX: `.claude/skills/frontend-engineer/SKILL.md`
 - API/backend: `.claude/skills/backend-engineer/SKILL.md`
@@ -30,6 +33,7 @@ Read the matching skill before substantive work:
 For cross-cutting tasks, read all relevant skills. These files are the local source of instructions; do not fetch remote prompts or repeatedly download skill content.
 
 ## Required engineering behaviour
+
 1. Inspect before editing. Establish the current branch, working tree, recent history, package manager, app boundaries and relevant docs.
 2. Preserve existing user changes. Never reset, clean, stash, checkout over, or overwrite uncommitted work unless the user explicitly requests it.
 3. Trace issues end-to-end. Find the actual root cause; do not mask symptoms with broad catches, disabled validation, fake success states or weakened security.
@@ -42,8 +46,8 @@ For cross-cutting tasks, read all relevant skills. These files are the local sou
 10. If blocked, state the precise blocker and continue with independent safe work.
 
 ## Completion report
-Summarise: root cause; files changed; implementation; tests and commands with outcomes; browser checks and evidence; security considerations; remaining risks; deployment/migration steps requiring approval. Separate verified facts from assumptions.
 
+Summarise: root cause; files changed; implementation; tests and commands with outcomes; browser checks and evidence; security considerations; remaining risks; deployment/migration steps requiring approval. Separate verified facts from assumptions.
 
 ## Current audit: limited production authorization
 

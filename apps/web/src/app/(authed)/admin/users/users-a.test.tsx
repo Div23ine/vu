@@ -29,7 +29,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 const sessionState = vi.hoisted(() => ({
-  permissions: ['dashboard:read', 'users:read', 'users:manage', 'scans:read'],
+  permissions: ['dashboard:read', 'users:read', 'users:manage'],
 }));
 vi.mock('../../../../lib/session', () => ({
   useSession: () => ({
@@ -96,7 +96,7 @@ beforeEach(() => {
     searchMock.value = new URLSearchParams(url.split('?')[1] ?? '');
   });
   searchMock.value = new URLSearchParams();
-  sessionState.permissions = ['dashboard:read', 'users:read', 'users:manage', 'scans:read'];
+  sessionState.permissions = ['dashboard:read', 'users:read', 'users:manage'];
 });
 
 describe('/admin/users — summary', () => {
@@ -110,9 +110,9 @@ describe('/admin/users — summary', () => {
     expect(within(kpis).getByText('Active Team Members')).toBeInTheDocument();
     expect(within(kpis).getByText(String(staffSummary.activeMembers))).toBeInTheDocument();
     expect(within(kpis).getByText('Security Analysts')).toBeInTheDocument();
-    expect(within(kpis).getByText('● Pentest & red team')).toBeInTheDocument();
+    expect(within(kpis).getByText('● Advisory authoring')).toBeInTheDocument();
     expect(within(kpis).getByText('Operators')).toBeInTheDocument();
-    expect(within(kpis).getByText('● SOC & scan operations')).toBeInTheDocument();
+    expect(within(kpis).getByText('● SOC & alert triage')).toBeInTheDocument();
     expect(within(kpis).getByText('Pending Invitations')).toBeInTheDocument();
     expect(within(kpis).getByText('● Awaiting acceptance')).toBeInTheDocument();
     expect(within(kpis).getByText('MFA Enrolment')).toBeInTheDocument();

@@ -165,7 +165,8 @@ export class WebhookService {
     const id =
       typeof body.id === 'string'
         ? body.id
-        : type === 'refund.processed' && (typeof providerObjectId === 'string' || typeof providerObjectId === 'number')
+        : type === 'refund.processed' &&
+            (typeof providerObjectId === 'string' || typeof providerObjectId === 'number')
           ? `${type}:${providerObjectId}`
           : `${type}:${reference}`;
     return { id, type, payload: data };
@@ -232,7 +233,12 @@ export class WebhookService {
                 actor: SYSTEM_ACTOR,
                 subject: reference,
                 message: `Paystack confirmed payment for guest order ${reference}, but the order is ${guestOrder.status} — manual review required`,
-                details: { provider: 'paystack', planCode: guestOrder.plan_code, status: guestOrder.status, source: 'webhook' },
+                details: {
+                  provider: 'paystack',
+                  planCode: guestOrder.plan_code,
+                  status: guestOrder.status,
+                  source: 'webhook',
+                },
               });
             }
             return { kind: 'ignored', type: event.type };
@@ -249,13 +255,19 @@ export class WebhookService {
               actor: SYSTEM_ACTOR,
               subject: reference,
               message: `Guest order ${reference} received a mismatched Paystack payment notification — no fulfilment`,
-              details: { expectedUsdCents: guestOrder.usd_cents, reportedAmount: guestAmount, reportedCurrency: guestCurrency },
+              details: {
+                expectedUsdCents: guestOrder.usd_cents,
+                reportedAmount: guestAmount,
+                reportedCurrency: guestCurrency,
+              },
             });
             return { kind: 'guest_order_amount_mismatch', reference };
           }
           const transitioned = await this.deps.guestOrders.fulfillGuestOrder(reference, this.now());
           if (!transitioned) {
-            this.warn(`Paystack reported a successful payment for non-pending guest order ${reference}`);
+            this.warn(
+              `Paystack reported a successful payment for non-pending guest order ${reference}`,
+            );
             return { kind: 'ignored', type: event.type };
           }
           await this.audit.append(executor, {
@@ -263,13 +275,22 @@ export class WebhookService {
             actor: SYSTEM_ACTOR,
             subject: reference,
             message: `Guest order ${reference} paid · ${usd(guestOrder.usd_cents)} via paystack`,
-            details: { provider: 'paystack', planCode: guestOrder.plan_code, usdCents: guestOrder.usd_cents, source: 'webhook' },
+            details: {
+              provider: 'paystack',
+              planCode: guestOrder.plan_code,
+              usdCents: guestOrder.usd_cents,
+              source: 'webhook',
+            },
           });
           await this.enqueue?.({
             channel: 'email',
             to: guestOrder.email,
             template: RECEIPT_TEMPLATE,
-            vars: { invoiceNumber: `Guest order ${guestOrder.plan_code}`, txnCode: reference, provider: 'paystack' },
+            vars: {
+              invoiceNumber: `Guest order ${guestOrder.plan_code}`,
+              txnCode: reference,
+              provider: 'paystack',
+            },
           }).catch((error) => this.warn('could not enqueue a guest payment receipt', error));
           return { kind: 'guest_order_captured', reference, usdCents: guestOrder.usd_cents };
         }
@@ -322,7 +343,6 @@ export class WebhookService {
     });
 
     await this.settleInvoice(executor, attempt);
-    await this.releaseScanJob(attempt);
     await this.notifyContacts(attempt, RECEIPT_TEMPLATE, {
       amount: usd(attempt.usdCents),
       status: 'paid',
@@ -369,20 +389,6 @@ export class WebhookService {
               await enqueue({ channel: 'email', ...input });
             },
     });
-  }
-
-  /**
-   * Paying the invoice is what unblocks a scan. The review gate still has to be
-   * passed by a human: `blocked_payment` becomes `in_review`, never `approved`.
-   */
-  private async releaseScanJob(attempt: WebhookAttemptRow): Promise<void> {
-    if (attempt.scanJobId === null) return;
-    const job = await this.repo.getScanJob(attempt.scanJobId);
-    if (job === null) return;
-    await this.repo.setJobPaymentStatus(job.id, 'paid');
-    if (job.reviewGateState === 'blocked_payment') {
-      await this.repo.setJobReviewGateState(job.id, 'in_review');
-    }
   }
 
   // --------------------------------------------------------------- failed

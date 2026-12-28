@@ -19,7 +19,6 @@ export { assertNever } from './assert';
 export { cn } from './cn';
 export {
   formatDayMonth,
-  formatEta,
   formatLongDate,
   formatMonthYear,
   formatQueueStamp,
@@ -27,16 +26,7 @@ export {
   formatUtcClock,
   formatUtcStamp,
 } from './format';
-export {
-  formatClientCode,
-  formatInvoiceNumber,
-  formatJobCode,
-  formatPentestRef,
-  parseClientCode,
-  parseInvoiceNumber,
-  parseJobCode,
-  parsePentestRef,
-} from './ids';
+export { formatClientCode, formatInvoiceNumber, parseClientCode, parseInvoiceNumber } from './ids';
 export {
   formatLocalDisplay,
   formatUsd,
@@ -47,4 +37,9 @@ export {
   type UsdCents,
 } from './money';
 
-export { IMAGE_UPLOAD_MAX_BYTES, prepareImageUpload, type PrepareImageOptions, type PreparedImage } from './image-upload';
+export {
+  IMAGE_UPLOAD_MAX_BYTES,
+  prepareImageUpload,
+  type PrepareImageOptions,
+  type PreparedImage,
+} from './image-upload';

@@ -71,7 +71,7 @@ describe('verify-deploy — chart rules', () => {
 
     const withPointer = {
       ...GOOD_CHART,
-      'values.yaml': `${GOOD_CHART['values.yaml']}secretRef: vv-scan-controller-secrets\nociSecretMap: {}\n`,
+      'values.yaml': `${GOOD_CHART['values.yaml']}secretRef: vv-notify-worker-secrets\nociSecretMap: {}\n`,
     };
     assert.deepEqual(checkChart('api', withPointer), []);
   });
@@ -127,11 +127,11 @@ target "_common" {
 target "api" {
   inherits = ["_common"]
 }
-target "scan-runner" {
-  dockerfile = "apps/scan-worker/Dockerfile.runner"
+target "uamp-worker" {
+  dockerfile = "docker/node-service.Dockerfile"
 }
 `);
-    assert.deepEqual(targets, ['api', 'scan-runner']);
+    assert.deepEqual(targets, ['api', 'uamp-worker']);
   });
 
   test('registry repository parsing', () => {
@@ -139,11 +139,11 @@ target "scan-runner" {
 locals {
   repositories = [
     "vv/api",
-    "vv/scan-runner",
+    "vv/uamp-worker",
   ]
 }
 `);
-    assert.deepEqual(repos, ['vv/api', 'vv/scan-runner']);
+    assert.deepEqual(repos, ['vv/api', 'vv/uamp-worker']);
   });
 });
 
@@ -155,7 +155,6 @@ describe('verify-deploy — pipeline ordering', () => {
       job('release', '    uses: ./x'),
       job('migrate', '    needs: release'),
       job('deploy-oke', '    needs: [release, migrate]'),
-      job('deploy-k3s', '    needs: [release, migrate]'),
       job('deploy-edge', '    needs: release'),
       job('deploy-web', '    needs: deploy-edge'),
       job('smoke', '    needs: [deploy-oke]'),
@@ -173,10 +172,9 @@ describe('verify-deploy — pipeline ordering', () => {
       job('release', '    uses: ./x'),
       job('migrate', '    needs: release'),
       job('deploy-oke', '    needs: [release, migrate]'),
-      job('deploy-k3s', '    needs: [release, migrate]'),
       job('deploy-edge', '    needs: release'),
       job('deploy-web', '    needs: deploy-edge'),
-      job('smoke', '    needs: [deploy-oke, deploy-k3s, deploy-edge, deploy-web]'),
+      job('smoke', '    needs: [deploy-oke, deploy-edge, deploy-web]'),
       job('rollback', "    if: failure() && needs.smoke.result == 'failure'\n    needs: [smoke]"),
     ].join('\n');
     assert.deepEqual(checkDeployOrdering(yml), []);

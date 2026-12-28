@@ -127,7 +127,7 @@ beforeEach(() => {
 });
 
 describe('/admin/audit — summary tiles', () => {
-  it('renders the six tiles from the summary fixture', async () => {
+  it('renders the four tiles from the summary fixture', async () => {
     renderTrail();
     await screen.findByText('Events (24h)');
 
@@ -144,10 +144,6 @@ describe('/admin/audit — summary tiles', () => {
         `${auditSummary.failedAuth} failed · ${auditSummary.lockedOut} locked out`,
       ),
     ).toBeInTheDocument();
-    expect(within(kpis).getByText('Scan Completions')).toBeInTheDocument();
-    expect(within(kpis).getByText(String(auditSummary.scanCompletions))).toBeInTheDocument();
-    expect(within(kpis).getByText('Report Releases')).toBeInTheDocument();
-    expect(within(kpis).getByText(String(auditSummary.reportReleases))).toBeInTheDocument();
     expect(within(kpis).getByText('Chain Integrity')).toBeInTheDocument();
     expect(within(kpis).getByText(String(auditSummary.chainIntegrityPercent))).toBeInTheDocument();
     expect(

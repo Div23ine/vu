@@ -3,7 +3,7 @@
  *
  * ONLY the rules specific to this page — the shared admin classes live in
  * `admin-shared.css` (an earlier iteration, imported via `AdminPageHead`). The toolbar /
- * input / button families follow the scan-queue reference patterns under the
+ * input / button families follow the shared admin reference patterns under the
  * `um-` prefix; token substitutions as in every feature sheet. Literals
  * without tokens (`#f8fafc`, `#fbfcfd` and the rgba() stops the reference
  * family carries) stay in this file only.
@@ -37,7 +37,7 @@
   width: 100%;
 }
 
-/* ——— Toolbar (scan-queue family) ——— */
+/* ——— Toolbar ——— */
 .um-toolbar {
   margin-bottom: 0;
   padding: 20px 22px;

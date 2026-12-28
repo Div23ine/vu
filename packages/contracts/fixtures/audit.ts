@@ -173,8 +173,6 @@ export const auditSummary: AuditSummary = {
   authAttempts: 316,
   failedAuth: 9,
   lockedOut: 2,
-  scanCompletions: 96,
-  reportReleases: 23,
   chainIntegrityPercent: 100,
   hashMismatches: 0,
   retentionYears: 7,

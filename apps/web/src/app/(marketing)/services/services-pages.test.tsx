@@ -10,13 +10,13 @@ import { SAMPLE_REPORT_HREF } from './_components/service-page';
 /**
  * Productised service pages — each carries a scope table, deliverables,
  * timeline, the frameworks it really maps to, one redacted sample finding,
- * the watermarked sample report and a booking CTA preselecting its tier.
+ * the watermarked sample report and the booking CTA (or the Coming soon notice).
  */
 
 const PAGES = [
-  ['penetration testing', PenetrationTestingPage, '/checkout?plan=starter_scan'],
+  ['penetration testing', PenetrationTestingPage, null],
   ['sacco compliance', SaccoCompliancePage, '/checkout?plan=sacco_fintech_compliance'],
-  ['mpesa api security', MpesaApiSecurityPage, '/checkout?plan=starter_scan'],
+  ['mpesa api security', MpesaApiSecurityPage, null],
 ] as const;
 
 describe.each(PAGES)('%s page', (_name, Page, ctaHref) => {
@@ -33,7 +33,18 @@ describe.each(PAGES)('%s page', (_name, Page, ctaHref) => {
       'href',
       SAMPLE_REPORT_HREF,
     );
-    expect(screen.getByRole('link', { name: 'Book at checkout' })).toHaveAttribute('href', ctaHref);
+    if (ctaHref === null) {
+      // The starter tier's checkout is not open: an inert notice, not a link.
+      const notice = screen.getByText('Coming soon');
+      expect(notice.tagName).toBe('SPAN');
+      expect(notice).toHaveAttribute('aria-disabled', 'true');
+      expect(screen.queryByRole('link', { name: 'Book at checkout' })).toBeNull();
+    } else {
+      expect(screen.getByRole('link', { name: 'Book at checkout' })).toHaveAttribute(
+        'href',
+        ctaHref,
+      );
+    }
     // Honesty: sample findings are labelled illustrative, never live stats.
     expect(screen.getByText(/illustrative, anonymised/)).toBeInTheDocument();
   });

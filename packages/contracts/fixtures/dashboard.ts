@@ -2,10 +2,8 @@ import type {
   DashboardKpis,
   EndpointStat,
   NodesResponse,
-  PipelineSummary,
   RecentTransaction,
   RevenueSummary,
-  RunningScansResponse,
   ThreatLevel,
   TrafficSummary,
   TransactionsResponse,
@@ -24,12 +22,6 @@ export const dashboardKpis: DashboardKpis = {
   newPaidClientsThisMonth: 18,
   totalRevenueUsdCents: 18472000,
   revenueChangeVsLastQuarterPercent: 12.4,
-  completedJobs: 1842,
-  closedThisWeek: 96,
-  pendingReview: 37,
-  activeRunningScans: 12,
-  workerSlotsUsed: 12,
-  workerSlotsTotal: 24,
   criticalCvesTracked: 46,
   unpatchedCritical: 9,
 };
@@ -76,7 +68,7 @@ export const trafficSummary: TrafficSummary = {
 };
 
 export const endpointStats: EndpointStat[] = [
-  { endpoint: '/api/v1/scan/submit', requests: 412880, avgLatencyMs: 168, errorRatio: 0.21 },
+  { endpoint: '/api/v1/orders', requests: 412880, avgLatencyMs: 168, errorRatio: 0.21 },
   { endpoint: '/api/v1/auth/token', requests: 388214, avgLatencyMs: 92, errorRatio: 0.08 },
   { endpoint: '/api/v1/report/export', requests: 121540, avgLatencyMs: 431, errorRatio: 0.64 },
   { endpoint: '/api/v1/cve/feed', requests: 96772, avgLatencyMs: 74, errorRatio: 0.02 },
@@ -149,63 +141,6 @@ export const nodes: NodesResponse = {
   ],
   online: 412,
   total: 412,
-};
-
-export const pipelineSummary: PipelineSummary = {
-  pendingJobs: 96,
-  unreviewedJobs: 37,
-  running: 12,
-  workerSlotsUsed: 12,
-  workerSlotsTotal: 24,
-  distribution: { completed: 1842, pending: 96, unreviewed: 37, running: 12 },
-  closedLast7Days: 96,
-};
-
-export const runningScans: RunningScansResponse = {
-  data: [
-    {
-      jobCode: 'JOB-4471',
-      target: 'api.horizonsacco.co.ke',
-      scanType: 'external',
-      analystLabel: 'e.reed',
-      progress: 78,
-      etaSeconds: 252,
-    },
-    {
-      jobCode: 'JOB-4470',
-      target: 'pay.nairobifintech.com',
-      scanType: 'api',
-      analystLabel: 'a.njoroge',
-      progress: 64,
-      etaSeconds: 458,
-    },
-    {
-      jobCode: 'JOB-4469',
-      target: 'vault.lakeviewlogistics.com',
-      scanType: 'internal',
-      analystLabel: 'd.mwangi',
-      progress: 41,
-      etaSeconds: 785,
-    },
-    {
-      jobCode: 'JOB-4468',
-      target: '10.24.8.0/24',
-      scanType: 'network',
-      analystLabel: 'b.otieno',
-      progress: 89,
-      etaSeconds: 107,
-    },
-    {
-      jobCode: 'JOB-4467',
-      target: 'mobile.mwananchi.co.ke',
-      scanType: 'mobile',
-      analystLabel: 'f.hassan',
-      progress: 22,
-      etaSeconds: 1110,
-    },
-  ],
-  shown: 5,
-  total: 12,
 };
 
 export const threatLevel: ThreatLevel = {

@@ -7,10 +7,10 @@ import { z } from 'zod';
  * process at startup rather than halfway through a SEV-1 delivery. Every name
  * here is listed (without a value) in `apps/api/.env.example`.
  *
- * Unlike the scan controller (which holds NO database credentials — that is its
- * isolation model), the broadcast worker runs inside the trusted OKE zone and
- * reads the audience straight from Postgres. Its secrets are the delivery
- * providers' keys and nothing else.
+ * The broadcast worker runs inside the trusted OKE zone and reads the audience
+ * straight from Postgres, so holding database credentials is part of its
+ * trust boundary. Its secrets are the delivery providers' keys and nothing
+ * else.
  */
 
 const EnvSchema = z.object({

@@ -4,10 +4,8 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import {
   ClientProfile,
-  CreatePentestRequestBody,
   OnboardingStatus,
   OnboardingSubmitBody,
-  PentestRequest,
   UpdateProfileBody,
 } from '@vunvault/contracts';
 import { AUDITED } from '../../../audit/audited.js';
@@ -15,14 +13,14 @@ import { asExecutor, type SqlExecutor } from '../../../audit/repo.js';
 import type { Tx } from '../../../plugins/db.js';
 import { HttpError } from '../../../lib/http-error.js';
 import { SqlClientRepo } from './repo.js';
-import { ClientProfileService, OnboardingService, PentestRequestService } from './service.js';
+import { ClientProfileService, OnboardingService } from './service.js';
 
 /**
- * Client intake (Task 30): profile, onboarding and pen-test requests.
+ * Client intake (Task 30): profile and onboarding.
  *
  * Every route is scoped to the caller's organisation. A user without one gets
  * `403 no_org` rather than an empty read model — silently showing nothing is how a
- * client ends up believing they have no engagements.
+ * client ends up believing they have no plan.
  */
 
 const OnboardingStatusResponse = z.object({ data: OnboardingStatus });
@@ -55,14 +53,6 @@ const clientRoutes: FastifyPluginAsync = async (fastify) => {
   }
   function onboardingFor(executor?: SqlExecutor): OnboardingService {
     return new OnboardingService({ repo: repoFor(executor) });
-  }
-  function pentestFor(executor?: SqlExecutor): PentestRequestService {
-    return new PentestRequestService({
-      repo: repoFor(executor),
-      enqueue: async (payload) => {
-        await app.queues.notify.add(payload.channel, payload);
-      },
-    });
   }
 
   // ---------------------------------------------------------------- profile
@@ -157,39 +147,6 @@ const clientRoutes: FastifyPluginAsync = async (fastify) => {
     config: { rateLimitPolicy: 'sensitive' },
     schema: { body: OnboardingSubmitBody, response: { 201: OnboardingStatusResponse } },
     handler: onboardingHandler,
-  });
-
-  // -------------------------------------------------------- pen-test intake
-  const pentestHandler = async (request: FastifyRequest, reply: FastifyReply) => {
-    const body = CreatePentestRequestBody.parse(request.body);
-    const user = actor(request);
-
-    const created = await app.withTx(async (tx: Tx) => {
-      const executor = asExecutor(tx);
-      const pentest = await pentestFor(executor).create(user.orgId, user.id, user.email, body);
-      await app.audit.append(executor, {
-        eventType: 'PENTEST_REQUESTED',
-        actor: { id: user.id, label: label(user.email) },
-        subject: pentest.refCode,
-        message: `${user.email} requested a pen-test for ${pentest.targetUrl}`,
-        details: { refCode: pentest.refCode, targetType: pentest.targetType },
-        ip: request.ip,
-      });
-      return pentest;
-    });
-
-    return reply.status(201).send({ data: created });
-  };
-  (pentestHandler as unknown as Record<symbol, boolean>)[AUDITED] = true;
-
-  app.post('/pentest-requests', {
-    preHandler: [app.authenticate, app.requirePermission('scans:create')],
-    config: { rateLimitPolicy: 'sensitive' },
-    schema: {
-      body: CreatePentestRequestBody,
-      response: { 201: z.object({ data: PentestRequest }) },
-    },
-    handler: pentestHandler,
   });
 };
 

@@ -6,9 +6,9 @@ import type { AdvisoryDeliveryView, BroadcastRow, CounterDelta, OrgContact } fro
 /**
  * Postgres adapter for the broadcast worker (Task 89).
  *
- * The worker runs in the trusted OKE zone, so — unlike the scan controller — it
- * holds database credentials. It reads the audience and writes ONLY the
- * delivery counters/status of `advisory_broadcasts` (plus the retraction flip
+ * The worker runs in the trusted OKE zone and therefore holds database
+ * credentials. It reads the audience and writes ONLY the delivery
+ * counters/status of `advisory_broadcasts` (plus the retraction flip
  * on `advisories`); everything else about a broadcast row is owned by the API.
  *
  * Counter updates are relative (`col = col + n`) and may run concurrently with

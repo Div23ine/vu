@@ -13,12 +13,10 @@ export const DEFAULT_JOB_OPTIONS: DefaultJobOptions = {
 };
 
 /**
- * A scan is never auto-retried: re-running a scanner against a client target
- * without an operator deciding is exactly what the authorisation document does not
- * cover. A failed scan is re-queued deliberately, with a new `attempt`.
+ * Per-queue job options. A queue that must not auto-retry says so here; the
+ * rest inherit the three attempts with exponential backoff.
  */
 export const QUEUE_JOB_OPTIONS: Record<QueueName, DefaultJobOptions> = {
-  scan: { ...DEFAULT_JOB_OPTIONS, attempts: 1 },
   broadcast: DEFAULT_JOB_OPTIONS,
   maintenance: DEFAULT_JOB_OPTIONS,
   pdf: DEFAULT_JOB_OPTIONS,
@@ -42,7 +40,7 @@ export type QueueRegistry = Record<QueueName, Queue>;
 // The auth email paths do NOT go through here — magic-link and signup-OTP mail is
 // sent inline with `await app.email.send(...)`, so offline mode does not stop
 // authentication mail. What degrades is the asynchronous fan-out (notification
-// digests, PDF rendering, broadcasts, scans), which is recorded in Known Gaps.
+// digests, PDF rendering, broadcasts), which is recorded in Known Gaps.
 // ---------------------------------------------------------------------------
 
 /** How many jobs each disabled queue refused. Exported for `/health`-adjacent ops and tests. */

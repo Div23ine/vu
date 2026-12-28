@@ -5,9 +5,11 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { server } from '../../../mocks/server';
+const routeState = vi.hoisted(() => ({ plan: 'sacco_fintech_compliance' }));
 vi.mock('next/navigation', () => ({
   useSearchParams: () => ({
-    get: (key: string) => (key === 'reference' ? 'vv-abc' : key === 'plan' ? 'starter_scan' : null),
+    get: (key: string) =>
+      key === 'reference' ? 'vv-abc' : key === 'plan' ? routeState.plan : null,
   }),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => '/checkout',
@@ -23,6 +25,7 @@ import CheckoutCallbackPage from './callback/page';
  */
 
 beforeEach(() => {
+  routeState.plan = 'sacco_fintech_compliance';
   Object.defineProperty(window, 'location', {
     writable: true,
     value: { ...window.location, assign: vi.fn(), replace: vi.fn() },
@@ -40,7 +43,7 @@ describe('CheckoutPage', () => {
         HttpResponse.json({
           data: {
             reference: 'vv-abc',
-            planCode: 'starter_scan',
+            planCode: 'sacco_fintech_compliance',
             status: 'pending',
             usdCents: 29900,
             display: null,
@@ -57,6 +60,22 @@ describe('CheckoutPage', () => {
     await waitFor(() =>
       expect(window.location.assign).toHaveBeenCalledWith('https://checkout.paystack.com/vv-abc'),
     );
+  });
+
+  it('renders Coming soon for the scan plan and posts no order', async () => {
+    routeState.plan = 'starter_scan';
+    const orders: unknown[] = [];
+    server.use(
+      http.post('*/api/v1/orders', async ({ request }) => {
+        orders.push(await request.json());
+        return HttpResponse.json({ error: 'plan_not_found' }, { status: 404 });
+      }),
+    );
+    render(<CheckoutPage />);
+    expect(await screen.findByRole('heading', { name: 'Coming soon' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Email address')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Pay securely with Paystack/ })).toBeNull();
+    expect(orders).toHaveLength(0);
   });
 
   it('surfaces a visible error when order creation fails', async () => {

@@ -135,8 +135,6 @@ const auditRoutes: FastifyPluginAsync<AuditRoutesOptions> = async (fastify, opti
               authAttempts: z.number(),
               failedAuth: z.number(),
               lockedOut: z.number(),
-              scanCompletions: z.number(),
-              reportReleases: z.number(),
               chainIntegrityPercent: z.number(),
               hashMismatches: z.number(),
               retentionYears: z.number(),

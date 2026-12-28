@@ -7,8 +7,8 @@ import { useSession } from '../lib/session';
  * Declarative permission gate for client components:
  *
  * ```tsx
- * <Can permission="scans:release" fallback={<p>Release authority required.</p>}>
- * <ReleaseButton />
+ * <Can permission="users:manage" fallback={<p>Administrator access required.</p>}>
+ * <InviteMemberButton />
  * </Can>
  * ```
  *

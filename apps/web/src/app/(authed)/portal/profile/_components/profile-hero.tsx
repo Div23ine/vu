@@ -6,13 +6,12 @@ import type { SubscriptionStatus } from '@vunvault/contracts';
 import { Skeleton } from '@vunvault/ui';
 import { useClientProfile } from '../_hooks/use-client-profile';
 import { useStudioStatus } from '../../studio/_hooks/use-studio';
-import { AccountStats } from './account-stats';
 import '../_styles/profile.css';
 
 /**
  * Profile hero — the dark identity header (initials avatar, name,
- * company · jobTitle line, the CLIENT ID / plan / subscription chips and the
- * three account stats) plus the four shortcut tiles from the design.
+ * company · jobTitle line and the CLIENT ID / plan / subscription chips) plus
+ * the shortcut tiles from the design.
  *
  * Tile targets: Academy → `/portal/academy`, Billing → `/portal/billing`,
  * and Password Manager → `/portal/security`.
@@ -95,7 +94,6 @@ export function ProfileHero() {
                 ) : null}
               </div>
             </div>
-            <AccountStats stats={data.stats} />
           </>
         )}
       </div>

@@ -36,7 +36,6 @@ export const SERVICE_SECRET_NAMES = {
     'TURNSTILE_SECRET_KEY',
     'R2_ACCESS_KEY_ID',
     'R2_SECRET_ACCESS_KEY',
-    'SCAN_CONTROLLER_HMAC_KEY',
     'EDGE_ORIGIN_SECRET',
   ],
   'broadcast-worker': [

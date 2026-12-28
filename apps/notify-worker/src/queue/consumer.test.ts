@@ -33,7 +33,7 @@ function makeJob(data: unknown, id = 'queue-job-1') {
 const VALID_NOTIFY: NotifyJobPayload = {
   channel: 'email',
   to: 'client@horizonsacco.co.ke',
-  template: 'scan_completed',
+  template: 'signin_new_device',
   vars: { title: 't', body: 'b' },
 };
 

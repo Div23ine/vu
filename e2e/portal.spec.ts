@@ -3,8 +3,8 @@ import { failOnPageErrors, loginClient } from './helpers';
 
 /**
  * Client portal smoke : the signed-in client sees the fixture
- * estate — dashboard tiles and the scan list — and the release lock keeps
- * unreleased reports invisible (no report link for a non-released job).
+ * estate — the reports landing page — and the session guard keeps
+ * anonymous visitors out.
  */
 
 test('the portal dashboard renders for a signed-in client', async ({ page }) => {
@@ -12,7 +12,7 @@ test('the portal dashboard renders for a signed-in client', async ({ page }) => 
   await loginClient(page);
   await page.goto('/portal');
   // The Horizon SACCO fixture org is the client's world.
-  await expect(page.locator('body')).toContainText(/Horizon|dashboard/i);
+  await expect(page.locator('body')).toContainText(/Your Security Reports/);
 });
 
 test('the portal advisories page lists the published fixture advisories', async ({ page }) => {

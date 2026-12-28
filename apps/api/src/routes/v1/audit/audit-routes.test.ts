@@ -84,8 +84,6 @@ class FakeAuditReadRepo {
     authAttempts: 64,
     failedAuth: 5,
     lockedOut: 1,
-    scanCompletions: 12,
-    reportReleases: 3,
   };
   chainHead = {
     totalEntries: 4211,
@@ -352,8 +350,6 @@ describe('GET /api/v1/admin/audit/summary', () => {
         authAttempts: 64,
         failedAuth: 5,
         lockedOut: 1,
-        scanCompletions: 12,
-        reportReleases: 3,
         chainIntegrityPercent: 100,
         hashMismatches: 0,
         retentionYears: RETENTION_YEARS,

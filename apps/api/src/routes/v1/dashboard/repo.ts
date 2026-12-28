@@ -19,7 +19,6 @@ export interface DateBounds {
   startOfToday: Date;
   quarterStart: Date;
   previousQuarterStart: Date;
-  weekAgo: Date;
   dayAgo: Date;
   twoDaysAgo: Date;
   ninetyDaysAgo: Date;
@@ -36,10 +35,6 @@ export interface KpiRaw {
   refundsYtdUsdCents: number;
   quarterToDateUsdCents: number;
   previousQuarterUsdCents: number;
-  completedJobs: number;
-  closedThisWeek: number;
-  pendingReview: number;
-  activeRunningScans: number;
   criticalCvesTracked: number;
   unpatchedCritical: number;
 }
@@ -114,23 +109,6 @@ export interface NodesRaw {
   total: number;
 }
 
-export interface PipelineRaw {
-  pendingJobs: number;
-  unreviewedJobs: number;
-  running: number;
-  completed: number;
-  closedLast7Days: number;
-}
-
-export interface RunningScanRow {
-  jobCode: string;
-  targetHost: string;
-  scanType: string;
-  analystEmail: string | null;
-  progress: number;
-  etaSeconds: number | null;
-}
-
 export interface ThreatSnapshotRow {
   level: number;
   activeZeroDays: number;
@@ -154,8 +132,6 @@ export interface DashboardRepo {
   traffic(bounds: DateBounds): Promise<TrafficRaw>;
   endpoints(since: Date, limit: number): Promise<EndpointRow[]>;
   nodes(limit: number): Promise<NodesRaw>;
-  pipeline(bounds: DateBounds): Promise<PipelineRaw>;
-  runningScans(limit: number): Promise<RunningScanRow[]>;
   threatSnapshot(): Promise<ThreatSnapshotRow | null>;
   threatsBlockedByDay(since: Date): Promise<BlockedDayRow[]>;
 }
@@ -205,16 +181,6 @@ export class SqlDashboardRepo implements DashboardRepo {
       [bounds.startOfYear, bounds.startOfMonth, bounds.quarterStart, bounds.previousQuarterStart],
     );
 
-    const [jobs] = await this.executor.unsafe<Array<Record<string, string | number>>>(
-      `select
-         count(*) filter (where status = 'completed')::text as completed_jobs,
-         count(*) filter (where status = 'completed' and completed_at >= $1)::text as closed_this_week,
-         count(*) filter (where review_gate_state = 'in_review')::text as pending_review,
-         count(*) filter (where status = 'running')::text as active_running_scans
-       from scan_jobs`,
-      [bounds.weekAgo],
-    );
-
     const [advisories] = await this.executor.unsafe<Array<Record<string, string | number>>>(
       `select
          count(*) filter (where severity = 'critical')::text as critical_tracked,
@@ -230,10 +196,6 @@ export class SqlDashboardRepo implements DashboardRepo {
       refundsYtdUsdCents: num(money?.refunds_ytd),
       quarterToDateUsdCents: num(money?.quarter_to_date),
       previousQuarterUsdCents: num(money?.previous_quarter),
-      completedJobs: num(jobs?.completed_jobs),
-      closedThisWeek: num(jobs?.closed_this_week),
-      pendingReview: num(jobs?.pending_review),
-      activeRunningScans: num(jobs?.active_running_scans),
       criticalCvesTracked: num(advisories?.critical_tracked),
       unpatchedCritical: num(advisories?.unpatched_critical),
     };
@@ -471,56 +433,6 @@ export class SqlDashboardRepo implements DashboardRepo {
       online: num(counts?.online),
       total: num(counts?.total),
     };
-  }
-
-  async pipeline(bounds: DateBounds): Promise<PipelineRaw> {
-    const [row] = await this.executor.unsafe<Array<Record<string, string | number>>>(
-      `select
-         count(*) filter (where status = 'queued')::text as pending_jobs,
-         count(*) filter (where review_gate_state = 'in_review')::text as unreviewed_jobs,
-         count(*) filter (where status = 'running')::text as running,
-         count(*) filter (where status = 'completed')::text as completed,
-         count(*) filter (where status = 'completed' and completed_at >= $1)::text as closed_last_7_days
-       from scan_jobs`,
-      [bounds.weekAgo],
-    );
-    return {
-      pendingJobs: num(row?.pending_jobs),
-      unreviewedJobs: num(row?.unreviewed_jobs),
-      running: num(row?.running),
-      completed: num(row?.completed),
-      closedLast7Days: num(row?.closed_last_7_days),
-    };
-  }
-
-  async runningScans(limit: number): Promise<RunningScanRow[]> {
-    const rows = await this.executor.unsafe<
-      Array<{
-        job_code: string;
-        target_host: string;
-        scan_type: string;
-        analyst_email: string | null;
-        progress: number;
-        eta_seconds: number | null;
-      }>
-    >(
-      `select sj.job_code, sj.target_host, sj.scan_type::text as scan_type,
-              p.email::text as analyst_email, sj.progress, sj.eta_seconds
-         from scan_jobs sj
-         left join profiles p on p.id = sj.analyst_id
-        where sj.status = 'running'
-        order by sj.started_at asc nulls last
-        limit $1`,
-      [limit],
-    );
-    return rows.map((row) => ({
-      jobCode: row.job_code,
-      targetHost: row.target_host,
-      scanType: row.scan_type,
-      analystEmail: row.analyst_email,
-      progress: num(row.progress),
-      etaSeconds: row.eta_seconds === null ? null : num(row.eta_seconds),
-    }));
   }
 
   async threatSnapshot(): Promise<ThreatSnapshotRow | null> {

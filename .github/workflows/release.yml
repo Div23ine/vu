@@ -1,6 +1,6 @@
 name: release
 
-# Build, scan, sign and push the six images (Task 102). Called by deploy.yml
+# Build, scan, sign and push the five images (Task 102). Called by deploy.yml
 # for a commit, or dispatched by hand for a re-release of an existing SHA.
 # Keyless cosign (GitHub OIDC) — no signing key exists to steal.
 
@@ -63,11 +63,6 @@ jobs:
           GIT_SHA="${{ inputs.git_sha }}" CREATED="$(date -u +%FT%TZ)" \
           NODE_BUILD_IMAGE="${{ vars.NODE_BUILD_IMAGE }}" \
           DISTROLESS_IMAGE="${{ vars.DISTROLESS_IMAGE }}" \
-          NMAP_VERSION="${{ vars.NMAP_VERSION }}" NMAP_PACKAGE="${{ vars.NMAP_PACKAGE }}" \
-          NUCLEI_VERSION="${{ vars.NUCLEI_VERSION }}" NUCLEI_SHA256="${{ vars.NUCLEI_SHA256 }}" \
-          HTTPX_VERSION="${{ vars.HTTPX_VERSION }}" HTTPX_SHA256="${{ vars.HTTPX_SHA256 }}" \
-          TESTSSL_VERSION="${{ vars.TESTSSL_VERSION }}" TESTSSL_SHA256="${{ vars.TESTSSL_SHA256 }}" \
-          NUCLEI_TEMPLATES_REF="${{ vars.NUCLEI_TEMPLATES_REF }}" \
           docker buildx bake --push --provenance mode=max --sbom \
             --metadata-file bake-metadata.json
 

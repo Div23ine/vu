@@ -149,8 +149,6 @@ describe('SECRET_NAMES', () => {
       'TURNSTILE_SECRET_KEY',
       'R2_ACCESS_KEY_ID',
       'R2_SECRET_ACCESS_KEY',
-      // Task 40g: the scan controller's HMAC callback key.
-      'SCAN_CONTROLLER_HMAC_KEY',
       // Task 99: the edge origin lock's shared secret.
       'EDGE_ORIGIN_SECRET',
     ]);
@@ -285,14 +283,13 @@ describe('redis connection options', () => {
 });
 
 describe('queue job options', () => {
-  it('retries three times with exponential backoff, but never retries a scan', () => {
+  it('retries three times with exponential backoff', () => {
     expect(DEFAULT_JOB_OPTIONS).toEqual({
       attempts: 3,
       backoff: { type: 'exponential', delay: 5000 },
       removeOnComplete: { age: 86400, count: 1000 },
       removeOnFail: { age: 604800 },
     });
-    expect(QUEUE_JOB_OPTIONS.scan.attempts).toBe(1);
     for (const name of ['broadcast', 'maintenance', 'pdf', 'notify'] as const) {
       expect(QUEUE_JOB_OPTIONS[name].attempts).toBe(3);
     }

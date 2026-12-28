@@ -90,7 +90,7 @@ describe('Onboarding — hero copy', () => {
     expect(screen.getByText('your VUNVAULT workspace.')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Tell us who you are and how you work. This information shapes your scan scope, your compliance mapping and the reporting format you receive. It takes about two minutes — and nothing is shared outside VUNVAULT.',
+        'Tell us who you are and how you work. This information shapes your compliance mapping and the reporting format you receive. It takes about two minutes — and nothing is shared outside VUNVAULT.',
       ),
     ).toBeInTheDocument();
     expect(screen.getByText('256-bit encrypted submission')).toBeInTheDocument();
@@ -106,7 +106,7 @@ describe('Onboarding — step 1 (personal & contact)', () => {
     expect(screen.getByRole('heading', { name: 'Who are we protecting?' })).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Use the name and contact details you want attached to your security reports. We use your email for scan notifications and your phone for critical alerts only.',
+        'Use the name and contact details you want attached to your security reports. We use your email for notifications and your phone for critical alerts only.',
       ),
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/Full name/)).toHaveAttribute('placeholder', 'Jane Wanjiru Kamau');

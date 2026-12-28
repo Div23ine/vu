@@ -6,9 +6,7 @@ import {
   DashboardKpis,
   EndpointStat,
   NodesResponse,
-  PipelineSummary,
   RevenueSummary,
-  RunningScansResponse,
   ThreatLevel,
   TransactionsResponse,
   TrafficSummary,
@@ -22,7 +20,7 @@ import { readThrough, type DashboardCache } from './cache.js';
 /**
  * The Command Center (Task 37).
  *
- * Nine GET endpoints, all staff-only, all AAL2, all `dashboard:read`, all cached
+ * Seven GET endpoints, all staff-only, all AAL2, all `dashboard:read`, all cached
  * for fifteen seconds under `dash:<name>`. There is no write here: the dashboard
  * describes the platform, it does not change it.
  *
@@ -40,13 +38,11 @@ const DashboardQuery = z.object({
 export const DEFAULT_TRANSACTION_LIMIT = 6;
 export const DEFAULT_ENDPOINT_LIMIT = 6;
 export const DEFAULT_NODE_LIMIT = 6;
-export const DEFAULT_RUNNING_LIMIT = 5;
 
 export interface DashboardRoutesOptions {
   /** Test seams. */
   repo?: DashboardRepo;
   cache?: DashboardCache;
-  workerSlotsTotal?: number;
   now?: () => Date;
 }
 
@@ -64,7 +60,6 @@ const dashboardRoutes: FastifyPluginAsync<DashboardRoutesOptions> = async (fasti
   function serviceFor(): DashboardService {
     return new DashboardService({
       repo: repoFor(),
-      workerSlotsTotal: options.workerSlotsTotal,
       now: options.now,
     });
   }
@@ -147,15 +142,6 @@ const dashboardRoutes: FastifyPluginAsync<DashboardRoutesOptions> = async (fasti
     'nodes',
     NodesResponse,
     (service, limit) => service.nodes(limit ?? DEFAULT_NODE_LIMIT),
-    false,
-  );
-  panel('/admin/dashboard/pipeline', 'pipeline', PipelineSummary, (service) => service.pipeline());
-  // As above: `{ data, shown, total }` is already the envelope.
-  panel(
-    '/admin/dashboard/running-scans',
-    'running-scans',
-    RunningScansResponse,
-    (service, limit) => service.runningScans(limit ?? DEFAULT_RUNNING_LIMIT),
     false,
   );
   panel('/admin/dashboard/threat-level', 'threat-level', ThreatLevel, (service) =>
