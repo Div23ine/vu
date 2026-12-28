@@ -1,27 +1,30 @@
 import type { Metadata } from 'next';
-import { FreeResources } from './_components/free-resources';
-import { PremiumProducts } from './_components/premium-products';
-import { ProductsHero } from './_components/products-hero';
 
 /**
- * `/products` — hero → premium catalog → open tooling (fetched live from
- * the API). Marketing layout supplies the chrome.
+ * `/products` stays available as a landing route, but does not advertise
+ * products or resources until VUNVAULT has something published.
  */
 
-// The root layout's template renders this as "Products — VUNVAULT".
 export const metadata: Metadata = {
   alternates: { canonical: '/products' },
-  description:
-    'Explore VUNVAULT's free security resources and tooling. The commercial product catalogue is currently unavailable.',
+  description: 'VUNVAULT product catalogue. No products or resources are currently available.',
   title: 'Products',
 };
 
 export default function ProductsPage() {
   return (
-    <>
-      <ProductsHero />
-      <PremiumProducts />
-      <FreeResources />
-    </>
+    <section className="min-h-[55vh] flex items-center justify-center px-4 py-20">
+      <div className="mx-auto max-w-xl text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500">
+          VUNVAULT Catalogue
+        </p>
+        <h1 className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight text-neutral-900">
+          No products or resources available
+        </h1>
+        <p className="mt-4 text-base leading-relaxed text-neutral-500">
+          There is nothing available in the catalogue at the moment. Please check back later.
+        </p>
+      </div>
+    </section>
   );
 }
