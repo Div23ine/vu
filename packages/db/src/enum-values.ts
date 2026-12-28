@@ -84,80 +84,9 @@ export type Industry = (typeof INDUSTRIES)[number];
 export const INVITATION_STATUSES = ['draft', 'pending', 'accepted', 'revoked', 'expired'] as const;
 export type InvitationStatus = (typeof INVITATION_STATUSES)[number];
 
-/** Postgres enum `scan_type`. */
-export const SCAN_TYPES = ['external', 'api', 'internal', 'network', 'mobile'] as const;
-export type ScanType = (typeof SCAN_TYPES)[number];
-
-/** Postgres enum `scan_priority`. */
-export const SCAN_PRIORITIES = ['critical', 'high', 'medium', 'low'] as const;
-export type ScanPriority = (typeof SCAN_PRIORITIES)[number];
-
-/** Postgres enum `scan_environment`. */
-export const SCAN_ENVIRONMENTS = ['production', 'staging'] as const;
-export type ScanEnvironment = (typeof SCAN_ENVIRONMENTS)[number];
-
-/** Postgres enum `scan_status`. */
-export const SCAN_STATUSES = [
-  'queued',
-  'running',
-  'awaiting_review',
-  'completed',
-  'held',
-  'rejected',
-  'cancelled',
-] as const;
-export type ScanStatus = (typeof SCAN_STATUSES)[number];
-
-/** Postgres enum `review_gate_state`. */
-export const REVIEW_GATE_STATES = [
-  'not_eligible',
-  'in_review',
-  'approved_released',
-  'held_blocked',
-  'blocked_payment',
-] as const;
-export type ReviewGateState = (typeof REVIEW_GATE_STATES)[number];
-
-/** Postgres enum `review_decision`. */
-export const REVIEW_DECISIONS = ['approve_release', 'hold_remediation', 'reject_archive'] as const;
-export type ReviewDecision = (typeof REVIEW_DECISIONS)[number];
-
-/** Postgres enum `review_check_key`. */
-export const REVIEW_CHECK_KEYS = [
-  'scope_authorisation_verified',
-  'evidence_sanitised',
-  'critical_high_validated',
-  'remediation_guidance_attached',
-  'client_redaction_approved',
-] as const;
-export type ReviewCheckKey = (typeof REVIEW_CHECK_KEYS)[number];
-
 /** Postgres enum `finding_severity`. */
 export const FINDING_SEVERITIES = ['critical', 'high', 'medium', 'low'] as const;
 export type FindingSeverity = (typeof FINDING_SEVERITIES)[number];
-
-/** Postgres enum `finding_status`. */
-export const FINDING_STATUSES = ['open', 'validated', 'false_positive', 'remediated'] as const;
-export type FindingStatus = (typeof FINDING_STATUSES)[number];
-
-/** Postgres enum `pentest_target_type`. */
-export const PENTEST_TARGET_TYPES = [
-  'web_application',
-  'network_infrastructure',
-  'api',
-  'mobile_app',
-] as const;
-export type PentestTargetType = (typeof PENTEST_TARGET_TYPES)[number];
-
-/** Postgres enum `pentest_status`. */
-export const PENTEST_STATUSES = [
-  'received',
-  'scoping',
-  'scheduled',
-  'converted',
-  'declined',
-] as const;
-export type PentestStatus = (typeof PENTEST_STATUSES)[number];
 
 /** Postgres enum `payment_status`. */
 export const PAYMENT_STATUSES = ['paid', 'pending', 'overdue'] as const;
@@ -359,9 +288,6 @@ export const NOTIFICATION_EVENTS = [
   'signin_new_device',
   'credentials_changed',
   'failed_auth',
-  'scan_completed',
-  'job_awaiting_review',
-  'critical_finding',
   'advisory_broadcast',
   'threat_level_change',
   'content_awaiting_moderation',
@@ -481,17 +407,7 @@ export const ENUM_VALUES = {
   account_type: ACCOUNT_TYPES,
   industry: INDUSTRIES,
   invitation_status: INVITATION_STATUSES,
-  scan_type: SCAN_TYPES,
-  scan_priority: SCAN_PRIORITIES,
-  scan_environment: SCAN_ENVIRONMENTS,
-  scan_status: SCAN_STATUSES,
-  review_gate_state: REVIEW_GATE_STATES,
-  review_decision: REVIEW_DECISIONS,
-  review_check_key: REVIEW_CHECK_KEYS,
   finding_severity: FINDING_SEVERITIES,
-  finding_status: FINDING_STATUSES,
-  pentest_target_type: PENTEST_TARGET_TYPES,
-  pentest_status: PENTEST_STATUSES,
   payment_status: PAYMENT_STATUSES,
   invoice_status: INVOICE_STATUSES,
   subscription_status: SUBSCRIPTION_STATUSES,

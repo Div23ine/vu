@@ -40,10 +40,3 @@ provider "helm" {
   }
 }
 
-provider "kubernetes" {
-  alias                  = "k3s"
-  host                   = var.k3s_kubeconfig_host
-  cluster_ca_certificate = var.k3s_kubeconfig_ca
-  client_certificate     = var.k3s_kubeconfig_client_cert
-  client_key             = var.k3s_kubeconfig_client_key
-}

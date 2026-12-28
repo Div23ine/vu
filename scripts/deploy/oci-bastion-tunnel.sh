@@ -2,8 +2,8 @@
 # Open an OCI Bastion port-forward session to a private Kubernetes API and
 # export a KUBECONFIG that points at the forwarded local port (Task 102).
 #
-# Usage: oci-bastion-tunnel.sh <oke|k3s>
-# Env:   BASTION_ID, COMPARTMENT_ID, plus a configured OCI CLI profile.
+# Usage: oci-bastion-tunnel.sh <oke>
+# Env:   BASTION_ID, plus a configured OCI CLI profile.
 #        KUBECONFIG_SOURCE may point at a fetched kubeconfig template whose
 #        server URL gets rewritten to the local forward.
 #
@@ -15,8 +15,7 @@ LOCAL_PORT="${LOCAL_PORT:-6443}"
 
 case "$TARGET" in
   oke) TARGET_HOST="${OKE_API_HOST:?OKE_API_HOST must be the private endpoint hostname}" ;;
-  k3s) TARGET_HOST="${K3S_API_HOST:?K3S_API_HOST must be the k3s control node IP}" ;;
-  *) echo "usage: $0 <oke|k3s>" >&2; exit 2 ;;
+  *) echo "usage: $0 <oke>" >&2; exit 2 ;;
 esac
 
 SESSION_ID="$(oci bastion session create-ported \
@@ -53,8 +52,7 @@ for _ in $(seq 1 30); do
 done
 
 # Point the kubeconfig at the forward. CI provides the cluster kubeconfig
-# (fetched with `oci ce cluster generate-kubeconfig` for OKE, or the k3s
-# server's file via the session) as KUBECONFIG already; rewrite the server.
+# (fetched with `oci ce cluster generate-kubeconfig`) as KUBECONFIG already; rewrite the server.
 if [ -n "${KUBECONFIG:-}" ] && [ -f "${KUBECONFIG}" ]; then
   kubectl config set-cluster "$(kubectl config current-context | cut -d/ -f2)" \
     --server="https://127.0.0.1:${LOCAL_PORT}" --insecure-skip-tls-verify=false >/dev/null

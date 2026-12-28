@@ -8,16 +8,6 @@ output "oke_private_endpoint" {
   value       = module.oke.cluster_endpoint
 }
 
-output "scan_vcn_id" {
-  description = "The isolated scan VCN (no peering, public egress only)."
-  value       = module.network_scan.vcn_id
-}
-
-output "k3s_server_private_ip" {
-  description = "k3s control node — reachable only inside the scan VCN."
-  value       = module.k3s.server_private_ip
-}
-
 output "vault_id" {
   description = "OCI Vault holding every application secret."
   value       = module.vault.vault_id
@@ -38,7 +28,3 @@ output "bastion_oke_id" {
   value       = module.bastion.oke_bastion_id
 }
 
-output "bastion_scan_id" {
-  description = "Bastion in front of the k3s API."
-  value       = module.bastion.scan_bastion_id
-}

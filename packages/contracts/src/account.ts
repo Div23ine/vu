@@ -340,21 +340,6 @@ export const NOTIFICATION_EVENT_META: Record<
     title: 'Failed authentication attempts',
     description: 'Burst of failed sign-ins against your account from any source.',
   },
-  scan_completed: {
-    group: 'Scan Operations',
-    title: 'Scan completed',
-    description: 'A job assigned to you finishes execution and results are ready.',
-  },
-  job_awaiting_review: {
-    group: 'Scan Operations',
-    title: 'Job awaiting review gate',
-    description: 'A job is blocked on the Mandatory Admin Review Gate and requires your attention.',
-  },
-  critical_finding: {
-    group: 'Scan Operations',
-    title: 'Critical finding detected',
-    description: 'A scan has produced a critical severity finding requiring escalation.',
-  },
   advisory_broadcast: {
     group: 'Threat Intelligence',
     title: 'Zero-day advisory broadcast',
@@ -378,13 +363,12 @@ export const NOTIFICATION_EVENT_META: Record<
   weekly_digest: {
     group: 'Administrative',
     title: 'Weekly digest',
-    description: 'A Monday morning summary of scans, releases, threats and audit events.',
+    description: 'A Monday morning summary of account activity, threats and audit events.',
   },
 };
 
 export const NOTIFICATION_GROUPS = [
   'Security & Access',
-  'Scan Operations',
   'Threat Intelligence',
   'Administrative',
 ] as const;

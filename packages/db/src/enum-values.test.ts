@@ -13,8 +13,6 @@ import {
   CONTENT_TYPES,
   DISPLAY_CURRENCIES,
   ENUM_VALUES,
-  FINDING_SEVERITIES,
-  FINDING_STATUSES,
   INDUSTRIES,
   INVOICE_STATUSES,
   INVITATION_STATUSES,
@@ -26,21 +24,11 @@ import {
   PAYMENT_CHANNELS,
   PAYMENT_PROVIDERS,
   PAYMENT_STATUSES,
-  PENTEST_STATUSES,
-  PENTEST_TARGET_TYPES,
-  REVIEW_CHECK_KEYS,
-  REVIEW_DECISIONS,
-  REVIEW_GATE_STATES,
   RISK_FLAGS,
-  SCAN_ENVIRONMENTS,
-  SCAN_PRIORITIES,
-  SCAN_STATUSES,
-  SCAN_TYPES,
   SUBSCRIPTION_STATUSES,
   TEAMS,
   USER_ROLES,
   type AuditCategory,
-  type ReviewGateState,
   type UserRole,
 } from './enum-values.js';
 
@@ -101,32 +89,6 @@ const EXPECTED_COUNTS: Record<string, readonly [string[], number]> = {
     11,
   ],
   INVITATION_STATUSES: [['draft', 'pending', 'accepted', 'revoked', 'expired'], 5],
-  SCAN_TYPES: [['external', 'api', 'internal', 'network', 'mobile'], 5],
-  SCAN_PRIORITIES: [['critical', 'high', 'medium', 'low'], 4],
-  SCAN_ENVIRONMENTS: [['production', 'staging'], 2],
-  SCAN_STATUSES: [
-    ['queued', 'running', 'awaiting_review', 'completed', 'held', 'rejected', 'cancelled'],
-    7,
-  ],
-  REVIEW_GATE_STATES: [
-    ['not_eligible', 'in_review', 'approved_released', 'held_blocked', 'blocked_payment'],
-    5,
-  ],
-  REVIEW_DECISIONS: [['approve_release', 'hold_remediation', 'reject_archive'], 3],
-  REVIEW_CHECK_KEYS: [
-    [
-      'scope_authorisation_verified',
-      'evidence_sanitised',
-      'critical_high_validated',
-      'remediation_guidance_attached',
-      'client_redaction_approved',
-    ],
-    5,
-  ],
-  FINDING_SEVERITIES: [['critical', 'high', 'medium', 'low'], 4],
-  FINDING_STATUSES: [['open', 'validated', 'false_positive', 'remediated'], 4],
-  PENTEST_TARGET_TYPES: [['web_application', 'network_infrastructure', 'api', 'mobile_app'], 4],
-  PENTEST_STATUSES: [['received', 'scoping', 'scheduled', 'converted', 'declined'], 5],
   PAYMENT_STATUSES: [['paid', 'pending', 'overdue'], 3],
   INVOICE_STATUSES: [['draft', 'pending', 'paid', 'overdue', 'void'], 5],
   SUBSCRIPTION_STATUSES: [['active', 'past_due', 'canceled', 'incomplete'], 4],
@@ -203,22 +165,7 @@ const EXPECTED_COUNTS: Record<string, readonly [string[], number]> = {
   ],
   ENTITY_TYPES: [['individual', 'company', 'corporation'], 3],
   RECOVERY_QUESTIONS: [['first_pet', 'birth_city', 'maiden_name', 'first_car', 'first_school'], 5],
-  NOTIFICATION_EVENTS: [
-    [
-      'signin_new_device',
-      'credentials_changed',
-      'failed_auth',
-      'scan_completed',
-      'job_awaiting_review',
-      'critical_finding',
-      'advisory_broadcast',
-      'threat_level_change',
-      'content_awaiting_moderation',
-      'team_member_provisioned',
-      'weekly_digest',
-    ],
-    11,
-  ],
+  NOTIFICATION_EVENTS: [['signin_new_device', 'credentials_changed', 'failed_auth', 'advisory_broadcast', 'threat_level_change', 'content_awaiting_moderation', 'team_member_provisioned', 'weekly_digest'], 8],
   NOTIFICATION_CHANNELS: [['in_app', 'email', 'sms', 'push'], 4],
   BLOG_CATEGORIES: [['news', 'threat_intel', 'blog', 'industry_updates', 'tutorials'], 5],
   // Task 40b: the marketing store addendum.
@@ -230,14 +177,13 @@ describe('enum tuples', () => {
     for (const [name, [values, count]] of Object.entries(EXPECTED_COUNTS)) {
       expect(values, `${name} length`).toHaveLength(count);
     }
-    expect(Object.keys(EXPECTED_COUNTS)).toHaveLength(51);
+    expect(Object.keys(EXPECTED_COUNTS)).toHaveLength(41);
   });
 
   it('exposes every tuple through ENUM_VALUES under its Postgres enum name', () => {
     // 39 core + 5 (Task 20b) + 6 (Task 20c) + 1 (Task 40b).
     expect(Object.keys(ENUM_VALUES)).toHaveLength(51);
     expect(ENUM_VALUES.user_role).toBe(USER_ROLES);
-    expect(ENUM_VALUES.review_gate_state).toBe(REVIEW_GATE_STATES);
     expect(ENUM_VALUES.display_currency).toBe(DISPLAY_CURRENCIES);
   });
 
@@ -272,47 +218,6 @@ describe('enum tuples', () => {
     expect(TEAMS).toContain('curriculum_product');
     expect(INDUSTRIES).toContain('sacco_microfinance');
     expect(INVITATION_STATUSES).toEqual(['draft', 'pending', 'accepted', 'revoked', 'expired']);
-  });
-
-  it('pins the scan and review-gate enums', () => {
-    expect(SCAN_TYPES).toEqual(['external', 'api', 'internal', 'network', 'mobile']);
-    expect(SCAN_PRIORITIES).toEqual(['critical', 'high', 'medium', 'low']);
-    expect(SCAN_ENVIRONMENTS).toEqual(['production', 'staging']);
-    expect(SCAN_STATUSES).toEqual([
-      'queued',
-      'running',
-      'awaiting_review',
-      'completed',
-      'held',
-      'rejected',
-      'cancelled',
-    ]);
-    expect(REVIEW_GATE_STATES).toEqual([
-      'not_eligible',
-      'in_review',
-      'approved_released',
-      'held_blocked',
-      'blocked_payment',
-    ]);
-    expect(REVIEW_DECISIONS).toEqual(['approve_release', 'hold_remediation', 'reject_archive']);
-    // The five checks of the Mandatory Admin Review Gate.
-    expect(REVIEW_CHECK_KEYS).toHaveLength(5);
-    expect(REVIEW_CHECK_KEYS).toEqual([
-      'scope_authorisation_verified',
-      'evidence_sanitised',
-      'critical_high_validated',
-      'remediation_guidance_attached',
-      'client_redaction_approved',
-    ]);
-    expect(FINDING_SEVERITIES).toEqual(['critical', 'high', 'medium', 'low']);
-    expect(FINDING_STATUSES).toEqual(['open', 'validated', 'false_positive', 'remediated']);
-    expect(PENTEST_TARGET_TYPES).toEqual([
-      'web_application',
-      'network_infrastructure',
-      'api',
-      'mobile_app',
-    ]);
-    expect(PENTEST_STATUSES).toEqual(['received', 'scoping', 'scheduled', 'converted', 'declined']);
   });
 
   it('pins the billing enums around USD-only settlement', () => {
@@ -400,10 +305,8 @@ describe('enum tuples', () => {
 
   it('derives the union types from the tuples', () => {
     const role: UserRole = 'security_analyst';
-    const gate: ReviewGateState = 'approved_released';
     const category: AuditCategory = 'report_release';
     expect(USER_ROLES).toContain(role);
-    expect(REVIEW_GATE_STATES).toContain(gate);
     expect(AUDIT_CATEGORIES).toContain(category);
   });
 });

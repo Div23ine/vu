@@ -8,8 +8,6 @@ variable "compartment_ocid" { type = string }
 variable "name_prefix" { type = string }
 variable "oke_vcn_id" { type = string }
 variable "oke_target_subnet_id" { type = string }
-variable "scan_vcn_id" { type = string }
-variable "scan_target_subnet_id" { type = string }
 variable "allowed_cidrs" { type = list(string) }
 
 resource "oci_bastion_bastion" "oke" {
@@ -21,14 +19,4 @@ resource "oci_bastion_bastion" "oke" {
   max_session_ttl_in_seconds   = 3600
 }
 
-resource "oci_bastion_bastion" "scan" {
-  compartment_id       = var.compartment_ocid
-  name                 = "${var.name_prefix}-bastion-scan"
-  bastion_type         = "STANDARD"
-  target_subnet_id     = var.scan_target_subnet_id
-  client_cidr_block_allow_list = var.allowed_cidrs
-  max_session_ttl_in_seconds   = 3600
-}
-
 output "oke_bastion_id" { value = oci_bastion_bastion.oke.id }
-output "scan_bastion_id" { value = oci_bastion_bastion.scan.id }

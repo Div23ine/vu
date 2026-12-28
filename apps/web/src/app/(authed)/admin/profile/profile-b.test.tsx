@@ -319,7 +319,6 @@ describe('/admin/profile#notifications', () => {
     // The four groups are rendered as section rows.
     for (const group of [
       'Security & Access',
-      'Scan Operations',
       'Threat Intelligence',
       'Administrative',
     ]) {

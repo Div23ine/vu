@@ -65,43 +65,6 @@ variable "node_count" {
   default     = 3
 }
 
-variable "k3s_image_id" {
-  description = "OCID of the Oracle Linux image for k3s instances."
-  type        = string
-}
-
-variable "k3s_version" {
-  description = "k3s release, e.g. v1.30.4+k3s1."
-  type        = string
-}
-
-variable "k3s_shape" {
-  type    = string
-  default = "VM.Standard.E4.Flex"
-}
-
-variable "k3s_ocpus" {
-  type    = number
-  default = 2
-}
-
-variable "k3s_memory_gbs" {
-  type    = number
-  default = 16
-}
-
-variable "scan_agent_count" {
-  description = "Number of k3s scan agents (the controller is separate)."
-  type        = number
-  default     = 2
-}
-
-variable "k3s_ssh_public_key" {
-  description = "SSH key for k3s instance access THROUGH the bastion only."
-  type        = string
-  sensitive   = true
-}
-
 # --- access ------------------------------------------------------------------
 
 variable "bastion_allowed_cidrs" {
@@ -130,30 +93,6 @@ variable "oke_kubeconfig_ca" {
 }
 
 variable "oke_kubeconfig_token" {
-  type      = string
-  default   = ""
-  sensitive = true
-}
-
-variable "k3s_kubeconfig_host" {
-  type      = string
-  default   = ""
-  sensitive = true
-}
-
-variable "k3s_kubeconfig_ca" {
-  type      = string
-  default   = ""
-  sensitive = true
-}
-
-variable "k3s_kubeconfig_client_cert" {
-  type      = string
-  default   = ""
-  sensitive = true
-}
-
-variable "k3s_kubeconfig_client_key" {
   type      = string
   default   = ""
   sensitive = true
@@ -199,7 +138,6 @@ variable "secret_names" {
     "NVD_API_KEY",
     "R2_ACCESS_KEY_ID",
     "R2_SECRET_ACCESS_KEY",
-    "SCAN_CONTROLLER_HMAC_KEY",
     "TURNSTILE_SECRET_KEY",
     "CF_ANALYTICS_TOKEN",
     "CF_ACCOUNT_ID",

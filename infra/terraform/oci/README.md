@@ -1,44 +1,40 @@
-# `infra/terraform/oci` — the Oracle Cloud stack (Task 98)
+# `infra/terraform/oci` — Oracle Cloud stack
 
-OKE for the API and workers, an **isolated k3s scan network**, OCI Vault,
-OCIR, least-privilege IAM and bastions. Cloudflare lives in Task 99's stack;
-nothing here provisions a DNS record.
+OKE hosts the Vunvault API and workers. This stack also provisions OCI Vault,
+OCIR, least-privilege workload IAM, and a bastion for private OKE API access.
+Cloudflare is managed by the separate edge stack.
 
 ## Layout
 
-| Path                    | What it owns                                                                                                                                                                                                   |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `modules/network-oke`   | VCN `10.10.0.0/16`: private API endpoint, private nodes, public LB subnet (the only `0.0.0.0/0` ingress in the repo: TCP 80/443), bastion subnet                                                               |
-| `modules/oke`           | Enhanced cluster, private endpoint, one E4.Flex pool (2 OCPU / 16 GB, 3 nodes across ADs), workload identity                                                                                                   |
-| `modules/network-scan`  | VCN `10.20.0.0/16`: one private subnet behind NAT, **no DRG/peering**, egress = the generated 103-CIDR public allow-list (`egress_cidrs.generated.tf`, regenerate: `node scripts/gen-scan-egress.mjs --write`) |
-| `modules/k3s`           | Control + N agents, no public IPs, IMDSv2-only, join token via cloud-init 0600, host-firewall DROPs for link-local/RFC1918 FORWARD traffic                                                                     |
-| `modules/vault`         | DEFAULT vault, AES-256 master key, one secret per `SECRET_NAMES` entry with `CHANGE_ME` + `ignore_changes` — operators set real values out-of-band                                                             |
-| `modules/registry`      | Six private immutable OCIR repositories                                                                                                                                                                        |
-| `modules/iam`           | Dynamic groups + commented policies: pod workload identity scoped per service account; k3s nodes may `read repos` and nothing else                                                                             |
-| `modules/bastion`       | One bastion per VCN — the only path to either Kubernetes API                                                                                                                                                   |
-| `modules/k8s-bootstrap` | ingress-nginx + external-secrets (pinned charts), the OCI `ClusterSecretStore`, `ocir-pull` secrets, the controller's Vault-sourced secret                                                                     |
+| Path | What it owns |
+| --- | --- |
+| `modules/network-oke` | OKE VCN, private API endpoint, private nodes, public load-balancer subnet and bastion subnet |
+| `modules/oke` | OKE cluster, private endpoint, node pool and workload identity |
+| `modules/vault` | OCI Vault and application secret references; operators set real values out-of-band |
+| `modules/registry` | Private immutable OCIR repositories |
+| `modules/iam` | OKE workload identity and deployment policies |
+| `modules/bastion` | Bastion access to the private OKE API |
+| `modules/k8s-bootstrap` | ingress-nginx, external-secrets, OCI ClusterSecretStore and OCIR pull secret |
 
 ## Operating it
 
 ```sh
 terraform init -backend-config=bucket=<state-bucket> -backend-config=key=oci/<env>/terraform.tfstate \
   -backend-config=endpoint=https://<namespace>.compat.objectstorage.<region>.oraclecloud.com
-terraform plan -var-file=<environment>.tfvars   # plus TF_VAR_* for the kubeconfig/OCIR secrets
+terraform plan -var-file=<environment>.tfvars
 ```
 
-First-boot ordering: apply the infra stack with the `k8s_bootstrap` module
-targeted OUT (`-target=module.oke …`), fetch both kubeconfigs through bastion
-port-forwards, export the `*_kubeconfig_*` TF_VARs, then apply fully.
+First boot: apply the infrastructure, fetch the OKE kubeconfig through the
+bastion port-forward, export the OKE kubeconfig variables as `TF_VAR_*`, then
+apply the complete stack.
 
 ## Read this before you touch state
 
-**The state file contains secrets**: the k3s join token, the OCIR auth token
-and the controller secret values fetched from Vault. The backend bucket MUST
-be private, versioned and encrypted with a customer-managed key, and state
-access is a security-review-level permission. Never `terraform state pull`
-into a terminal recording, a CI log or a ticket.
+Terraform state may contain the OCIR auth token and other sensitive deployment
+values. The backend bucket must be private, versioned and encrypted with a
+customer-managed key. Never print or copy state into terminal recordings, CI
+logs or tickets.
 
-`.terraform.lock.hcl` is committed (generated on first `terraform init` in
-CI — run `terraform providers lock -platform=linux/amd64` once and commit the
-result). `*.tfvars` other than `example.tfvars` are gitignored, and
-`scripts/verify-terraform.mjs` fails the build if one appears.
+The removed scan-controller and isolated scan-cluster resources are no longer
+declared here. A Terraform plan against a state that still contains those
+resources will propose destroying them; review that plan before applying it.

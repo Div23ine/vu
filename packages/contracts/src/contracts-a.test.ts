@@ -18,8 +18,6 @@ import { ErrorEnvelope, IsoDateTime, PageQuery, paginated, Uuid, UsdCents } from
 import {
   AuditCategorySchema,
   DisplayCurrencySchema,
-  ReviewGateStateSchema,
-  ScanStatusSchema,
   UserRoleSchema,
 } from './enums';
 import {
@@ -90,10 +88,6 @@ describe('enums', () => {
   it('accepts database values and rejects anything else', () => {
     expect(UserRoleSchema.parse('security_analyst')).toBe('security_analyst');
     expect(UserRoleSchema.safeParse('root').success).toBe(false);
-    expect(ScanStatusSchema.parse('awaiting_review')).toBe('awaiting_review');
-    expect(ScanStatusSchema.safeParse('done').success).toBe(false);
-    expect(ReviewGateStateSchema.parse('approved_released')).toBe('approved_released');
-    expect(ReviewGateStateSchema.safeParse('released').success).toBe(false);
     expect(DisplayCurrencySchema.parse('KES')).toBe('KES');
     expect(DisplayCurrencySchema.safeParse('BTC').success).toBe(false);
     expect(AuditCategorySchema.parse('report_release')).toBe('report_release');

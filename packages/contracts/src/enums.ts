@@ -19,7 +19,6 @@ import {
   DISPLAY_CURRENCIES,
   ENTITY_TYPES,
   FINDING_SEVERITIES,
-  FINDING_STATUSES,
   INDUSTRIES,
   INVOICE_STATUSES,
   INVITATION_STATUSES,
@@ -34,17 +33,8 @@ import {
   PAYMENT_CHANNELS,
   PAYMENT_PROVIDERS,
   PAYMENT_STATUSES,
-  PENTEST_STATUSES,
-  PENTEST_TARGET_TYPES,
   RECOVERY_QUESTIONS,
-  REVIEW_CHECK_KEYS,
-  REVIEW_DECISIONS,
-  REVIEW_GATE_STATES,
   RISK_FLAGS,
-  SCAN_ENVIRONMENTS,
-  SCAN_PRIORITIES,
-  SCAN_STATUSES,
-  SCAN_TYPES,
   SCOPE_CATEGORIES,
   SUBSCRIPTION_STATUSES,
   TEAMS,
@@ -94,38 +84,8 @@ export type Industry = z.infer<typeof IndustrySchema>;
 export const InvitationStatusSchema = z.enum(INVITATION_STATUSES);
 export type InvitationStatus = z.infer<typeof InvitationStatusSchema>;
 
-export const ScanTypeSchema = z.enum(SCAN_TYPES);
-export type ScanType = z.infer<typeof ScanTypeSchema>;
-
-export const ScanPrioritySchema = z.enum(SCAN_PRIORITIES);
-export type ScanPriority = z.infer<typeof ScanPrioritySchema>;
-
-export const ScanEnvironmentSchema = z.enum(SCAN_ENVIRONMENTS);
-export type ScanEnvironment = z.infer<typeof ScanEnvironmentSchema>;
-
-export const ScanStatusSchema = z.enum(SCAN_STATUSES);
-export type ScanStatus = z.infer<typeof ScanStatusSchema>;
-
-export const ReviewGateStateSchema = z.enum(REVIEW_GATE_STATES);
-export type ReviewGateState = z.infer<typeof ReviewGateStateSchema>;
-
-export const ReviewDecisionSchema = z.enum(REVIEW_DECISIONS);
-export type ReviewDecision = z.infer<typeof ReviewDecisionSchema>;
-
-export const ReviewCheckKeySchema = z.enum(REVIEW_CHECK_KEYS);
-export type ReviewCheckKey = z.infer<typeof ReviewCheckKeySchema>;
-
 export const FindingSeveritySchema = z.enum(FINDING_SEVERITIES);
 export type FindingSeverity = z.infer<typeof FindingSeveritySchema>;
-
-export const FindingStatusSchema = z.enum(FINDING_STATUSES);
-export type FindingStatus = z.infer<typeof FindingStatusSchema>;
-
-export const PentestTargetTypeSchema = z.enum(PENTEST_TARGET_TYPES);
-export type PentestTargetType = z.infer<typeof PentestTargetTypeSchema>;
-
-export const PentestStatusSchema = z.enum(PENTEST_STATUSES);
-export type PentestStatus = z.infer<typeof PentestStatusSchema>;
 
 export const PaymentStatusSchema = z.enum(PAYMENT_STATUSES);
 export type PaymentStatus = z.infer<typeof PaymentStatusSchema>;

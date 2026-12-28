@@ -20,7 +20,6 @@ import {
   DISPLAY_CURRENCIES,
   ENTITY_TYPES,
   FINDING_SEVERITIES,
-  FINDING_STATUSES,
   INDUSTRIES,
   INVITATION_STATUSES,
   INVOICE_STATUSES,
@@ -35,17 +34,8 @@ import {
   PAYMENT_CHANNELS,
   PAYMENT_PROVIDERS,
   PAYMENT_STATUSES,
-  PENTEST_STATUSES,
-  PENTEST_TARGET_TYPES,
   RECOVERY_QUESTIONS,
-  REVIEW_CHECK_KEYS,
-  REVIEW_DECISIONS,
-  REVIEW_GATE_STATES,
   RISK_FLAGS,
-  SCAN_ENVIRONMENTS,
-  SCAN_PRIORITIES,
-  SCAN_STATUSES,
-  SCAN_TYPES,
   SCOPE_CATEGORIES,
   SUBSCRIPTION_STATUSES,
   TEAMS,
@@ -74,17 +64,7 @@ export const mfaMethodEnum = pgEnum('mfa_method', MFA_METHODS);
 export const accountTypeEnum = pgEnum('account_type', ACCOUNT_TYPES);
 export const industryEnum = pgEnum('industry', INDUSTRIES);
 export const invitationStatusEnum = pgEnum('invitation_status', INVITATION_STATUSES);
-export const scanTypeEnum = pgEnum('scan_type', SCAN_TYPES);
-export const scanPriorityEnum = pgEnum('scan_priority', SCAN_PRIORITIES);
-export const scanEnvironmentEnum = pgEnum('scan_environment', SCAN_ENVIRONMENTS);
-export const scanStatusEnum = pgEnum('scan_status', SCAN_STATUSES);
-export const reviewGateStateEnum = pgEnum('review_gate_state', REVIEW_GATE_STATES);
-export const reviewDecisionEnum = pgEnum('review_decision', REVIEW_DECISIONS);
-export const reviewCheckKeyEnum = pgEnum('review_check_key', REVIEW_CHECK_KEYS);
 export const findingSeverityEnum = pgEnum('finding_severity', FINDING_SEVERITIES);
-export const findingStatusEnum = pgEnum('finding_status', FINDING_STATUSES);
-export const pentestTargetTypeEnum = pgEnum('pentest_target_type', PENTEST_TARGET_TYPES);
-export const pentestStatusEnum = pgEnum('pentest_status', PENTEST_STATUSES);
 export const paymentStatusEnum = pgEnum('payment_status', PAYMENT_STATUSES);
 export const invoiceStatusEnum = pgEnum('invoice_status', INVOICE_STATUSES);
 export const subscriptionStatusEnum = pgEnum('subscription_status', SUBSCRIPTION_STATUSES);
