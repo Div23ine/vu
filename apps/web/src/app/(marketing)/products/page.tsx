@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 async function loadProducts(): Promise<ProductView[]> {
   const configuredOrigin = process.env.NEXT_PUBLIC_API_URL;
   if (!configuredOrigin) return [];
-  const apiOrigin = configuredOrigin.replace(/\\/+$/, '');
+  const apiOrigin = configuredOrigin.replace(/\/+$/, '');
   try {
     const response = await fetch(`${apiOrigin}/api/v1/products`, {
       next: { revalidate: 300 },
