@@ -100,7 +100,7 @@ export default function AdminProductsPage() {
   });
 
   const changeState = useMutation({
-    mutationFn: ({ id, action }: { id: string; action: 'publish' | 'unpublish' | 'archive' }) =>
+    mutationFn: ({ id, action }: { id: string; action: 'publish' | 'unpublish' | 'archive' | 'restore' }) =>
       apiPost<{ data: AdminProduct }>(`/api/v1/admin/products/${id}/${action}`),
     onSuccess: (_result, variables) => {
       void queryClient.invalidateQueries({ queryKey: PRODUCTS_KEY });
