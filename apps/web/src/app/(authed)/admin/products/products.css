@@ -90,7 +90,10 @@
   border: 1px solid var(--line);
   border-radius: var(--r-field);
   outline: none;
-  font: 500 13px/1.5 inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
   letter-spacing: normal;
   text-transform: none;
 }
@@ -126,9 +129,9 @@
   letter-spacing: .08em;
   text-transform: uppercase;
 }
-.ap-status-live { color: var(--ok-ink); background: var(--ok-tint); }
-.ap-status-draft { color: var(--warn-ink); background: var(--warn-tint); }
-.ap-status-archived { color: var(--ink-muted); background: var(--surface-muted); }
+.ap-status-live { color: var(--ok-ink); background: var(--ok-bg); }
+.ap-status-draft { color: var(--warn-ink); background: var(--warn-bg); }
+.ap-status-archived { color: var(--ink-muted); background: var(--line); }
 .ap-product-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
 .ap-product-actions .adm-btn { min-height: 34px; padding: 7px 10px; font-size: 10px; }
 .ap-upload { position: relative; cursor: pointer; }
@@ -144,7 +147,7 @@
   cursor: pointer;
   font-weight: 800;
 }
-.adm-btn-danger:hover { background: var(--danger-tint); }
+.adm-btn-danger:hover { background: var(--danger-bg); }
 .ap-empty {
   display: flex;
   align-items: center;
