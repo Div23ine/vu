@@ -37,6 +37,61 @@ export const ProductView = z.object({
 });
 export type ProductView = z.infer<typeof ProductView>;
 
+/** Super-admin catalogue editing contract. New entries are always created unpublished. */
+export const ProductAdminInput = z.object({
+  slug: z.string().min(2).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  name: z.string().trim().min(2).max(120),
+  category: z.string().trim().min(2).max(80),
+  description: z.string().trim().min(10).max(4000),
+  features: z.array(z.string().trim().min(2).max(180)).max(10),
+  priceUsdCents: UsdCents,
+  unitLabel: z.enum(PRODUCT_UNIT_LABELS),
+  sortOrder: z.number().int().min(0).max(32767).default(0),
+});
+export type ProductAdminInput = z.infer<typeof ProductAdminInput>;
+
+export const ProductAdminView = z.object({
+  id: Uuid,
+  slug: z.string(),
+  name: z.string(),
+  category: z.string(),
+  description: z.string(),
+  features: z.array(z.string()),
+  priceUsdCents: UsdCents,
+  unitLabel: z.enum(PRODUCT_UNIT_LABELS),
+  active: z.boolean(),
+  deliveryObjectKey: z.string().nullable(),
+  sortOrder: z.number().int(),
+  archivedAt: IsoDateTime.nullable(),
+  createdAt: IsoDateTime,
+  updatedAt: IsoDateTime,
+});
+export type ProductAdminView = z.infer<typeof ProductAdminView>;
+
+export const ProductDeleteResponse = z.object({
+  data: z.object({ id: Uuid, deleted: z.literal(true) }),
+});
+export type ProductDeleteResponse = z.infer<typeof ProductDeleteResponse>;
+
+export const ProductUploadUrlBody = z.object({
+  contentType: z.literal('application/zip'),
+  sizeBytes: z.number().int().positive().max(100 * 1024 * 1024),
+});
+export type ProductUploadUrlBody = z.infer<typeof ProductUploadUrlBody>;
+
+export const ProductUploadUrlResponse = z.object({
+  data: z.object({
+    uploadUrl: z.string().url(),
+    objectKey: z.string(),
+    headers: z.record(z.string(), z.string()),
+  }),
+});
+export type ProductUploadUrlResponse = z.infer<typeof ProductUploadUrlResponse>;
+
+export const ProductUploadConfirmBody = z.object({ objectKey: z.string().min(1).max(500) });
+export type ProductUploadConfirmBody = z.infer<typeof ProductUploadConfirmBody>;
+
+
 export const PurchaseBody = z.object({
   productId: Uuid,
 });
