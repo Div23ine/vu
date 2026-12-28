@@ -110,9 +110,9 @@ describe('NotificationDispatcher.dispatch', () => {
     const { dispatcher, jobs } = makeDispatcher({ now: () => new Date('2026-09-24T09:00:00Z') });
     const result = await dispatcher.dispatch({
       userId: USER_ID,
-      event: 'scan_completed',
-      title: 'Scan finished',
-      body: '3 findings',
+      event: 'weekly_digest',
+      title: 'Weekly digest',
+      body: 'Your account summary',
     });
     expect(channels(jobs)).toEqual(['in_app', 'email', 'sms']);
     expect(result.enqueued).toEqual(['in_app', 'email', 'sms', 'push']);
@@ -155,9 +155,9 @@ describe('NotificationDispatcher.dispatch', () => {
     const { dispatcher, jobs } = makeDispatcher({ toggles: ALL_OFF });
     await dispatcher.dispatch({
       userId: USER_ID,
-      event: 'critical_finding',
-      title: 'SEV-1',
-      body: 'Critical finding',
+      event: 'advisory_broadcast',
+      title: 'SEV-1 advisory',
+      body: 'Critical threat advisory',
       critical: true,
     });
     expect(channels(jobs)).toEqual(['in_app', 'email', 'sms']);
@@ -169,9 +169,9 @@ describe('NotificationDispatcher.dispatch', () => {
     });
     const result = await dispatcher.dispatch({
       userId: USER_ID,
-      event: 'job_awaiting_review',
-      title: 'Needs review',
-      body: 'Scan 42',
+      event: 'weekly_digest',
+      title: 'Weekly digest',
+      body: 'Account summary',
     });
     expect(channels(jobs)).toEqual(['in_app']);
     expect(result.suppressed).toEqual(['email', 'sms', 'push']);
