@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import type { ProductAdminInput as ProductInput, ProductAdminView as AdminProduct } from '@vunvault/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Archive, Check, Edit3, PackagePlus, Plus, RefreshCw, Trash2, UploadCloud, X } from 'lucide-react';
 import { toast } from '@vunvault/ui';
@@ -10,34 +11,6 @@ import { AdminPageHead } from '../_components/admin-page-head';
 import './products.css';
 
 type ProductUnit = 'license' | 'year' | 'pack';
-
-interface AdminProduct {
-  id: string;
-  slug: string;
-  name: string;
-  category: string;
-  description: string;
-  features: string[];
-  priceUsdCents: number;
-  unitLabel: ProductUnit;
-  active: boolean;
-  deliveryObjectKey: string | null;
-  sortOrder: number;
-  archivedAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface ProductInput {
-  slug: string;
-  name: string;
-  category: string;
-  description: string;
-  features: string[];
-  priceUsdCents: number;
-  unitLabel: ProductUnit;
-  sortOrder: number;
-}
 
 interface ProductForm {
   slug: string;
