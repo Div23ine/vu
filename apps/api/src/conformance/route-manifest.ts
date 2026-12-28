@@ -114,6 +114,8 @@ export const AUDIT_EXEMPT: readonly string[] = [
   'POST /api/v1/waitlist',
   'POST /api/v1/studio/images/upload-url',
   'POST /api/v1/account-settings/avatar/upload-url',
+  // Issues a short-lived R2 upload URL; the archive is recorded and audited only on confirm.
+  'POST /api/v1/admin/products/:id/upload-url',
   // Reads with a POST verb: an estimate and a reconciliation change nothing.
   'POST /api/v1/admin/advisories/:id/estimate',
   'POST /api/v1/admin/payments/reconcile',
