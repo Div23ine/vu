@@ -18,6 +18,7 @@ import advisoriesRoutes from './advisories/index.js';
 import auditReadRoutes from './audit/index.js';
 import publicRoutes from './public/index.js';
 import adminBadgesRoutes from './admin-badges/index.js';
+import adminProductsRoutes from './admin-products/index.js';
 import storeRoutes from './store/index.js';
 import newsletterRoutes from './newsletter/index.js';
 import contactAdminRoutes from './contact-admin/index.js';
@@ -50,6 +51,7 @@ const v1Routes: FastifyPluginAsync = async (app) => {
   await app.register(auditReadRoutes); // Task 39
   await app.register(publicRoutes); // Task 40
   await app.register(adminBadgesRoutes); // Task 40
+  await app.register(adminProductsRoutes); // Super-admin product catalogue management
   await app.register(storeRoutes); // Task 40c
   await app.register(newsletterRoutes); // Task 40c
   await app.register(contactAdminRoutes); // Task 40f
