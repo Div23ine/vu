@@ -28,7 +28,7 @@ export interface AdminProductInput {
   sortOrder: number;
 }
 
-export type ProductState = 'publish' | 'unpublish' | 'archive';
+export type ProductState = 'publish' | 'unpublish' | 'archive' | 'restore';
 
 interface SqlProduct {
   id: string;
@@ -132,7 +132,9 @@ export class SqlAdminProductsRepo implements AdminProductsRepo {
       ? `update products set active=true, updated_at=now() where id=$1::uuid and archived_at is null returning ${COLUMNS}`
       : state === 'unpublish'
         ? `update products set active=false, updated_at=now() where id=$1::uuid and archived_at is null returning ${COLUMNS}`
-        : `update products set active=false, archived_at=now(), updated_at=now() where id=$1::uuid and archived_at is null returning ${COLUMNS}`;
+        : state === 'archive'
+          ? `update products set active=false, archived_at=now(), updated_at=now() where id=$1::uuid and archived_at is null returning ${COLUMNS}`
+          : `update products set active=false, archived_at=null, updated_at=now() where id=$1::uuid and archived_at is not null returning ${COLUMNS}`;
     const rows = await this.executor.unsafe<SqlProduct[]>(statement, [id]);
     return rows[0] === undefined ? null : mapProduct(rows[0]);
   }
