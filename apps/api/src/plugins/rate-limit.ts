@@ -173,6 +173,10 @@ const rateLimitPlugin: FastifyPluginAsync<RateLimitPluginOptions> = async (app, 
     // The custom policy counter below follows the same fail-open policy and logs its failures.
     skipOnError: true,
     ...(redisIsLive ? { redis: app.redis } : {}),
+    // Upstash quota/network failures must not turn every API request into a 500.
+    // Rate limiting fails open when its backing store is unavailable; the
+    // route-specific policies below also log their own storage failures.
+    skipOnError: true,
     errorResponseBuilder: (_request, context) => ({
       error: 'rate_limited',
       message: `Too many requests. Try again in ${context.after}.`,
