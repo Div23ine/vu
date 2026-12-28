@@ -165,6 +165,9 @@ export const NO_BODY_MUTATIONS: readonly string[] = [
   'POST /api/v1/account/recovery-codes/regenerate',
   'POST /api/v1/account/sessions/revoke-others',
   'POST /api/v1/admin/users/invitations/:id/resend',
+  'POST /api/v1/admin/products/:id/publish',
+  'POST /api/v1/admin/products/:id/unpublish',
+  'POST /api/v1/admin/products/:id/archive',
 ];
 
 /**
