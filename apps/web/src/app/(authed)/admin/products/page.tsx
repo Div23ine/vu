@@ -96,7 +96,7 @@ export default function AdminProductsPage() {
       setEditorOpen(false);
       setForm(EMPTY_FORM);
     },
-    onError: (error) => toast({ kind: 'error', title: 'Could not save product', message: errorMessage(error) }),
+    onError: (error) => toast({ kind: 'crit', title: 'Could not save product', message: errorMessage(error) }),
   });
 
   const changeState = useMutation({
@@ -106,7 +106,7 @@ export default function AdminProductsPage() {
       void queryClient.invalidateQueries({ queryKey: PRODUCTS_KEY });
       toast({ kind: 'ok', title: 'Catalogue updated', message: `Product ${variables.action} action completed.` });
     },
-    onError: (error) => toast({ kind: 'error', title: 'Could not update product', message: errorMessage(error) }),
+    onError: (error) => toast({ kind: 'crit', title: 'Could not update product', message: errorMessage(error) }),
   });
 
   const remove = useMutation({
@@ -115,7 +115,7 @@ export default function AdminProductsPage() {
       void queryClient.invalidateQueries({ queryKey: PRODUCTS_KEY });
       toast({ kind: 'ok', title: 'Product deleted', message: 'The unused catalogue entry was deleted.' });
     },
-    onError: (error) => toast({ kind: 'error', title: 'Product was not deleted', message: errorMessage(error) }),
+    onError: (error) => toast({ kind: 'crit', title: 'Product was not deleted', message: errorMessage(error) }),
   });
 
   const counts = useMemo(() => {
@@ -144,11 +144,11 @@ export default function AdminProductsPage() {
     event.preventDefault();
     const input = toInput(form);
     if (!Number.isFinite(input.priceUsdCents) || input.priceUsdCents <= 0) {
-      toast({ kind: 'error', title: 'Invalid price', message: 'Enter a valid price in USD.' });
+      toast({ kind: 'crit', title: 'Invalid price', message: 'Enter a valid price in USD.' });
       return;
     }
     if (!Number.isInteger(input.sortOrder) || input.sortOrder < 0) {
-      toast({ kind: 'error', title: 'Invalid sort order', message: 'Sort order must be a whole number.' });
+      toast({ kind: 'crit', title: 'Invalid sort order', message: 'Sort order must be a whole number.' });
       return;
     }
     save.mutate(input);
@@ -156,7 +156,7 @@ export default function AdminProductsPage() {
 
   const uploadArchive = async (product: AdminProduct, file: File) => {
     if (!file.name.toLowerCase().endsWith('.zip')) {
-      toast({ kind: 'error', title: 'ZIP file required', message: 'Choose a .zip archive.' });
+      toast({ kind: 'crit', title: 'ZIP file required', message: 'Choose a .zip archive.' });
       return;
     }
     setUploadingId(product.id);
@@ -177,7 +177,7 @@ export default function AdminProductsPage() {
       await queryClient.invalidateQueries({ queryKey: PRODUCTS_KEY });
       toast({ kind: 'ok', title: 'Archive uploaded', message: 'The product download file is verified and attached.' });
     } catch (error) {
-      toast({ kind: 'error', title: 'Archive upload failed', message: errorMessage(error) });
+      toast({ kind: 'crit', title: 'Archive upload failed', message: errorMessage(error) });
     } finally {
       setUploadingId(null);
     }
