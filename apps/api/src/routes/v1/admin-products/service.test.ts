@@ -77,6 +77,8 @@ describe('AdminProductsService', () => {
     expect(repo.lastState).toBe('unpublish');
     await service.setState(ID, 'archive');
     expect(repo.lastState).toBe('archive');
+    await service.setState(ID, 'restore');
+    expect(repo.lastState).toBe('restore');
   });
 
   it('issues short-lived ZIP upload URLs within the product storage prefix', async () => {
