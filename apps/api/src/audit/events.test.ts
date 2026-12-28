@@ -104,6 +104,14 @@ describe('AUDIT_EVENTS catalog', () => {
     }
   });
 
+  it('classifies product catalogue administration', () => {
+    expect(eventDefinition('PRODUCT_CATALOG_CHANGED')).toEqual({
+      category: 'administrative',
+      severity: 'info',
+    });
+    expect(eventDefinition('PRODUCT_CATALOG_CHANGED').sevLevel).toBeUndefined();
+  });
+
   it('classifies the contact-triage event added by Task 40f', () => {
     // Triaging an inbox message is a routine administrative record: it neither
     // escalates nor signals trouble — it is the opposite, trouble being handled.
