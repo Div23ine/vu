@@ -107,3 +107,22 @@ Everything the broadcast-worker has (same channels), plus:
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`         | V     | as above                                         |
 | `AUDIT_HMAC_KEY_ID`, `AUDIT_HMAC_KEY`              | C/V   | chain VERIFICATION key (appends stay in the API) |
 | `AUDIT_ALERT_EMAIL`                                | C     | optional — chain-mismatch page destination       |
+
+## uamp-worker (`apps/uamp-worker/src/config/env.ts`)
+
+| Variable                       | Class | Purpose / default                                                       |
+| ------------------------------- | ----- | ----------------------------------------------------------------------- |
+| `NODE_ENV`, `LOG_LEVEL`         | C     | as above (info)                                                         |
+| `REDIS_URL`                     | V     | BullMQ queue connection (default redis://127.0.0.1:6379)                |
+| `REDIS_KEY_PREFIX`              | C     | BullMQ prefix (default vv)                                              |
+| `DATABASE_URL`                  | V     | as above                                                                |
+| `UAMP_CONCURRENCY`              | C     | max concurrent monitor-check jobs (default 5, max 50)                   |
+| `UAMP_USER_AGENT`               | C     | outbound check User-Agent (default UAMP-Monitor/1.0 (+uamp.vunvault.com)) |
+
+## uamp-web (`apps/uamp-web/src/env.ts`) — all build-time, all public
+
+| Variable               | Class | Purpose / default                                 |
+| ------------------------ | ----- | ------------------------------------------------- |
+| `NEXT_PUBLIC_API_URL`   | C     | absolute API origin                               |
+| `NEXT_PUBLIC_SITE_URL`  | C     | absolute UAMP HQ origin                           |
+| `NEXT_PUBLIC_AUTH_URL`  | C     | origin of the VUNVAULT login the HQ links out to  |

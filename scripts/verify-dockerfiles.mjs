@@ -7,8 +7,7 @@
  * — no Docker daemon, no network — and every rule below fails the build with a
  * named violation. The rules encode the platform's container contract:
  * multi-stage, digest-or-ARG base images, a numeric non-root USER in the final
- * stage, distroless everywhere except the scan runner (which carries pinned,
- * checksum-verified tools instead), and nothing secret-shaped, privileged or
+ * stage, distroless final stages, and nothing secret-shaped, privileged or
  * piped-from-the-internet anywhere.
  *
  * Usage:
@@ -70,10 +69,6 @@ function finalStageInstructions(instructions) {
   return lastFrom === -1 ? [] : instructions.slice(lastFrom + 1);
 }
 
-function isRunnerFile(relativePath) {
-  return /dockerfile\.runner$/i.test(relativePath);
-}
-
 /**
  * Check one Dockerfile's text. Returns a (possibly empty) list of violations,
  * each a human-readable `<rule>: <detail>` string. Pure — the repo walk and
@@ -84,7 +79,6 @@ export function checkDockerfile(relativePath, text) {
   const instructions = instructionsOf(text);
   const froms = fromReferences(instructions);
   const finalStage = finalStageInstructions(instructions);
-  const runner = isRunnerFile(relativePath);
 
   // 1 — BuildKit syntax directive.
   const firstLine = text.split('\n').find((line) => line.trim() !== '') ?? '';
@@ -158,17 +152,10 @@ export function checkDockerfile(relativePath, text) {
     }
   }
 
-  // 10/11 — Distroless final stage; the runner is the one documented exception
-  // and must verify every download with sha256sum instead.
-  if (runner) {
-    if (!text.includes('sha256sum -c')) {
-      violations.push('runner: downloads must be verified with `sha256sum -c`');
-    }
-  } else {
-    const finalFrom = froms.at(-1) ?? '';
-    if (!/distroless/i.test(finalFrom) && !finalFrom.includes('${DISTROLESS_IMAGE}')) {
-      violations.push(`distroless: the final stage must be distroless, got "${finalFrom}"`);
-    }
+  // 10 — Distroless final stage.
+  const finalFrom = froms.at(-1) ?? '';
+  if (!/distroless/i.test(finalFrom) && !finalFrom.includes('${DISTROLESS_IMAGE}')) {
+    violations.push(`distroless: the final stage must be distroless, got "${finalFrom}"`);
   }
 
   return violations;

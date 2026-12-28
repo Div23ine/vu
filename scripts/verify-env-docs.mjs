@@ -30,6 +30,8 @@ export const ENV_SOURCES = {
   'broadcast-worker': 'apps/broadcast-worker/src/config/env.ts',
   'notify-worker': 'apps/notify-worker/src/config/env.ts',
   'maintenance-worker': 'apps/maintenance-worker/src/config/env.ts',
+  'uamp-web': 'apps/uamp-web/src/env.ts',
+  'uamp-worker': 'apps/uamp-worker/src/config/env.ts',
 };
 
 /**

@@ -152,7 +152,7 @@ USER 65532:65532
     );
   });
 
-  test('rule distroless: a non-distroless final stage fails (non-runner)', () => {
+  test('rule distroless: a non-distroless final stage fails', () => {
     expectViolation(
       `# syntax=docker/dockerfile:1.7
 FROM node:22-bookworm-slim AS base
@@ -164,16 +164,6 @@ USER 65532:65532
     );
   });
 
-  test('rule runner: exempt from distroless, but must verify checksums', () => {
-    const runner = `# syntax=docker/dockerfile:1
-FROM node:22-bookworm-slim AS build
-RUN echo "x  tool.zip" | sha256sum -c -
-FROM debian:12-slim AS final
-USER 65532:65532
-`;
-    assert.deepEqual(checkDockerfile('Dockerfile.runner', runner), []);
-    expectViolation(runner.replace(' | sha256sum -c -', ''), 'runner', 'Dockerfile.runner');
-  });
 });
 
 describe('verify-dockerfiles — the repository', () => {
@@ -184,9 +174,8 @@ describe('verify-dockerfiles — the repository', () => {
       failures.map(([file, violations]) => `${file}: ${violations.join('; ')}`),
       [],
     );
-    // The walk must have FOUND the two recipes, or the pass means nothing.
-    assert.ok(results.size >= 2, `expected >= 2 Dockerfiles, found ${results.size}`);
+    // The walk must have FOUND the recipe, or the pass means nothing.
+    assert.ok(results.size >= 1, `expected >= 1 Dockerfiles, found ${results.size}`);
     assert.ok([...results.keys()].some((file) => file === 'docker/node-service.Dockerfile'));
-    assert.ok([...results.keys()].some((file) => file === 'apps/scan-worker/Dockerfile.runner'));
   });
 });
