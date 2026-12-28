@@ -1,5 +1,13 @@
 # IAM: least-privilege workload identity for the OKE-hosted API and workers.
 
+terraform {
+  required_providers {
+    oci = {
+      source = "oracle/oci"
+    }
+  }
+}
+
 variable "compartment_ocid" { type = string }
 variable "tenancy_ocid" { type = string }
 variable "name_prefix" { type = string }

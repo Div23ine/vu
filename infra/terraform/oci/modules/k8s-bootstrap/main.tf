@@ -14,7 +14,7 @@ terraform {
     }
     oci = {
       source  = "oracle/oci"
-      version = "~> 6.0"
+      version = "~> 10.1"
     }
   }
 }

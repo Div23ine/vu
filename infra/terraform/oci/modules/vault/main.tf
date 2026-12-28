@@ -6,6 +6,14 @@
 # the Terraform-built Kubernetes Secret (k3s); nothing is ever baked into an
 # image, a Helm values file or this repository.
 
+terraform {
+  required_providers {
+    oci = {
+      source = "oracle/oci"
+    }
+  }
+}
+
 variable "compartment_ocid" { type = string }
 variable "name_prefix" { type = string }
 variable "secret_names" { type = list(string) }
@@ -17,8 +25,9 @@ resource "oci_kms_vault" "this" {
 }
 
 resource "oci_kms_key" "master" {
-  compartment_id      = var.compartment_ocid
-  vault_id            = oci_kms_vault.this.id
+  compartment_id = var.compartment_ocid
+  # The vault is implied by the management endpoint; `vault_id` is
+  # computed by the provider and must not be set.
   display_name        = "${var.name_prefix}-master-key"
   management_endpoint = oci_kms_vault.this.management_endpoint
   protection_mode     = "SOFTWARE"
@@ -40,7 +49,10 @@ resource "oci_vault_secret" "secrets" {
 
   # base64("CHANGE_ME") — a placeholder that forces the operator rotation
   # step; the real value is NEVER written through Terraform.
-  secret_content = "Q0hBTkdFX01F"
+  secret_content {
+    content_type = "BASE64"
+    content      = "Q0hBTkdFX01F"
+  }
 
   lifecycle {
     # The content belongs to the operator. A plan that proposes changing it

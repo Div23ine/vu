@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { request as httpRequest } from 'node:http';
+import type { IncomingMessage } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { isIP } from 'node:net';
 import { checkServerIdentity, connect as tlsConnect } from 'node:tls';
@@ -123,8 +124,7 @@ async function requestPinned(
       servername: isIP(hostname) === 0 ? hostname : undefined,
     };
 
-    let request: import('node:http').ClientRequest | undefined;
-    const onResponse = (response: import('node:http').IncomingMessage) => {
+    const onResponse = (response: IncomingMessage) => {
       const chunks: Buffer[] = [];
       let size = 0;
       let oversized = false;
@@ -133,7 +133,7 @@ async function requestPinned(
         size += buffer.length;
         if (size > MAX_RESPONSE_BYTES) {
           oversized = true;
-          request?.destroy();
+          req?.destroy();
           return;
         }
         chunks.push(buffer);
@@ -157,7 +157,6 @@ async function requestPinned(
       url.protocol === 'https:'
         ? httpsRequest(url, requestOptions, onResponse)
         : httpRequest(url, requestOptions, onResponse);
-    request = req;
     req.on('error', reject);
     if (options.body !== undefined) req.write(options.body);
     req.end();

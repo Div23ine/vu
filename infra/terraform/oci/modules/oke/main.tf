@@ -46,12 +46,13 @@ resource "oci_containerengine_cluster" "this" {
       pods_cidr     = "10.244.0.0/16"
       services_cidr = "10.96.0.0/16"
     }
-    # Workload identity (OKE-native): pods authenticate to OCI as
-    # `request.principal.type = workload` with their service account — the
-    # IAM module scopes each account to exactly the secrets it needs.
-    persistent_freeform_tags = {
-      "vv.workload-identity" = "enabled"
-    }
+  }
+
+  # Workload identity (OKE-native): pods authenticate to OCI as
+  # `request.principal.type = workload` with their service account — the
+  # IAM module scopes each account to exactly the secrets it needs.
+  freeform_tags = {
+    "vv.workload-identity" = "enabled"
   }
 }
 
@@ -64,13 +65,14 @@ resource "oci_containerengine_node_pool" "workers" {
   node_image_id      = var.node_image_id
 
   node_config_details {
-    size = var.node_count
-    placement_configs {
+    size    = var.node_count
+    nsg_ids = [var.node_nsg_id]
+
+    dynamic "placement_configs" {
       for_each = toset(var.availability_domains)
       content {
-        availability_domain = each.value
-        subnet_id           = var.node_subnet_ids[index(var.availability_domains, each.value) % length(var.node_subnet_ids)]
-        nsg_ids             = [var.node_nsg_id]
+        availability_domain = placement_configs.value
+        subnet_id           = var.node_subnet_ids[index(var.availability_domains, placement_configs.value) % length(var.node_subnet_ids)]
       }
     }
   }

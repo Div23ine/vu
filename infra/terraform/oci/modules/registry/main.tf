@@ -24,10 +24,10 @@ locals {
 resource "oci_artifacts_repository" "this" {
   for_each = toset(local.repositories)
 
-  compartment_id = var.compartment_ocid
-  display_name   = "${var.name_prefix}-${replace(each.value, "/", "-")}"
-  is_immutable   = true # a tag that moved is a supply-chain incident
-  is_public      = false
+  compartment_id  = var.compartment_ocid
+  display_name    = "${var.name_prefix}-${replace(each.value, "/", "-")}"
+  repository_type = "FIXED"
+  is_immutable    = true # a tag that moved is a supply-chain incident
 
   # Image scanning is enabled at the tenancy/registry level; CI (Task 102)
   # additionally runs Trivy over every build before the push.
