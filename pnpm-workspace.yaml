@@ -7,7 +7,7 @@ catalog:
   zod: ^3.25.76
   react: ^19.3.1
   react-dom: ^19.3.1
-  next: ^15.5.27
+  next: ^15.5.28
   tailwindcss: ^4.3.4
   vitest: ^3.2.7
   eslint: ^9.39.5
@@ -19,6 +19,19 @@ catalog:
   # point is that it cannot change by accident tomorrow.
   drizzle-orm: ^0.45.4
   drizzle-kit: ^0.31.11
+
+# Security overrides. Each exists because a direct or transitive dependency
+# resolves a version with a known HIGH/CRITICAL vulnerability and its parent
+# pins the vulnerable line; Trivy's filesystem gate (security.yml) fails CI
+# until these move. Remove each override when its parent bumps past it:
+#   - postcss: next 15.5.x depends on postcss 8.4.31 (CVE-2026-45623,
+#     CVE-2026-73646, fixed in 8.5.x).
+#   - '@fastify/static': @fastify/swagger-ui 5.2.6 resolves 9.3.0
+#     (CVE-2026-15074, fixed in 10.1.1; swagger-ui's own latest metadata
+#     already asks for ^10.1.0).
+overrides:
+  postcss: ^8.5.18
+  '@fastify/static': ^10.1.1
 
 # Dependency build scripts.
 #
