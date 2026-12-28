@@ -2,11 +2,19 @@ import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 
-afterEach(() => vi.unstubAllGlobals());
+vi.mock('./_components/product-purchase-button', () => ({
+  ProductPurchaseButton: () => <button type="button">Buy now</button>,
+}));
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 import ProductsPage from './page';
 
 describe('ProductsPage', () => {
   it('shows the empty state when the public catalogue has no published products', async () => {
+    vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://api.vunvault.test');
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
