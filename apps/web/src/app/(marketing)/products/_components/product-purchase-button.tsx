@@ -35,7 +35,7 @@ export function ProductPurchaseButton({ productId }: { productId: string }) {
       router.push(`/portal/billing?invoice=${encodeURIComponent(response.data.invoiceId)}`);
     } catch (error) {
       toast({
-        kind: 'error',
+        kind: 'crit',
         title: 'Could not start purchase',
         message: error instanceof Error ? error.message : 'Please try again.',
       });
