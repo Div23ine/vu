@@ -34,7 +34,7 @@ class FakeRepo implements AdminProductsRepo {
 
   async list() { return this.row === null ? [] : [this.row]; }
   async findById() { return this.row; }
-  async create() { this.row = product(); return this.row; }
+  async create() { const created = product(); this.row = created; return created; }
   async update(_id: string, input: Parameters<AdminProductsRepo['update']>[1]) {
     this.row = product(input);
     return this.row;
