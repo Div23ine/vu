@@ -5,10 +5,9 @@
  * Probes the deployed estate for the properties the platform promises — not
  * "is it up" but "is it up the way the tasks built it": the health endpoints,
  * the CSRF cookie, the security headers (and the absence of a `server` leak),
- * the dead `/docs`, the nonce'd CSP on the web root, the Task 95 relay's
- * pre-upgrade refusal of an unauthenticated WebSocket, and the Task 40g HMAC
- * gate on the internal callbacks. Every check names itself; any failure exits
- * non-zero and the deploy workflow's rollback job takes over.
+ * the dead `/docs`, and the nonce'd CSP on the web root. Every check names
+ * itself; any failure exits non-zero and the deploy workflow's rollback job
+ * takes over.
  *
  * Usage: node scripts/deploy/smoke.mjs --api https://api.<zone> --web https://www.<zone>
  */
@@ -79,35 +78,6 @@ async function main() {
     assert(response.status === 200, `status ${response.status}`);
     const csp = response.headers.get('content-security-policy') ?? '';
     assert(csp.includes('nonce-'), `CSP has no nonce: ${csp.slice(0, 80)}`);
-  });
-
-  await check('WS upgrade without a session is refused before 101', async () => {
-    // The Task 95 gate answers with plain HTTP: a browser WebSocket would see
-    // a failed handshake, fetch sees the status. Anything 1xx/2xx is a bug.
-    const response = await fetch(
-      `${api.replace(/^http/, 'http')}/api/v1/scans/00000000-0000-4000-8000-000000000000/stream`,
-      {
-        headers: {
-          upgrade: 'websocket',
-          connection: 'upgrade',
-          'sec-websocket-version': '13',
-          'sec-websocket-key': 'Zm9vYmFyZm9vYmFyZm9vYg==',
-          origin: web,
-        },
-      },
-    );
-    assert(
-      response.status === 401 || response.status === 403,
-      `status ${response.status} — expected a refusal`,
-    );
-  });
-
-  await check('unsigned internal callback → 401 (Task 40g HMAC)', async () => {
-    const response = await fetch(
-      `${api}/api/v1/internal/scans/00000000-0000-4000-8000-000000000001/claim`,
-      { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' },
-    );
-    assert(response.status === 401, `status ${response.status}`);
   });
 
   const failed = results.filter((result) => !result.ok);

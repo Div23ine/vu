@@ -1,6 +1,6 @@
 # 0003 — Scan isolation: one unprivileged pod per scan, no credentials in the cluster
 
-- Status: accepted
+- Status: superseded — the scan worker, scan controller and isolated scan network this record describes were removed from the platform; a new implementation will get its own ADR.
 - Date: 2026-10-09
 - Deciders: platform team
 - Related: ADR-0001 (audit chain), ADR-0002 (API conventions), Tasks 40g, 84–88

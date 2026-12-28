@@ -21,11 +21,6 @@ updates:
     schedule:
       interval: weekly
 
-  - package-ecosystem: docker
-    directory: /apps/scan-worker
-    schedule:
-      interval: weekly
-
   - package-ecosystem: terraform
     directory: /infra/terraform/oci
     schedule:

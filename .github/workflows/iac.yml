@@ -10,10 +10,8 @@ on:
       - 'infra/**'
       - 'docker/**'
       - 'docker-bake.hcl'
-      - 'apps/scan-worker/**'
       - '.github/workflows/iac.yml'
       - 'scripts/verify-terraform.mjs'
-      - 'scripts/gen-scan-egress.mjs'
       - 'scripts/verify-dockerfiles.mjs'
   push:
     branches: [main]
@@ -21,7 +19,6 @@ on:
       - 'infra/**'
       - 'docker/**'
       - 'docker-bake.hcl'
-      - 'apps/scan-worker/**'
 
 permissions:
   contents: read
@@ -68,7 +65,7 @@ jobs:
         # satisfy the imageRef guard without inventing a real image.
         run: |
           set -euo pipefail
-          for chart in api broadcast-worker notify-worker maintenance-worker uamp-worker scan-controller; do
+          for chart in api broadcast-worker notify-worker maintenance-worker uamp-worker; do
             helm dependency update "infra/helm/$chart"
             helm lint "infra/helm/$chart" \
               --set image.repository=example.test/vv/$chart --set image.tag=deadbeef
@@ -116,7 +113,5 @@ jobs:
           config_file: .checkov.yaml
           quiet: true
       - uses: ./.github/actions/setup
-      - name: Repo policy (provider pins, no OCIDs, vault locks, scan isolation)
+      - name: Repo policy (provider pins, no OCIDs, vault locks, NSG literals)
         run: node scripts/verify-terraform.mjs
-      - name: Scan-egress allow-list matches the generator
-        run: node scripts/gen-scan-egress.mjs

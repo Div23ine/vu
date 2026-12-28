@@ -120,27 +120,9 @@ describe('verify-terraform — fixtures', () => {
     );
   });
 
-  test('rule isolation: a DRG or peering resource in the scan module is refused', () => {
-    for (const resource of [
-      'oci_core_drg',
-      'oci_core_drg_attachment',
-      'oci_core_local_peering_gateway',
-      'oci_core_remote_peering_connection',
-    ]) {
-      expectViolation(
-        'infra/terraform/oci/modules/network-scan/main.tf',
-        `resource "${resource}" "bad" {
-  compartment_id = var.compartment_ocid
-}
-`,
-        'isolation',
-      );
-    }
-  });
-
-  test('rule literals: an IPv4 literal in a scan NSG rule is refused', () => {
+  test('rule literals: an IPv4 literal in an NSG rule is refused, the wildcard excepted', () => {
     expectViolation(
-      'infra/terraform/oci/modules/network-scan/main.tf',
+      'infra/terraform/oci/modules/network-oke/main.tf',
       `resource "oci_core_network_security_group_security_rule" "bad" {
   direction   = "EGRESS"
   protocol    = "all"
@@ -149,25 +131,14 @@ describe('verify-terraform — fixtures', () => {
 `,
       'literals',
     );
-  });
-
-  test('rule wildcard: 0.0.0.0/0 outside a scan route table is refused', () => {
-    expectViolation(
-      'infra/terraform/oci/modules/network-scan/main.tf',
-      `locals {
-  oops = "0.0.0.0/0"
-}
-`,
-      'wildcard',
-    );
-    // The NAT default route is the one legal home.
+    // The 0.0.0.0/0 wildcard is rule 5's concern, not a stray literal.
     assert.deepEqual(
       checkTerraformFile(
-        'infra/terraform/oci/modules/network-scan/main.tf',
-        `resource "oci_core_route_table" "private" {
-  route_rules {
-    destination = "0.0.0.0/0"
-  }
+        'infra/terraform/oci/modules/network-oke/main.tf',
+        `resource "oci_core_network_security_group_security_rule" "egress_all" {
+  direction   = "EGRESS"
+  protocol    = "all"
+  destination = "0.0.0.0/0"
 }
 `,
       ),

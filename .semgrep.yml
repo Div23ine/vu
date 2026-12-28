@@ -63,7 +63,6 @@ rules:
         - apps/broadcast-worker/src/
         - apps/notify-worker/src/
         - apps/maintenance-worker/src/
-        - apps/scan-worker/src/
       exclude:
         - '*.test.ts'
     pattern: console.log(...)

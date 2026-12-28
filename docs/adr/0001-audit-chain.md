@@ -13,8 +13,8 @@ edited is not evidence; it is an opinion.
 
 Three threats matter:
 
-1. **Insider rewriting.** An administrator who released a report without completing
-   the review gate has both the motive and the privilege to erase the trace.
+1. **Insider rewriting.** An administrator who released a report without proper
+   authorisation has both the motive and the privilege to erase the trace.
 2. **Database-level tampering.** Anyone who obtains write access to the database
    (a leaked credential, a compromised migration) can `UPDATE` or `DELETE` rows.
 3. **Silent truncation.** Deleting the tail of a log leaves no gap that a naive

@@ -22,9 +22,9 @@ const SCRIPT_NAME = 'verify-deploy';
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HELM_DIR = path.join(REPO_ROOT, 'infra/helm');
 
-/** Bake target → chart directory. The intelligence engine is currently a
- * private Docker-network service and is built locally; it is not Helm-deployed. */
-export const NON_HELM_TARGETS = new Set(['scan-runner', 'intelligence-engine']);
+/** Bake targets that are built but not Helm-deployed. Every bake target must
+ * map to a chart in TARGET_TO_CHART unless it is listed here; none are. */
+export const NON_HELM_TARGETS = new Set([]);
 
 export const TARGET_TO_CHART = {
   api: 'api',
@@ -214,9 +214,8 @@ export function checkDeployOrdering(deployYml) {
 
   expect('migrate', ['release']);
   expect('deploy-oke', ['release', 'migrate']);
-  expect('deploy-k3s', ['release', 'migrate']);
   expect('deploy-web', ['deploy-edge']);
-  expect('smoke', ['deploy-oke', 'deploy-k3s', 'deploy-edge', 'deploy-web']);
+  expect('smoke', ['deploy-oke', 'deploy-edge', 'deploy-web']);
   expect('rollback', ['smoke']);
   if (!/if:\s*failure\(\)[^\n]*smoke/.test(deployYml)) {
     violations.push('deploy.yml: the rollback job must be gated on the smoke failure');

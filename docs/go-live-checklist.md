@@ -18,7 +18,7 @@ the part where the platform meets the world.
 
 - [ ] State bucket created: private, versioned, CMK-encrypted (ADR 0006 §5)
 - [ ] `terraform providers lock -platform=linux/amd64` run for BOTH stacks; `.terraform.lock.hcl` committed
-- [ ] Repository variables set: `NODE_BUILD_IMAGE` + `DISTROLESS_IMAGE` digests, the five scan-tool versions + checksums, `OCIR_REGISTRY`, bastion ids, `SECRET_OCIDS_JSON`
+- [ ] Repository variables set: `NODE_BUILD_IMAGE` + `DISTROLESS_IMAGE` digests, `OCIR_REGISTRY`, `OKE_BASTION_ID`, `SECRET_OCIDS_JSON`
 - [ ] Terraform applied: OCI first (two-phase kubeconfig dance), then Cloudflare with `api_origin_ip`
 - [ ] EVERY Vault secret rotated off its `CHANGE_ME` placeholder (operator runbook)
 - [ ] Origin-pull certificate minted, private key into Vault, ingress annotation verified

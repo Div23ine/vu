@@ -15,8 +15,7 @@ on:
         description: Release to roll back
         required: true
         type: choice
-        options:
-          [vv-api, vv-broadcast-worker, vv-notify-worker, vv-maintenance-worker, vv-scan-controller]
+        options: [vv-api, vv-broadcast-worker, vv-notify-worker, vv-maintenance-worker]
       revision:
         description: Revision number (empty = previous)
         required: false
@@ -42,18 +41,13 @@ jobs:
           tenancy: ${{ secrets.OCI_TENANCY_OCID }}
           region: ${{ vars.OCI_REGION }}
           key: ${{ secrets.OCI_PRIVATE_KEY }}
-      - name: Tunnel to the right cluster and roll back
+      - name: Tunnel to the OKE cluster and roll back
         env:
+          BASTION_ID: ${{ vars.OKE_BASTION_ID }}
           COMPARTMENT_ID: ${{ vars.COMPARTMENT_OCID }}
         run: |
           set -euo pipefail
           RELEASE="${{ inputs.release }}"
-          if [ "$RELEASE" = "vv-scan-controller" ]; then
-            BASTION_ID="${{ vars.SCAN_BASTION_ID }}" bash scripts/deploy/oci-bastion-tunnel.sh k3s
-            NAMESPACE=vv-scans
-          else
-            BASTION_ID="${{ vars.OKE_BASTION_ID }}" bash scripts/deploy/oci-bastion-tunnel.sh oke
-            NAMESPACE=vunvault
-          fi
+          bash scripts/deploy/oci-bastion-tunnel.sh oke
           REVISION="${{ inputs.revision }}"
-          helm rollback "$RELEASE" "${REVISION:-0}" --namespace "$NAMESPACE" --wait --timeout 10m
+          helm rollback "$RELEASE" "${REVISION:-0}" --namespace vunvault --wait --timeout 10m

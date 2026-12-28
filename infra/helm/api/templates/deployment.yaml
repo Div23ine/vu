@@ -9,9 +9,6 @@
 {{- if .Values.config.sentryDsn }}
 {{- $env = append $env (dict "name" "SENTRY_DSN" "value" .Values.config.sentryDsn) -}}
 {{- end }}
-{{- if .Values.config.scanControllerCidrs }}
-{{- $env = append $env (dict "name" "SCAN_CONTROLLER_CIDRS" "value" .Values.config.scanControllerCidrs) -}}
-{{- end }}
 {{- include "vv-lib.deployment" (dict
   "ctx" $
   "name" "api"

@@ -16,7 +16,6 @@ group "default" {
     "notify-worker",
     "uamp-worker",
     "maintenance-worker",
-    "intelligence-engine",
   ]
 }
 
@@ -68,10 +67,4 @@ target "maintenance-worker" {
   dockerfile = "docker/node-service.Dockerfile"
   args       = { APP = "maintenance-worker" }
   tags = ["\${REGISTRY}/vv/maintenance-worker:\${TAG}", "\${REGISTRY}/vv/maintenance-worker:\${GIT_SHA}"]
-}
-
-target "intelligence-engine" {
-  inherits   = ["_common"]
-  dockerfile = "apps/intelligence-engine/Dockerfile"
-  tags = ["\${REGISTRY}/vv/intelligence-engine:\${TAG}", "\${REGISTRY}/vv/intelligence-engine:\${GIT_SHA}"]
 }

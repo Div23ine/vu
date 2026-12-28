@@ -10,9 +10,8 @@
 /docker-bake.hcl        @vunvault/platform
 /scripts/               @vunvault/platform
 
-# The scan estate, the audit chain and the API's security plugins are
-# security-owned: these are the files where a regression is an incident.
-/apps/scan-worker/      @vunvault/security
+# The audit chain and the API's security plugins are security-owned: these
+# are the files where a regression is an incident.
 /apps/api/src/audit/    @vunvault/security
 /apps/api/src/plugins/  @vunvault/security
 /apps/edge/             @vunvault/security
