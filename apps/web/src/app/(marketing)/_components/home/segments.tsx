@@ -7,14 +7,16 @@ import '../../_styles/home-mid.css';
  *
  * The design's cards were anchors without a real destination; the
  * catalog routes the first three to `/services#pricing` and the SOC card to
- * `/services`. Copy, tags and arrows are verbatim. Server component.
+ * `/services`. Copy, tags and arrows are verbatim, except the small-business
+ * card: it pitched the retired starter scan plan by name, so it now carries
+ * the general service pitch instead. Server component.
  */
 
 const SEGMENTS = [
   {
     title: 'I run a Small Business',
-    tag: 'Starter Scan',
-    text: 'Affordable starter vulnerability scans with clear, actionable executive reporting.',
+    tag: 'Penetration Testing',
+    text: 'Affordable, human-led penetration testing with clear, actionable executive reporting.',
     href: '/services#pricing',
   },
   {

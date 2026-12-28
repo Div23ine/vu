@@ -9,6 +9,11 @@ import type { ProductView, PublicContentItem } from '../src/index';
  * prototype's titles, excerpts, authors, dates, reading times and severities
  * verbatim; their tags, ids, slugs and image URLs are fixture data.
  *
+ * The `vulnscope-api` scanner product is gone from this list: it belonged to
+ * the removed scan feature and is deactivated in the database
+ * (0107_deactivate_vulnscope.sql), so the active catalogue these fixtures
+ * mirror no longer contains it.
+ *
  * Prototype category labels are mapped onto the Studio's `BlogCategory` enum,
  * because the shipped product has one taxonomy, not two:
  *   Cyber News → news · Cyber Defense → industry_updates · Compliance →
@@ -31,22 +36,6 @@ export const products: ProductView[] = [
     ],
     priceUsdCents: 4900,
     unitLabel: 'license',
-    settlementCurrency: 'USD',
-  },
-  {
-    id: 'a1000000-0000-4000-8000-000000000002',
-    slug: 'vulnscope-api',
-    name: 'VulnScope API',
-    category: 'Scanning',
-    description:
-      'Headless vulnerability scanner exposed as a REST API — drop authenticated scans straight into your CI/CD or SOC automation.',
-    features: [
-      'OWASP Top 10 + API abuse detection',
-      'Authenticated & unauthenticated scan modes',
-      'Webhook alerts & scheduled runs',
-    ],
-    priceUsdCents: 12_900,
-    unitLabel: 'year',
     settlementCurrency: 'USD',
   },
   {

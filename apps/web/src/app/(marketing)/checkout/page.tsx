@@ -1,8 +1,8 @@
 'use client';
 
-import { Suspense, useState, type FormEvent } from 'react';
+import { Suspense, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { CreateOrderResponseSchema } from '@vunvault/contracts';
 import { apiPost } from '../../../lib/api';
 import { track } from '../../../lib/analytics';
@@ -14,8 +14,10 @@ import { CURRENCY_OPTIONS, type CurrencyOption } from '../../../lib/currency';
  * checkout URL and the browser hands over; card data never passes through
  * VUNVAULT servers or this bundle.
  *
- * The scan plan (`starter_scan`, also the default when no plan is given) is
- * not sold online yet: it renders a "Coming soon" state and makes no request.
+ * The retired scan plan (`starter_scan`) is no longer sold: old links with
+ * `?plan=starter_scan` still resolve — to a "Coming soon" state that makes no
+ * request — and a bare `/checkout` with no plan redirects to `/pricing`, the
+ * plan list, because there is no default plan to sell any more.
  */
 
 const SCAN_PLAN_CODE = 'starter_scan';
@@ -143,7 +145,14 @@ function CheckoutForm({ plan }: { plan: string }) {
 
 function Checkout() {
   const params = useSearchParams();
-  const plan = params.get('plan') ?? SCAN_PLAN_CODE;
+  const router = useRouter();
+  const plan = params.get('plan');
+
+  useEffect(() => {
+    if (plan === null) router.replace('/pricing');
+  }, [plan, router]);
+
+  if (plan === null) return null;
   if (plan === SCAN_PLAN_CODE) return <CheckoutComingSoon />;
   return <CheckoutForm plan={plan} />;
 }

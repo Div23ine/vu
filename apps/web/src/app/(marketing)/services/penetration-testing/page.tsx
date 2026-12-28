@@ -56,7 +56,6 @@ const CONTENT: ServicePageContent = {
     severity: 'High',
     body: 'Swapping a statement identifier between two test accounts returned the other account’s document. Reproduced deterministically with both accounts; no privilege escalation beyond read was found. Remediation added a server-side ownership check; the day-9 re-test ran the same cases and passed.',
   },
-  planCode: 'starter_scan',
   cta: 'Book a penetration test',
 };
 

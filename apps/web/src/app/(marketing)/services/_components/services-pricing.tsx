@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import { cn, formatUsdWhole } from '@vunvault/lib';
-import { PLANS, type Plan } from '../../_components/pricing-data';
+import { PLANS } from '../../_components/pricing-data';
 import '../_styles/services.css';
 
 /**
@@ -12,23 +12,19 @@ import '../_styles/services.css';
  * ($249 / $299 / $1,499 / Custom) whose copy cross-references prices that
  * contradict the shared constants ("Everything in Starter ($249), plus …"),
  * while the Behaviour mandates "prices come from the shared constants of
- * an earlier iteration (`pricing-data.ts`, `formatUsdWhole`)" and the Tests pin "three
- * plans show $299, $899, $2,499". One canonical price set wins: this section
- * renders an earlier iteration's three PLANS in the services styling (the reference
- * `.vv-plan*`/`.vv-price-grid` CSS ships in this task for exactly that), with
- * the services header, the shared footnote and CTAs carrying the
- * penetration-testing category query.
+ * an earlier iteration (`pricing-data.ts`, `formatUsdWhole`)" and the Tests pin the
+ * plan price strings. One canonical price set wins: this section renders the
+ * shared PLANS in the services styling (the reference `.vv-plan*`/`.vv-price-grid`
+ * CSS ships in this task for exactly that), with the services header, the shared
+ * footnote and CTAs carrying the penetration-testing category query. The retired
+ * starter scan plan left `pricing-data.ts` when it was withdrawn from sale, so
+ * only the purchasable plans render.
  *
- * CTA labels per the Behaviour text: the starter plan is `Start with
- * Starter`, the other tiers `Request Assessment`; both route to
- * `/contact?category=penetration_testing_request#contact-form`.
+ * CTA labels per the Behaviour text: every tier's CTA is `Request Assessment`,
+ * routing to `/contact?category=penetration_testing_request#contact-form`.
  */
 
 const CONTACT_HREF = '/contact?category=penetration_testing_request#contact-form';
-
-function ctaLabel(plan: Plan): string {
-  return plan.code === 'starter_scan' ? 'Start with Starter' : 'Request Assessment';
-}
 
 export function ServicesPricing() {
   return (
@@ -71,7 +67,7 @@ export function ServicesPricing() {
                 </ul>
               </div>
               <Link href={CONTACT_HREF} className="vv-plan-cta">
-                <span>{ctaLabel(plan)}</span>
+                <span>Request Assessment</span>
                 <ArrowRight size={14} aria-hidden="true" />
               </Link>
             </article>

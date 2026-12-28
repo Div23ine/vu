@@ -54,7 +54,6 @@ const CONTENT: ServicePageContent = {
     severity: 'Critical',
     body: 'The confirmation endpoint accepted a crafted callback with no signature or origin check, marking an unpaid order as paid. Demonstrated against a staging integration with written authorisation; remediation enforced signature validation and telco-origin allow-listing, verified by re-test.',
   },
-  planCode: 'starter_scan',
   cta: 'Book the payments security review',
 };
 

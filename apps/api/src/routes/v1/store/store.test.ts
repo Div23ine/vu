@@ -303,11 +303,10 @@ describe('GET /api/v1/products', () => {
     const response = await app.inject({ method: 'GET', url: '/api/v1/products' });
     expect(response.statusCode).toBe(200);
     const body = response.json() as { data: Array<Record<string, unknown>>; total: number };
-    expect(body.total).toBe(6);
+    expect(body.total).toBe(5);
     expect(body.data[0]).toMatchObject({ slug: 'reconvault-pro', settlementCurrency: 'USD' });
     expect(body.data.map((product) => product.slug)).toEqual([
       'reconvault-pro',
-      'vulnscope-api',
       'phishguard-kit',
       'loghound-siem-pack',
       'payloadforge',
@@ -419,9 +418,7 @@ describe('POST /api/v1/products/:id/purchase', () => {
     expect(invoiceDetailFor(byName('ReconVault Pro') as ProductRow)).toBe(
       'Recon · license licence',
     );
-    expect(invoiceDetailFor(byName('VulnScope API') as ProductRow)).toBe(
-      'Scanning · annual licence',
-    );
+    expect(invoiceDetailFor(byName('ComplianceMapper') as ProductRow)).toBe('GRC · annual licence');
     expect(invoiceDetailFor(byName('LogHound SIEM Pack') as ProductRow)).toBe('Detection · pack');
   });
 });
@@ -537,12 +534,12 @@ describe('entitlements', () => {
 
   it('refuses a download for a product with no archive and for a revoked licence', async () => {
     const repo = new FakeStoreRepo();
-    // VulnScope has no `delivery_object_key` in the fixture repo.
+    // PhishGuard Kit has no `delivery_object_key` in the fixture repo.
     repo.entitlements.push({
       id: 'd1000000-0000-4000-8000-0000000000d2',
       orgId: ORG,
       productId: catalogue[1]?.id ?? '',
-      productName: 'VulnScope API',
+      productName: 'PhishGuard Kit',
       invoiceId: 'e1000000-0000-4000-8000-0000000000e2',
       licenseKey: 'VV-2B7Q-XK4M-9RTH-3WD7',
       grantedAt: AT.toISOString(),

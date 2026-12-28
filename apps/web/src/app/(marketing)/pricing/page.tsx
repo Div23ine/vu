@@ -33,6 +33,14 @@ const FAQ: readonly { q: string; a: string }[] = [
   },
 ];
 
+/**
+ * The retired scan plan's row stays in the `plans` table (past invoices and
+ * revenue data reference it), so `/api/v1/plans` still lists it. The storefront
+ * no longer sells it — the pricing page shows only the plans a visitor can
+ * actually buy.
+ */
+const RETIRED_PLAN_CODES = new Set(['starter_scan']);
+
 async function loadPlans() {
   try {
     const response = await fetch(`${env.NEXT_PUBLIC_API_URL}/api/v1/plans`, {
@@ -40,7 +48,9 @@ async function loadPlans() {
     });
     if (!response.ok) return null;
     const parsed = PlansResponseSchema.safeParse(await response.json());
-    return parsed.success ? parsed.data.data : null;
+    return parsed.success
+      ? parsed.data.data.filter((plan) => !RETIRED_PLAN_CODES.has(plan.code))
+      : null;
   } catch {
     return null;
   }
@@ -70,11 +80,15 @@ export default async function PricingPage() {
     ?.slice('vv_currency='.length);
   const country = head.get('x-vv-country');
   const geoDefault: CurrencyOption =
-    country === 'KE' ? 'KES' :
-    country === 'NG' ? 'NGN' :
-    country === 'GH' ? 'GHS' :
-    country === 'ZA' ? 'ZAR' :
-    'USD';
+    country === 'KE'
+      ? 'KES'
+      : country === 'NG'
+        ? 'NGN'
+        : country === 'GH'
+          ? 'GHS'
+          : country === 'ZA'
+            ? 'ZAR'
+            : 'USD';
   const initial: CurrencyOption = CURRENCY_OPTIONS.includes(cookieCurrency as CurrencyOption)
     ? (cookieCurrency as CurrencyOption)
     : geoDefault;
@@ -93,7 +107,7 @@ export default async function PricingPage() {
             Security pricing without a sales call
           </h1>
           <p className="text-neutral-500 text-base sm:text-lg leading-relaxed">
-            Three ways to buy VUNVAULT, priced in USD and shown in your currency at the public rate.
+            Two ways to buy VUNVAULT, priced in USD and shown in your currency at the public rate.
             Pay by card; a human follows up within one business day.
           </p>
         </header>

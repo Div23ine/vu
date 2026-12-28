@@ -14,22 +14,9 @@ import { CURRENCY_OPTIONS, type CurrencyOption } from '../../../lib/currency';
  * its USD equivalent so nobody is surprised at the Paystack page. The choice
  * persists in the `vv_currency` cookie (a service preference, documented in
  * the Cookie Policy); the default comes from the edge geolocation hint.
- *
- * The scan plan's call to action is a non-interactive "Coming soon" notice: its
- * checkout is not open yet, so nothing links to `/checkout?plan=starter_scan`.
  */
 
 const COPY: Record<string, { deliverables: string[]; timeline: string; cta: string }> = {
-  starter_scan: {
-    deliverables: [
-      'External attack-surface enumeration of one estate',
-      'Authenticated-free vulnerability scan + manual validation of findings',
-      'Executive summary with a prioritised remediation checklist',
-      '30-day re-scan of fixed findings',
-    ],
-    timeline: 'Fieldwork within 5 business days of kickoff; report 3 days after.',
-    cta: 'Book the Starter Assessment',
-  },
   sacco_fintech_compliance: {
     deliverables: [
       'CBK / SASRA control mapping against your live configuration',
@@ -155,22 +142,13 @@ export function PlansClient({ plans, rates, initialCurrency }: PlansClientProps)
                 ))}
               </ul>
               <p className="mt-4 text-xs leading-relaxed text-neutral-500">{copy.timeline}</p>
-              {plan.code === 'starter_scan' ? (
-                <span
-                  aria-disabled="true"
-                  className="mt-6 block cursor-default rounded-xl bg-cyan-700 px-5 py-3 text-center text-sm font-bold text-white"
-                >
-                  Coming soon
-                </span>
-              ) : (
-                <Link
-                  href={`/checkout?plan=${plan.code}`}
-                  onClick={() => track('tier_click', { plan: plan.code })}
-                  className="mt-6 rounded-xl bg-cyan-700 px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-cyan-800"
-                >
-                  {copy.cta}
-                </Link>
-              )}
+              <Link
+                href={`/checkout?plan=${plan.code}`}
+                onClick={() => track('tier_click', { plan: plan.code })}
+                className="mt-6 rounded-xl bg-cyan-700 px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-cyan-800"
+              >
+                {copy.cta}
+              </Link>
             </article>
           );
         })}
