@@ -4,9 +4,9 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from '@vunvault/ui';
-import { can } from '../../../../lib/permissions';
-import { useSession } from '../../../../lib/session';
-import { apiPost } from '../../../../lib/api';
+import { can } from '../../../../../lib/permissions';
+import { useSession } from '../../../../../lib/session';
+import { apiPost } from '../../../../../lib/api';
 
 export function ProductPurchaseButton({ productId }: { productId: string }) {
   const { user } = useSession();
