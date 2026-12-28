@@ -121,7 +121,7 @@ export class AdminProductsService {
 
   private async requireProduct(id: string): Promise<AdminProduct> {
     const row = await this.repo.findById(id);
-    if (row === null) throw HttpError.notFound();
+    if (row === null || row.archivedAt !== null) throw HttpError.notFound();
     return row;
   }
 }
