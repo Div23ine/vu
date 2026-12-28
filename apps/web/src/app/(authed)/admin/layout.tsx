@@ -6,7 +6,7 @@ import './_styles/admin-chrome.css';
 /**
  * `(authed)/admin` — the Command Center: `/admin` (dashboard),
  * `/admin/zero-day`, `/admin/users`, `/admin/content`,
- * `/admin/audit`, `/admin/profile`, `/admin/payments`.
+ * `/admin/audit`, `/admin/profile`, `/admin/payments`, `/admin/products`.
  *
  * an earlier iteration chrome: the server-side STAFF guard runs first — `requireSession`
  * redirects anonymous visitors to `/login`, client-role sessions to
