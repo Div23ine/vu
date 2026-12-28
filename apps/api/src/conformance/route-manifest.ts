@@ -170,6 +170,7 @@ export const NO_BODY_MUTATIONS: readonly string[] = [
   'POST /api/v1/admin/products/:id/publish',
   'POST /api/v1/admin/products/:id/unpublish',
   'POST /api/v1/admin/products/:id/archive',
+  'POST /api/v1/admin/products/:id/restore',
 ];
 
 /**
