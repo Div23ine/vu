@@ -110,6 +110,7 @@ describe('store tables', () => {
   it('allows exactly the three unit labels', () => {
     expect(PRODUCT_UNIT_LABELS).toEqual(['license', 'year', 'pack']);
     expect(checkNames(products)).toContain('products_unit_label_allowed');
+    expect(indexNames(products)).toContain('products_archived_at_idx');
   });
 
   it('makes granting a licence idempotent per org, product and invoice', () => {
