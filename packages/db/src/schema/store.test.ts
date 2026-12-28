@@ -65,6 +65,7 @@ describe('store tables', () => {
       'price_usd_cents',
       'unit_label',
       'active',
+      'archived_at',
       'delivery_object_key',
       'sort_order',
       'created_at',
