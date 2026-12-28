@@ -59,12 +59,12 @@ export function UsersSummary() {
       <AdmKpi
         label="Security Analysts"
         value={String(data.securityAnalysts)}
-        delta={{ tone: 'dot', text: '● Pentest & red team' }}
+        delta={{ tone: 'dot', text: '● Advisory authoring' }}
       />
       <AdmKpi
         label="Operators"
         value={String(data.operators)}
-        delta={{ tone: 'dot', text: '● SOC & scan operations' }}
+        delta={{ tone: 'dot', text: '● SOC & alert triage' }}
       />
       <AdmKpi
         label="Pending Invitations"

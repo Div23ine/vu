@@ -26,12 +26,6 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     permission: 'dashboard:read',
   },
   {
-    label: 'Scan Queue',
-    drawerLabel: 'Scan Queue & Job Assessment',
-    href: '/admin/scan-queue',
-    permission: 'scans:read',
-  },
-  {
     label: 'Zero-Day Intel',
     drawerLabel: 'Zero-Day Intel',
     href: '/admin/zero-day',

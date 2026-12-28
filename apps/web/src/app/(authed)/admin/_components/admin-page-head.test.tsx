@@ -17,11 +17,11 @@ describe('AdminPageHead', () => {
       <AdminPageHead
         eyebrow="Data Analytics Dashboard Overview"
         title="Administrative Command Center"
-        description="Consolidated operational intelligence across revenue, network load, job throughput and threat posture. All figures refresh from the VUNVAULT sensor mesh and billing ledger."
+        description="Consolidated operational intelligence across revenue, network load and threat posture. All figures refresh from the VUNVAULT sensor mesh and billing ledger."
         actions={
           <>
             <button type="button" className="adm-btn adm-btn-primary">
-              Initiate System Scan
+              Open Audit Trail
             </button>
             <button type="button" className="adm-btn adm-btn-dark">
               Export Audit Logs
@@ -42,12 +42,12 @@ describe('AdminPageHead', () => {
     expect(heading).toHaveClass('adm-page-title');
     expect(
       screen.getByText(
-        'Consolidated operational intelligence across revenue, network load, job throughput and threat posture. All figures refresh from the VUNVAULT sensor mesh and billing ledger.',
+        'Consolidated operational intelligence across revenue, network load and threat posture. All figures refresh from the VUNVAULT sensor mesh and billing ledger.',
       ),
     ).toBeInTheDocument();
 
     // The actions slot is right-aligned chrome holding whatever the page passes.
-    for (const name of ['Initiate System Scan', 'Export Audit Logs', 'Refresh Metrics']) {
+    for (const name of ['Open Audit Trail', 'Export Audit Logs', 'Refresh Metrics']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
     const actions = screen.getByRole('button', { name: 'Refresh Metrics' }).parentElement;

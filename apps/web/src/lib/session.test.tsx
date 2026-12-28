@@ -80,13 +80,13 @@ describe('useSession', () => {
     expect(result.current.user).toBeNull();
     expect(result.current.isAuthenticated).toBe(false);
     expect(result.current.isStaff).toBe(false);
-    expect(result.current.can('scans:read')).toBe(false);
+    expect(result.current.can('billing:read')).toBe(false);
     expect(queryClient.getQueryState(queryKeys.session())?.error).toBeNull();
     expect(assignSpy).not.toHaveBeenCalled();
   });
 
   it("can() follows the session's permissions", async () => {
-    // The client role holds scans:read but not users:read (ROLE_PERMISSIONS).
+    // The client role holds billing:read but not users:read (ROLE_PERMISSIONS).
     server.use(
       http.get('*/api/v1/auth/session', () => HttpResponse.json({ data: mockClientSession })),
     );
@@ -95,7 +95,7 @@ describe('useSession', () => {
 
     await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
     expect(result.current.user?.email).toBe(clientProfile.email);
-    expect(result.current.can('scans:read')).toBe(true);
+    expect(result.current.can('billing:read')).toBe(true);
     expect(result.current.can('users:read')).toBe(false);
     expect(result.current.isStaff).toBe(false);
   });

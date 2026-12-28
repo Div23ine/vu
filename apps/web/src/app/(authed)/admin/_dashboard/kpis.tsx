@@ -8,7 +8,7 @@ import { formatCount, isForbidden, useDashboardSection } from './use-dashboard';
 import './dashboard.css';
 
 /**
- * KPI strip — the six tiles that open the Command Center, every
+ * KPI strip — the three tiles
  * value API-driven (no design number appears in code). A 403 hides the
  * strip; any other failure degrades to `Metrics unavailable` + Retry.
  */
@@ -25,9 +25,6 @@ export function Kpis() {
           Key performance indicators
         </h2>
         <div className="adm-kpi-grid" aria-busy="true">
-          <Skeleton className="h-28 w-full" />
-          <Skeleton className="h-28 w-full" />
-          <Skeleton className="h-28 w-full" />
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-28 w-full" />
@@ -76,24 +73,6 @@ export function Kpis() {
           delta={{
             tone: 'up',
             text: `▲ ${data.revenueChangeVsLastQuarterPercent}% vs. last quarter`,
-          }}
-        />
-        <AdmKpi
-          label="Completed Jobs"
-          value={formatCount(data.completedJobs)}
-          delta={{ tone: 'up', text: `▲ ${data.closedThisWeek} closed this week` }}
-        />
-        <AdmKpi
-          label="Pending Review"
-          value={formatCount(data.pendingReview)}
-          delta={{ tone: 'dot', text: '● Awaiting mandatory admin review' }}
-        />
-        <AdmKpi
-          label="Active Running Scans"
-          value={formatCount(data.activeRunningScans)}
-          delta={{
-            tone: 'dot',
-            text: `● ${data.workerSlotsUsed} of ${data.workerSlotsTotal} worker slots in use`,
           }}
         />
         <AdmKpi

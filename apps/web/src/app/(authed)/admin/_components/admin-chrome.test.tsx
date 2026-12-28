@@ -64,12 +64,12 @@ beforeEach(() => {
 });
 
 describe('permission-filtered navigation', () => {
-  it('shows a compliance_auditor only the five entries they hold', async () => {
+  it('shows a compliance_auditor only the three entries they hold', async () => {
     useMockSession(auditorSession);
     renderChrome();
     const nav = desktopNav();
 
-    for (const label of ['Dashboard Overview', 'Scan Queue', 'Audit Logs', 'Profile Settings']) {
+    for (const label of ['Dashboard Overview', 'Audit Logs', 'Profile Settings']) {
       await waitFor(() =>
         expect(within(nav).getByRole('link', { name: label })).toBeInTheDocument(),
       );
@@ -81,21 +81,20 @@ describe('permission-filtered navigation', () => {
     }
   });
 
-  it('shows a super_admin all eight entries', async () => {
+  it('shows a super_admin all seven entries', async () => {
     useMockSession(mockStaffSession);
     renderChrome();
     const nav = desktopNav();
 
-    // Eight, as the test name has always said: an earlier iteration added the Contact Inbox
-    // (`support:handle`), which a super_admin holds.
-    await waitFor(() => expect(within(nav).getAllByRole('link')).toHaveLength(8));
+    // Seven: an earlier iteration added the Contact Inbox (`support:handle`),
+    // which a super_admin holds.
+    await waitFor(() => expect(within(nav).getAllByRole('link')).toHaveLength(7));
     expect(
       within(nav)
         .getAllByRole('link')
         .map((link) => link.textContent),
     ).toEqual([
       'Dashboard Overview',
-      'Scan Queue',
       'Zero-Day Intel',
       'User Management',
       'Content Moderation',
@@ -167,7 +166,7 @@ describe('drawer', () => {
 
     await waitFor(() =>
       expect(
-        within(drawer as HTMLElement).getByRole('link', { name: 'Scan Queue & Job Assessment' }),
+        within(drawer as HTMLElement).getByRole('link', { name: 'Zero-Day Intel' }),
       ).toBeInTheDocument(),
     );
     expect(

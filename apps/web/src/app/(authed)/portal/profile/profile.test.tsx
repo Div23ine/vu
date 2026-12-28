@@ -15,7 +15,7 @@ import { ProfileHero } from './_components/profile-hero';
 
 /**
  * Client profile tests — the spec's list: the header shows
- * `VV-CL-48210` and the MSW-served stats, the work email is read-only, the
+ * `VV-CL-48210`, the work email is read-only, the
  * PATCH body matches `UpdateProfileBody`, the success toast + `Last saved
  * just now` footer, the dirty guard disables Save, and a `400
  * validation_failed` maps its `details` paths onto fields.
@@ -40,7 +40,7 @@ beforeEach(() => {
 });
 
 describe('Profile — identity header', () => {
-  it('shows the client code, plan chips and the API stats', async () => {
+  it('shows the client code and the plan chips', async () => {
     renderPage();
     expect(await screen.findByText('Jane Wanjiru')).toBeInTheDocument();
     expect(screen.getByText('Acme Fintech Ltd · Head of Information Security')).toBeInTheDocument();
@@ -48,16 +48,7 @@ describe('Profile — identity header', () => {
     expect(screen.getByText('Enterprise Client')).toBeInTheDocument();
     expect(screen.getByText('Subscription Active')).toBeInTheDocument();
 
-    const stats = screen.getByLabelText('Account summary');
-    expect(stats).toBeInTheDocument();
-    expect(screen.getByText('Engagements')).toBeInTheDocument();
-    expect(screen.getByText('07')).toBeInTheDocument(); // zero-padded, per markup
-    expect(screen.getByText('Open Findings')).toBeInTheDocument();
-    expect(screen.getByText('12')).toBeInTheDocument();
-    expect(screen.getByText('Next Assessment')).toBeInTheDocument();
-    expect(screen.getByText('14 days')).toBeInTheDocument(); // behaviour spec beats the design's `14d`
-
-    // The four shortcut tiles.
+    // The shortcut tiles.
     expect(screen.getByRole('link', { name: /Academy Progress/ })).toHaveAttribute(
       'href',
       '/portal/academy',
@@ -69,10 +60,6 @@ describe('Profile — identity header', () => {
     expect(screen.getByRole('link', { name: /Password Manager/ })).toHaveAttribute(
       'href',
       '/portal/security',
-    );
-    expect(screen.getByRole('link', { name: /Free Vulnerability Scanner/ })).toHaveAttribute(
-      'href',
-      '/',
     );
   });
 

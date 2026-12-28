@@ -9,17 +9,6 @@
  * grid metrics only.
  */
 
-/* ——— Running-scans progress cell: bar + percent on one line ——— */
-.dash-scan-progress {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 150px;
-}
-.dash-scan-progress .adm-progress-value {
-  min-width: 38px;
-}
-
 /* ——— Threat card: the current-level stack + the dark dl spacing ——— */
 .dash-current {
   display: flex;

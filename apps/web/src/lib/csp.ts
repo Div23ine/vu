@@ -14,8 +14,8 @@
  * attributes; noncing every style tag is a later hardening pass (L14).
  * - `frame-ancestors 'none'` is the CSP-level clickjacking kill switch (the
  * legacy `X-Frame-Options: DENY` header is set in `next.config.ts`).
- * - `connect-src` covers the API origin (plus its WebSocket twin for the
- * scan terminal), the payment providers' APIs and Sentry ingest.
+ * - `connect-src` covers the API origin, the payment providers' APIs and
+ *   Sentry ingest.
  *
  * This module is edge-safe: no Node built-ins, no imports at all.
  */
@@ -32,8 +32,6 @@ export interface CspOptions {
 }
 
 export function buildCsp({ nonce, apiOrigin, r2Origin, dev }: CspOptions): string {
-  const apiHost = new URL(apiOrigin).host;
-
   const scriptSrc = [
     "script-src 'self'",
     `'nonce-${nonce}'`,
@@ -50,7 +48,7 @@ export function buildCsp({ nonce, apiOrigin, r2Origin, dev }: CspOptions): strin
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: https://${r2Origin} https://*.r2.dev`,
     "font-src 'self'",
-    `connect-src 'self' ${apiOrigin} wss://${apiHost} https://*.r2.cloudflarestorage.com https://api.stripe.com https://api.paystack.co https://*.ingest.sentry.io`,
+    `connect-src 'self' ${apiOrigin} https://*.r2.cloudflarestorage.com https://api.stripe.com https://api.paystack.co https://*.ingest.sentry.io`,
     'frame-src https://js.stripe.com https://checkout.paystack.com https://challenges.cloudflare.com',
     "object-src 'none'",
     "base-uri 'self'",

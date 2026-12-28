@@ -13,11 +13,8 @@ import { staffMembers, staffSummary } from '@vunvault/contracts/fixtures/users';
  * label; exact `role`/`status`; `mfa=enrolled|not_enrolled`; `page` /
  * `pageSize` slicing) so the URL-driven toolbar is exercised end to end.
  *
- * Registration order matters: `index.ts` spreads these handlers BEFORE the
- * an earlier iteration `admin-scans.ts` set, so this file's `GET /api/v1/admin/users`
- * supersedes the roster handler that parked there for the reviewer select
- * (same fixture data, real filtering). The writes mutate a module-level
- * copy; tests reset it through `resetAdminUsers()`.
+ * The writes mutate a module-level copy; tests reset it through
+ * `resetAdminUsers()`.
  *
  * API contract mirrored here (implemented for real in `apps/api`, an earlier iteration):
  * GET  /api/v1/admin/users?…     → 200 { data: StaffMember[]; total }

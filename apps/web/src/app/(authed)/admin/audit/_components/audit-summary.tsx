@@ -6,15 +6,14 @@ import { AdmKpi } from '../../_components/admin-page-head';
 import { useAuditSummary } from '../_hooks/use-audit';
 
 /**
- * Audit-trail summary tiles — the six `adm-kpi` tiles that open the
+ * Audit-trail summary tiles — the four `adm-kpi` tiles that open the
  * console, every value driven by `GET /admin/audit/summary` (the an earlier iteration rule:
  * no design number appears in code). A 403 hides the strip; any other
  * failure degrades to `Metrics unavailable` + Retry.
  *
- * Two delta lines carry figures `AuditSummary` does not supply (there is no
- * day-on-day event delta and no hourly scan-completion delta). Those are the
- * reference's own copy, reproduced verbatim and flagged with a
- * `TODO(backend-contract)` — the resolution earlier iterations use.
+ * The events delta line carries a figure `AuditSummary` does not supply (there
+ * is no day-on-day event delta). It is the reference's own copy, reproduced
+ * verbatim and flagged with a `TODO(backend-contract)` — the resolution
  */
 
 const countFormatter = new Intl.NumberFormat('en-US');
@@ -23,15 +22,11 @@ function formatCount(value: number): string {
   return countFormatter.format(value);
 }
 
-// TODO(backend-contract): add eventsDeltaPct and scanCompletionsLastHour to
-//  AuditSummary and derive these two lines.
+// TODO(backend-contract): add eventsDeltaPct to AuditSummary and derive this line.
 const EVENTS_DELTA = '▲ 6.4% vs. yesterday';
-const SCAN_DELTA = '▲ 12 in the last hour';
 
 /** Fixed product copy — the chain's encryption is a contract literal. */
 const RETENTION_DELTA = 'Immutable · AES-256-GCM';
-
-const RELEASE_DELTA = 'All approved by review gate';
 
 export function AuditSummary() {
   const query = useAuditSummary();
@@ -41,8 +36,6 @@ export function AuditSummary() {
   if (query.isLoading) {
     return (
       <div className="adm-kpi-grid" aria-busy="true">
-        <Skeleton className="h-28 w-full" />
-        <Skeleton className="h-28 w-full" />
         <Skeleton className="h-28 w-full" />
         <Skeleton className="h-28 w-full" />
         <Skeleton className="h-28 w-full" />
@@ -83,16 +76,6 @@ export function AuditSummary() {
           tone: 'warn',
           text: `${formatCount(data.failedAuth)} failed · ${formatCount(data.lockedOut)} locked out`,
         }}
-      />
-      <AdmKpi
-        label="Scan Completions"
-        value={formatCount(data.scanCompletions)}
-        delta={{ tone: 'up', text: SCAN_DELTA }}
-      />
-      <AdmKpi
-        label="Report Releases"
-        value={formatCount(data.reportReleases)}
-        delta={{ tone: 'dot', text: RELEASE_DELTA }}
       />
       <AdmKpi
         label="Chain Integrity"

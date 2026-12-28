@@ -143,7 +143,7 @@
   border-color: var(--danger-line);
 }
 
-/* ——— Block labels + body text (copied from .vps-finding-block-label) ——— */
+/* ——— Block labels + body text ——— */
 .vad-block-label {
   margin-top: 16px;
   font-size: 9.5px;

@@ -31,22 +31,6 @@ const MATRIX_GROUPS: Array<{
   rows: Array<{ label: string; permission: Permission }>;
 }> = [
   {
-    category: 'Scan Operations',
-    rows: [
-      { label: 'Initiate system scan', permission: 'scans:create' },
-      { label: 'Manage scan queue', permission: 'scans:read' },
-      { label: 'Pause all workers', permission: 'scans:execute' },
-    ],
-  },
-  {
-    category: 'Review & Release',
-    rows: [
-      { label: 'Clear review gate', permission: 'scans:review' },
-      { label: 'Release report to client', permission: 'scans:release' },
-      { label: 'Revoke released report', permission: 'scans:release' },
-    ],
-  },
-  {
     category: 'Zero-Day Advisory',
     rows: [
       { label: 'Draft advisory', permission: 'intel:write' },

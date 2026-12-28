@@ -52,7 +52,7 @@ export function useDashboardSection<T>(section: string, path: string) {
   });
 }
 
-/** Sections whose response IS the envelope (`transactions`, `nodes`, `running-scans`). */
+/** Sections whose response IS the envelope (`transactions`, `nodes`). */
 export function useDashboardSectionRaw<T>(section: string, path: string) {
   return useQuery({
     // TODO(backend-contract): GET /api/v1/admin/dashboard/:section[?refresh=1] → 200 { data, … } | 403

@@ -7,14 +7,14 @@ import { ListChecks } from 'lucide-react';
  * clear before an approval, titles and descriptions verbatim from the
  * reference markup.
  *
- * `@vunvault/contracts` has no editorial-check map (unlike an earlier iteration's
- * `REVIEW_CHECK_LABELS`), so the spec lives here and the check state is a
+ * `@vunvault/contracts` has no editorial-check map, so the spec lives here and
+ * the check state is a
  * UI-only gate: `ModerationActionBody` carries `{ action, note?, scheduledFor? }`
  * and no checklist payload, which matches the spec — "Approve requires all five
  * checks (UI rule; the API enforces separation of duties)".
  *
- * The items are written out statically rather than mapped over the record (the
- * `gate-checklist.tsx` precedent): `jsx-a11y/label-has-associated-control`
+ * The items are written out statically rather than mapped over the record:
+ * `jsx-a11y/label-has-associated-control`
  * verifies a label's accessible text statically, which dynamic `{expression}`
  * children defeat. `content.test.tsx` asserts these literals against
  * `EDITORIAL_CHECKS` so they cannot drift.

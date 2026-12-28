@@ -51,7 +51,7 @@ export function StepPersonal({ form }: StepPanelProps) {
         </h2>
         <p className="ob-panel-text">
           Use the name and contact details you want attached to your security reports. We use your
-          email for scan notifications and your phone for critical alerts only.
+          email for notifications and your phone for critical alerts only.
         </p>
       </div>
       <div className="ob-grid">

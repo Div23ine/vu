@@ -9,7 +9,7 @@ import type { Metadata } from 'next';
 /**
  * Everything in `(authed)` is behind a session, so it must never appear in an
  * index. Declared once at the group level because most of these pages are client
- * components (`/admin/*`, `/portal/scans/[id]`, `/portal/studio/edit/[id]`) and
+ * components (`/admin/*`, `/portal/studio/edit/[id]`) and
  * cannot export metadata themselves. The group is also disallowed in
  * `robots.ts`, so this is the second of two independent lines of defence.
  */

@@ -7,7 +7,7 @@ import '../_styles/users.css';
 
 /**
  * Roster toolbar — search + the role/status/MFA selects, URL-driven
- * like the scan queue's. Option labels come from `ROLE_LABELS` (the six staff
+ * from the URL. Option labels come from `ROLE_LABELS` (the six staff
  * roles) and the markup's status/MFA lists; the count line uses the shared
  * `ResultCount` (`Showing 10 of 24 members`).
  */
