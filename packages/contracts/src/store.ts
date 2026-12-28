@@ -44,7 +44,7 @@ export const ProductAdminInput = z.object({
   category: z.string().trim().min(2).max(80),
   description: z.string().trim().min(10).max(4000),
   features: z.array(z.string().trim().min(2).max(180)).max(10),
-  priceUsdCents: UsdCents,
+  priceUsdCents: UsdCents.refine((value) => value > 0),
   unitLabel: z.enum(PRODUCT_UNIT_LABELS),
   sortOrder: z.number().int().min(0).max(32767).default(0),
 });
