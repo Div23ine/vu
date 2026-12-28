@@ -89,6 +89,7 @@ export const AUDIT_EVENTS = {
   ADVISORY_RETRACTED: { category: 'administrative', severity: 'warning', sevLevel: 2 },
   CONTENT_REVIEWED: { category: 'administrative', severity: 'info' },
   CONTENT_PUBLISHED: { category: 'administrative', severity: 'ok' },
+  PRODUCT_CATALOG_CHANGED: { category: 'administrative', severity: 'info' },
   // Legacy (scan feature removed; kept for historical entries).
   PENTEST_REQUESTED: { category: 'administrative', severity: 'info' },
   CONTACT_RECEIVED: { category: 'administrative', severity: 'info' },
