@@ -118,6 +118,14 @@ export const ROUTES_D: RouteDocD[] = [
     permission: 'users:manage',
   },
   {
+    method: 'POST',
+    path: '/api/v1/admin/products/:id/restore',
+    response: 'AdminProductView',
+    successStatus: 200,
+    permission: 'users:manage',
+    notes: 'Restores an archived product as an unpublished draft.',
+  },
+  {
     method: 'DELETE',
     path: '/api/v1/admin/products/:id',
     response: 'ProductDeleteResponse',
