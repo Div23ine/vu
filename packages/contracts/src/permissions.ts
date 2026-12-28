@@ -1,17 +1,4 @@
-import type {
-  AccessTier,
-  AccountStatus,
-  Industry,
-  PentestTargetType,
-  PaymentStatus,
-  ReviewCheckKey,
-  ReviewDecision,
-  ReviewGateState,
-  ScanStatus,
-  ScanType,
-  Team,
-  UserRole,
-} from './enums';
+import type { AccessTier, AccountStatus, Industry, PaymentStatus, Team, UserRole } from './enums';
 
 /**
  * The permission catalogue and the role → permission map.
@@ -19,6 +6,11 @@ import type {
  * These are the ONLY strings the API authorises against. The Supabase Auth Hook
  * mints `permissions[]` into the JWT from `ROLE_PERMISSIONS[role]`, so the token
  * and this file can never disagree.
+ *
+ * The `scans:*` strings are kept although no route requires them any more: the
+ * scan feature was removed without a database change, and the auth hook in
+ * `packages/db/sql/0024_auth_hook.sql` still mints them. They are inert, and
+ * they must be removed here and in the hook (through a new migration) together.
  */
 
 export const PERMISSIONS = [
@@ -120,13 +112,13 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 };
 
 export const ROLE_DESCRIPTIONS: Partial<Record<UserRole, string>> = {
-  security_analyst: 'Run scans, review findings and author advisories within an assigned scope.',
+  security_analyst: 'Author advisories within an assigned scope.',
   soc_operator:
     'Monitor live feeds, triage alerts and escalate incidents. No client release authority.',
   compliance_auditor:
     'Read-only access to audit logs, reports and regulatory evidence. No execution rights.',
-  admin: 'Full operational control including review-gate approval and client release.',
-  support_engineer: 'Client ticketing and triage only. No access to scan data or dashboards.',
+  admin: 'Full operational control of the platform, including client release.',
+  support_engineer: 'Client ticketing and triage only. No access to client data or dashboards.',
   super_admin: 'Unrestricted platform control. Reserved for the security leadership team only.',
 };
 
@@ -156,76 +148,11 @@ export const ACCOUNT_STATUS_LABELS: Record<AccountStatus, string> = {
   blocked_mfa_setup: 'Blocked — MFA Setup Incomplete',
 };
 
-export const SCAN_TYPE_LABELS: Record<ScanType, string> = {
-  external: 'External',
-  api: 'API',
-  internal: 'Internal',
-  network: 'Network',
-  mobile: 'Mobile',
-};
-
-export const SCAN_STATUS_LABELS: Record<ScanStatus, string> = {
-  running: 'Running',
-  awaiting_review: 'Awaiting Review',
-  completed: 'Completed',
-  queued: 'Queued',
-  held: 'Held',
-  rejected: 'Rejected',
-  cancelled: 'Cancelled',
-};
-
-export const REVIEW_GATE_LABELS: Record<ReviewGateState, string> = {
-  in_review: 'In Review',
-  approved_released: 'Approved — Released',
-  held_blocked: 'Held — Blocked',
-  blocked_payment: 'Blocked — Payment',
-  not_eligible: 'Not eligible for review',
-};
-
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   paid: 'Paid',
   pending: 'Pending',
   overdue: 'Overdue',
 };
-
-export const REVIEW_CHECK_LABELS: Record<ReviewCheckKey, { title: string; description: string }> = {
-  scope_authorisation_verified: {
-    title: 'Scope authorisation verified',
-    description: 'Signed authorisation on file covers every host in the target list.',
-  },
-  evidence_sanitised: {
-    title: 'Evidence sanitised',
-    description: 'No production data, credentials or personal information in the report.',
-  },
-  critical_high_validated: {
-    title: 'Critical & high findings manually validated',
-    description: 'Each severe finding independently reproduced by the reviewer.',
-  },
-  remediation_guidance_attached: {
-    title: 'Remediation guidance attached',
-    description: 'Prioritised fixes and a re-test window are included in the report.',
-  },
-  client_redaction_approved: {
-    title: 'Client-ready redaction approved',
-    description: 'Exploit payloads are safely truncated for the client-facing copy.',
-  },
-};
-
-export const GATE_DECISION_LABELS: Record<ReviewDecision, { title: string; description: string }> =
-  {
-    approve_release: {
-      title: 'Approve & Release',
-      description: 'Clears the gate and grants the client portal access to the report.',
-    },
-    hold_remediation: {
-      title: 'Hold for Remediation',
-      description: 'Keeps the report locked while the client remediates findings.',
-    },
-    reject_archive: {
-      title: 'Reject & Archive',
-      description: 'Marks the job invalid and returns it to the analyst for rework.',
-    },
-  };
 
 export const INDUSTRY_LABELS: Record<Industry, string> = {
   financial_services_fintech: 'Financial Services / Fintech',
@@ -239,13 +166,6 @@ export const INDUSTRY_LABELS: Record<Industry, string> = {
   retail_ecommerce: 'Retail & E-Commerce',
   technology_saas: 'Technology / SaaS',
   other: 'Other',
-};
-
-export const PENTEST_TARGET_LABELS: Record<PentestTargetType, string> = {
-  web_application: 'Web Application',
-  network_infrastructure: 'Network / Infrastructure',
-  api: 'API',
-  mobile_app: 'Mobile App',
 };
 
 /** Countries the platform sells into, in the order the picker shows them. */

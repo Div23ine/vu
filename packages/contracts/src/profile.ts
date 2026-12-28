@@ -22,11 +22,6 @@ export const ClientProfile = z.object({
       status: SubscriptionStatusSchema,
     })
     .nullable(),
-  stats: z.object({
-    engagements: z.number().int().nonnegative(),
-    openFindings: z.number().int().nonnegative(),
-    nextAssessmentInDays: z.number().int().nonnegative().nullable(),
-  }),
   updatedAt: IsoDateTime,
 });
 export type ClientProfile = z.infer<typeof ClientProfile>;

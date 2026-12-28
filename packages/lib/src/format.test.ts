@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatDayMonth,
-  formatEta,
   formatLongDate,
   formatMonthYear,
   formatQueueStamp,
@@ -50,21 +49,6 @@ describe('formatLongDate', () => {
 describe('formatMonthYear', () => {
   it('renders month and year', () => {
     expect(formatMonthYear(utc('2024-03-01T00:00:00Z'))).toBe('Mar 2024');
-  });
-});
-
-describe('formatEta', () => {
-  it('splits minutes and zero-padded seconds', () => {
-    expect(formatEta(252)).toBe('4m 12s');
-    expect(formatEta(785)).toBe('13m 05s');
-    expect(formatEta(107)).toBe('1m 47s');
-    expect(formatEta(45)).toBe('0m 45s');
-  });
-
-  it('clamps negative and fractional input', () => {
-    expect(formatEta(0)).toBe('0m 00s');
-    expect(formatEta(-30)).toBe('0m 00s');
-    expect(formatEta(60.9)).toBe('1m 00s');
   });
 });
 

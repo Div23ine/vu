@@ -1,5 +1,5 @@
 /**
- * Route documentation for the auth, profile, users, scans and pen-test surfaces.
+ * Route documentation for the auth, profile and users surfaces.
  *
  * This is a *contract*, not an implementation: Layer L4 registers these routes on
  * Fastify and Layer L13 uses the same constant to emit the OpenAPI document. No
@@ -295,93 +295,6 @@ export const ROUTES_A = [
     successStatus: 204,
     errors: [{ status: 403, code: 'forbidden' }],
     notes: 'Soft delete: `profiles.deleted_at` is set so audit actors keep resolving.',
-  },
-  {
-    method: 'GET',
-    path: '/api/v1/scans',
-    query: 'ScanListQuery',
-    response: 'paginated(ScanJob)',
-    successStatus: 200,
-    errors: [{ status: 401, code: 'unauthorized' }],
-    notes: 'Clients see only released jobs of their own organisation.',
-  },
-  {
-    method: 'POST',
-    path: '/api/v1/scans',
-    request: 'CreateScanBody',
-    response: 'ScanJob',
-    successStatus: 201,
-    errors: [
-      { status: 400, code: 'validation_failed' },
-      { status: 403, code: 'forbidden' },
-    ],
-    notes: 'Requires scans:create and a signed authorisation reference.',
-  },
-  {
-    method: 'GET',
-    path: '/api/v1/admin/scans',
-    query: 'ScanListQuery',
-    response: 'paginated(ScanJob)',
-    successStatus: 200,
-    errors: [{ status: 403, code: 'forbidden' }],
-  },
-  {
-    method: 'GET',
-    path: '/api/v1/admin/scans/summary',
-    response: 'ScanQueueSummary',
-    successStatus: 200,
-    errors: [{ status: 403, code: 'forbidden' }],
-  },
-  {
-    method: 'POST',
-    path: '/api/v1/admin/scans/:id/gate-decision',
-    request: 'GateDecisionBody',
-    response: 'ScanJob',
-    successStatus: 200,
-    errors: [
-      { status: 403, code: 'forbidden' },
-      { status: 409, code: 'payment_outstanding' },
-    ],
-    notes: 'Requires scans:review; releasing additionally requires scans:release.',
-  },
-  {
-    method: 'POST',
-    path: '/api/v1/admin/scans/bulk',
-    request: 'BulkScanActionBody',
-    response: 'BulkScanActionResult',
-    successStatus: 200,
-    errors: [{ status: 403, code: 'forbidden' }],
-    notes: 'Response body is `{ data: { updated: number } }`.',
-  },
-  {
-    method: 'POST',
-    path: '/api/v1/admin/scans/:id/request-payment',
-    response: 'ScanJob',
-    successStatus: 200,
-    errors: [{ status: 403, code: 'forbidden' }],
-  },
-  {
-    method: 'POST',
-    path: '/api/v1/admin/scans/:id/cancel',
-    response: 'ScanJob',
-    successStatus: 200,
-    errors: [{ status: 403, code: 'forbidden' }],
-  },
-  {
-    method: 'WS',
-    path: '/api/v1/scans/:id/stream',
-    successStatus: 101,
-    notes:
-      'WebSocket upgrade. Server → client: redacted text frames. Client → server: ' +
-      'limited to { type: "abort" | "pause" | "resume" | "kill" }.',
-  },
-  {
-    method: 'POST',
-    path: '/api/v1/pentest-requests',
-    request: 'CreatePentestRequestBody',
-    response: 'PentestRequest',
-    successStatus: 201,
-    errors: [{ status: 400, code: 'validation_failed' }],
   },
 ] as const satisfies readonly RouteDoc[];
 

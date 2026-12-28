@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { clientProfile } from '../fixtures/profile';
-import {
-  gateChecklistDefaults,
-  gateChecklistPassed,
-  scanJobs,
-  scanQueueSummary,
-} from '../fixtures/scans';
 import { invitations, staffMembers, staffSummary } from '../fixtures/users';
 import {
   JwtClaims,
@@ -30,9 +24,7 @@ import {
 } from './enums';
 import {
   COUNTRIES,
-  GATE_DECISION_LABELS,
   PERMISSIONS,
-  REVIEW_CHECK_LABELS,
   ROLE_DESCRIPTIONS,
   ROLE_LABELS,
   ROLE_PERMISSIONS,
@@ -40,18 +32,6 @@ import {
 } from './permissions';
 import { ClientProfile, UpdateProfileBody } from './profile';
 import { ROUTES_A } from './routes-a';
-import {
-  BulkScanActionBody,
-  CreatePentestRequestBody,
-  CreateScanBody,
-  GATE_RELEASE_MESSAGE,
-  GateDecisionBody,
-  PentestRequest,
-  ScanFinding,
-  ScanJob,
-  ScanListQuery,
-  ScanQueueSummary,
-} from './scans';
 import {
   ChangeRoleBody,
   Invitation,
@@ -154,23 +134,10 @@ describe('permissions', () => {
   it('labels every role, team and country', () => {
     expect(ROLE_LABELS.super_admin).toBe('Super Administrator');
     expect(ROLE_LABELS.soc_operator).toBe('SOC Operator');
-    expect(ROLE_DESCRIPTIONS.security_analyst).toBe(
-      'Run scans, review findings and author advisories within an assigned scope.',
-    );
+    expect(ROLE_DESCRIPTIONS.security_analyst).toBe('Author advisories within an assigned scope.');
     expect(TEAM_LABELS.soc_detection_response).toBe('SOC — Detection & Response');
     expect(COUNTRIES.KE).toBe('Kenya');
     expect(Object.keys(COUNTRIES)).toHaveLength(13);
-  });
-
-  it('documents all five gate checks and all three decisions', () => {
-    expect(Object.keys(REVIEW_CHECK_LABELS)).toHaveLength(5);
-    expect(REVIEW_CHECK_LABELS.scope_authorisation_verified.title).toBe(
-      'Scope authorisation verified',
-    );
-    expect(GATE_DECISION_LABELS.approve_release.title).toBe('Approve & Release');
-    expect(GATE_DECISION_LABELS.approve_release.description).toBe(
-      'Clears the gate and grants the client portal access to the report.',
-    );
   });
 });
 
@@ -401,141 +368,6 @@ describe('users schemas', () => {
   });
 });
 
-describe('scan schemas', () => {
-  it('parses every queue fixture', () => {
-    for (const job of scanJobs) {
-      expect(ScanJob.parse(job)).toEqual(job);
-    }
-    expect(scanJobs).toHaveLength(10);
-    expect(scanJobs[0]?.jobCode).toBe('JOB-4471');
-    expect(scanJobs[0]?.etaSeconds).toBe(252);
-    expect(ScanJob.safeParse({ ...scanJobs[0], jobCode: '4471' }).success).toBe(false);
-    expect(ScanJob.safeParse({ ...scanJobs[0], progress: 120 }).success).toBe(false);
-  });
-
-  it('parses the queue summary fixture', () => {
-    expect(ScanQueueSummary.parse(scanQueueSummary)).toEqual(scanQueueSummary);
-    expect(ScanQueueSummary.safeParse({ ...scanQueueSummary, jobsInQueue: -1 }).success).toBe(
-      false,
-    );
-  });
-
-  it('parses the queue query with filters', () => {
-    expect(ScanListQuery.parse({ status: 'running', gate: 'in_review' })).toMatchObject({
-      status: 'running',
-      pageSize: 10,
-    });
-    expect(ScanListQuery.safeParse({ gate: 'released' }).success).toBe(false);
-  });
-
-  it('requires a signed authorisation to create a scan and defaults priority', () => {
-    const created = CreateScanBody.parse({
-      targetHost: 'api.horizonsacco.co.ke',
-      scanType: 'api',
-      authorisationDocKey: 'authorisations/2026/horizon-sacco.pdf',
-    });
-    expect(created.priority).toBe('medium');
-    expect(
-      CreateScanBody.safeParse({ targetHost: 'api.horizonsacco.co.ke', scanType: 'api' }).success,
-    ).toBe(false);
-    expect(CreateScanBody.safeParse({ targetHost: 'a', scanType: 'api' }).success).toBe(false);
-  });
-
-  it('refuses to release the gate unless all five checks pass', () => {
-    const base = { decision: 'approve_release', note: 'Validated and redacted for release.' };
-
-    const passed = GateDecisionBody.safeParse({ ...base, checks: gateChecklistPassed });
-    expect(passed.success).toBe(true);
-
-    const oneUnchecked = { ...gateChecklistPassed, evidence_sanitised: false };
-    const failed = GateDecisionBody.safeParse({ ...base, checks: oneUnchecked });
-    expect(failed.success).toBe(false);
-    if (!failed.success) {
-      expect(failed.error.issues[0]?.path).toEqual(['checks']);
-      expect(failed.error.issues[0]?.message).toBe(GATE_RELEASE_MESSAGE);
-      expect(GATE_RELEASE_MESSAGE).toBe('All five verification steps must pass before release');
-    }
-
-    expect(Object.values(gateChecklistDefaults)).toEqual([false, false, false, false, false]);
-    expect(GateDecisionBody.safeParse({ ...base, checks: gateChecklistDefaults }).success).toBe(
-      false,
-    );
-  });
-
-  it('allows a hold or a rejection with the checklist still open', () => {
-    for (const decision of ['hold_remediation', 'reject_archive'] as const) {
-      const result = GateDecisionBody.safeParse({
-        decision,
-        checks: gateChecklistDefaults,
-        note: 'Client is remediating two high findings.',
-      });
-      expect(result.success, decision).toBe(true);
-    }
-    // A note shorter than ten characters is still refused.
-    expect(
-      GateDecisionBody.safeParse({
-        decision: 'hold_remediation',
-        checks: gateChecklistDefaults,
-        note: 'no',
-      }).success,
-    ).toBe(false);
-  });
-
-  it('bounds bulk actions to 100 ids', () => {
-    expect(BulkScanActionBody.parse({ action: 'place_on_hold', ids: [UUID] })).toMatchObject({
-      action: 'place_on_hold',
-    });
-    expect(BulkScanActionBody.safeParse({ action: 'place_on_hold', ids: [] }).success).toBe(false);
-    expect(
-      BulkScanActionBody.safeParse({
-        action: 'place_on_hold',
-        ids: Array.from({ length: 101 }, () => UUID),
-      }).success,
-    ).toBe(false);
-  });
-
-  it('parses a finding and rejects an out-of-range CVSS', () => {
-    const finding = {
-      id: UUID,
-      severity: 'critical',
-      title: 'OGNL injection in Struts 2 endpoint',
-      description: 'Remote code execution through a crafted Content-Type header.',
-      cvss: 9.8,
-      cwe: 'CWE-917',
-      status: 'validated',
-      remediationGuidance: 'Upgrade to Struts 6.4.0 and re-test within 14 days.',
-    };
-    expect(ScanFinding.parse(finding)).toEqual(finding);
-    expect(ScanFinding.safeParse({ ...finding, cvss: 11 }).success).toBe(false);
-    expect(ScanFinding.safeParse({ ...finding, severity: 'severe' }).success).toBe(false);
-  });
-
-  it('parses a pen-test request and its reference code', () => {
-    expect(
-      CreatePentestRequestBody.parse({
-        targetUrl: 'https://portal.techbridge.co.ke',
-        targetType: 'web_application',
-        preferredSchedule: '2026-10-12T08:00:00Z',
-        notes: 'SSO in scope, payment sandbox out of scope.',
-      }),
-    ).toMatchObject({ targetType: 'web_application' });
-    expect(CreatePentestRequestBody.safeParse({ targetUrl: 'ht', targetType: 'api' }).success).toBe(
-      false,
-    );
-
-    const request = {
-      id: UUID,
-      refCode: 'VV-PT-000123',
-      targetUrl: 'https://portal.techbridge.co.ke',
-      targetType: 'web_application',
-      status: 'received',
-      createdAt: '2026-09-24T08:00:00Z',
-    };
-    expect(PentestRequest.parse(request)).toEqual(request);
-    expect(PentestRequest.safeParse({ ...request, refCode: 'VV-PT-123' }).success).toBe(false);
-  });
-});
-
 describe('profile schemas', () => {
   it('parses the client profile fixture', () => {
     expect(ClientProfile.parse(clientProfile)).toEqual(clientProfile);
@@ -587,28 +419,13 @@ describe('ROUTES_A', () => {
       'POST /api/v1/admin/users/:id/enforce-mfa',
       'PATCH /api/v1/admin/users/:id/role',
       'DELETE /api/v1/admin/users/:id',
-      'GET /api/v1/scans',
-      'POST /api/v1/scans',
-      'GET /api/v1/admin/scans',
-      'GET /api/v1/admin/scans/summary',
-      'POST /api/v1/admin/scans/:id/gate-decision',
-      'POST /api/v1/admin/scans/bulk',
-      'POST /api/v1/admin/scans/:id/request-payment',
-      'POST /api/v1/admin/scans/:id/cancel',
-      'WS /api/v1/scans/:id/stream',
-      'POST /api/v1/pentest-requests',
     ]) {
       expect(paths, expected).toContain(expected);
     }
     for (const route of ROUTES_A) {
       expect(typeof route.successStatus).toBe('number');
       // 204s and 302s carry no envelope: a redirect's payload is its Location.
-      if (
-        route.method !== 'DELETE' &&
-        route.method !== 'WS' &&
-        route.successStatus !== 204 &&
-        route.successStatus !== 302
-      ) {
+      if (route.method !== 'DELETE' && route.successStatus !== 204 && route.successStatus !== 302) {
         expect(route.response, route.path).toBeDefined();
       }
     }
@@ -640,7 +457,17 @@ describe('ROUTES_A', () => {
     ]) {
       expect(paths, removed).not.toContain(removed);
     }
-    const gate = ROUTES_A.find((route) => route.path === '/api/v1/admin/scans/:id/gate-decision');
-    expect(gate?.errors?.map((error) => error.code)).toContain('payment_outstanding');
+    // The scan queue and pen-test intake were removed; the docs must not
+    // advertise their routes either.
+    for (const removed of [
+      'GET /api/v1/scans',
+      'POST /api/v1/scans',
+      'GET /api/v1/admin/scans',
+      'POST /api/v1/admin/scans/:id/gate-decision',
+      'WS /api/v1/scans/:id/stream',
+      'POST /api/v1/pentest-requests',
+    ]) {
+      expect(paths, removed).not.toContain(removed);
+    }
   });
 });

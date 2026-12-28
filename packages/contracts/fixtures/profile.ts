@@ -17,10 +17,5 @@ export const clientProfile: ClientProfile = {
     name: 'Enterprise Client',
     status: 'active',
   },
-  stats: {
-    engagements: 7,
-    openFindings: 12,
-    nextAssessmentInDays: 14,
-  },
   updatedAt: '2026-08-18T09:14:00Z',
 };

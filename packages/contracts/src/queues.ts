@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { NotificationEventSchema, ScanTypeSchema } from './enums';
+import { NotificationEventSchema } from './enums';
 
 /**
  * Queue names and job payloads, shared by the API (producer) and the three
@@ -8,7 +8,6 @@ import { NotificationEventSchema, ScanTypeSchema } from './enums';
  */
 
 export const QUEUE_NAMES = {
-  scan: 'scan',
   broadcast: 'broadcast',
   maintenance: 'maintenance',
   pdf: 'pdf',
@@ -20,15 +19,6 @@ export type QueueName = (typeof QUEUE_NAMES)[keyof typeof QUEUE_NAMES];
 
 export const QUEUE_NAME_VALUES = Object.values(QUEUE_NAMES);
 
-export const ScanJobPayload = z.object({
-  jobId: z.string().uuid(),
-  attempt: z.number().int().min(1),
-  targetHost: z.string(),
-  scanType: ScanTypeSchema,
-  requestedBy: z.string().uuid().nullable(),
-});
-export type ScanJobPayload = z.infer<typeof ScanJobPayload>;
-
 export const BroadcastJobPayload = z.object({
   broadcastId: z.string().uuid(),
   advisoryId: z.string().uuid(),
@@ -37,7 +27,7 @@ export const BroadcastJobPayload = z.object({
 export type BroadcastJobPayload = z.infer<typeof BroadcastJobPayload>;
 
 export const PdfJobPayload = z.object({
-  kind: z.enum(['invoice', 'report']),
+  kind: z.literal('invoice'),
   refId: z.string().uuid(),
 });
 export type PdfJobPayload = z.infer<typeof PdfJobPayload>;
@@ -102,7 +92,6 @@ export type UampCheckJobPayload = z.infer<typeof UampCheckJobPayload>;
 
 /** Payload schema per queue, so a producer can validate before it enqueues. */
 export const QUEUE_PAYLOADS = {
-  scan: ScanJobPayload,
   broadcast: BroadcastJobPayload,
   pdf: PdfJobPayload,
   notify: NotifyJobPayload,

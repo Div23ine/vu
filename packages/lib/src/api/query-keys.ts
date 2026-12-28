@@ -10,13 +10,6 @@ export const queryKeys = {
     list: (f: object) => ['users', 'list', f] as const,
     invitations: () => ['users', 'invitations'] as const,
   },
-  scans: {
-    all: () => ['scans'] as const,
-    list: (f: object) => ['scans', 'list', f] as const,
-    detail: (id: string) => ['scans', 'detail', id] as const,
-    adminQueue: (f: object) => ['scans', 'admin-queue', f] as const,
-    summary: () => ['scans', 'summary'] as const,
-  },
   billing: {
     subscription: () => ['billing', 'subscription'] as const,
     invoices: (f: object) => ['billing', 'invoices', f] as const,

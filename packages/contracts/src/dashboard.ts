@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import { IsoDateTime, UsdCents } from './common';
-import { NodeStatusSchema, ScanTypeSchema } from './enums';
+import { NodeStatusSchema } from './enums';
 import type { NodeStatus } from './enums';
 
 /**
  * Admin Command Center: KPIs, revenue, transactions, traffic, endpoints, the
- * sensor fleet, the scan pipeline and the threat level.
+ * sensor fleet and the threat level.
  *
  * Permission: `dashboard:read`. The node heartbeat endpoint is the exception —
  * it carries no session and is authenticated by an Ed25519 signature instead.
@@ -41,12 +41,6 @@ export const DashboardKpis = z.object({
   newPaidClientsThisMonth: z.number().int().nonnegative(),
   totalRevenueUsdCents: UsdCents,
   revenueChangeVsLastQuarterPercent: z.number(),
-  completedJobs: z.number().int().nonnegative(),
-  closedThisWeek: z.number().int().nonnegative(),
-  pendingReview: z.number().int().nonnegative(),
-  activeRunningScans: z.number().int().nonnegative(),
-  workerSlotsUsed: z.number().int().nonnegative(),
-  workerSlotsTotal: z.number().int().nonnegative(),
   criticalCvesTracked: z.number().int().nonnegative(),
   unpatchedCritical: z.number().int().nonnegative(),
 });
@@ -144,39 +138,6 @@ export const NodesResponse = z.object({
   total: z.number().int().nonnegative(),
 });
 export type NodesResponse = z.infer<typeof NodesResponse>;
-
-export const PipelineSummary = z.object({
-  pendingJobs: z.number().int().nonnegative(),
-  unreviewedJobs: z.number().int().nonnegative(),
-  running: z.number().int().nonnegative(),
-  workerSlotsUsed: z.number().int().nonnegative(),
-  workerSlotsTotal: z.number().int().nonnegative(),
-  distribution: z.object({
-    completed: z.number().int().nonnegative(),
-    pending: z.number().int().nonnegative(),
-    unreviewed: z.number().int().nonnegative(),
-    running: z.number().int().nonnegative(),
-  }),
-  closedLast7Days: z.number().int().nonnegative(),
-});
-export type PipelineSummary = z.infer<typeof PipelineSummary>;
-
-export const RunningScan = z.object({
-  jobCode: z.string().regex(/^JOB-\d{4,}$/),
-  target: z.string(),
-  scanType: ScanTypeSchema,
-  analystLabel: z.string(),
-  progress: z.number().int().min(0).max(100),
-  etaSeconds: z.number().int().nonnegative().nullable(),
-});
-export type RunningScan = z.infer<typeof RunningScan>;
-
-export const RunningScansResponse = z.object({
-  data: z.array(RunningScan),
-  shown: z.number().int().nonnegative(),
-  total: z.number().int().nonnegative(),
-});
-export type RunningScansResponse = z.infer<typeof RunningScansResponse>;
 
 export const ThreatLevel = z.object({
   level: z.number().int().min(1).max(5),

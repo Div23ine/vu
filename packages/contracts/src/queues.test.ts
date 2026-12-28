@@ -35,7 +35,7 @@ describe('MAINTENANCE_TASKS', () => {
 
 describe('queue registry', () => {
   it('has a payload schema for every queue name', () => {
-    expect(QUEUE_NAME_VALUES).toEqual(['scan', 'broadcast', 'maintenance', 'pdf', 'notify']);
+    expect(QUEUE_NAME_VALUES).toEqual(['broadcast', 'maintenance', 'pdf', 'notify', 'uamp']);
     for (const name of QUEUE_NAME_VALUES) {
       expect(QUEUE_PAYLOADS[name], name).toBeDefined();
     }
