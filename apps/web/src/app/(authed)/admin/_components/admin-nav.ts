@@ -38,6 +38,12 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     permission: 'users:read',
   },
   {
+    label: 'Products',
+    drawerLabel: 'Product Catalogue',
+    href: '/admin/products',
+    permission: 'users:manage',
+  },
+  {
     label: 'Content Moderation',
     drawerLabel: 'Content Moderation',
     href: '/admin/content',
