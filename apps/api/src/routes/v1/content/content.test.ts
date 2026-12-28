@@ -420,7 +420,7 @@ describe('GET /api/v1/admin/content', () => {
     expect(oneFactor.statusCode).toBe(403);
     expect(oneFactor.json()).toMatchObject({ error: 'mfa_required' });
 
-    harness.user.current = moderator('admin', ['scans:read'] as Permission[]);
+    harness.user.current = moderator('admin', ['billing:read'] as Permission[]);
     expect(
       (await harness.app.inject({ method: 'GET', url: '/api/v1/admin/content' })).statusCode,
     ).toBe(403);

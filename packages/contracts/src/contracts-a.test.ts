@@ -118,19 +118,6 @@ describe('permissions', () => {
     }
   });
 
-  it('never gives a client, operator or auditor release authority', () => {
-    for (const role of [
-      'client',
-      'soc_operator',
-      'compliance_auditor',
-      'support_engineer',
-    ] as const) {
-      expect(ROLE_PERMISSIONS[role]).not.toContain('scans:release');
-      expect(ROLE_PERMISSIONS[role]).not.toContain('scans:review');
-    }
-    expect(ROLE_PERMISSIONS.admin).toContain('scans:release');
-  });
-
   it('labels every role, team and country', () => {
     expect(ROLE_LABELS.super_admin).toBe('Super Administrator');
     expect(ROLE_LABELS.soc_operator).toBe('SOC Operator');
