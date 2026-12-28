@@ -12,7 +12,7 @@ import { ProductsHero } from './_components/products-hero';
 export const metadata: Metadata = {
   alternates: { canonical: '/products' },
   description:
-    'The VUNVAULT platform: attack-surface monitoring, vulnerability scanning, advisory intelligence and the client portal every engagement is delivered through.',
+    'Explore VUNVAULT's free security resources and tooling. The commercial product catalogue is currently unavailable.',
   title: 'Products',
 };
 
