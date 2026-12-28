@@ -5,8 +5,7 @@ import { StyleSheet } from '@react-pdf/renderer';
  *
  * The only colours used are the platform's brand blue and ink dark from the
  * design tokens — no invented palette. Documents are A4, text-first, and
- * printable in grayscale without losing structure (the severity column carries
- * the word, not just a colour).
+ * printable in grayscale without losing structure.
  */
 
 export const COLORS = {
@@ -94,11 +93,6 @@ export const styles = StyleSheet.create({
   colQty: { flex: 1, textAlign: 'right', paddingRight: 8 },
   colUnit: { flex: 1.4, textAlign: 'right', paddingRight: 8 },
   colAmount: { flex: 1.6, textAlign: 'right' },
-  colSev: { flex: 1.1, paddingRight: 6 },
-  colTitle: { flex: 4, paddingRight: 6 },
-  colCwe: { flex: 1.2, paddingRight: 6 },
-  colCvss: { flex: 0.9, paddingRight: 6, textAlign: 'right' },
-  colStatus: { flex: 1.2, textAlign: 'right' },
   footer: {
     position: 'absolute',
     left: 36,
@@ -111,18 +105,5 @@ export const styles = StyleSheet.create({
     color: COLORS.muted,
     flexDirection: 'row',
     justifyContent: 'space-between',
-  },
-  remediationBlock: {
-    marginTop: 14,
-  },
-  remediationItem: {
-    marginBottom: 6,
-  },
-  remediationTitle: {
-    fontWeight: 700,
-    marginBottom: 1,
-  },
-  remediationText: {
-    color: COLORS.muted,
   },
 });

@@ -4,7 +4,7 @@ The Cloudflare Worker on `api.<zone>`: allow-list routing (`/api/v1/…`,
 `/healthz`, `/readyz`, `/openapi.json` — `/docs` is dead at the edge), 405/413
 gates, header hygiene (client-sent `x-origin-verify` / `x-forwarded-*` /
 `x-real-ip` are stripped; the edge stamps its own secret + request id),
-untouched WebSocket/SSE pass-through, and one Analytics Engine data point per
+untouched SSE pass-through, and one Analytics Engine data point per
 request (`vv_requests`: index1 `api`, blob1 route template, blob2 method,
 double1 latency ms, double2 status — the maintenance worker's rollup reads
 exactly these slots).

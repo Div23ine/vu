@@ -13,7 +13,7 @@ describe('edge policy — the allow-list', () => {
   it('admits the four public shapes and nothing else', () => {
     for (const allowed of [
       '/api/v1/auth/login',
-      '/api/v1/scans/6f1c0a/stream',
+      '/api/v1/billing/invoices/6f1c0a/pdf',
       '/healthz',
       '/readyz',
       '/openapi.json',

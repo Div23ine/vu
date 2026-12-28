@@ -6,9 +6,6 @@ describe('template registry', () => {
     for (const name of [
       'signin_new_device',
       'failed_auth',
-      'scan_completed',
-      'job_awaiting_review',
-      'critical_finding',
       'advisory_broadcast',
       'threat_level_change',
       'content_awaiting_moderation',
@@ -41,7 +38,7 @@ describe('template registry', () => {
   });
 
   it('lists its names for the conformance walk', () => {
-    expect(TEMPLATE_NAMES.length).toBeGreaterThanOrEqual(24);
+    expect(TEMPLATE_NAMES.length).toBeGreaterThanOrEqual(21);
     expect(TEMPLATE_NAMES).toEqual([...TEMPLATE_NAMES].sort());
   });
 
@@ -59,13 +56,13 @@ describe('template registry', () => {
 
 describe('dispatcher family', () => {
   it('passes title and body straight through', () => {
-    const rendered = renderEmail('scan_completed', {
-      title: 'Scan JOB-4471 completed',
-      body: 'Your scan of api.example.co.ke finished and is awaiting release.',
+    const rendered = renderEmail('signin_new_device', {
+      title: 'New sign-in from Nairobi',
+      body: 'Your VUNVAULT account was signed into from a new device.',
     });
     expect(rendered.known).toBe(true);
-    expect(rendered.subject).toBe('[VUNVAULT] Scan JOB-4471 completed');
-    expect(rendered.text).toContain('Your scan of api.example.co.ke finished');
+    expect(rendered.subject).toBe('[VUNVAULT] New sign-in from Nairobi');
+    expect(rendered.text).toContain('Your VUNVAULT account was signed into from a new device.');
   });
 
   it('credentials_changed prefers the dispatcher copy', () => {

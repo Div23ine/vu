@@ -31,7 +31,7 @@ const EnvSchema = z.object({
   /** Configuration, not a secret: the Twilio sender id. */
   TWILIO_FROM: z.string().default(''),
 
-  /** R2, for rendered invoice/report PDFs. */
+  /** R2, for rendered invoice PDFs. */
   R2_ACCOUNT_ID: z.string().min(1),
   R2_BUCKET: z.string().min(1),
   R2_ACCESS_KEY_ID: z.string().min(1),

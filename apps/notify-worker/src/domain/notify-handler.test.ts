@@ -26,8 +26,6 @@ function makeRepo(options: { receiptFails?: boolean } = {}) {
     },
     getInvoice: vi.fn(),
     setInvoicePdfKey: vi.fn(),
-    getReport: vi.fn(),
-    setReportObjectKey: vi.fn(),
   } as unknown as NotifyRepo;
   return { repo, inbox, receipts };
 }
@@ -46,8 +44,11 @@ function makeLogger() {
 const EMAIL_JOB: NotifyJobPayload = {
   channel: 'email',
   to: 'client@horizonsacco.co.ke',
-  template: 'scan_completed',
-  vars: { title: 'Scan completed', body: 'JOB-4471 is awaiting release.' },
+  template: 'signin_new_device',
+  vars: {
+    title: 'New sign-in from Nairobi',
+    body: 'Your account was signed into from a new device.',
+  },
 };
 
 const SMS_JOB: NotifyJobPayload = {
@@ -59,9 +60,9 @@ const SMS_JOB: NotifyJobPayload = {
 const IN_APP_JOB: NotifyJobPayload = {
   channel: 'in_app',
   userId: USER_ID,
-  event: 'scan_completed',
-  title: 'Scan completed',
-  body: 'JOB-4471 is awaiting release.',
+  event: 'signin_new_device',
+  title: 'New sign-in from Nairobi',
+  body: 'Your account was signed into from a new device.',
 };
 
 describe('NotifyHandler — email', () => {
@@ -83,14 +84,14 @@ describe('NotifyHandler — email', () => {
     await handler.handle(EMAIL_JOB);
 
     expect(sent).toHaveLength(1);
-    expect(sent[0]?.subject).toBe('[VUNVAULT] Scan completed');
-    expect(sent[0]?.text).toContain('JOB-4471 is awaiting release.');
+    expect(sent[0]?.subject).toBe('[VUNVAULT] New sign-in from Nairobi');
+    expect(sent[0]?.text).toContain('Your account was signed into from a new device.');
     expect(sent[0]?.html).toContain('<pre');
     expect(receipts).toEqual([
       {
         channel: 'email',
         destination: 'client@horizonsacco.co.ke',
-        template: 'scan_completed',
+        template: 'signin_new_device',
         status: 'sent',
         providerMessageId: 'em_123',
       },
@@ -232,9 +233,9 @@ describe('NotifyHandler — in_app', () => {
     expect(inbox).toEqual([
       {
         userId: USER_ID,
-        event: 'scan_completed',
-        title: 'Scan completed',
-        body: 'JOB-4471 is awaiting release.',
+        event: 'signin_new_device',
+        title: 'New sign-in from Nairobi',
+        body: 'Your account was signed into from a new device.',
       },
     ]);
     expect(receipts[0]).toMatchObject({ channel: 'in_app', destination: USER_ID, status: 'sent' });

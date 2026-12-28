@@ -3,8 +3,8 @@ import { MAX_TEMPLATE_LENGTH, routeTemplate } from './route-template';
 
 describe('routeTemplate', () => {
   it('collapses uuids, long hex, numbers and tokens', () => {
-    expect(routeTemplate('/api/v1/scans/6f1c0a2e-9d4a-4e7b-8c2f-1a5d6e7f8090/stream')).toBe(
-      '/api/v1/scans/:id/stream',
+    expect(routeTemplate('/api/v1/billing/invoices/6f1c0a2e-9d4a-4e7b-8c2f-1a5d6e7f8090/pdf')).toBe(
+      '/api/v1/billing/invoices/:id/pdf',
     );
     expect(routeTemplate('/api/v1/invitations/tKn9x2LmQ7vR4pW8zB1cY6dF3gH5jA0sEuI2oXn')).toBe(
       '/api/v1/invitations/:token',

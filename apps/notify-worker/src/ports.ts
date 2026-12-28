@@ -1,4 +1,4 @@
-import type { FindingSeverity, NotificationEvent, ScanType } from '@vunvault/contracts';
+import type { NotificationEvent } from '@vunvault/contracts';
 import type { ObjectWriter } from '@vunvault/lib/storage';
 
 /**
@@ -48,32 +48,11 @@ export interface InvoiceView {
   lines: InvoiceLineView[];
 }
 
-export interface ReportFindingView {
-  severity: FindingSeverity;
-  title: string;
-  cwe: string | null;
-  cvss: string | null;
-  status: string;
-  remediationGuidance: string | null;
-}
-
-export interface ReportView {
-  id: string;
-  jobCode: string | null;
-  targetHost: string;
-  scanType: ScanType;
-  status: string;
-  releasedAt: Date | null;
-  findings: ReportFindingView[];
-}
-
 export interface NotifyRepo {
   insertInbox(input: InboxInput): Promise<void>;
   insertReceipt(input: ReceiptInput): Promise<void>;
   getInvoice(invoiceId: string): Promise<InvoiceView | null>;
   setInvoicePdfKey(invoiceId: string, key: string): Promise<void>;
-  getReport(scanJobId: string): Promise<ReportView | null>;
-  setReportObjectKey(scanJobId: string, key: string): Promise<void>;
 }
 
 /** A rendered document. */

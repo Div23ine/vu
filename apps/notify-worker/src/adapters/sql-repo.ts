@@ -5,12 +5,9 @@ import {
   notifications,
   notificationReceipts,
   organizations,
-  scanFindings,
-  scanJobs,
   type Db,
 } from '@vunvault/db';
-import type { ScanType } from '@vunvault/contracts';
-import type { InboxInput, InvoiceView, NotifyRepo, ReceiptInput, ReportView } from '../ports';
+import type { InboxInput, InvoiceView, NotifyRepo, ReceiptInput } from '../ports';
 
 /**
  * Postgres adapter for the notify worker (Task 90).
@@ -90,49 +87,5 @@ export class SqlNotifyRepo implements NotifyRepo {
 
   async setInvoicePdfKey(invoiceId: string, key: string): Promise<void> {
     await this.db.update(invoices).set({ pdfObjectKey: key }).where(eq(invoices.id, invoiceId));
-  }
-
-  async getReport(scanJobId: string): Promise<ReportView | null> {
-    const rows = await this.db
-      .select({
-        id: scanJobs.id,
-        jobCode: scanJobs.jobCode,
-        targetHost: scanJobs.targetHost,
-        scanType: scanJobs.scanType,
-        status: scanJobs.status,
-        releasedAt: scanJobs.releasedAt,
-      })
-      .from(scanJobs)
-      .where(eq(scanJobs.id, scanJobId))
-      .limit(1);
-    const row = rows[0];
-    if (row === undefined) return null;
-
-    const findings = await this.db
-      .select({
-        severity: scanFindings.severity,
-        title: scanFindings.title,
-        cwe: scanFindings.cwe,
-        cvss: scanFindings.cvss,
-        status: scanFindings.status,
-        remediationGuidance: scanFindings.remediationGuidance,
-      })
-      .from(scanFindings)
-      .where(eq(scanFindings.jobId, scanJobId))
-      .orderBy(asc(scanFindings.id));
-
-    return {
-      id: row.id,
-      jobCode: row.jobCode,
-      targetHost: row.targetHost,
-      scanType: row.scanType as ScanType,
-      status: row.status,
-      releasedAt: row.releasedAt,
-      findings,
-    };
-  }
-
-  async setReportObjectKey(scanJobId: string, key: string): Promise<void> {
-    await this.db.update(scanJobs).set({ reportObjectKey: key }).where(eq(scanJobs.id, scanJobId));
   }
 }

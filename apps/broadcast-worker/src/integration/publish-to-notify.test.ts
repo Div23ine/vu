@@ -145,10 +145,6 @@ function makeHarness(options: HarnessOptions = {}) {
       return null;
     },
     async setInvoicePdfKey() {},
-    async getReport() {
-      return null;
-    },
-    async setReportObjectKey() {},
   };
   const notifyEmail: NotifyEmailSender = {
     async send(message: EmailMessage) {
