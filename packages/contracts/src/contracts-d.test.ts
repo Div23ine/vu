@@ -9,6 +9,12 @@ import {
   NewsletterTokenBody,
   PRODUCT_UNIT_LABELS,
   ProductView,
+  ProductAdminInput,
+  ProductAdminView,
+  ProductDeleteResponse,
+  ProductUploadConfirmBody,
+  ProductUploadUrlBody,
+  ProductUploadUrlResponse,
   PurchaseBody,
   PurchaseResponse,
 } from './store';
@@ -79,6 +85,57 @@ describe('ProductView', () => {
     expect(ProductView.safeParse({ ...products[0], priceUsdCents: 49.5 }).success).toBe(false);
     expect(ProductView.safeParse({ ...products[0], priceUsdCents: -4900 }).success).toBe(false);
     expect(ProductView.safeParse({ ...products[0], unitLabel: 'month' }).success).toBe(false);
+  });
+});
+
+describe('super-admin product management contracts', () => {
+  const input = {
+    slug: 'new-security-tool',
+    name: 'New Security Tool',
+    category: 'Security',
+    description: 'A security product with a sufficiently detailed description.',
+    features: ['Asset discovery'],
+    priceUsdCents: 12500,
+    unitLabel: 'license' as const,
+    sortOrder: 1,
+  };
+  const view = {
+    id: PRODUCT_ID,
+    ...input,
+    active: false,
+    deliveryObjectKey: null,
+    archivedAt: null,
+    createdAt: '2026-12-28T00:00:00.000Z',
+    updatedAt: '2026-12-28T00:00:00.000Z',
+  };
+
+  it('validates product input and administrative views', () => {
+    expect(ProductAdminInput.parse(input)).toEqual(input);
+    expect(ProductAdminView.parse(view)).toEqual(view);
+    expect(ProductAdminInput.safeParse({ ...input, priceUsdCents: 0 }).success).toBe(false);
+    expect(ProductAdminInput.safeParse({ ...input, slug: 'Bad Slug' }).success).toBe(false);
+  });
+
+  it('validates deletion and ZIP upload envelopes', () => {
+    const deleted = { data: { id: PRODUCT_ID, deleted: true as const } };
+    const uploadUrl = {
+      data: {
+        uploadUrl: 'https://storage.example/upload?signature=opaque',
+        objectKey: `store/products/${PRODUCT_ID}/archive.zip`,
+        headers: { 'Content-Type': 'application/zip' },
+      },
+    };
+    expect(ProductDeleteResponse.parse(deleted)).toEqual(deleted);
+    expect(ProductUploadUrlBody.parse({ contentType: 'application/zip', sizeBytes: 1024 })).toEqual({
+      contentType: 'application/zip',
+      sizeBytes: 1024,
+    });
+    expect(ProductUploadUrlResponse.parse(uploadUrl)).toEqual(uploadUrl);
+    expect(ProductUploadConfirmBody.parse({ objectKey: uploadUrl.data.objectKey })).toEqual({
+      objectKey: uploadUrl.data.objectKey,
+    });
+    expect(ProductUploadUrlBody.safeParse({ contentType: 'text/plain', sizeBytes: 10 }).success).toBe(false);
+    expect(ProductUploadUrlBody.safeParse({ contentType: 'application/zip', sizeBytes: 101 * 1024 * 1024 }).success).toBe(false);
   });
 });
 
