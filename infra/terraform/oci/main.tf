@@ -18,28 +18,28 @@ module "network_oke" {
 module "oke" {
   source = "./modules/oke"
 
-  compartment_ocid = var.compartment_ocid
-  name_prefix      = local.name_prefix
-  vcn_id           = module.network_oke.vcn_id
-  api_subnet_id    = module.network_oke.api_endpoint_subnet_id
-  node_subnet_ids  = module.network_oke.node_subnet_ids
-  lb_subnet_id     = module.network_oke.lb_subnet_id
-  node_nsg_id      = module.network_oke.node_nsg_id
-  k8s_version      = var.oke_k8s_version
-  node_image_id    = var.node_image_id
-  node_shape       = var.node_shape
-  node_ocpus       = var.node_ocpus
-  node_memory_gbs  = var.node_memory_gbs
-  node_count       = var.node_count
+  compartment_ocid     = var.compartment_ocid
+  name_prefix          = local.name_prefix
+  vcn_id               = module.network_oke.vcn_id
+  api_subnet_id        = module.network_oke.api_endpoint_subnet_id
+  node_subnet_ids      = module.network_oke.node_subnet_ids
+  lb_subnet_id         = module.network_oke.lb_subnet_id
+  node_nsg_id          = module.network_oke.node_nsg_id
+  k8s_version          = var.oke_k8s_version
+  node_image_id        = var.node_image_id
+  node_shape           = var.node_shape
+  node_ocpus           = var.node_ocpus
+  node_memory_gbs      = var.node_memory_gbs
+  node_count           = var.node_count
   availability_domains = [for ad in data.oci_identity_availability_domains.ads.availability_domains : ad.name]
 }
 
 module "bastion" {
   source = "./modules/bastion"
 
-  compartment_ocid    = var.compartment_ocid
-  name_prefix         = local.name_prefix
-  oke_vcn_id          = module.network_oke.vcn_id
+  compartment_ocid     = var.compartment_ocid
+  name_prefix          = local.name_prefix
+  oke_vcn_id           = module.network_oke.vcn_id
   oke_target_subnet_id = module.network_oke.bastion_target_subnet_id
   allowed_cidrs        = var.bastion_allowed_cidrs
 }
@@ -85,13 +85,13 @@ module "k8s_bootstrap" {
     helm.oke       = helm.oke
   }
 
-  name_prefix                = local.name_prefix
-  region                     = var.region
-  vault_id                   = module.vault.vault_id
-  registry_url               = module.registry.registry_url
-  ocir_username              = var.ocir_username
-  ocir_auth_token            = var.ocir_auth_token
-  ingress_nginx_chart_version  = var.ingress_nginx_chart_version
+  name_prefix                    = local.name_prefix
+  region                         = var.region
+  vault_id                       = module.vault.vault_id
+  registry_url                   = module.registry.registry_url
+  ocir_username                  = var.ocir_username
+  ocir_auth_token                = var.ocir_auth_token
+  ingress_nginx_chart_version    = var.ingress_nginx_chart_version
   external_secrets_chart_version = var.external_secrets_chart_version
-  secret_ocids               = module.vault.secret_ocids
+  secret_ocids                   = module.vault.secret_ocids
 }

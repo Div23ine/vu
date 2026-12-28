@@ -114,6 +114,11 @@ jobs:
           ignore-unfixed: true
           exit-code: '1'
           format: sarif
+          # The action unsets TRIVY_SEVERITY in SARIF mode unless this is set
+          # ("Building SARIF report with all severities" in its entrypoint),
+          # which made the job fail on LOW/MEDIUM findings the workflow never
+          # asked to gate on.
+          limit-severities-for-sarif: 'true'
           output: trivy-fs.sarif
       - uses: github/codeql-action/upload-sarif@v4
         with:
@@ -149,8 +154,11 @@ jobs:
           severity: CRITICAL,HIGH
           exit-code: '1'
           format: sarif
+          limit-severities-for-sarif: 'true'
           output: trivy-config-terraform.sarif
-          trivyignore: .trivyignore
+          # The action's input is `trivyignores` (plural); `trivyignore` is
+          # ignored with a warning.
+          trivyignores: .trivyignore
       - uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: trivy-config-terraform.sarif
@@ -163,8 +171,9 @@ jobs:
           severity: CRITICAL,HIGH
           exit-code: '1'
           format: sarif
+          limit-severities-for-sarif: 'true'
           output: trivy-config-helm.sarif
-          trivyignore: .trivyignore
+          trivyignores: .trivyignore
       - uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: trivy-config-helm.sarif

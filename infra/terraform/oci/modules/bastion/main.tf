@@ -11,10 +11,10 @@ variable "oke_target_subnet_id" { type = string }
 variable "allowed_cidrs" { type = list(string) }
 
 resource "oci_bastion_bastion" "oke" {
-  compartment_id       = var.compartment_ocid
-  name                 = "${var.name_prefix}-bastion-oke"
-  bastion_type         = "STANDARD"
-  target_subnet_id     = var.oke_target_subnet_id
+  compartment_id               = var.compartment_ocid
+  name                         = "${var.name_prefix}-bastion-oke"
+  bastion_type                 = "STANDARD"
+  target_subnet_id             = var.oke_target_subnet_id
   client_cidr_block_allow_list = var.allowed_cidrs
   max_session_ttl_in_seconds   = 3600
 }

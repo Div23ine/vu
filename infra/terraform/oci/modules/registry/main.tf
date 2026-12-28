@@ -26,7 +26,7 @@ resource "oci_artifacts_repository" "this" {
 
   compartment_id = var.compartment_ocid
   display_name   = "${var.name_prefix}-${replace(each.value, "/", "-")}"
-  is_immutable   = true  # a tag that moved is a supply-chain incident
+  is_immutable   = true # a tag that moved is a supply-chain incident
   is_public      = false
 
   # Image scanning is enabled at the tenancy/registry level; CI (Task 102)

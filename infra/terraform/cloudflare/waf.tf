@@ -11,22 +11,22 @@ resource "cloudflare_ruleset" "managed" {
   phase   = "http_request_firewall_managed"
 
   rules {
-    action = "execute"
+    action     = "execute"
     expression = "true"
     action_parameters {
-      id = "efb7b8c949ac4650a09736fc376e9aee" # Cloudflare Managed Ruleset
+      id     = "efb7b8c949ac4650a09736fc376e9aee" # Cloudflare Managed Ruleset
       action = "block"
     }
     enabled = true
   }
 
   rules {
-    action = "execute"
+    action     = "execute"
     expression = "true"
     action_parameters {
-      id = "4814384a9e5d4991b9815dcfc25d2f1f" # OWASP Core Ruleset
-      version = "latest"
-      action = "block"
+      id                = "4814384a9e5d4991b9815dcfc25d2f1f" # OWASP Core Ruleset
+      version           = "latest"
+      action            = "block"
       sensitivity_level = "high" # paranoia level 2 behaviour
       anomaly_threshold = 40
     }

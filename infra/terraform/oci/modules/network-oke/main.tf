@@ -7,11 +7,11 @@ variable "compartment_ocid" { type = string }
 variable "name_prefix" { type = string }
 
 locals {
-  vcn_cidr     = "10.10.0.0/16"
-  api_cidr     = "10.10.1.0/24" # private: OKE Kubernetes API endpoint
-  node_cidrs   = ["10.10.2.0/24", "10.10.3.0/24"] # private: worker nodes, per AD
-  lb_cidr      = "10.10.4.0/24" # public: the flexible load balancer
-  bastion_cidr = "10.10.5.0/24" # private: bastion target
+  vcn_cidr            = "10.10.0.0/16"
+  api_cidr            = "10.10.1.0/24"                   # private: OKE Kubernetes API endpoint
+  node_cidrs          = ["10.10.2.0/24", "10.10.3.0/24"] # private: worker nodes, per AD
+  lb_cidr             = "10.10.4.0/24"                   # public: the flexible load balancer
+  bastion_cidr        = "10.10.5.0/24"                   # private: bastion target
   node_port_range_min = 30000
   node_port_range_max = 32767
 }
@@ -84,41 +84,41 @@ resource "oci_core_route_table" "private" {
 # --- subnets ------------------------------------------------------------------
 
 resource "oci_core_subnet" "api_endpoint" {
-  compartment_id    = var.compartment_ocid
-  vcn_id            = oci_core_vcn.this.id
-  cidr_block        = local.api_cidr
-  display_name      = "${var.name_prefix}-oke-api"
-  route_table_id    = oci_core_route_table.private.id
+  compartment_id             = var.compartment_ocid
+  vcn_id                     = oci_core_vcn.this.id
+  cidr_block                 = local.api_cidr
+  display_name               = "${var.name_prefix}-oke-api"
+  route_table_id             = oci_core_route_table.private.id
   prohibit_public_ip_on_vnic = true
 }
 
 resource "oci_core_subnet" "nodes" {
   for_each = toset(local.node_cidrs)
 
-  compartment_id    = var.compartment_ocid
-  vcn_id            = oci_core_vcn.this.id
-  cidr_block        = each.value
-  display_name      = "${var.name_prefix}-oke-nodes-${substr(replace(each.value, ".", "-"), 0, 12)}"
-  route_table_id    = oci_core_route_table.private.id
-  security_list_ids = []
+  compartment_id             = var.compartment_ocid
+  vcn_id                     = oci_core_vcn.this.id
+  cidr_block                 = each.value
+  display_name               = "${var.name_prefix}-oke-nodes-${substr(replace(each.value, ".", "-"), 0, 12)}"
+  route_table_id             = oci_core_route_table.private.id
+  security_list_ids          = []
   prohibit_public_ip_on_vnic = true
 }
 
 resource "oci_core_subnet" "lb" {
-  compartment_id = var.compartment_ocid
-  vcn_id         = oci_core_vcn.this.id
-  cidr_block     = local.lb_cidr
-  display_name   = "${var.name_prefix}-oke-lb"
-  route_table_id = oci_core_route_table.public.id
+  compartment_id    = var.compartment_ocid
+  vcn_id            = oci_core_vcn.this.id
+  cidr_block        = local.lb_cidr
+  display_name      = "${var.name_prefix}-oke-lb"
+  route_table_id    = oci_core_route_table.public.id
   security_list_ids = []
 }
 
 resource "oci_core_subnet" "bastion_target" {
-  compartment_id    = var.compartment_ocid
-  vcn_id            = oci_core_vcn.this.id
-  cidr_block        = local.bastion_cidr
-  display_name      = "${var.name_prefix}-oke-bastion"
-  route_table_id    = oci_core_route_table.private.id
+  compartment_id             = var.compartment_ocid
+  vcn_id                     = oci_core_vcn.this.id
+  cidr_block                 = local.bastion_cidr
+  display_name               = "${var.name_prefix}-oke-bastion"
+  route_table_id             = oci_core_route_table.private.id
   prohibit_public_ip_on_vnic = true
 }
 
