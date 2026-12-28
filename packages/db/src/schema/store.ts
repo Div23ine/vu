@@ -60,6 +60,8 @@ export const products = pgTable(
     priceUsdCents: usdCents('price_usd_cents').notNull(),
     unitLabel: text('unit_label').notNull(),
     active: boolean('active').notNull().default(true),
+    /** Archived products remain available to historical invoice and licence records. */
+    archivedAt: tz('archived_at'),
     /**
      * R2 key of the licensed archive. Null until an operator uploads one, which is
      * why `downloadable` is derived rather than stored: a product can be sold
