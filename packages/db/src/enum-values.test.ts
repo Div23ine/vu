@@ -13,6 +13,7 @@ import {
   CONTENT_TYPES,
   DISPLAY_CURRENCIES,
   ENUM_VALUES,
+  FINDING_SEVERITIES,
   INDUSTRIES,
   INVOICE_STATUSES,
   INVITATION_STATUSES,
@@ -28,7 +29,17 @@ import {
   SUBSCRIPTION_STATUSES,
   TEAMS,
   USER_ROLES,
+  UAMP_MONITOR_TYPES,
+  UAMP_MONITOR_STATUSES,
+  UAMP_CHECK_RESULT_STATUSES,
+  UAMP_INCIDENT_STATUSES,
+  UAMP_INCIDENT_SEVERITIES,
+  UAMP_HTTP_METHODS,
+  UAMP_STATUS_PAGE_VISIBILITIES,
+  UAMP_ALERT_CHANNELS,
+  UAMP_AI_INVESTIGATION_STATUSES,
   type AuditCategory,
+  type FindingSeverity,
   type UserRole,
 } from './enum-values.js';
 
@@ -89,6 +100,7 @@ const EXPECTED_COUNTS: Record<string, readonly [string[], number]> = {
     11,
   ],
   INVITATION_STATUSES: [['draft', 'pending', 'accepted', 'revoked', 'expired'], 5],
+  FINDING_SEVERITIES: [['critical', 'high', 'medium', 'low'], 4],
   PAYMENT_STATUSES: [['paid', 'pending', 'overdue'], 3],
   INVOICE_STATUSES: [['draft', 'pending', 'paid', 'overdue', 'void'], 5],
   SUBSCRIPTION_STATUSES: [['active', 'past_due', 'canceled', 'incomplete'], 4],
@@ -170,6 +182,15 @@ const EXPECTED_COUNTS: Record<string, readonly [string[], number]> = {
   BLOG_CATEGORIES: [['news', 'threat_intel', 'blog', 'industry_updates', 'tutorials'], 5],
   // Task 40b: the marketing store addendum.
   NEWSLETTER_STATUSES: [['pending', 'confirmed', 'unsubscribed'], 3],
+  UAMP_MONITOR_TYPES: [['http', 'https', 'api', 'ssl', 'domain', 'dns', 'keyword'], 7],
+  UAMP_MONITOR_STATUSES: [['active', 'paused', 'disabled', 'pending'], 4],
+  UAMP_CHECK_RESULT_STATUSES: [['up', 'down', 'degraded', 'error', 'timeout'], 5],
+  UAMP_INCIDENT_STATUSES: [['open', 'acknowledged', 'investigating', 'resolved', 'false_positive'], 5],
+  UAMP_INCIDENT_SEVERITIES: [['critical', 'major', 'minor', 'info'], 4],
+  UAMP_HTTP_METHODS: [['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], 7],
+  UAMP_STATUS_PAGE_VISIBILITIES: [['public', 'private'], 2],
+  UAMP_ALERT_CHANNELS: [['email', 'webhook', 'slack', 'in_app'], 4],
+  UAMP_AI_INVESTIGATION_STATUSES: [['queued', 'running', 'completed', 'failed', 'cancelled'], 5],
 };
 
 describe('enum tuples', () => {
@@ -177,13 +198,15 @@ describe('enum tuples', () => {
     for (const [name, [values, count]] of Object.entries(EXPECTED_COUNTS)) {
       expect(values, `${name} length`).toHaveLength(count);
     }
-    expect(Object.keys(EXPECTED_COUNTS)).toHaveLength(41);
+    expect(Object.keys(EXPECTED_COUNTS)).toHaveLength(50);
   });
 
   it('exposes every tuple through ENUM_VALUES under its Postgres enum name', () => {
     // 39 core + 5 (Task 20b) + 6 (Task 20c) + 1 (Task 40b).
     expect(Object.keys(ENUM_VALUES)).toHaveLength(51);
     expect(ENUM_VALUES.user_role).toBe(USER_ROLES);
+    expect(ENUM_VALUES.finding_severity).toBe(FINDING_SEVERITIES);
+    expect(ENUM_VALUES.uamp_monitor_type).toBe(UAMP_MONITOR_TYPES);
     expect(ENUM_VALUES.display_currency).toBe(DISPLAY_CURRENCIES);
   });
 
@@ -305,8 +328,10 @@ describe('enum tuples', () => {
 
   it('derives the union types from the tuples', () => {
     const role: UserRole = 'security_analyst';
+    const severity: FindingSeverity = 'critical';
     const category: AuditCategory = 'report_release';
     expect(USER_ROLES).toContain(role);
+    expect(FINDING_SEVERITIES).toContain(severity);
     expect(AUDIT_CATEGORIES).toContain(category);
   });
 });
