@@ -30,7 +30,6 @@ import {
   subscriptionStatusEnum,
 } from './_enums.js';
 import { organizations, profiles } from './identity.js';
-import { scanJobs } from './scans.js';
 // Circular by design: `store.ts` points entitlements at an invoice, and an invoice
 // line points at a product. Both references are inside lambdas, so neither module
 // dereferences the other while it is being evaluated.
@@ -210,7 +209,6 @@ export const invoices = pgTable(
     detail: text('detail'),
     settlementCurrency: char('settlement_currency', { length: 3 }).notNull().default('USD'),
     pdfObjectKey: text('pdf_object_key'),
-    scanJobId: uuid('scan_job_id').references(() => scanJobs.id),
     ...timestamps,
   },
   (table) => [

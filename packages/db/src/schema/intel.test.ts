@@ -15,7 +15,6 @@ import {
 } from './intel.js';
 import { invoices, paymentAttempts, plans, invoiceLines } from './billing.js';
 import { organizations } from './identity.js';
-import { scanJobs } from './scans.js';
 import {
   ADVISORY_PATCH_STATUSES,
   ADVISORY_STATUSES,
@@ -341,13 +340,6 @@ describe('Task 20b column additions', () => {
     ]);
     expect(getTableConfig(invoiceLines).foreignKeys.map((key) => key.getName())).toContain(
       'invoice_lines_plan_code_plans_code_fk',
-    );
-  });
-
-  it('records the analyst running a scan job', () => {
-    expect(columnNames(scanJobs)).toContain('analyst_id');
-    expect(getTableConfig(scanJobs).indexes.map((idx) => idx.config.name)).toContain(
-      'scan_jobs_analyst_id_idx',
     );
   });
 

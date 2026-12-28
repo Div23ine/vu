@@ -6,20 +6,10 @@ import type { AccessTier, AccountStatus, Industry, PaymentStatus, Team, UserRole
  * These are the ONLY strings the API authorises against. The Supabase Auth Hook
  * mints `permissions[]` into the JWT from `ROLE_PERMISSIONS[role]`, so the token
  * and this file can never disagree.
- *
- * The `scans:*` strings are kept although no route requires them any more: the
- * scan feature was removed without a database change, and the auth hook in
- * `packages/db/sql/0024_auth_hook.sql` still mints them. They are inert, and
- * they must be removed here and in the hook (through a new migration) together.
  */
 
 export const PERMISSIONS = [
   'dashboard:read',
-  'scans:read',
-  'scans:create',
-  'scans:execute',
-  'scans:review',
-  'scans:release',
   'intel:read',
   'intel:write',
   'intel:broadcast',
@@ -59,34 +49,16 @@ export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
   admin: allExcept('users:manage'),
   security_analyst: [
     'dashboard:read',
-    'scans:read',
-    'scans:create',
-    'scans:execute',
     'intel:read',
     'intel:write',
     'content:author',
     'profile:read',
     'profile:write',
   ],
-  soc_operator: [
-    'dashboard:read',
-    'scans:read',
-    'scans:execute',
-    'intel:read',
-    'profile:read',
-    'profile:write',
-  ],
-  compliance_auditor: [
-    'dashboard:read',
-    'scans:read',
-    'audit:read',
-    'profile:read',
-    'profile:write',
-  ],
+  soc_operator: ['dashboard:read', 'intel:read', 'profile:read', 'profile:write'],
+  compliance_auditor: ['dashboard:read', 'audit:read', 'profile:read', 'profile:write'],
   support_engineer: ['support:handle', 'profile:read', 'profile:write'],
   client: [
-    'scans:read',
-    'scans:create',
     'billing:read',
     'billing:manage',
     'profile:read',

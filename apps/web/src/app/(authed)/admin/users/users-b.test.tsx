@@ -409,7 +409,7 @@ describe('PermissionDialog', () => {
     // Pick a new role → the ROLE_PERMISSIONS diff appears.
     await user.selectOptions(within(dialog).getByLabelText('New role'), 'support_engineer');
     expect(within(dialog).getByText('+ support:handle')).toBeInTheDocument();
-    expect(within(dialog).getByText('− scans:create')).toBeInTheDocument();
+    expect(within(dialog).getByText('− dashboard:read')).toBeInTheDocument();
     expect(within(dialog).getByText('− intel:write')).toBeInTheDocument();
     expect(
       within(dialog).getByText('Ready to save. The change is written to the immutable audit log.'),

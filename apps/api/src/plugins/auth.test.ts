@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SignJWT } from 'jose';
@@ -130,7 +130,7 @@ async function makeApp(
   );
   app.get(
     '/__test/either',
-    { preHandler: [app.authenticate, app.requireAnyPermission('audit:read', 'scans:release')] },
+    { preHandler: [app.authenticate, app.requireAnyPermission('audit:read', 'billing:manage')] },
     async () => ({ data: { ok: true } }),
   );
   app.get(
@@ -564,19 +564,35 @@ describe('session registry', () => {
   });
 });
 
-describe('0024_auth_hook.sql', () => {
-  const sqlDir = join(
-    dirname(fileURLToPath(import.meta.url)),
-    '..',
-    '..',
-    '..',
-    '..',
-    'packages',
-    'db',
-    'sql',
-  );
-  const hookSql = readFileSync(join(sqlDir, '0024_auth_hook.sql'), 'utf8');
+// The hook is redefined by later migrations (0024 created it, 0105 removed the
+// scan permissions). Migrations apply in sorted filename order, so the newest
+// file that defines the hook is the definition Supabase runs — and the one the
+// parity tests below must compare.
+const hookSqlDir = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '..',
+  '..',
+  '..',
+  '..',
+  'packages',
+  'db',
+  'sql',
+);
+const HOOK_DEFINITION = 'CREATE OR REPLACE FUNCTION public.vv_custom_access_token_hook';
 
+function newestHookMigration(): string {
+  const newest = readdirSync(hookSqlDir)
+    .filter((name) => name.endsWith('.sql'))
+    .sort()
+    .findLast((name) => readFileSync(join(hookSqlDir, name), 'utf8').includes(HOOK_DEFINITION));
+  if (newest === undefined) throw new Error(`no migration in ${hookSqlDir} defines the auth hook`);
+  return newest;
+}
+
+const hookMigration = newestHookMigration();
+const hookSql = readFileSync(join(hookSqlDir, hookMigration), 'utf8');
+
+describe(hookMigration, () => {
   function caseBranches(): Map<string, string[]> {
     const start = hookSql.indexOf('CASE v_role');
     const end = hookSql.indexOf("ELSE '[]'::jsonb", start);
