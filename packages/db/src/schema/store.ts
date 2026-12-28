@@ -75,6 +75,7 @@ export const products = pgTable(
     check('products_price_positive', sql`${table.priceUsdCents} > 0`),
     check('products_unit_label_allowed', sql`${table.unitLabel} IN ('license', 'year', 'pack')`),
     index('products_active_sort_idx').on(table.active, table.sortOrder),
+    index('products_archived_at_idx').on(table.archivedAt),
   ],
 ).enableRLS();
 
