@@ -10,6 +10,10 @@ import type {
 
 export const PRODUCT_ARCHIVE_MAX_BYTES = 100 * 1024 * 1024;
 
+function isUniqueViolation(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === '23505';
+}
+
 export class AdminProductsService {
   private readonly repo: AdminProductsRepo;
   private readonly storage: Pick<ObjectStorage, 'presignPut' | 'head'> | undefined;
@@ -27,13 +31,23 @@ export class AdminProductsService {
   }
 
   async create(input: AdminProductInput): Promise<AdminProduct> {
-    return this.repo.create(input);
+    try {
+      return await this.repo.create(input);
+    } catch (error) {
+      if (isUniqueViolation(error)) throw HttpError.conflict('product_slug_taken', 'That product URL slug is already in use');
+      throw error;
+    }
   }
 
   async update(id: string, input: AdminProductInput): Promise<AdminProduct> {
-    const row = await this.repo.update(id, input);
-    if (row === null) throw HttpError.notFound();
-    return row;
+    try {
+      const row = await this.repo.update(id, input);
+      if (row === null) throw HttpError.notFound();
+      return row;
+    } catch (error) {
+      if (isUniqueViolation(error)) throw HttpError.conflict('product_slug_taken', 'That product URL slug is already in use');
+      throw error;
+    }
   }
 
   async setState(id: string, state: ProductState): Promise<AdminProduct> {
