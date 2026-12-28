@@ -186,14 +186,14 @@ export class SqlStoreRepo implements StoreRepo {
 
   async listProducts(): Promise<ProductRow[]> {
     const rows = await this.executor.unsafe<SqlProductRow[]>(
-      `select ${PRODUCT_COLUMNS} from products p where p.active = true order by p.sort_order asc, p.name asc`,
+      `select ${PRODUCT_COLUMNS} from products p where p.active = true and p.archived_at is null order by p.sort_order asc, p.name asc`,
     );
     return rows.map(mapProduct);
   }
 
   async getProductBySlug(slug: string): Promise<ProductRow | null> {
     const rows = await this.executor.unsafe<SqlProductRow[]>(
-      `select ${PRODUCT_COLUMNS} from products p where p.slug = $1 and p.active = true limit 1`,
+      `select ${PRODUCT_COLUMNS} from products p where p.slug = $1 and p.active = true and p.archived_at is null limit 1`,
       [slug],
     );
     const row = rows[0];
@@ -202,7 +202,7 @@ export class SqlStoreRepo implements StoreRepo {
 
   async getProductById(productId: string): Promise<ProductRow | null> {
     const rows = await this.executor.unsafe<SqlProductRow[]>(
-      `select ${PRODUCT_COLUMNS} from products p where p.id = $1::uuid and p.active = true limit 1`,
+      `select ${PRODUCT_COLUMNS} from products p where p.id = $1::uuid and p.active = true and p.archived_at is null limit 1`,
       [productId],
     );
     const row = rows[0];
