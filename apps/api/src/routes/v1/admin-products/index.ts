@@ -108,7 +108,7 @@ const adminProductsRoutes: FastifyPluginAsync<AdminProductsRoutesOptions> = asyn
     ),
   );
 
-  for (const state of ['publish', 'unpublish', 'archive'] as const) {
+  for (const state of ['publish', 'unpublish', 'archive', 'restore'] as const) {
     app.post(
       `/admin/products/:id/${state}`,
       {
@@ -126,7 +126,7 @@ const adminProductsRoutes: FastifyPluginAsync<AdminProductsRoutesOptions> = asyn
         async (request, _reply, ctx) => {
           const { id } = ProductIdParams.parse(request.params);
           const data = await serviceFor(asExecutor(ctx.tx)).setState(id, state);
-          const verb = state === 'publish' ? 'Published' : state === 'unpublish' ? 'Unpublished' : 'Archived';
+          const verb = state === 'publish' ? 'Published' : state === 'unpublish' ? 'Unpublished' : state === 'archive' ? 'Archived' : 'Restored';
           return { data, audit: [{ message: `${verb} product ${data.slug}`, details: { slug: data.slug, action: state } }] };
         },
       ),
