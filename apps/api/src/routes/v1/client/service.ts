@@ -1,54 +1,37 @@
-import type {
-  ClientProfile,
-  Industry,
-  PentestRequest,
-  PentestTargetType,
-} from '@vunvault/contracts';
-import type { NotifyJobPayload } from '@vunvault/contracts';
+import type { ClientProfile, Industry } from '@vunvault/contracts';
 import { HttpError } from '../../../lib/http-error.js';
 import { hashSecret } from '../../../lib/secret-hash.js';
-import type { ClientProfileRepo, OnboardingRepo, PentestRequestRepo } from './repo.js';
+import type { ClientProfileRepo, OnboardingRepo } from './repo.js';
 
 /**
- * Client intake: the profile read model, the three-step onboarding submission and
- * pen-test request intake.
+ * Client intake: the profile read model and the three-step onboarding submission.
  */
 
 /** Read from `process.env`; the schema for these lives with the intake form. */
 export const DEFAULT_TERMS_VERSION = '2026-09';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const HOSTNAME_PATTERN =
   /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
-const IPV4_PATTERN = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
-const CIDR_PATTERN = /^(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})$/;
 
 // --------------------------------------------------------------- profile
 
 export interface ClientProfileServiceDeps {
   repo: ClientProfileRepo;
-  now?: () => Date;
 }
 
 export class ClientProfileService {
   private readonly repo: ClientProfileRepo;
-  private readonly now: () => Date;
 
   constructor(deps: ClientProfileServiceDeps) {
     this.repo = deps.repo;
-    this.now = deps.now ?? (() => new Date());
   }
 
   async get(userId: string, orgId: string): Promise<ClientProfile> {
-    const [person, organization, plan, engagements, openFindings, nextAssessmentAt] =
-      await Promise.all([
-        this.repo.getPerson(userId),
-        this.repo.getOrganization(orgId),
-        this.repo.getActivePlan(orgId),
-        this.repo.countEngagements(orgId),
-        this.repo.countOpenFindings(orgId),
-        this.repo.nextAssessmentAt(orgId, this.now()),
-      ]);
+    const [person, organization, plan] = await Promise.all([
+      this.repo.getPerson(userId),
+      this.repo.getOrganization(orgId),
+      this.repo.getActivePlan(orgId),
+    ]);
     if (organization === null)
       throw new HttpError(403, 'no_org', 'No organisation on this account');
 
@@ -71,17 +54,6 @@ export class ClientProfileService {
               name: plan.name,
               status: plan.status as NonNullable<ClientProfile['plan']>['status'],
             },
-      stats: {
-        engagements,
-        openFindings,
-        nextAssessmentInDays:
-          nextAssessmentAt === null
-            ? null
-            : Math.max(
-                0,
-                Math.ceil((new Date(nextAssessmentAt).getTime() - this.now().getTime()) / DAY_MS),
-              ),
-      },
       updatedAt: person.updatedAt,
     };
   }
@@ -117,8 +89,8 @@ export class ClientProfileService {
 
 /**
  * A primary domain is stored as a bare hostname: `https://acmefintech.co.ke/path`
- * and `acmefintech.co.ke` are the same company domain, and the stored form is what
- * a scan target is compared against.
+ * and `acmefintech.co.ke` are the same company domain, and one stored form is
+ * what every read of the profile can rely on.
  */
 export function normaliseDomain(input: string, path: string): string {
   const trimmed = input.trim();
@@ -259,194 +231,5 @@ export function assertAtLeast16(dateOfBirth: string, now: Date): void {
     throw HttpError.badRequest('validation_failed', [
       { path: ['step1', 'dateOfBirth'], message: 'You must be at least 16 years old.' },
     ]);
-  }
-}
-
-// --------------------------------------------------------- pen-test intake
-
-/**
- * Internal ranges are refused: an assessment against a private address is scoped by
- * an engagement lead with written authorisation, not by this self-service form.
- */
-export function isDisallowedTarget(host: string): boolean {
-  const value = host.toLowerCase();
-  if (value === 'localhost' || value.endsWith('.localhost')) return true;
-
-  const ipv4 = IPV4_PATTERN.exec(value);
-  const octets =
-    ipv4 === null
-      ? null
-      : ([ipv4[1], ipv4[2], ipv4[3], ipv4[4]].map(Number) as [number, number, number, number]);
-  if (octets !== null) {
-    const [a, b] = octets;
-    if (octets.some((octet) => octet > 255)) return true;
-    if (a === 127) return true; // loopback
-    if (a === 10) return true; // private
-    if (a === 172 && b >= 16 && b <= 31) return true; // private
-    if (a === 192 && b === 168) return true; // private
-    if (a === 169 && b === 254) return true; // link-local
-    if (a === 0) return true; // this network
-    return false;
-  }
-
-  // A hostname that merely resolves to a private address is caught when the scan
-  // worker resolves it; the form refuses the obvious spellings.
-  if (value.endsWith('.local') || value.endsWith('.internal')) return true;
-  if (value.startsWith('127.') || value.startsWith('10.')) return true;
-  if (value.startsWith('192.168.') || value.startsWith('169.254.')) return true;
-  return false;
-}
-
-/** Accepts a hostname, an http(s) URL, an IPv4 address or an IPv4 CIDR range. */
-export function parseTarget(input: string): string {
-  const trimmed = input.trim();
-  if (trimmed === '') {
-    throw HttpError.badRequest('validation_failed', [
-      { path: ['targetUrl'], message: 'Enter a target' },
-    ]);
-  }
-
-  if (trimmed.includes('://')) {
-    let url: URL;
-    try {
-      url = new URL(trimmed);
-    } catch {
-      throw HttpError.badRequest('validation_failed', [
-        { path: ['targetUrl'], message: 'Enter a valid URL, hostname, IP or CIDR range' },
-      ]);
-    }
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') {
-      throw HttpError.badRequest('validation_failed', [
-        { path: ['targetUrl'], message: 'Use an http or https URL' },
-      ]);
-    }
-    return url.hostname.toLowerCase();
-  }
-
-  const withoutCidr = trimmed.split('/')[0] as string;
-  const cidr = CIDR_PATTERN.exec(trimmed);
-  if (cidr !== null) {
-    const prefix = Number(cidr[2]);
-    if (!IPV4_PATTERN.test(withoutCidr) || prefix < 0 || prefix > 32) {
-      throw HttpError.badRequest('validation_failed', [
-        { path: ['targetUrl'], message: 'Enter a valid CIDR range, e.g. 41.90.0.0/24' },
-      ]);
-    }
-    return trimmed.toLowerCase();
-  }
-
-  if (IPV4_PATTERN.test(withoutCidr)) {
-    const octets = (IPV4_PATTERN.exec(withoutCidr) as RegExpExecArray).slice(1).map(Number);
-    if (octets.some((octet) => octet > 255)) {
-      throw HttpError.badRequest('validation_failed', [
-        { path: ['targetUrl'], message: 'Enter a valid IP address' },
-      ]);
-    }
-    return withoutCidr;
-  }
-
-  if (!HOSTNAME_PATTERN.test(withoutCidr)) {
-    throw HttpError.badRequest('validation_failed', [
-      { path: ['targetUrl'], message: 'Enter a valid URL, hostname, IP or CIDR range' },
-    ]);
-  }
-  return withoutCidr.toLowerCase();
-}
-
-export interface PentestRequestServiceDeps {
-  repo: PentestRequestRepo;
-  /** Enqueues a `notify` job; the worker delivers it. */
-  enqueue: (payload: NotifyJobPayload) => Promise<void>;
-  engagementInbox?: string;
-  now?: () => Date;
-}
-
-export class PentestRequestService {
-  private readonly repo: PentestRequestRepo;
-  private readonly enqueue: (payload: NotifyJobPayload) => Promise<void>;
-  private readonly engagementInbox: string;
-  private readonly now: () => Date;
-
-  constructor(deps: PentestRequestServiceDeps) {
-    this.repo = deps.repo;
-    this.enqueue = deps.enqueue;
-    this.engagementInbox = deps.engagementInbox ?? process.env.ENGAGEMENT_INBOX ?? '';
-    this.now = deps.now ?? (() => new Date());
-  }
-
-  async create(
-    orgId: string,
-    requestedBy: string,
-    requesterEmail: string,
-    body: {
-      targetUrl: string;
-      targetType: PentestTargetType;
-      preferredSchedule?: string;
-      notes?: string;
-    },
-  ): Promise<PentestRequest> {
-    const host = parseTarget(body.targetUrl);
-    if (isDisallowedTarget(host)) {
-      throw new HttpError(
-        422,
-        'target_not_allowed',
-        'Internal addresses are assessed by an engagement lead, not through this form',
-      );
-    }
-
-    let preferredSchedule: Date | null = null;
-    if (body.preferredSchedule !== undefined) {
-      const when = new Date(body.preferredSchedule);
-      if (Number.isNaN(when.getTime())) {
-        throw HttpError.badRequest('validation_failed', [
-          { path: ['preferredSchedule'], message: 'Enter a valid date and time' },
-        ]);
-      }
-      if (when.getTime() <= this.now().getTime()) {
-        throw HttpError.badRequest('validation_failed', [
-          { path: ['preferredSchedule'], message: 'Choose a date in the future' },
-        ]);
-      }
-      preferredSchedule = when;
-    }
-
-    const created = await this.repo.insertPentestRequest({
-      orgId,
-      requestedBy,
-      targetUrl: host,
-      targetType: body.targetType,
-      preferredSchedule,
-      notes: body.notes ?? null,
-    });
-
-    // Two plain-text notifications: the engagement inbox is told a request exists,
-    // and the requester is told a named lead will reply within one business day.
-    if (this.engagementInbox !== '') {
-      await this.enqueue({
-        channel: 'email',
-        to: this.engagementInbox,
-        template: 'pentest_requested_internal',
-        vars: { refCode: created.refCode, targetUrl: created.targetUrl, requesterEmail },
-      });
-    }
-    await this.enqueue({
-      channel: 'email',
-      to: requesterEmail,
-      template: 'pentest_requested_acknowledgement',
-      vars: {
-        refCode: created.refCode,
-        targetUrl: created.targetUrl,
-        promise: 'A named engagement lead will reply within one business day',
-      },
-    });
-
-    return {
-      id: created.id,
-      refCode: created.refCode,
-      targetUrl: created.targetUrl,
-      targetType: created.targetType,
-      status: 'received',
-      createdAt: created.createdAt,
-    };
   }
 }

@@ -2,10 +2,8 @@ import type {
   DashboardKpis,
   EndpointStat,
   NodesResponse,
-  PipelineSummary,
   RevenueSummary,
   RevenueTier,
-  RunningScansResponse,
   ThreatLevel,
   TransactionsResponse,
   TrafficSummary,
@@ -46,7 +44,6 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export interface DashboardServiceDeps {
   repo: DashboardRepo;
   now?: () => Date;
-  workerSlotsTotal?: number;
 }
 
 /** `249900 → "$2,499"`: whole dollars, thousands-separated. */
@@ -102,13 +99,6 @@ export function trailingWeekdays(now: Date): Array<{ day: Weekday; date: string 
   return days;
 }
 
-/** `e.reed@vunvault.com` → `e.reed`. */
-export function analystLabel(email: string | null): string {
-  if (email === null) return 'unassigned';
-  const at = email.indexOf('@');
-  return at === -1 ? email : email.slice(0, at);
-}
-
 export function boundsFor(now: Date): DateBounds {
   const startOfYear = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
   const startOfMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
@@ -126,7 +116,6 @@ export function boundsFor(now: Date): DateBounds {
     startOfToday,
     quarterStart,
     previousQuarterStart,
-    weekAgo: new Date(now.getTime() - 7 * dayMs),
     dayAgo: new Date(now.getTime() - dayMs),
     twoDaysAgo: new Date(now.getTime() - 2 * dayMs),
     ninetyDaysAgo: new Date(now.getTime() - 90 * dayMs),
@@ -165,12 +154,10 @@ export function transactionMethod(channel: string): 'mpesa' | 'card' | 'bank_tra
 export class DashboardService {
   private readonly repo: DashboardRepo;
   private readonly now: () => Date;
-  private readonly workerSlotsTotal: number;
 
-  constructor(deps: DashboardServiceDeps & { workerSlotsTotal?: number }) {
+  constructor(deps: DashboardServiceDeps) {
     this.repo = deps.repo;
     this.now = deps.now ?? (() => new Date());
-    this.workerSlotsTotal = deps.workerSlotsTotal ?? 24;
   }
 
   private bounds(): DateBounds {
@@ -180,7 +167,6 @@ export class DashboardService {
   async kpis(): Promise<DashboardKpis> {
     const bounds = this.bounds();
     const raw = await this.repo.kpis(bounds);
-    const running = raw.activeRunningScans;
     return {
       totalPaidClients: raw.totalPaidClients,
       newPaidClientsThisMonth: raw.newPaidClientsThisMonth,
@@ -192,12 +178,6 @@ export class DashboardService {
         raw.previousQuarterUsdCents,
         bounds.previousQuarterDays,
       ),
-      completedJobs: raw.completedJobs,
-      closedThisWeek: raw.closedThisWeek,
-      pendingReview: raw.pendingReview,
-      activeRunningScans: running,
-      workerSlotsUsed: Math.min(running, this.workerSlotsTotal),
-      workerSlotsTotal: this.workerSlotsTotal,
       criticalCvesTracked: raw.criticalCvesTracked,
       unpatchedCritical: raw.unpatchedCritical,
     };
@@ -292,38 +272,6 @@ export class DashboardService {
       online: raw.online,
       total: raw.total,
     };
-  }
-
-  async pipeline(): Promise<PipelineSummary> {
-    const raw = await this.repo.pipeline(this.bounds());
-    return {
-      pendingJobs: raw.pendingJobs,
-      unreviewedJobs: raw.unreviewedJobs,
-      running: raw.running,
-      workerSlotsUsed: Math.min(raw.running, this.workerSlotsTotal),
-      workerSlotsTotal: this.workerSlotsTotal,
-      distribution: {
-        completed: raw.completed,
-        pending: raw.pendingJobs,
-        unreviewed: raw.unreviewedJobs,
-        running: raw.running,
-      },
-      closedLast7Days: raw.closedLast7Days,
-    };
-  }
-
-  async runningScans(limit: number): Promise<RunningScansResponse> {
-    const rows = await this.repo.runningScans(limit);
-    const total = rows.length;
-    const data = rows.slice(0, limit).map((row) => ({
-      jobCode: row.jobCode,
-      target: row.targetHost,
-      scanType: row.scanType as RunningScansResponse['data'][number]['scanType'],
-      analystLabel: analystLabel(row.analystEmail),
-      progress: row.progress,
-      etaSeconds: row.etaSeconds,
-    }));
-    return { data, shown: data.length, total };
   }
 
   async threatLevel(): Promise<ThreatLevel> {

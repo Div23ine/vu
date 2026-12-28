@@ -1,10 +1,10 @@
 /**
  * The dashboard's read-through cache.
  *
- * Every Command Center panel is an aggregate over the ledger, the scan queue and
- * the metrics rollup, and the page reloads itself on a timer. Fifteen seconds of
- * staleness buys the database a lot of quiet, so each panel is cached under
- * `dash:<name>`.
+ * Every Command Center panel is an aggregate over the ledger, the published
+ * advisories and the metrics rollup, and the page reloads itself on a timer.
+ * Fifteen seconds of staleness buys the database a lot of quiet, so each panel is
+ * cached under `dash:<name>`.
  *
  * `?refresh=1` — the "Refresh Metrics" button — bypasses the read and overwrites
  * the entry, so an operator who wants the current number can always get it.

@@ -16,7 +16,6 @@ import type {
   EntryBalanceRow,
   InvoiceBalanceRow,
   PaymentsRepo,
-  ScanJobStateRow,
   WebhookAttemptRow,
 } from './repo.js';
 import paymentsAdminRoutes from './index.js';
@@ -67,7 +66,6 @@ class FakePaymentsRepo implements PaymentsRepo {
       invoiceId: INVOICE_A,
       invoiceNumber: 'VV-INV-2026-0841',
       invoiceStatus: 'paid',
-      scanJobId: null,
       orgId: ORG_A,
       provider: 'stripe',
       channel: 'card',
@@ -82,7 +80,6 @@ class FakePaymentsRepo implements PaymentsRepo {
   processed: string[] = [];
   balances: Record<string, InvoiceBalanceRow> = {};
   invoiceStatus: Record<string, string> = {};
-  jobs: Record<string, ScanJobStateRow> = {};
   contacts: BillingContactRow[] = [];
   entries: EntryBalanceRow[] = [];
   captured: Array<{ entryId: string; referenceId: string | null }> = [];
@@ -122,17 +119,6 @@ class FakePaymentsRepo implements PaymentsRepo {
   }
   async setInvoiceStatus(invoiceId: string, status: string) {
     this.invoiceStatus[invoiceId] = status;
-  }
-  async getScanJob(jobId: string) {
-    return this.jobs[jobId] ?? null;
-  }
-  async setJobPaymentStatus(jobId: string, status: string) {
-    const job = this.jobs[jobId];
-    if (job !== undefined) job.paymentStatus = status;
-  }
-  async setJobReviewGateState(jobId: string, state: string) {
-    const job = this.jobs[jobId];
-    if (job !== undefined) job.reviewGateState = state;
   }
   async billingContacts() {
     return this.contacts;
@@ -401,7 +387,9 @@ describe('POST /api/v1/admin/payments/:attemptId/refund', () => {
     expect(harness.repo.invoiceStatus[INVOICE_A]).toBeUndefined();
 
     const audit = harness.audits.find((row) => row.eventType === 'REFUND_ISSUED');
-    expect(audit?.message).toBe(`Refund requested: $2499.00 on VV-INV-2026-0841 — ${REASON} (provider: succeeded)`);
+    expect(audit?.message).toBe(
+      `Refund requested: $2499.00 on VV-INV-2026-0841 — ${REASON} (provider: succeeded)`,
+    );
     expect(audit?.subject).toBe(ATTEMPT_A);
     expect(audit?.actorLabel).toBe('e.reed');
     expect(audit?.details).toMatchObject({ totalRefundedUsdCents: 0, providerStatus: 'succeeded' });
@@ -429,7 +417,9 @@ describe('POST /api/v1/admin/payments/:attemptId/refund', () => {
     const second = await refund({ amountUsdCents: 50_000 });
 
     expect(second.statusCode).toBe(200);
-    expect((second.json() as { data: { totalRefundedUsdCents: number; providerStatus: string } }).data).toMatchObject({
+    expect(
+      (second.json() as { data: { totalRefundedUsdCents: number; providerStatus: string } }).data,
+    ).toMatchObject({
       refundedUsdCents: 50_000,
       totalRefundedUsdCents: 100_000,
       providerStatus: 'succeeded',
@@ -513,7 +503,9 @@ describe('POST /api/v1/admin/payments/:attemptId/refund', () => {
       currency: 'USD',
       reference: `vvrefund_${ATTEMPT_A.replace(/-/g, '')}_1`,
     });
-    expect(response.json()).toMatchObject({ data: { providerStatus: 'processed', totalRefundedUsdCents: 0 } });
+    expect(response.json()).toMatchObject({
+      data: { providerStatus: 'processed', totalRefundedUsdCents: 0 },
+    });
     expect(harness.ledger).toHaveLength(0);
   });
 });

@@ -30,7 +30,6 @@ export interface IssueInvoiceInput {
   lines: InvoiceLineInput[];
   /** Payment terms in days. */
   dueInDays?: number;
-  scanJobId?: string | null;
   /** Which revenue account the entry credits; defaults to a service sale. */
   kind?: InvoiceRevenueKind;
   issuedBy?: string | null;
@@ -105,8 +104,8 @@ export class InvoiceIssuer {
 
     const invoices = await executor.unsafe<Array<{ id: string; number: string }>>(
       `insert into invoices
-         (number, org_id, status, issued_at, due_at, title, detail, settlement_currency, scan_job_id)
-       values ($1, $2::uuid, $3::invoice_status, $4, $5, $6, $7, $8::settlement_currency, $9::uuid)
+         (number, org_id, status, issued_at, due_at, title, detail, settlement_currency)
+       values ($1, $2::uuid, $3::invoice_status, $4, $5, $6, $7, $8::settlement_currency)
        returning id::text as id, number`,
       [
         allocated.formatted,
@@ -117,7 +116,6 @@ export class InvoiceIssuer {
         input.title,
         input.detail ?? null,
         SETTLEMENT_CURRENCY,
-        input.scanJobId ?? null,
       ],
     );
     const invoice = invoices[0];

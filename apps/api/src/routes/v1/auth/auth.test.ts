@@ -1160,16 +1160,16 @@ describe('GET /api/v1/auth/magic-link/verify', () => {
 
   it('carries a sanitised next from the request through the link to the MFA screen', async () => {
     await seedProfile('client', { mfaEnrolled: true });
-    const { token, link } = await mintToken('e.reed@vunvault.com', { next: '/portal/scans' });
-    expect(link).toContain('next=%2Fportal%2Fscans');
+    const { token, link } = await mintToken('e.reed@vunvault.com', { next: '/portal/billing' });
+    expect(link).toContain('next=%2Fportal%2Fbilling');
 
     const response = await harness.app.inject({
       method: 'GET',
-      url: verifyUrl(token, '&next=%2Fportal%2Fscans'),
+      url: verifyUrl(token, '&next=%2Fportal%2Fbilling'),
     });
     const location = locationOf(response);
     expect(`${location.origin}${location.pathname}`).toBe('https://www.vunvault.test/login/mfa');
-    expect(location.searchParams.get('next')).toBe('/portal/scans');
+    expect(location.searchParams.get('next')).toBe('/portal/billing');
   });
 
   it('drops an open-redirect next', async () => {

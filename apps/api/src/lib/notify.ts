@@ -13,10 +13,10 @@ import {
  * user's own preferences, their quiet hours and the criticality of the event
  * decide the rest.
  *
- * `critical: true` — credential changes, SEV-1 broadcasts, review-gate
- * escalations and incident-commander pages — ignores both opt-outs and quiet
- * hours. That is deliberate: the events it is used for are exactly the ones a
- * user must not be able to silence.
+ * `critical: true` — credential changes, SEV-1 broadcasts and
+ * incident-commander pages — ignores both opt-outs and quiet hours. That is
+ * deliberate: the events it is used for are exactly the ones a user must not
+ * be able to silence.
  */
 
 export type NotifyChannel = 'in_app' | 'email' | 'sms' | 'push';

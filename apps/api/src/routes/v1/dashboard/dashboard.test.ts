@@ -23,7 +23,6 @@ import type {
   DateBounds,
   KpiRaw,
   NodesRaw,
-  PipelineRaw,
   RevenueRaw,
   ThreatSnapshotRow,
   TrafficRaw,
@@ -70,10 +69,6 @@ class FakeDashboardRepo implements DashboardRepo {
     refundsYtdUsdCents: 200_000,
     quarterToDateUsdCents: 900_000,
     previousQuarterUsdCents: 2_400_000,
-    completedJobs: 312,
-    closedThisWeek: 9,
-    pendingReview: 4,
-    activeRunningScans: 3,
     criticalCvesTracked: 27,
     unpatchedCritical: 9,
   };
@@ -165,13 +160,6 @@ class FakeDashboardRepo implements DashboardRepo {
     online: 401,
     total: 412,
   };
-  pipelineFixture: PipelineRaw = {
-    pendingJobs: 5,
-    unreviewedJobs: 4,
-    running: 3,
-    completed: 312,
-    closedLast7Days: 9,
-  };
   threatFixture: ThreatSnapshotRow | null = {
     level: 5,
     activeZeroDays: 3,
@@ -184,7 +172,6 @@ class FakeDashboardRepo implements DashboardRepo {
   endpointLimit = 0;
   transactionLimit = 0;
   nodeLimit = 0;
-  runningLimit = 0;
 
   async kpis() {
     this.calls.push('kpis');
@@ -207,31 +194,18 @@ class FakeDashboardRepo implements DashboardRepo {
     this.calls.push('endpoints');
     this.endpointLimit = limit;
     return [
-      { endpoint: 'POST /api/v1/scans', requests: 18_400, avgLatencyMs: 210, errorRatio: 0.0021 },
+      {
+        endpoint: 'POST /api/v1/auth/magic-link',
+        requests: 18_400,
+        avgLatencyMs: 210,
+        errorRatio: 0.0021,
+      },
     ];
   }
   async nodes(limit: number) {
     this.calls.push('nodes');
     this.nodeLimit = limit;
     return this.nodesFixture;
-  }
-  async pipeline() {
-    this.calls.push('pipeline');
-    return this.pipelineFixture;
-  }
-  async runningScans(limit: number) {
-    this.calls.push('running-scans');
-    this.runningLimit = limit;
-    return [
-      {
-        jobCode: 'JOB-4471',
-        targetHost: 'api.acmefintech.co.ke',
-        scanType: 'external',
-        analystEmail: 'e.reed@vunvault.com',
-        progress: 62,
-        etaSeconds: 480,
-      },
-    ];
   }
   async threatSnapshot() {
     this.calls.push('threat-snapshot');
@@ -302,7 +276,6 @@ async function makeHarness(): Promise<Harness> {
       await scope.register(dashboardRoutes, {
         repo,
         cache,
-        workerSlotsTotal: 24,
         now: () => NOW,
       });
     },
@@ -367,15 +340,15 @@ describe('the fifteen-second cache', () => {
   });
 
   it('recomputes once the entry has expired', async () => {
-    await get('pipeline');
-    expect(harness.repo.calls.filter((call) => call === 'pipeline')).toHaveLength(1);
-    const entry = harness.cache.entries.get('dash:pipeline');
+    await get('revenue');
+    expect(harness.repo.calls.filter((call) => call === 'revenue')).toHaveLength(1);
+    const entry = harness.cache.entries.get('dash:revenue');
     if (entry === undefined) throw new Error('nothing was cached');
     expect(entry.expiresAt - NOW.getTime()).toBe(15_000);
     // Age the entry out and read again.
     entry.expiresAt = NOW.getTime();
-    await get('pipeline');
-    expect(harness.repo.calls.filter((call) => call === 'pipeline')).toHaveLength(2);
+    await get('revenue');
+    expect(harness.repo.calls.filter((call) => call === 'revenue')).toHaveLength(2);
   });
 
   it('still answers when the cache is unreadable', async () => {
@@ -392,7 +365,6 @@ describe('the fifteen-second cache', () => {
         await scope.register(dashboardRoutes, {
           repo: local.repo,
           cache: broken,
-          workerSlotsTotal: 24,
           now: () => NOW,
         });
       },
@@ -414,8 +386,6 @@ describe('GET …/kpis', () => {
     expect(response.statusCode).toBe(200);
     const body = response.json() as { data: Record<string, number> };
     expect(body.data.totalRevenueUsdCents).toBe(4_000_000);
-    expect(body.data.workerSlotsUsed).toBe(3);
-    expect(body.data.workerSlotsTotal).toBe(24);
     expect(body.data.criticalCvesTracked).toBe(27);
     expect(body.data.unpatchedCritical).toBe(9);
 
@@ -546,39 +516,6 @@ describe('GET …/nodes', () => {
   });
 });
 
-// ----------------------------------------------------------------- pipeline
-
-describe('GET …/pipeline and …/running-scans', () => {
-  it('reports the distribution and the slot gauge', async () => {
-    const response = await get('pipeline');
-    expect(response.json()).toMatchObject({
-      data: {
-        pendingJobs: 5,
-        unreviewedJobs: 4,
-        running: 3,
-        workerSlotsUsed: 3,
-        workerSlotsTotal: 24,
-        distribution: { completed: 312, pending: 5, unreviewed: 4, running: 3 },
-        closedLast7Days: 9,
-      },
-    });
-  });
-
-  it('labels the analyst by the local part of their address', async () => {
-    const response = await get('running-scans');
-    const body = response.json() as {
-      data: Array<{ jobCode: string; analystLabel: string }>;
-      shown: number;
-      total: number;
-    };
-    expect(body.data[0]).toMatchObject({ jobCode: 'JOB-4471', analystLabel: 'e.reed' });
-    expect(body.data[0]?.analystLabel).not.toContain('@');
-    expect(body.shown).toBe(1);
-    expect(body.total).toBe(1);
-    expect(harness.repo.runningLimit).toBe(5);
-  });
-});
-
 // -------------------------------------------------------------- threat level
 
 describe('GET …/threat-level', () => {
@@ -661,11 +598,9 @@ describe('the service reads through the repository only', () => {
       service.traffic(),
       service.endpoints(6),
       service.nodes(6),
-      service.pipeline(),
-      service.runningScans(5),
       service.threatLevel(),
     ]);
     // Every repository method this service can call is a read.
-    expect(harness.repo.calls.length).toBeGreaterThan(8);
+    expect(harness.repo.calls.length).toBeGreaterThan(7);
   });
 });

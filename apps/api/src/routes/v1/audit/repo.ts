@@ -46,8 +46,6 @@ export interface SummaryCounts {
   authAttempts: number;
   failedAuth: number;
   lockedOut: number;
-  scanCompletions: number;
-  reportReleases: number;
 }
 
 export interface ChainHead {
@@ -167,9 +165,7 @@ export class SqlAuditReadRepo implements AuditReadRepo {
          count(*)::text as events_24h,
          count(*) filter (where event_type in ('AUTH_SUCCESS','AUTH_FAILURE','AUTH_MFA_FAILURE'))::text as auth_attempts,
          count(*) filter (where event_type in ('AUTH_FAILURE','AUTH_MFA_FAILURE'))::text as failed_auth,
-         count(*) filter (where event_type = 'AUTH_RATE_LIMIT')::text as locked_out,
-         count(*) filter (where event_type = 'SCAN_COMPLETE')::text as scan_completions,
-         count(*) filter (where event_type = 'REPORT_RELEASED')::text as report_releases
+         count(*) filter (where event_type = 'AUTH_RATE_LIMIT')::text as locked_out
        from audit_entries
       where created_at >= $1`,
       [since],
@@ -180,8 +176,6 @@ export class SqlAuditReadRepo implements AuditReadRepo {
       authAttempts: Number(row.auth_attempts ?? 0),
       failedAuth: Number(row.failed_auth ?? 0),
       lockedOut: Number(row.locked_out ?? 0),
-      scanCompletions: Number(row.scan_completions ?? 0),
-      reportReleases: Number(row.report_releases ?? 0),
     };
   }
 

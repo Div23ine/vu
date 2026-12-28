@@ -16,7 +16,6 @@ import type {
   EntryBalanceRow,
   InvoiceBalanceRow,
   PaymentsRepo,
-  ScanJobStateRow,
   WebhookAttemptRow,
 } from '../payments-admin/repo.js';
 import webhooksRoutes from './index.js';
@@ -36,7 +35,6 @@ const PAYSTACK_WEBHOOK_SECRET = 'whsec_test_paystack_webhook';
 const ORG_A = 'd1000000-0000-4000-8000-0000000000a1';
 const INVOICE_A = 'd1000000-0000-4000-8000-00000000aa01';
 const ATTEMPT_A = 'a1000000-0000-4000-8000-0000000000a1';
-const JOB_A = 'b1000000-0000-4000-8000-0000000000b1';
 const INTENT_ID = 'pi_test_captured_1';
 const PAYSTACK_REFERENCE = 'c1000000-0000-4000-8000-0000000000ff';
 
@@ -70,7 +68,6 @@ function attempt(overrides: Partial<WebhookAttemptRow> = {}): WebhookAttemptRow 
     invoiceId: INVOICE_A,
     invoiceNumber: 'VV-INV-2026-0841',
     invoiceStatus: 'pending',
-    scanJobId: null,
     orgId: ORG_A,
     provider: 'stripe',
     channel: 'card',
@@ -89,7 +86,6 @@ class FakePaymentsRepo implements PaymentsRepo {
   processed: string[] = [];
   balances: Record<string, InvoiceBalanceRow> = {};
   invoiceStatus: Record<string, string> = {};
-  jobs: Record<string, ScanJobStateRow> = {};
   contacts: BillingContactRow[] = [];
   entries: EntryBalanceRow[] = [];
   captured: Array<{ entryId: string; referenceId: string | null }> = [];
@@ -144,17 +140,6 @@ class FakePaymentsRepo implements PaymentsRepo {
   }
   async setInvoiceStatus(invoiceId: string, status: string) {
     this.invoiceStatus[invoiceId] = status;
-  }
-  async getScanJob(jobId: string) {
-    return this.jobs[jobId] ?? null;
-  }
-  async setJobPaymentStatus(jobId: string, status: string) {
-    const job = this.jobs[jobId];
-    if (job !== undefined) job.paymentStatus = status;
-  }
-  async setJobReviewGateState(jobId: string, state: string) {
-    const job = this.jobs[jobId];
-    if (job !== undefined) job.reviewGateState = state;
   }
   async billingContacts() {
     return this.contacts;
@@ -241,7 +226,10 @@ interface Harness {
 function providers(): PaymentProviders {
   return {
     stripe: new StripeClient({ secretKey: 'sk_test_stripe', webhookSecret: STRIPE_WEBHOOK_SECRET }),
-    paystack: new PaystackClient({ secretKey: PAYSTACK_SECRET, webhookSecret: PAYSTACK_WEBHOOK_SECRET }),
+    paystack: new PaystackClient({
+      secretKey: PAYSTACK_SECRET,
+      webhookSecret: PAYSTACK_WEBHOOK_SECRET,
+    }),
   };
 }
 
@@ -416,7 +404,7 @@ async function sendPaystack(body: string, signature?: string, header = 'x-paysta
   });
 }
 
-/** A pending invoice for $2,499.00 with a scan job blocked on payment. */
+/** A pending invoice for $2,499.00 that is already paid in full. */
 function seedCaptured(overrides: Partial<WebhookAttemptRow> = {}): void {
   harness.repo.attempts.push(attempt(overrides));
   harness.repo.balances[INVOICE_A] = {
@@ -494,7 +482,11 @@ describe('webhook signature verification', () => {
     const signature = createHmac('sha512', PAYSTACK_WEBHOOK_SECRET)
       .update(`${timestamp}.${body}`)
       .digest('hex');
-    const response = await sendPaystack(body, `t=${timestamp},v1=whk_test:${signature}`, 'paystack-signature');
+    const response = await sendPaystack(
+      body,
+      `t=${timestamp},v1=whk_test:${signature}`,
+      'paystack-signature',
+    );
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({ received: true });
     expect(harness.ledger).toHaveLength(1);
@@ -521,13 +513,8 @@ describe('webhook signature verification', () => {
 // ------------------------------------------------------------------- captured
 
 describe('a captured payment', () => {
-  it('pays the invoice, unblocks the scan and posts exactly one ledger entry', async () => {
-    seedCaptured({ scanJobId: JOB_A });
-    harness.repo.jobs[JOB_A] = {
-      id: JOB_A,
-      paymentStatus: 'pending',
-      reviewGateState: 'blocked_payment',
-    };
+  it('pays the invoice and posts exactly one ledger entry', async () => {
+    seedCaptured();
 
     const body = stripeEvent('payment_intent.succeeded', {
       id: INTENT_ID,
@@ -542,12 +529,6 @@ describe('a captured payment', () => {
 
     expect(harness.repo.attempts[0]?.status).toBe('succeeded');
     expect(harness.repo.invoiceStatus[INVOICE_A]).toBe('paid');
-    expect(harness.repo.jobs[JOB_A]).toEqual({
-      id: JOB_A,
-      paymentStatus: 'paid',
-      reviewGateState: 'in_review',
-    });
-
     // Debit the provider's clearing account, credit the receivable. Nothing else.
     expect(harness.ledger).toHaveLength(1);
     const entry = harness.ledger[0] as LedgerEntryInput;
@@ -642,7 +623,9 @@ describe('a captured payment', () => {
     expect(first.statusCode).toBe(200);
     expect(retry.statusCode).toBe(200);
     expect(harness.guestOrders.get(reference)?.status).toBe('paid');
-    expect(harness.notifications.filter((notice) => notice.to === 'buyer-retry@example.com')).toEqual([
+    expect(
+      harness.notifications.filter((notice) => notice.to === 'buyer-retry@example.com'),
+    ).toEqual([
       {
         channel: 'email',
         to: 'buyer-retry@example.com',
@@ -654,7 +637,9 @@ describe('a captured payment', () => {
         },
       },
     ]);
-    expect(harness.audits.filter((audit) => audit.eventType === 'PAYMENT_CAPTURED')).toHaveLength(1);
+    expect(harness.audits.filter((audit) => audit.eventType === 'PAYMENT_CAPTURED')).toHaveLength(
+      1,
+    );
     expect(harness.repo.events.size).toBe(1);
   });
 

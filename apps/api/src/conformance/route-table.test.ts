@@ -183,7 +183,7 @@ function queueRegistryStub() {
     getJob: async () => undefined,
     close: async () => undefined,
   };
-  return { scan: queue, broadcast: queue, maintenance: queue, pdf: queue, notify: queue };
+  return { broadcast: queue, maintenance: queue, pdf: queue, notify: queue };
 }
 
 function redisStub() {

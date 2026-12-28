@@ -16,8 +16,6 @@ export interface WebhookAttemptRow {
   invoiceId: string;
   invoiceNumber: string;
   invoiceStatus: string;
-  /** The scan this invoice pays for, when it pays for one. */
-  scanJobId: string | null;
   orgId: string;
   provider: string;
   channel: string;
@@ -32,12 +30,6 @@ export interface InvoiceBalanceRow {
   totalUsdCents: number;
   paidUsdCents: number;
   outstandingUsdCents: number;
-}
-
-export interface ScanJobStateRow {
-  id: string;
-  paymentStatus: string;
-  reviewGateState: string;
 }
 
 export interface BillingContactRow {
@@ -68,10 +60,6 @@ export interface PaymentsRepo {
   getBalance(invoiceId: string): Promise<InvoiceBalanceRow>;
   setInvoiceStatus(invoiceId: string, status: string): Promise<void>;
 
-  getScanJob(jobId: string): Promise<ScanJobStateRow | null>;
-  setJobPaymentStatus(jobId: string, status: string): Promise<void>;
-  setJobReviewGateState(jobId: string, state: string): Promise<void>;
-
   billingContacts(orgId: string): Promise<BillingContactRow[]>;
 
   /** Sum of the `refunds` debits on `refund` entries referencing this attempt. */
@@ -89,7 +77,7 @@ export interface PaymentsRepo {
 
 const ATTEMPT_SELECT = `select pa.id::text as id, pa.txn_code, pa.invoice_id::text as invoice_id,
        i.number as invoice_number, i.status::text as invoice_status,
-       i.scan_job_id::text as scan_job_id, i.org_id::text as org_id,
+       i.org_id::text as org_id,
        pa.provider::text as provider, pa.channel::text as channel, pa.provider_reference,
        pa.status::text as status, pa.usd_cents::text as usd_cents,
        pa.settlement_currency::text as settlement_currency, pa.failure_code
@@ -102,7 +90,6 @@ interface SqlAttemptRow {
   invoice_id: string;
   invoice_number: string;
   invoice_status: string;
-  scan_job_id: string | null;
   org_id: string;
   provider: string;
   channel: string;
@@ -205,42 +192,6 @@ export class SqlPaymentsRepo implements PaymentsRepo {
     await this.executor.unsafe(
       `update invoices set status = $2::invoice_status, updated_at = now() where id = $1::uuid`,
       [invoiceId, status],
-    );
-  }
-
-  async getScanJob(jobId: string): Promise<ScanJobStateRow | null> {
-    const rows = await this.executor.unsafe<
-      Array<{ id: string; payment_status: string; review_gate_state: string }>
-    >(
-      `select id::text as id, payment_status::text as payment_status,
-              review_gate_state::text as review_gate_state
-         from scan_jobs
-        where id = $1::uuid
-        limit 1`,
-      [jobId],
-    );
-    const row = rows[0];
-    if (row === undefined) return null;
-    return {
-      id: row.id,
-      paymentStatus: row.payment_status,
-      reviewGateState: row.review_gate_state,
-    };
-  }
-
-  async setJobPaymentStatus(jobId: string, status: string): Promise<void> {
-    await this.executor.unsafe(
-      `update scan_jobs set payment_status = $2::payment_status, updated_at = now()
-        where id = $1::uuid`,
-      [jobId, status],
-    );
-  }
-
-  async setJobReviewGateState(jobId: string, state: string): Promise<void> {
-    await this.executor.unsafe(
-      `update scan_jobs set review_gate_state = $2::review_gate_state, updated_at = now()
-        where id = $1::uuid`,
-      [jobId, state],
     );
   }
 
@@ -347,7 +298,6 @@ function mapAttempt(row: SqlAttemptRow): WebhookAttemptRow {
     invoiceId: row.invoice_id,
     invoiceNumber: row.invoice_number,
     invoiceStatus: row.invoice_status,
-    scanJobId: row.scan_job_id,
     orgId: row.org_id,
     provider: row.provider,
     channel: row.channel,

@@ -295,7 +295,6 @@ describe('booting with Redis offline (A3.1, A3.5)', () => {
     expect(job).toBeUndefined();
     expect(warnings.join('\n')).toContain(QUEUE_DISABLED_MESSAGE);
     expect(queues.dropCounts().notify).toBe(1);
-    expect(queues.dropCounts().scan).toBe(0);
   });
 
   it('reports the required-Redis message with the escape hatch in it', () => {

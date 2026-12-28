@@ -95,12 +95,6 @@ export const EnvSchema = z
     FX_API_URL: z.string().url().optional(),
     /** Lifetime of a locked display rate, and of the cached rate payload. */
     FX_QUOTE_TTL_SECONDS: z.coerce.number().int().positive().optional(),
-
-    /**
-     * Comma-separated CIDR allow-list for the internal scan-controller
-     * callbacks (Task 40g). Empty/absent = no IP restriction.
-     */
-    SCAN_CONTROLLER_CIDRS: z.string().optional(),
   })
   .refine((env) => !(env.NODE_ENV === 'production' && env.SECRETS_PROVIDER === 'env'), {
     path: ['SECRETS_PROVIDER'],
