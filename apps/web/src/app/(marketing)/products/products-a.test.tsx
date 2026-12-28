@@ -1,6 +1,8 @@
 import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/react';
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
+
+afterEach(() => vi.unstubAllGlobals());
 import ProductsPage from './page';
 
 describe('ProductsPage', () => {
