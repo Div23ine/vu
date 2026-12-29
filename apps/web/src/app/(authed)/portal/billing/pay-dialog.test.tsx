@@ -313,56 +313,16 @@ describe('PayInvoiceDialog — checkout', () => {
     expect(createPaymentMethod).not.toHaveBeenCalled();
   });
 
-  it('M-Pesa requires a valid phone and sends paystack/mpesa with the waiting copy', async () => {
-    mockCheckout(() =>
-      HttpResponse.json(
-        {
-          data: {
-            paymentAttemptId: 'a0000000-0000-4000-8000-0000000000a2',
-            status: 'created',
-            usdCents: SEPTEMBER.outstandingUsdCents,
-            settlementCurrency: 'USD',
-          },
-        },
-        { status: 201 },
-      ),
-    );
-    const user = userEvent.setup();
+  it('keeps local-currency channels disabled for USD-settled invoices', async () => {
     renderDialog();
     const dialog = await openDialog();
     await within(dialog).findByText('Rate locked: 1 USD = 129.50 KES');
 
-    await user.click(within(dialog).getByRole('radio', { name: /M-Pesa/ }));
-    const phoneField = within(dialog).getByLabelText('Phone number');
-    expect(phoneField).toHaveAttribute('placeholder', '+254 7XX XXX XXX');
-
-    await user.click(within(dialog).getByRole('button', { name: /^Pay / }));
-    expect(await within(dialog).findByText('Enter a valid phone number.')).toBeInTheDocument();
-    expect(checkoutCalls).toHaveLength(0);
-
-    await user.type(phoneField, '+254 712 345 678');
-    await user.click(within(dialog).getByRole('button', { name: /^Pay / }));
-    await waitFor(() => expect(checkoutCalls).toHaveLength(1));
-    expect(checkoutCalls[0]).toMatchObject({ provider: 'paystack', channel: 'mpesa' });
-    expect(
-      await within(dialog).findByText(
-        'Check your phone and enter your M-Pesa PIN to approve the payment.',
-      ),
-    ).toBeInTheDocument();
-  });
-
-  it('bank transfer sends paystack/bank_transfer with no extra field', async () => {
-    mockCheckout(() => succeededResponse());
-    mockInvoicesPaidAfter(0);
-    const user = userEvent.setup();
-    renderDialog();
-    const dialog = await openDialog();
-    await within(dialog).findByText('Rate locked: 1 USD = 129.50 KES');
-    await user.click(within(dialog).getByRole('radio', { name: /Bank transfer/ }));
+    expect(within(dialog).getByRole('radio', { name: /M-Pesa/ })).toBeDisabled();
+    expect(within(dialog).getByRole('radio', { name: /Bank transfer/ })).toBeDisabled();
+    expect(within(dialog).getAllByText('Unavailable with USD settlement')).toHaveLength(2);
     expect(within(dialog).queryByLabelText('Phone number')).not.toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: /^Pay / }));
-    await waitFor(() => expect(checkoutCalls).toHaveLength(1));
-    expect(checkoutCalls[0]).toMatchObject({ provider: 'paystack', channel: 'bank_transfer' });
+    expect(checkoutCalls).toHaveLength(0);
   });
 
   it('reuses ONE idempotency key across retries in a dialog session', async () => {
