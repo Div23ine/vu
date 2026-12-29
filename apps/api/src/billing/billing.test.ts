@@ -52,7 +52,7 @@ class FakeExecutor {
       return [{ id }] as T;
     }
     if (text.startsWith('insert into ledger_lines')) return [] as T;
-    if (text.startsWith('insert into invoice_counters')) {
+    if (text.startsWith('select billing.next_invoice_counter($1) as last')) {
       const year = params[0] as number;
       const next = (this.counters.get(year) ?? 0) + 1;
       this.counters.set(year, next);
