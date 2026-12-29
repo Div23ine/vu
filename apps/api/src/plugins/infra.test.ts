@@ -300,7 +300,7 @@ describe('queue job options', () => {
 });
 
 describe('infrastructure plugins', () => {
-  it('decorates db, withTx, redis, queues, email and sms', async () => {
+  it('decorates db, withTx, redis, queues, email, sms and payment providers', async () => {
     const { db, transactions } = fakeDb();
     const app = await buildApp({
       env: TEST_ENV,
@@ -318,6 +318,8 @@ describe('infrastructure plugins', () => {
     expect(app.secrets).toBeDefined();
     expect(app.email).toBeDefined();
     expect(app.sms).toBeDefined();
+    expect(app.payments.stripe).toBeDefined();
+    expect(app.payments.paystack).toBeDefined();
 
     // withTx runs the callback inside db.transaction.
     await expect(app.withTx(async (tx) => tx)).resolves.toEqual({ fake: 'tx' });
