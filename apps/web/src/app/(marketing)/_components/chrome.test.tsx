@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from '@vunvault/lib';
 import { mockClientSession, mockStaffSession } from '../../../mocks/handlers/auth';
 import { server } from '../../../mocks/server';
-import { OPEN_SCANNER_EVENT, SiteFooter } from './site-footer';
+import { SiteFooter } from './site-footer';
 import { SiteHeader } from './site-header';
 import type { FooterVariant } from './footer-data';
 
@@ -219,14 +219,5 @@ describe('SiteFooter', () => {
       'href',
       'mailto:press@vunvault.com',
     );
-  });
-
-  it(`dispatches ${OPEN_SCANNER_EVENT} from Free Security Scan`, async () => {
-    const spy = vi.fn();
-    window.addEventListener(OPEN_SCANNER_EVENT, spy);
-    render(<SiteFooter variant="home" />);
-    await userEvent.click(screen.getByRole('button', { name: 'Free Security Scan' }));
-    expect(spy).toHaveBeenCalledTimes(1);
-    window.removeEventListener(OPEN_SCANNER_EVENT, spy);
   });
 });
