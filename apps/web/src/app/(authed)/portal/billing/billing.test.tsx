@@ -29,6 +29,9 @@ import {
  * the request body never carries a `number`/`cvc`/`exp` key.
  */
 
+const routerReplace = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: routerReplace }) }));
+
 const createPaymentMethod = vi.hoisted(() => vi.fn());
 const elementsComplete = vi.hoisted(() => ({ current: true }));
 const stripeConfigured = vi.hoisted(() => ({ current: true }));
@@ -69,19 +72,20 @@ let pdfHits: number;
 const createObjectURL = vi.hoisted(() => vi.fn(() => 'blob:mock'));
 const revokeObjectURL = vi.hoisted(() => vi.fn());
 
-function renderPage(initialPayInvoiceId: string | null = null) {
+function renderPage(initialPayInvoiceId: string | null = null, paymentReturn = false) {
   queryClient = createQueryClient();
   return render(
     <QueryClientProvider client={queryClient}>
       <SubscriptionCard />
       <PaymentMethodCard />
-      <InvoiceTable initialPayInvoiceId={initialPayInvoiceId} />
+      <InvoiceTable initialPayInvoiceId={initialPayInvoiceId} paymentReturn={paymentReturn} />
     </QueryClientProvider>,
   );
 }
 
 beforeEach(() => {
   useToastStore.setState({ toasts: [] });
+  routerReplace.mockReset();
   usePayDialogStore.setState({ invoice: null });
   createPaymentMethod.mockReset();
   createPaymentMethod.mockResolvedValue({ paymentMethod: { id: 'pm_1TEST' } });
@@ -206,6 +210,36 @@ describe('Billing — invoice table', () => {
     renderPage(SEPTEMBER.id);
     await waitFor(() => expect(usePayDialogStore.getState().invoice?.id).toBe(SEPTEMBER.id));
   });
+
+  it('does not reopen checkout on a Paystack return and waits for the paid invoice state', async () => {
+    const paidInvoice = {
+      ...SEPTEMBER,
+      status: 'paid' as const,
+      paidUsdCents: SEPTEMBER.totalUsdCents,
+      outstandingUsdCents: 0,
+    };
+    server.use(
+      http.get('*/api/v1/billing/invoices', () =>
+        HttpResponse.json({ data: [paidInvoice, ...invoices.slice(1)], total: invoices.length }),
+      ),
+    );
+    vi.useFakeTimers();
+    try {
+      renderPage(SEPTEMBER.id, true);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3100);
+      });
+      expect(usePayDialogStore.getState().invoice).toBeNull();
+      expect(useToastStore.getState().toasts.some((entry) => entry.title === 'Payment received')).toBe(
+        true,
+      );
+      expect(routerReplace).toHaveBeenCalledWith('/portal/billing');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+
 
   it('Download PDF streams the endpoint and defers Blob URL revocation for Safari', async () => {
     server.use(
