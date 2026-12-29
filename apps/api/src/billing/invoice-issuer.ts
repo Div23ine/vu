@@ -105,7 +105,7 @@ export class InvoiceIssuer {
     const invoices = await executor.unsafe<Array<{ id: string; number: string }>>(
       `insert into invoices
          (number, org_id, status, issued_at, due_at, title, detail, settlement_currency)
-       values ($1, $2::uuid, $3::invoice_status, $4, $5, $6, $7, $8::settlement_currency)
+       values ($1, $2::uuid, $3::invoice_status, $4, $5, $6, $7, $8)
        returning id::text as id, number`,
       [
         allocated.formatted,
