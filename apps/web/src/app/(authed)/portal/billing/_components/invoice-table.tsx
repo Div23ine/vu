@@ -112,7 +112,7 @@ export function InvoiceTable({
       toast({
         kind: 'info',
         title: 'Payment confirmation pending',
-        message: 'The invoice has not updated yet. Check its status shortly before trying again.',
+        message: 'The invoice has not updated yet. Do not retry until you confirm in Paystack that the payment failed.',
       });
       router.replace('/portal/billing');
     }
@@ -220,16 +220,19 @@ export function InvoiceTable({
       cell: ({ row }) => {
         const invoice = row.original;
         const busy = downloading.has(invoice.id);
+        const confirmingPayment = paymentReturn && initialPayInvoiceId === invoice.id;
         return (
           <span className="vbb-inv-actions">
             {invoice.status === 'pending' || invoice.status === 'overdue' ? (
               <button
                 type="button"
                 className="vbb-dl vbb-dl--pay"
+                disabled={confirmingPayment}
+                aria-busy={confirmingPayment}
                 onClick={() => payDialog.open(invoice)}
               >
                 <Zap size={13} aria-hidden="true" />
-                <span>Pay Now</span>
+                <span>{confirmingPayment ? 'Confirming…' : 'Pay Now'}</span>
               </button>
             ) : null}
             <button
