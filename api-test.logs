@@ -1,610 +1,240 @@
-vunvault@instance-20261201-0106:~/vu$ pnpm --filter api test
-
-$ vitest run --passWithNoTests
-
- RUN  v3.2.7 /home/vunvault/vu/apps/api
-
- ❯ src/plugins/auth.test.ts (31 tests | 1 failed) 3286ms
-   ✓ authentication > rejects a request with no cookie  664ms
-   ✓ authentication > ignores a valid bearer token in the Authorization header 184ms
-   ✓ authentication > ignores a token smuggled in the query string 207ms
-   ✓ authentication > accepts a valid cookie and exposes the principal 153ms
-   ✓ authentication > uses the database profile role instead of optional JWT authorization claims 149ms
-   ✓ authentication > rejects an expired token 138ms
-   ✓ authentication > rejects a token minted for the wrong audience 99ms
-   ✓ authentication > rejects a token from another issuer or signed with another secret 146ms
-   ✓ authentication > rejects a revoked session, a suspended account and a soft-deleted profile  576ms
-   ✓ authentication > treats an in-house MFA verification on the session as AAL2 118ms
-   ✓ optionalAuth > never rejects, with or without a usable cookie 121ms
-   ✓ authorisation guards > requires every permission listed and 403s without one 78ms
-   ✓ authorisation guards > reports a client without the permission as forbidden 72ms
-   ✓ authorisation guards > accepts any one of the listed permissions 61ms
-   ✓ authorisation guards > enforces the role list 49ms
-   ✓ authorisation guards > refuses staff on AAL1 with mfa_required, and clients outright 62ms
-   ✓ authorisation guards > classifies staff roles 1ms
-   ✓ session registry > caches for 30 seconds and consults the database on a miss 2ms
-   ✓ session registry > throttles last_seen_at to once per minute and never awaits it 1ms
-   × 0024_auth_hook.sql > mirrors ROLE_PERMISSIONS exactly for every role 22ms
-     → super_admin: expected [ 'audit:read', 'audit:verify', …(18) ] to deeply equal [ 'audit:read', 'audit:verify', …(20) ]
-   ✓ 0024_auth_hook.sql > only grants permissions that exist in the catalogue 3ms
-   ✓ 0024_auth_hook.sql > fails safe to client with no permissions 0ms
-   ✓ 0024_auth_hook.sql > is security definer, stable, and granted only to the auth admin 0ms
-   ✓ HttpError guards > produces the documented codes 2ms
-   ✓ MFA setup deadline enforcement (Task 2e) > lets an administrator through WHILE the window is open 61ms
-   ✓ MFA setup deadline enforcement (Task 2e) > rejects an administrator once the window has closed with no factor enrolled 52ms
-   ✓ MFA setup deadline enforcement (Task 2e) > treats the deadline instant itself as closed 34ms
-   ✓ MFA setup deadline enforcement (Task 2e) > ignores a closed window once the factor IS enrolled 48ms
-   ✓ MFA setup deadline enforcement (Task 2e) > never applies to the exempt super admin — no window, no block 52ms
-   ✓ MFA setup deadline enforcement (Task 2e) > does not disturb an account that never had a window 57ms
-   ✓ MFA setup deadline enforcement (Task 2e) > also fails closed on optionalAuth — no identity leaks past a closed window 57ms
- ❯ src/routes/v1/auth/auth.test.ts (68 tests | 5 failed) 1585ms
-   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > answers 202, creates a pending_verification record and sets NO cookies 234ms
-   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > enqueues the OTP email and keeps the code out of the HTTP response 18ms
-   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > names the organisation after the person for an individual account 15ms
-   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > rejects a breached password with 422 17ms
-   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > rejects an ACTIVE duplicate email with 409 30ms
-   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > REPLACES a pending_verification signup for the same email 26ms
-   ✓ POST /api/v1/auth/signup (verified flow, Task 40d) > rejects mismatched passwords and a weak one 53ms
-   ✓ POST /api/v1/auth/magic-link > emails a single-use sign-in link to a registered address and audits the issuance 38ms
-   ✓ POST /api/v1/auth/magic-link > answers registered and unregistered addresses with byte-identical bodies 20ms
-   ✓ POST /api/v1/auth/magic-link > sends exactly one signup invitation per cooldown window to an unregistered address 14ms
-   ✓ POST /api/v1/auth/magic-link > never emails an UNPROVISIONED staff-domain address — identical 200, no link, no invite (work order Q3) 14ms
-   ✓ POST /api/v1/auth/magic-link > staff-domain suppression is case-proof and consumes no cooldown budget 13ms
-   ✓ POST /api/v1/auth/magic-link > rejects a password field outright — no login endpoint accepts one 14ms
-   ✓ POST /api/v1/auth/magic-link > a newer link kills the previous one for the same address 19ms
-   ✓ POST /api/v1/auth/magic-link (provider rejection — enumeration-proof contract) > unregistered address: rejected invite send → generic 200, no SIGNUP_INVITE_SENT 61ms
-   ✓ POST /api/v1/auth/magic-link (provider rejection — enumeration-proof contract) > registered address: rejected link send → generic 200, no MAGIC_LINK_ISSUED 27ms
-   ✓ GET /api/v1/auth/magic-link/verify > opens the pre-MFA challenge: 302 to the MFA screen, vv_mfa and nothing else 59ms
-   ✓ GET /api/v1/auth/magic-link/verify > guarantees a six-digit code path for an enrolled normal user 39ms
-   ✓ GET /api/v1/auth/magic-link/verify > routes an UNENROLLED normal user straight to the verify screen — never timed, never gated 17ms
-   ✓ GET /api/v1/auth/magic-link/verify > a replayed token fails 25ms
-   ✓ GET /api/v1/auth/magic-link/verify > an expired token fails with a clear error 25ms
-   ✓ GET /api/v1/auth/magic-link/verify > a forged or malformed token fails without touching a session 16ms
-   ✓ GET /api/v1/auth/magic-link/verify > refuses a suspended or blocked account at the verify leg 19ms
-   ✓ GET /api/v1/auth/magic-link/verify > treats a soft-deleted account as unregistered — an invite, never a link 16ms
-   ✓ GET /api/v1/auth/magic-link/verify > a soft-deleted STAFF-DOMAIN account is never emailed at all (work order Q3) 16ms
-   ✓ GET /api/v1/auth/magic-link/verify > refuses a pending_verification account with account_inactive 9ms
-   ✓ GET /api/v1/auth/magic-link/verify > carries a sanitised next from the request through the link to the MFA screen 11ms
-   ✓ GET /api/v1/auth/magic-link/verify > drops an open-redirect next 14ms
-   ✓ POST /api/v1/auth/mfa/verify > issues session cookies after a correct TOTP code 32ms
-   ✓ POST /api/v1/auth/mfa/verify > deletes the challenge on the fifth wrong code 17ms
-   ✓ POST /api/v1/auth/mfa/verify > locks the challenge with exponential backoff after the second failure (Phase 4) 36ms
-   ✓ POST /api/v1/auth/mfa/verify > expires a missing challenge with 410 36ms
-   ✓ POST /api/v1/auth/mfa/verify > returns 501 for webauthn until Task 27 registers a real verifier 10ms
-   ✓ POST /api/v1/auth/mfa/verify > sends an email OTP once per minute and verifies the digest 16ms
-   ✓ POST /api/v1/auth/refresh > rotates both cookies and touches the session row 9ms
-   ✓ POST /api/v1/auth/refresh > rejects an unknown refresh token 8ms
-   ✓ POST /api/v1/auth/logout > revokes the session row and clears every cookie 78ms
-   ✓ POST /api/v1/auth/logout > requires a session 7ms
-   × GET /api/v1/auth/session > returns the session user with the MFA summary 52ms
-     → expected { …(8) } to match object { …(5) }
-(4 matching properties omitted from actual)
-   ✓ GET /api/v1/auth/session > is 401 without a cookie 14ms
-   × Phase 2 — magic-link verify routes unenrolled accounts to setup > an unenrolled ADMINISTRATOR gets a full session, the homepage, and an armed 5:00 window 16ms
-     → expected 'https://www.vunvault.test/admin' to be 'https://www.vunvault.test/' // Object.is equality
-   × Phase 2 — magic-link verify routes unenrolled accounts to setup > a NON-ROSTER admin-role account still gets the standard 5:00 window 10ms
-     → expected 'https://www.vunvault.test/admin' to be 'https://www.vunvault.test/' // Object.is equality
-   × Phase 2 — magic-link verify routes unenrolled accounts to setup > the primary super admin (divine@) receives the first-login MFA setup window 15ms
-     → expected 'https://www.vunvault.test/admin' to be 'https://www.vunvault.test/' // Object.is equality
-   ✓ Phase 2 — magic-link verify routes unenrolled accounts to setup > an ENROLLED divine@ takes the normal challenge like everyone else 23ms
-   ✓ Phase 2 — magic-link verify routes unenrolled accounts to setup > an ENROLLED administrator takes the normal challenge 7ms
-   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > options enrols a TOTP factor against the pre-MFA session 10ms
-   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > options on an ORDINARY (non-setup) challenge is refused 403 8ms
-   × Phase 2 — POST /api/v1/auth/mfa/setup/* > verify with the first correct code enrols, rotates cookies and opens the full session 14ms
-     → expected { …(8) } to match object { email: 'daniel@vunvault.com', …(3) }
-(5 matching properties omitted from actual)
-   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > wrong codes burn the attempt budget; the exhausted challenge dies 15ms
-   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > the setup leg honours the same exponential-backoff lock (Phase 4) 13ms
-   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > abandon blocks an administrator inside the timed window 24ms
-   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > abandon refuses a non-setup challenge — clients never enter the timed flow 9ms
-   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > a closed window blocks lazily on the next setup touch (410 setup_expired) 9ms
-   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > a missed window blocks on the NEXT magic-link verify even if setup is never touched again 15ms
-   ✓ Phase 2 — POST /api/v1/auth/mfa/setup/* > setup endpoints without a challenge cookie answer 410/404-shaped refusals, never 500 15ms
-   ✓ Phase 4 — signup refuses admin-roster emails > rejects a populated roster slot with the spec copy and does no signup work 15ms
-   ✓ Phase 4 — signup refuses admin-roster emails > is case-insensitive and covers every populated slot including the super admin 10ms
-   ✓ Phase 4 — signup refuses admin-roster emails > leaves ordinary addresses to the untouched signup flow 8ms
-   ✓ Phase 4 — signup refuses admin-roster emails > refuses the WHOLE staff domain, not only populated roster slots (work order Task 1) 8ms
-   ✓ Phase 4 — signup refuses admin-roster emails > lets look-alike domains through to the ordinary signup flow (they are not the staff domain) 20ms
-   ✓ Phase 4 — signup refuses admin-roster emails > refuses trailing-dot and non-ASCII staff-domain variants at the schema or the guard — never a signup 7ms
-   ✓ Phase 4 — magic-link anti-abuse (honeypot, timing, per-address window) > silently drops a honeypot-filled submission: identical 200, no email, audited as a bot 10ms
-   ✓ Phase 4 — magic-link anti-abuse (honeypot, timing, per-address window) > silently drops an inhumanely fast submission (timing signal) 14ms
-   ✓ Phase 4 — magic-link anti-abuse (honeypot, timing, per-address window) > ignores a formTs far in the future (clock skew) and sends normally 12ms
-   ✓ Phase 4 — magic-link anti-abuse (honeypot, timing, per-address window) > suppresses issuance past the per-address window with the identical 200 13ms
-   ✓ Phase 4 — captcha soft limit (TURNSTILE_ENFORCE on) > flags captchaRequired past the soft limit — identically for registered and unregistered — and accepts a solved token 21ms
-   ✓ Phase 4 — captcha soft limit (TURNSTILE_ENFORCE on) > fails closed when the token is rejected: generic 400 captcha_failed, audited 26ms
-   ✓ Phase 4 — captcha soft limit (TURNSTILE_ENFORCE on) > stays inert when enforcement is off: the soft limit never demands a token 17ms
- ❯ src/plugins/infra.test.ts (16 tests | 1 failed) 1340ms
-   × SECRET_NAMES > lists exactly the secrets the API may read 22ms
-     → expected [ 'DATABASE_URL', …(21) ] to deeply equal [ 'DATABASE_URL', …(20) ]
-   ✓ EnvSecretProvider > reads the environment and reports a missing secret by name 2ms
-   ✓ OciVaultSecretProvider > decodes the base64 bundle content 1ms
-   ✓ OciVaultSecretProvider > caches for five minutes and refetches after 1ms
-   ✓ OciVaultSecretProvider > throws when the OCID is not in the map and never writes to process.env 1ms
-   ✓ OciVaultSecretProvider > parses OCI_SECRET_MAP and rejects malformed JSON 2ms
-   ✓ createSecretProvider > selects the Vault provider only for oci-vault 0ms
-   ✓ redis connection options > derives Upstash-compatible options from the URL 1ms
-   ✓ redis connection options > defaults the port and decodes credentials 2ms
-   ✓ queue job options > retries three times with exponential backoff, but never retries a scan 1ms
-   ✓ infrastructure plugins > decorates db, withTx, redis, queues, email and sms  485ms
-   ✓ infrastructure plugins > creates a fresh connection per createRedis and closes them all  342ms
-   ✓ infrastructure plugins > reports ready through the db and redis probes 209ms
-   ✓ infrastructure plugins > reports not_ready when the database probe fails 172ms
-   ✓ infrastructure plugins > pingDb fails when the driver client is unavailable 1ms
-   ✓ infrastructure plugins > can be skipped entirely for HTTP-layer tests 89ms
- ✓ src/routes/v1/webhooks/webhooks.test.ts (26 tests) 436ms
- ✓ src/routes/v1/payments-admin/payments-admin.test.ts (14 tests) 307ms
- ❯ src/routes/v1/users/users.test.ts (38 tests | 4 failed) 98ms
-   ✓ initials > strips a title before taking the first and last letters 7ms
-   ✓ permission grants > gives users:manage only to super_admin, so an admin cannot suspend anyone 3ms
-   ✓ roster > lists staff only, computes initials and filters by role and MFA 3ms
-   ✓ roster > includes a pending invitation as a pending_invite row 3ms
-   ✓ summary > computes every number from the fixtures 0ms
-   ✓ summary > reports zero percent rather than dividing by zero 0ms
-   ✓ summary > rounds the enrolment percentage 0ms
-   ✓ invitations > rejects an address outside the staff domain 1ms
-   ✓ invitations > stores the token hash and puts the raw token only in the email 2ms
-   ✓ invitations > stores a draft without sending anything 1ms
-   ✓ invitations > refuses an address that already has an account or invitation 1ms
-   ✓ invitations > refuses to let a non-super-admin invite an administrator 1ms
-   ✓ invitations > requires the mandatory-MFA checklist item 0ms
-   ✓ invitations > resends with a rotated token up to five times, then refuses 3ms
-   ✓ invitations > revokes an invitation and refuses to revoke an accepted one 1ms
-   ✓ invitation preview > shows the role and team labels for a live invitation 1ms
-   ✓ invitation preview > answers an identical 404 for unknown, expired and used tokens 2ms
-   ✓ invitation acceptance > creates a confirmed user, an active profile and an aal1 session 10ms
-   ✓ invitation acceptance > refuses a short or breached password without creating anything 2ms
-   ✓ invitation acceptance > compensates: deletes the confirmed auth user when sign-in withholds the session 2ms
-   ✓ invitation acceptance > cannot be replayed: the token is spent 0ms
-   ✓ account actions > suspends a colleague and revokes every one of their sessions 1ms
-   ✓ account actions > refuses self-suspension, self-role-change and self-deletion 1ms
-   ✓ account actions > protects the last active super administrator 1ms
-   ✓ account actions > allows a demotion while another super administrator remains 0ms
-   ✓ account actions > reactivates only from suspended or dormant 1ms
-   ✓ account actions > enforces MFA only on an account that has not enrolled 1ms
-   ✓ account actions > soft-deletes a colleague and revokes their sessions 0ms
-   ✓ account actions > answers 404 for an account that does not exist 0ms
-   ✓ unblockMfa (Phase 2 unblock path) > returns a blocked administrator to active (the next sign-in restarts the window) 0ms
-   ✓ unblockMfa (Phase 2 unblock path) > refuses accounts that are not blocked on setup 0ms
-   ✓ unblockMfa (Phase 2 unblock path) > refuses a suspended account (that is reactivate territory) 0ms
-   ✓ unblockMfa (Phase 2 unblock path) > answers 404 for an account that does not exist 0ms
-   × provisionAdminRoster (Phase 2 provisioning) > creates the four filled slots and ignores the five placeholders 24ms
-     → expected [ 'daniel@vunvault.com', …(6) ] to deeply equal [ 'daniel@vunvault.com', …(3) ]
-   × provisionAdminRoster (Phase 2 provisioning) > is idempotent: a second pass creates nothing 8ms
-     → expected [ 'daniel@vunvault.com', …(6) ] to have a length of 4 but got 7
-   × provisionAdminRoster (Phase 2 provisioning) > corrects a drifted role instead of recreating the identity 4ms
-     → expected [ { …(4) }, { …(4) }, { …(4) }, …(3) ] to have a length of 3 but got 6
-   × provisionAdminRoster (Phase 2 provisioning) > leaves the existing staff roster untouched 3ms
-     → expected [ { …(16) }, { …(16) }, …(8) ] to have a length of 7 but got 10
-   ✓ provisionAdminRoster (Phase 2 provisioning) > compensates: a failed profile write never leaves the auth user behind 7ms
- ❯ src/audit/events.test.ts (8 tests | 1 failed) 48ms
-   ✓ AUDIT_EVENTS catalog > assigns every event a known category and severity 28ms
-   ✓ AUDIT_EVENTS catalog > keeps the security-critical classifications exact 2ms
-   × AUDIT_EVENTS catalog > groups events into the five database categories 13ms
-     → expected 6 to be 5 // Object.is equality
-   ✓ AUDIT_EVENTS catalog > classifies the store and newsletter events added by Task 40c 1ms
-   ✓ AUDIT_EVENTS catalog > classifies the contact-triage event added by Task 40f 0ms
-   ✓ AUDIT_EVENTS catalog > classifies the scan control event added by Task 95 0ms
-   ✓ AUDIT_EVENTS catalog > covers the events the fixed audit fixtures use 2ms
-   ✓ AUDIT_EVENTS catalog > orders severity so an override can only raise it 0ms
- ❯ src/lib/admin-roster.test.ts (8 tests | 4 failed) 47ms
-   × admin roster — shape > carries exactly nine slots: seven populated, two null placeholders 25ms
-     → expected [ { …(5) }, { …(5) }, { …(5) }, …(7) ] to have a length of 9 but got 10
-   × admin roster — shape > pins the hard constraint: divine@vunvault.com is Divine Gospel, SUPER ADMIN, EXEMPT 3ms
-     → expected 300 to be null
-   × admin roster — shape > pins the login work order: gospelu214+vu6@gmail.com is a SUPER ADMIN, EXEMPT 3ms
-     → expected 300 to be null
-   ✓ admin roster — shape > gives every populated non-exempt slot the visible 5:00 window 1ms
-   ✓ admin roster — shape > resolves roster names, including the explicitly supplied new admin name 2ms
-   ✓ admin roster — lookups > matches emails case-insensitively and tolerates whitespace 0ms
-   ✓ admin roster — lookups > never matches addresses that are not on the roster 0ms
-   × admin roster — lookups > exposes exactly the two exempt super-admin identities 1ms
-     → expected [] to have a length of 2 but got +0
- ✓ src/app.test.ts (22 tests) 2638ms
-   ✓ request ids > echoes a valid inbound id and regenerates a malformed one  482ms
-   ✓ OpenAPI > serves the interactive UI outside production and hides it in production  413ms
- ✓ src/plugins/security.test.ts (28 tests) 2294ms
-   ✓ CSRF > rejects a session-bound mutation without the header  383ms
- ✓ src/routes/v1/client/client.test.ts (17 tests) 1391ms
-   ✓ onboarding > stores the recovery answer as scrypt and never as plaintext  725ms
-   ✓ onboarding > maps the entity onto the account type and records the declarations  490ms
- ✓ src/plugins/redis-offline.test.ts (16 tests) 990ms
-   ✓ booting with Redis offline (A3.1, A3.5) > boots, reports memory mode, and answers /health  496ms
- ✓ src/routes/v1/advisories/advisories.test.ts (32 tests) 728ms
- ✓ src/routes/v1/scans/scans.test.ts (34 tests) 767ms
- ✓ src/routes/v1/diagnostics/diagnostics.test.ts (2 tests) 726ms
-   ✓ POST /api/v1/admin/diagnostics/email-test > is registered, and is NOT public  458ms
- ✓ src/routes/v1/internal-scans/internal-scans.test.ts (24 tests) 474ms
- ✓ src/routes/v1/checkout/checkout.test.ts (40 tests) 535ms
- ✓ src/routes/v1/audit/audit-routes.test.ts (21 tests) 384ms
- ✓ src/routes/v1/dashboard/dashboard.test.ts (23 tests) 614ms
- ✓ src/conformance/route-table.test.ts (12 tests) 389ms
- ✓ src/routes/v1/public/public.test.ts (21 tests) 506ms
- ✓ src/routes/v1/content/content.test.ts (19 tests) 369ms
- ✓ src/routes/v1/auth/oauth.test.ts (16 tests) 438ms
- ✓ src/routes/v1/auth/signup-verify.test.ts (11 tests) 475ms
- ✓ src/routes/v1/studio/studio.test.ts (21 tests) 371ms
- ✓ src/routes/v1/scan-stream/scan-stream.test.ts (13 tests) 278ms
- ✓ src/routes/v1/nodes/nodes.test.ts (16 tests) 302ms
- ✓ src/routes/v1/contact-admin/contact-admin.test.ts (10 tests) 264ms
- ✓ src/audit/audit.test.ts (31 tests) 230ms
- ✓ src/routes/v1/newsletter/newsletter.test.ts (11 tests) 214ms
- ✓ src/routes/v1/store/store.test.ts (12 tests) 259ms
- ✓ src/routes/v1/content/content-public.test.ts (11 tests) 330ms
- ✓ src/routes/v1/analytics/analytics.test.ts (2 tests) 167ms
- ✓ src/plugins/origin-verify.test.ts (10 tests) 212ms
- ✓ src/routes/v1/account-security/recovery-codes.test.ts (8 tests) 148ms
- ✓ src/lib/jwt.test.ts (20 tests) 42ms
- ✓ src/routes/v1/content/state-machine.test.ts (78 tests) 53ms
- ✓ src/lib/secret-hash.test.ts (8 tests) 80ms
- ✓ src/billing/billing.test.ts (30 tests) 43ms
- ✓ src/routes/v1/audit/sse.test.ts (15 tests) 58ms
- ✓ src/lib/notify.test.ts (12 tests) 42ms
- ✓ src/routes/v1/billing/billing.test.ts (15 tests) 49ms
- ✓ src/routes/v1/scan-stream/session.test.ts (25 tests) 71ms
- ✓ src/routes/v1/account-security/account-security.test.ts (23 tests) 46ms
- ✓ src/lib/totp.test.ts (6 tests) 34ms
- ✓ src/routes/v1/account-settings/account-settings.test.ts (13 tests) 49ms
- ✓ src/routes/v1/scans/gate.test.ts (20 tests) 48ms
- ✓ src/routes/v1/advisories/broadcast-sse.test.ts (14 tests) 38ms
- ✓ src/routes/v1/internal-scans/hmac-auth.test.ts (13 tests) 26ms
- ✓ src/routes/v1/orders/orders.test.ts (10 tests) 33ms
- ✓ src/plugins/email-guard.test.ts (13 tests) 27ms
- ✓ src/routes/v1/account-sessions/account-sessions.test.ts (12 tests) 27ms
- ✓ src/providers/providers.test.ts (15 tests) 23ms
- ✓ src/routes/v1/advisories/validation.test.ts (18 tests) 14ms
- ✓ src/routes/v1/users/tokens.test.ts (7 tests) 18ms
- ✓ src/lib/session-registry.test.ts (6 tests) 16ms
- ✓ src/billing/money.test.ts (14 tests) 13ms
- ✓ src/routes/v1/auth/device.test.ts (7 tests) 34ms
- ✓ src/plugins/request-context.test.ts (8 tests) 9ms
- ✓ src/audit/repo.test.ts (2 tests) 7ms
- ✓ src/routes/v1/uamp/service.test.ts (9 tests) 13ms
- ✓ src/lib/staff.test.ts (5 tests) 6ms
- ✓ src/routes/v1/dashboard/threat-level.test.ts (17 tests) 11ms
- ✓ src/lib/supabase-admin.test.ts (3 tests) 6ms
- ✓ src/routes/v1/intelligence/index.test.ts (2 tests) 4ms
- ↓ src/plugins/redis-live.test.ts (9 tests | 9 skipped)
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  src/audit/events.test.ts > AUDIT_EVENTS catalog > groups events into the five database categories
-AssertionError: expected 6 to be 5 // Object.is equality
-
-- Expected
-+ Received
-
-- 5
-+ 6
-
- ❯ src/audit/events.test.ts:62:46
-     60|     expect(byCategory.get('authentication')).toBe(14);
-     61|     // 5 since Phase 4 added AUTH_BOT_REJECTED to the security events.
-     62|     expect(byCategory.get('security_event')).toBe(5);
-       |                                              ^
-     63|     // 7 since Task 95 added SCAN_CONTROL_SENT to the scan lifecycle.
-     64|     expect(byCategory.get('scan_completion')).toBe(7);
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
-
- FAIL  src/lib/admin-roster.test.ts > admin roster — shape > carries exactly nine slots: seven populated, two null placeholders
-AssertionError: expected [ { …(5) }, { …(5) }, { …(5) }, …(7) ] to have a length of 9 but got 10
-
-- Expected
-+ Received
-
-- 9
-+ 10
-
- ❯ src/lib/admin-roster.test.ts:25:26
-     23| describe('admin roster — shape', () => {
-     24|   it('carries exactly nine slots: seven populated, two null placeholders', () => {
-     25|     expect(ADMIN_ROSTER).toHaveLength(9);
-       |                          ^
-     26|     expect(populatedRosterSlots()).toHaveLength(7);
-     27|     const placeholders = ADMIN_ROSTER.filter((slot) => slot.email === null);
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
-
- FAIL  src/lib/admin-roster.test.ts > admin roster — shape > pins the hard constraint: divine@vunvault.com is Divine Gospel, SUPER ADMIN, EXEMPT
-AssertionError: expected 300 to be null
-
-- Expected:
-null
-
-+ Received:
-300
-
- ❯ src/lib/admin-roster.test.ts:44:43
-     42|     expect(divine?.role).toBe('super_admin');
-     43|     // Exempt: no timer, no block, MFA optional.
-     44|     expect(divine?.mfaSetupWindowSeconds).toBeNull();
-       |                                           ^
-     45|     expect(isMfaSetupExempt('divine@vunvault.com')).toBe(true);
-     46|   });
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
-
- FAIL  src/lib/admin-roster.test.ts > admin roster — shape > pins the login work order: gospelu214+vu6@gmail.com is a SUPER ADMIN, EXEMPT
-AssertionError: expected 300 to be null
-
-- Expected:
-null
-
-+ Received:
-300
-
- ❯ src/lib/admin-roster.test.ts:53:41
-     51|     expect(slot).not.toBeNull();
-     52|     expect(slot?.role).toBe('super_admin');
-     53|     expect(slot?.mfaSetupWindowSeconds).toBeNull();
-       |                                         ^
-     54|     expect(isAdminEmail('gospelu214+vu6@gmail.com')).toBe(true);
-     55|     expect(isMfaSetupExempt('gospelu214+vu6@gmail.com')).toBe(true);
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
-
- FAIL  src/lib/admin-roster.test.ts > admin roster — lookups > exposes exactly the two exempt super-admin identities
-AssertionError: expected [] to have a length of 2 but got +0
-
-- Expected
-+ Received
-
-- 2
-+ 0
-
- ❯ src/lib/admin-roster.test.ts:116:20
-    114|   it('exposes exactly the two exempt super-admin identities', () => {
-    115|     const exempt = ADMIN_ROSTER.filter((slot) => slot.mfaSetupWindowSeconds === null);
-    116|     expect(exempt).toHaveLength(2);
-       |                    ^
-    117|     expect(exempt.map((slot) => slot.email).sort()).toEqual(
-    118|       [SUPER_ADMIN_EMAIL, SECOND_SUPER_ADMIN_EMAIL].sort(),
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
-
- FAIL  src/plugins/auth.test.ts > 0024_auth_hook.sql > mirrors ROLE_PERMISSIONS exactly for every role
-AssertionError: super_admin: expected [ 'audit:read', 'audit:verify', …(18) ] to deeply equal [ 'audit:read', 'audit:verify', …(20) ]
-
-- Expected
-+ Received
-
-@@ -15,10 +15,8 @@
-    "scans:execute",
-    "scans:read",
-    "scans:release",
-    "scans:review",
-    "support:handle",
--   "uamp:manage",
--   "uamp:read",
-    "users:manage",
-    "users:read",
-  ]
-
- ❯ src/plugins/auth.test.ts:598:60
-    596|     expect([...branches.keys()].sort()).toEqual(Object.keys(ROLE_PERMISSIONS).sort());
-    597|     for (const [role, permissions] of Object.entries(ROLE_PERMISSIONS)) {
-    598|       expect([...(branches.get(role) ?? [])].sort(), role).toEqual([...permissions].sort());
-       |                                                            ^
-    599|     }
-    600|   });
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
-
- FAIL  src/plugins/infra.test.ts > SECRET_NAMES > lists exactly the secrets the API may read
-AssertionError: expected [ 'DATABASE_URL', …(21) ] to deeply equal [ 'DATABASE_URL', …(20) ]
-
-- Expected
-+ Received
-
-@@ -17,7 +17,8 @@
-    "NVD_API_KEY",
-    "TURNSTILE_SECRET_KEY",
-    "R2_ACCESS_KEY_ID",
-    "R2_SECRET_ACCESS_KEY",
-    "SCAN_CONTROLLER_HMAC_KEY",
-+   "INTELLIGENCE_SERVICE_TOKEN",
-    "EDGE_ORIGIN_SECRET",
-  ]
-
- ❯ src/plugins/infra.test.ts:131:26
-    129| describe('SECRET_NAMES', () => {
-    130|   it('lists exactly the secrets the API may read', () => {
-    131|     expect(SECRET_NAMES).toEqual([
-       |                          ^
-    132|       'DATABASE_URL',
-    133|       'SUPABASE_SERVICE_ROLE_KEY',
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
-
- FAIL  src/routes/v1/auth/auth.test.ts > GET /api/v1/auth/session > returns the session user with the MFA summary
-AssertionError: expected { …(8) } to match object { …(5) }
-(4 matching properties omitted from actual)
-
-- Expected
-+ Received
-
-  {
-    "email": "e.reed@vunvault.com",
-    "id": "c0000000-0000-4000-8000-000000000001",
--   "lastActiveAt": null,
-    "mfaEnrolled": true,
-    "role": "super_admin",
-  }
-
- ❯ src/routes/v1/auth/auth.test.ts:1465:23
-    1463|       };
-    1464|     };
-    1465|     expect(body.data).toMatchObject({
-       |                       ^
-    1466|       id: USER_ID,
-    1467|       email: 'e.reed@vunvault.com',
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
-
- FAIL  src/routes/v1/auth/auth.test.ts > Phase 2 — magic-link verify routes unenrolled accounts to setup > an unenrolled ADMINISTRATOR gets a full session, the homepage, and an armed 5:00 window
-AssertionError: expected 'https://www.vunvault.test/admin' to be 'https://www.vunvault.test/' // Object.is equality
-
-Expected: "https://www.vunvault.test/"
-Received: "https://www.vunvault.test/admin"
-
- ❯ src/routes/v1/auth/auth.test.ts:1539:39
-    1537|     // the popup reads the deadline off `GET /auth/session`, so the value it
-    1538|     // renders is the server's and not one a browser could have edited in.
-    1539|     expect(response.headers.location).toBe('https://www.vunvault.test/');
-       |                                       ^
-    1540|
-    1541|     // BOTH cookie families: a real (aal1) session so the site renders as
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
-
- FAIL  src/routes/v1/auth/auth.test.ts > Phase 2 — magic-link verify routes unenrolled accounts to setup > a NON-ROSTER admin-role account still gets the standard 5:00 window
-AssertionError: expected 'https://www.vunvault.test/admin' to be 'https://www.vunvault.test/' // Object.is equality
-
-Expected: "https://www.vunvault.test/"
-Received: "https://www.vunvault.test/admin"
-
- ❯ src/routes/v1/auth/auth.test.ts:1569:39
-    1567|     const response = await mintAndVerify('future.admin@vunvault.com');
-    1568|
-    1569|     expect(response.headers.location).toBe('https://www.vunvault.test/');
-       |                                       ^
-    1570|     const record = ledgerRecord(USER_ID);
-    1571|     expect(record.email).toBe('future.admin@vunvault.com');
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
-
- FAIL  src/routes/v1/auth/auth.test.ts > Phase 2 — magic-link verify routes unenrolled accounts to setup > the primary super admin (divine@) receives the first-login MFA setup window
-AssertionError: expected 'https://www.vunvault.test/admin' to be 'https://www.vunvault.test/' // Object.is equality
-
-Expected: "https://www.vunvault.test/"
-Received: "https://www.vunvault.test/admin"
-
- ❯ src/routes/v1/auth/auth.test.ts:1587:39
-    1585|
-    1586|     expect(response.statusCode).toBe(302);
-    1587|     expect(response.headers.location).toBe('https://www.vunvault.test/');
-       |                                       ^
-    1588|     const names = cookieNames(response);
-    1589|     expect(names).toContain('vv_at');
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
-
- FAIL  src/routes/v1/auth/auth.test.ts > Phase 2 — POST /api/v1/auth/mfa/setup/* > verify with the first correct code enrols, rotates cookies and opens the full session
-AssertionError: expected { …(8) } to match object { email: 'daniel@vunvault.com', …(3) }
-(5 matching properties omitted from actual)
-
-- Expected
-+ Received
-
-  {
-    "email": "daniel@vunvault.com",
--   "lastActiveAt": null,
-    "mfaEnrolled": true,
-    "role": "admin",
-  }
-
- ❯ src/routes/v1/auth/auth.test.ts:1745:23
-    1743|     expect(response.statusCode).toBe(200);
-    1744|     const body = response.json() as { data: { email: string; role: string; mfaEnrolled: boolean } };
-    1745|     expect(body.data).toMatchObject({
-       |                       ^
-    1746|       email: 'daniel@vunvault.com',
-    1747|       role: 'admin',
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
-
- FAIL  src/routes/v1/users/users.test.ts > provisionAdminRoster (Phase 2 provisioning) > creates the four filled slots and ignores the five placeholders
-AssertionError: expected [ 'daniel@vunvault.com', …(6) ] to deeply equal [ 'daniel@vunvault.com', …(3) ]
-
-- Expected
-+ Received
-
-  [
-    "daniel@vunvault.com",
-    "divine@vunvault.com",
-    "tshepiso@vunvault.com",
-    "bukenya@vunvault.com",
-+   "gospelu214+vu6@gmail.com",
-+   "gospelu214+vu10@gmail.com",
-+   "esther@vunvault.com",
-  ]
-
- ❯ src/routes/v1/users/users.test.ts:959:57
-    957|
-    958|     const summary = await service.provisionAdminRoster();
-    959|     expect(summary.created.map((entry) => entry.email)).toEqual([
-       |                                                         ^
-    960|       'daniel@vunvault.com',
-    961|       'divine@vunvault.com',
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
-
- FAIL  src/routes/v1/users/users.test.ts > provisionAdminRoster (Phase 2 provisioning) > is idempotent: a second pass creates nothing
-AssertionError: expected [ 'daniel@vunvault.com', …(6) ] to have a length of 4 but got 7
-
-- Expected
-+ Received
-
-- 4
-+ 7
-
- ❯ src/routes/v1/users/users.test.ts:1022:28
-    1020|     expect(second.created).toEqual([]);
-    1021|     expect(second.roleCorrected).toEqual([]);
-    1022|     expect(second.skipped).toHaveLength(4);
-       |                            ^
-    1023|     expect(created).toHaveLength(4); // no duplicate Supabase users
-    1024|     expect(repo.profiles).toHaveLength(4);
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
-
- FAIL  src/routes/v1/users/users.test.ts > provisionAdminRoster (Phase 2 provisioning) > corrects a drifted role instead of recreating the identity
-AssertionError: expected [ { …(4) }, { …(4) }, { …(4) }, …(3) ] to have a length of 3 but got 6
-
-- Expected
-+ Received
-
-- 3
-+ 6
-
- ❯ src/routes/v1/users/users.test.ts:1046:21
-    1044|     ]);
-    1045|     expect(summary.created.map((entry) => entry.email)).not.toContain('daniel@vunvault.com');
-    1046|     expect(created).toHaveLength(3);
-       |                     ^
-    1047|     expect(repo.staff.find((row) => row.email === 'daniel@vunvault.com')?.role).toBe('admin');
-    1048|   });
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
-
- FAIL  src/routes/v1/users/users.test.ts > provisionAdminRoster (Phase 2 provisioning) > leaves the existing staff roster untouched
-AssertionError: expected [ { …(16) }, { …(16) }, …(8) ] to have a length of 7 but got 10
-
-- Expected
-+ Received
-
-- 7
-+ 10
-
- ❯ src/routes/v1/users/users.test.ts:1056:24
-    1054|     expect(repo.staff.find((row) => row.id === ADMIN_ID)?.role).toBe('super_admin');
-    1055|     expect(repo.staff.find((row) => row.id === OTHER_ADMIN_ID)?.role).toBe('security_analyst');
-    1056|     expect(repo.staff).toHaveLength(7); // 3 seeded + 4 provisioned
-       |                        ^
-    1057|   });
-    1058|
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
-
-
- Test Files  6 failed | 59 passed | 1 skipped (66)
-      Tests  16 failed | 1116 passed | 9 skipped (1141)
-   Start at  13:48:15
-   Duration  108.28s (transform 5.47s, setup 0ms, collect 43.81s, tests 24.58s, environment 37ms, prepare 12.70s)
-
-[ELIFECYCLE] Test failed. See above for more details.
-Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
-
-  × "pnpm recursive run" failed in /home/vunvault/vu/apps/api
-
-vunvault@instance-20261201-0106:~/vu$
+vunvault@instance-20261201-0106:~$ pm2 log server
+[TAILING] Tailing last 15 lines for [server] process (change the value with --lines option)
+/home/vunvault/.pm2/logs/server-out.log last 15 lines:
+/home/vunvault/.pm2/logs/server-error.log last 15 lines:
+0|server  | {"level":30,"time":1798549457635,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"93a5dd71-cccd-4d5f-94ae-9481b51e1534","req":{"method":"OPTIONS","url":"/api/v1/products/c441ba65-f60a-48bd-8aab-48b891d93c84/purchase","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":55228},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549457636,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"93a5dd71-cccd-4d5f-94ae-9481b51e1534","res":{"statusCode":204},"responseTime":0.8837490000296384,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549457854,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"22ea5ab3-a700-4789-afd2-ab7538044d24","req":{"method":"POST","url":"/api/v1/products/c441ba65-f60a-48bd-8aab-48b891d93c84/purchase","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":55242},"msg":"incoming request"}
+0|server  | {"level":50,"time":1798549458783,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"22ea5ab3-a700-4789-afd2-ab7538044d24","err":{"type":"PostgresError","message":"relation \"invoice_counters\" does not exist","stack":"PostgresError: relation \"invoice_counters\" does not exist\n    at ErrorResponse (file:///home/vunvault/vu/node_modules/.pnpm/postgres@3.4.9/node_modules/postgres/src/connection.js:815:30)\n    at handle (file:///home/vunvault/vu/node_modules/.pnpm/postgres@3.4.9/node_modules/postgres/src/connection.js:489:6)\n    at TLSSocket.data (file:///home/vunvault/vu/node_modules/.pnpm/postgres@3.4.9/node_modules/postgres/src/connection.js:324:9)\n    at TLSSocket.emit (node:events:519:28)\n    at addChunk (node:internal/streams/readable:561:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)\n    at Readable.push (node:internal/streams/readable:392:5)\n    at TLSWrap.onStreamRead (node:internal/stream_base_commons:189:23)\n    at TLSWrap.callbackTrampoline (node:internal/async_hooks:130:17)","name":"PostgresError","severity_local":"ERROR","severity":"ERROR","code":"42P01","position":"13","file":"parse_relation.c","line":"1449","routine":"parserOpenTable"},"requestId":"22ea5ab3-a700-4789-afd2-ab7538044d24","msg":"unhandled error"}
+0|server  | {"level":30,"time":1798549458786,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"22ea5ab3-a700-4789-afd2-ab7538044d24","res":{"statusCode":500},"responseTime":931.409260999877,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549512057,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"de3f2c74-737a-4d59-aaba-6a7654aa9f63","req":{"method":"HEAD","url":"/","host":"api.vunvault.com","remoteAddress":"104.30.167.164","remotePort":51486},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549512058,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"de3f2c74-737a-4d59-aaba-6a7654aa9f63","res":{"statusCode":404},"responseTime":0.5952420001849532,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549512622,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"98c17aa8-ff07-4f54-bc52-93ad31a5ba88","req":{"method":"HEAD","url":"/","host":"api.vunvault.com","remoteAddress":"104.30.167.164","remotePort":51498},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549512623,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"98c17aa8-ff07-4f54-bc52-93ad31a5ba88","res":{"statusCode":404},"responseTime":0.8756430000066757,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549646557,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"bd59bc69-78d2-4337-b0a0-14eed9e7c5c6","req":{"method":"OPTIONS","url":"/api/v1/admin/products/5d003d3b-2fea-4786-aaed-9e43d8387c7c/unpublish","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":47304},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549646557,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"bd59bc69-78d2-4337-b0a0-14eed9e7c5c6","res":{"statusCode":204},"responseTime":0.4868340000975877,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549646792,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"5f6a89d7-f4e8-43a8-b6dc-a21e06ed0873","req":{"method":"POST","url":"/api/v1/admin/products/5d003d3b-2fea-4786-aaed-9e43d8387c7c/unpublish","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":47320},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549647877,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"5f6a89d7-f4e8-43a8-b6dc-a21e06ed0873","res":{"statusCode":200},"responseTime":1084.5191379999742,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549648423,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"3fb07dd7-af1c-416c-b04f-8d72b733a661","req":{"method":"GET","url":"/api/v1/admin/products","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":47332},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549648724,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"3fb07dd7-af1c-416c-b04f-8d72b733a661","res":{"statusCode":200},"responseTime":301.18298499984667,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549652247,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"87d30577-2c98-4d3c-9a85-512fe57dbe38","req":{"method":"OPTIONS","url":"/api/v1/admin/products/5d003d3b-2fea-4786-aaed-9e43d8387c7c/archive","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":47336},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549652248,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"87d30577-2c98-4d3c-9a85-512fe57dbe38","res":{"statusCode":204},"responseTime":1.0164300000760704,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549653211,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"26dd3d6f-5cf9-48c4-ba08-24f5ad4f73d1","req":{"method":"POST","url":"/api/v1/admin/products/5d003d3b-2fea-4786-aaed-9e43d8387c7c/archive","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":47342},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549653984,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"26dd3d6f-5cf9-48c4-ba08-24f5ad4f73d1","res":{"statusCode":200},"responseTime":773.8230910000857,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549654272,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"d35142b3-d49d-4024-a6f3-86c574799884","req":{"method":"GET","url":"/api/v1/admin/products","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":59508},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549654573,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"d35142b3-d49d-4024-a6f3-86c574799884","res":{"statusCode":200},"responseTime":301.1449029999785,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549664481,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"dd149ae3-4090-4c9e-ad5d-fab9e25b1071","req":{"method":"GET","url":"/","host":"api.vunvault.com","remoteAddress":"172.234.162.56","remotePort":55252},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549664482,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"dd149ae3-4090-4c9e-ad5d-fab9e25b1071","res":{"statusCode":404},"responseTime":0.5949099999852479,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549672736,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"ba583f78-d55e-474f-b3b0-d889cdfbe2ff","req":{"method":"GET","url":"/webui","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":55254},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549672738,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"ba583f78-d55e-474f-b3b0-d889cdfbe2ff","res":{"statusCode":404},"responseTime":1.479350000154227,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549672739,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"76aa4d49-eefd-4be4-9456-c6f3407f5fde","req":{"method":"GET","url":"/confluence/rest/applinks/1.0/manifest","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":55256},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549672740,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"76aa4d49-eefd-4be4-9456-c6f3407f5fde","res":{"statusCode":404},"responseTime":0.8277920000255108,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549672740,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"686f1773-8983-4c67-95bc-4256d5d9f4a7","req":{"method":"GET","url":"/favicon.ico","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":55268},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549672741,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"686f1773-8983-4c67-95bc-4256d5d9f4a7","res":{"statusCode":404},"responseTime":0.527282000053674,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549672973,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"751c1157-b54b-40e5-8ce0-d23e01a49a9a","req":{"method":"GET","url":"/HNAP1","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":55278},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549672974,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"751c1157-b54b-40e5-8ce0-d23e01a49a9a","res":{"statusCode":404},"responseTime":1.025857999920845,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549672976,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"110a69c7-ce27-49a6-a15a-f89051a8244e","req":{"method":"GET","url":"/evox/about","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":55286},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549672977,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"110a69c7-ce27-49a6-a15a-f89051a8244e","res":{"statusCode":404},"responseTime":1.4464480001479387,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549673400,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"7ac66bf6-918f-4fef-8a54-54b867ecc9c4","req":{"method":"GET","url":"/CFIDE/componentutils/","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":55292},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549673401,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"7ac66bf6-918f-4fef-8a54-54b867ecc9c4","res":{"statusCode":404},"responseTime":0.4979359998833388,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549673401,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"5d46e352-25cc-4ca7-8fab-ff195327e097","req":{"method":"GET","url":"/dniapi/userInfos","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":55294},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549673402,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"5d46e352-25cc-4ca7-8fab-ff195327e097","res":{"statusCode":404},"responseTime":0.43108799983747303,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549673668,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"f0c45a94-990f-40cf-a011-9e2b6d3874e7","req":{"method":"GET","url":"/human.aspx?arg12=infotech","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":55308},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549673669,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"f0c45a94-990f-40cf-a011-9e2b6d3874e7","res":{"statusCode":404},"responseTime":0.5233249999582767,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549675225,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"0a7727ac-f417-4eec-8f71-21b06a5553ab","req":{"method":"GET","url":"/dana-cached/hc/HostCheckerInstaller.osx","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60696},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549675226,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"0a7727ac-f417-4eec-8f71-21b06a5553ab","res":{"statusCode":404},"responseTime":0.5036469998303801,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549675227,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"20e8e9c7-1d4e-4f96-9f66-009007bb4811","req":{"method":"GET","url":"/geoserver/index.html","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60708},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549675228,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"20e8e9c7-1d4e-4f96-9f66-009007bb4811","res":{"statusCode":404},"responseTime":0.3241169999819249,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549675229,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"caa72ca3-c005-4761-9352-2432b79a049b","req":{"method":"GET","url":"/user","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60724},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549675229,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"caa72ca3-c005-4761-9352-2432b79a049b","res":{"statusCode":404},"responseTime":0.33053799998015165,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549675612,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"8751ee03-8a35-4ccd-9483-3c50849ef0be","req":{"method":"GET","url":"/geoserver/","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60738},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549675613,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"8751ee03-8a35-4ccd-9483-3c50849ef0be","res":{"statusCode":404},"responseTime":0.8651930000633001,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549675615,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"00c3691e-c250-4356-a738-80f71d22410c","req":{"method":"GET","url":"/health","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60742},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549675617,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"00c3691e-c250-4356-a738-80f71d22410c","res":{"statusCode":200},"responseTime":1.827320999931544,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549675618,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"69b832e4-5234-41ba-8755-3b38dd9da36e","req":{"method":"GET","url":"/geoserver/web/wicket/bookmarkable/org.geoserver.web.AboutGeoServerPage","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60750},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549675619,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"69b832e4-5234-41ba-8755-3b38dd9da36e","res":{"statusCode":404},"responseTime":0.6207300000824034,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549675620,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"038aa4a6-e678-4223-8c96-0dcfa8f32cd3","req":{"method":"GET","url":"/cgi-mod/header_logo.cgi?size=big","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60758},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549675620,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"038aa4a6-e678-4223-8c96-0dcfa8f32cd3","res":{"statusCode":404},"responseTime":0.2836700000334531,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549675620,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"cd726cc7-1b31-4d61-b527-9fa9bef69f89","req":{"method":"GET","url":"/webui","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60760},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549675622,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"cd726cc7-1b31-4d61-b527-9fa9bef69f89","res":{"statusCode":404},"responseTime":0.36613400001078844,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549675622,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"758c582c-464e-467c-a3e0-6f8f95c43811","req":{"method":"GET","url":"/vpn/js/rdx/core/lang/rdx_en.json.gz","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60778},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549675623,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"758c582c-464e-467c-a3e0-6f8f95c43811","res":{"statusCode":404},"responseTime":0.33554600016213953,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549675789,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"d95419a3-dfde-4fe7-9880-922dfae964f6","req":{"method":"GET","url":"/login.php","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60786},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549675790,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"d95419a3-dfde-4fe7-9880-922dfae964f6","res":{"statusCode":404},"responseTime":0.506662999978289,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549676241,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"8411a47d-5581-4e72-b56e-592132526db4","req":{"method":"OPTIONS","url":"/api/v1/admin/products/5d003d3b-2fea-4786-aaed-9e43d8387c7c","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":60792},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549676241,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"8411a47d-5581-4e72-b56e-592132526db4","res":{"statusCode":204},"responseTime":0.45618600002489984,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549676481,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"ef2a3517-44fc-4235-a71e-53089fa25dab","req":{"method":"DELETE","url":"/api/v1/admin/products/5d003d3b-2fea-4786-aaed-9e43d8387c7c","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":60808},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549676577,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"473af63d-94ee-4430-8288-983776ba270c","req":{"method":"GET","url":"/","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60824},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549676580,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"473af63d-94ee-4430-8288-983776ba270c","res":{"statusCode":404},"responseTime":1.1192770001944155,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549676580,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"5fae327e-8acc-4292-bb5c-e61b8bd4aa1c","req":{"method":"GET","url":"/cgi-bin/info.cgi","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60828},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549676581,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"5fae327e-8acc-4292-bb5c-e61b8bd4aa1c","res":{"statusCode":404},"responseTime":0.6184749999083579,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549676582,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"70562c3a-0407-45a2-a7cc-ad3b8a020602","req":{"method":"GET","url":"/magento_version","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60848},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549676582,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"70562c3a-0407-45a2-a7cc-ad3b8a020602","res":{"statusCode":404},"responseTime":0.34202000009827316,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549676583,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"65984bb9-4230-4a6a-b68b-a140095c7840","req":{"method":"GET","url":"/dashboard/","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60834},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549676583,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"65984bb9-4230-4a6a-b68b-a140095c7840","res":{"statusCode":404},"responseTime":0.31263400008901954,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549676585,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"3db2373a-aaa0-477a-bea4-e2b84110e5c2","req":{"method":"GET","url":"/","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60856},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549676586,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"3db2373a-aaa0-477a-bea4-e2b84110e5c2","res":{"statusCode":404},"responseTime":0.32086999993771315,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549677271,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"ef2a3517-44fc-4235-a71e-53089fa25dab","res":{"statusCode":200},"responseTime":789.7290370000992,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549677512,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"2525be33-e2c4-4d10-89d2-23470767afb8","req":{"method":"GET","url":"/api/v1/admin/products","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":60858},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549677969,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"2525be33-e2c4-4d10-89d2-23470767afb8","res":{"statusCode":200},"responseTime":456.6897750000935,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549678168,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"28bbf704-b34c-45ce-a3a4-f5bc86c133f7","req":{"method":"GET","url":"/xml/info.xml","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60872},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549678169,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"28bbf704-b34c-45ce-a3a4-f5bc86c133f7","res":{"statusCode":404},"responseTime":0.5125929999630898,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549678169,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"916c2a71-b431-4bbf-9129-99e7e979056a","req":{"method":"GET","url":"/start.shtml","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60888},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549678170,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"916c2a71-b431-4bbf-9129-99e7e979056a","res":{"statusCode":404},"responseTime":0.37728699995204806,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549678252,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"8cd00bd0-cdbc-4145-8781-ec17ac44bd25","req":{"method":"GET","url":"/+CSCOE+/logon.html","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60898},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549678253,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"8cd00bd0-cdbc-4145-8781-ec17ac44bd25","res":{"statusCode":404},"responseTime":0.5232450000476092,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549678255,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"ae7ee35c-18f0-4553-a2d8-dd5449ef32fc","req":{"method":"GET","url":"/ise/img/rm-logo_small.png","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60914},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549678255,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"ae7ee35c-18f0-4553-a2d8-dd5449ef32fc","res":{"statusCode":404},"responseTime":0.3268510000780225,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549683062,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"0994da3b-b738-4fc8-b066-9efffa84b323","req":{"method":"GET","url":"/fog/management/index.php?node=client&sub=logininfo","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60922},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549683063,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"0994da3b-b738-4fc8-b066-9efffa84b323","res":{"statusCode":404},"responseTime":0.923723999876529,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549683065,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"aa97a3bd-32ba-497a-b04a-405d2a979300","req":{"method":"GET","url":"/webui/index.html","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60934},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549683065,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"aa97a3bd-32ba-497a-b04a-405d2a979300","res":{"statusCode":404},"responseTime":0.4246350000612438,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549683891,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"78b06d65-f0e6-4f2b-b47f-3a6a90b3e4ad","req":{"method":"GET","url":"/owa/","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60950},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549683892,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"78b06d65-f0e6-4f2b-b47f-3a6a90b3e4ad","res":{"statusCode":404},"responseTime":0.5756650001276284,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549683894,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"ee7dd5fb-5d78-40d9-b5a1-aa7605e74912","req":{"method":"GET","url":"/admin.shtml","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":60954},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549683895,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"ee7dd5fb-5d78-40d9-b5a1-aa7605e74912","res":{"statusCode":404},"responseTime":0.9109900000039488,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549684718,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"16b83642-49ba-437a-bd55-0474b45a88b3","req":{"method":"GET","url":"/images/logo.png","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":47974},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549684718,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"16b83642-49ba-437a-bd55-0474b45a88b3","res":{"statusCode":404},"responseTime":0.8346049999818206,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549685282,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"49829387-210d-429c-9b2b-43badd07b3ed","req":{"method":"GET","url":"/versa/login","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":47986},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549685282,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"49829387-210d-429c-9b2b-43badd07b3ed","res":{"statusCode":404},"responseTime":0.5492129998747259,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549685283,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"d4087367-ddd7-4064-88e2-c424918179c4","req":{"method":"GET","url":"/administrator/manifests/files/joomla.xml","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48002},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549685283,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"d4087367-ddd7-4064-88e2-c424918179c4","res":{"statusCode":404},"responseTime":0.28199699986726046,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549685417,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"0191e33c-ad9a-49a2-847b-06a81c06844b","req":{"method":"OPTIONS","url":"/api/v1/admin/products/c441ba65-f60a-48bd-8aab-48b891d93c84","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":48006},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549685417,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"0191e33c-ad9a-49a2-847b-06a81c06844b","res":{"statusCode":204},"responseTime":0.3886580001562834,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549685487,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"55bcce31-9e1f-48e4-90ae-5a57e15a7ccb","req":{"method":"GET","url":"/language/en-GB/en-GB.xml","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48016},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549685488,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"55bcce31-9e1f-48e4-90ae-5a57e15a7ccb","res":{"statusCode":404},"responseTime":0.49203299987129867,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549685489,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"6dee3460-6d5b-4dbd-b0d9-34e68facc65c","req":{"method":"GET","url":"/apps/zxtm/login.cgi","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48018},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549685489,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"6dee3460-6d5b-4dbd-b0d9-34e68facc65c","res":{"statusCode":404},"responseTime":0.351518000010401,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549685679,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"3742193e-244e-4b0c-ab4d-35148c23d656","req":{"method":"PATCH","url":"/api/v1/admin/products/c441ba65-f60a-48bd-8aab-48b891d93c84","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":48028},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549686257,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"97c84d44-1dc5-4a2a-910d-dc3302fdbb09","req":{"method":"GET","url":"/cluster/list.query","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48036},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549686258,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"97c84d44-1dc5-4a2a-910d-dc3302fdbb09","res":{"statusCode":404},"responseTime":1.3758929998148233,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549686260,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"c59b7115-e78f-4082-8349-761103e65769","req":{"method":"GET","url":"/localstart.jhtml","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48042},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549686261,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"c59b7115-e78f-4082-8349-761103e65769","res":{"statusCode":404},"responseTime":0.896984999999404,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549686261,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"49527bb3-4968-41c0-a9e9-da8a326927d9","req":{"method":"GET","url":"/owa/","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48044},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549686262,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"49527bb3-4968-41c0-a9e9-da8a326927d9","res":{"statusCode":404},"responseTime":0.48322900012135506,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549686457,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"3742193e-244e-4b0c-ab4d-35148c23d656","res":{"statusCode":200},"responseTime":777.8102259999141,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549686484,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"7d7fc080-51b3-4181-b661-4fd6af96978f","req":{"method":"GET","url":"/login.html","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48050},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549686486,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"7d7fc080-51b3-4181-b661-4fd6af96978f","res":{"statusCode":404},"responseTime":0.5953919999301434,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549686696,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"58a8f43a-7b4c-4192-bcd7-ae0e0a91281e","req":{"method":"GET","url":"/api/v1/admin/products","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":48066},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549686998,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"58a8f43a-7b4c-4192-bcd7-ae0e0a91281e","res":{"statusCode":200},"responseTime":301.9764219999779,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549687268,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"47ac13d0-a5f0-4bff-baa4-97adc6e296cc","req":{"method":"GET","url":"/phoenix/favicon.ico","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48068},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549687268,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"47ac13d0-a5f0-4bff-baa4-97adc6e296cc","res":{"statusCode":404},"responseTime":0.5605039999354631,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549687463,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"afc65ee5-866e-44bd-a15a-25346953e7ff","req":{"method":"GET","url":"/p/login/","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48074},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549687464,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"afc65ee5-866e-44bd-a15a-25346953e7ff","res":{"statusCode":404},"responseTime":0.4768359998706728,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549687465,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"ca0956e5-66c9-4cfc-9904-efaec39377b9","req":{"method":"GET","url":"/portal/","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48082},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549687465,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"ca0956e5-66c9-4cfc-9904-efaec39377b9","res":{"statusCode":404},"responseTime":0.5107209999114275,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549687466,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"06c0c5bf-ae2d-4801-9b51-e40d3f4e17ba","req":{"method":"GET","url":"/status","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48092},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549687466,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"06c0c5bf-ae2d-4801-9b51-e40d3f4e17ba","res":{"statusCode":404},"responseTime":0.2786580000538379,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549688790,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"2b6e0141-2794-4d72-9127-24e69a62d969","req":{"method":"GET","url":"/api/version","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48108},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549688792,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"2b6e0141-2794-4d72-9127-24e69a62d969","res":{"statusCode":404},"responseTime":2.3611559998244047,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549688919,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"04448ead-7de2-499f-b746-7855ebdda21f","req":{"method":"GET","url":"/info.asp","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48110},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549688920,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"04448ead-7de2-499f-b746-7855ebdda21f","res":{"statusCode":404},"responseTime":1.0364300000946969,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549688921,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"16eb1e33-4609-408b-87c8-10a3f0aff984","req":{"method":"GET","url":"/lms/db","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48126},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549688921,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"16eb1e33-4609-408b-87c8-10a3f0aff984","res":{"statusCode":404},"responseTime":0.6128549999557436,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549688924,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"8f2a2351-384c-483e-b1f4-cc8b0fd50fbd","req":{"method":"GET","url":"/home.html","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48132},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549688925,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"8f2a2351-384c-483e-b1f4-cc8b0fd50fbd","res":{"statusCode":404},"responseTime":0.7781190001405776,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549688925,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"db92fcbf-271c-470f-be44-a6523cf4b913","req":{"method":"GET","url":"/cgi-bin/param.cgi?get_device_conf","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48140},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549688926,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"db92fcbf-271c-470f-be44-a6523cf4b913","res":{"statusCode":404},"responseTime":0.33604800002649426,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549688926,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"3062372a-b66e-4117-b7cb-71923d0c94d7","req":{"method":"GET","url":"/dana-na/nc/nc_gina_ver.txt","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48150},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549688926,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"3062372a-b66e-4117-b7cb-71923d0c94d7","res":{"statusCode":404},"responseTime":0.28483100002631545,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549689380,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"8232fe37-6013-4e63-997a-767d7e62d4dc","req":{"method":"GET","url":"/ext-js/app/common/zld_product_spec.js","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48158},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549689381,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"8232fe37-6013-4e63-997a-767d7e62d4dc","res":{"statusCode":404},"responseTime":0.5227329998742789,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549689383,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"b5541c43-3983-4eb9-98fb-4631f0b97d25","req":{"method":"GET","url":"/assets/png/favicon-abe32304.png","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48172},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549689385,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"b5541c43-3983-4eb9-98fb-4631f0b97d25","res":{"statusCode":404},"responseTime":2.6904100000392646,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549690528,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"5bf3b8c1-eee2-48e9-b9e5-fbd3e536ab15","req":{"method":"GET","url":"/allversions","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48186},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549690529,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"5bf3b8c1-eee2-48e9-b9e5-fbd3e536ab15","res":{"statusCode":404},"responseTime":0.5157190000172704,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549690529,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"85166ca4-38bc-47df-b28f-8598ec7ba28e","req":{"method":"GET","url":"/versions","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48188},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549690530,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"85166ca4-38bc-47df-b28f-8598ec7ba28e","res":{"statusCode":404},"responseTime":0.7850609999150038,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549690619,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"0bf35ecb-ea9c-4ecd-a12b-246278d4d2ca","req":{"method":"GET","url":"/robots.txt","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48218},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549690620,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"0bf35ecb-ea9c-4ecd-a12b-246278d4d2ca","res":{"statusCode":404},"responseTime":0.5888400000985712,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549690621,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"09cc1411-86a4-478e-873b-b1368036d904","req":{"method":"GET","url":"/r-seenet/index.php","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48204},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549690622,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"09cc1411-86a4-478e-873b-b1368036d904","res":{"statusCode":404},"responseTime":0.6427510001230985,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549690639,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"2348cee2-3823-4e87-9f13-770296be7e92","req":{"method":"GET","url":"/App_Themes/Default/Images/favicon.ico","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48224},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549690640,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"2348cee2-3823-4e87-9f13-770296be7e92","res":{"statusCode":404},"responseTime":1.7832070000004023,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549690642,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"76ae1fdc-bf12-4d71-81c0-5d4e5078ce3c","req":{"method":"GET","url":"/api/vip/i18n/api/v2/translation/products/vRNIUI/versions/1","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48238},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549690643,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"76ae1fdc-bf12-4d71-81c0-5d4e5078ce3c","res":{"statusCode":404},"responseTime":0.8128529998939484,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549691054,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"5aa9f40b-19a1-4908-a928-ae06d0d26bdd","req":{"method":"GET","url":"/WebApp/js/UI_String.js","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48252},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549691055,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"5aa9f40b-19a1-4908-a928-ae06d0d26bdd","res":{"statusCode":404},"responseTime":0.5690409999806434,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549691056,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"3acd0e81-6341-4785-a599-f547b58aafda","req":{"method":"GET","url":"/login/login.html","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48262},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549691056,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"3acd0e81-6341-4785-a599-f547b58aafda","res":{"statusCode":404},"responseTime":0.3185539999976754,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549691057,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"82753d9d-f47e-4b3a-b25a-805b1d858b46","req":{"method":"GET","url":"/tos/index.php?user/login","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48264},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549691058,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"82753d9d-f47e-4b3a-b25a-805b1d858b46","res":{"statusCode":404},"responseTime":0.35205799993127584,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549691058,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"1ab8093d-2b98-4067-9890-2c63b70a4aa7","req":{"method":"GET","url":"/Account/Login","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48278},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549691059,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"1ab8093d-2b98-4067-9890-2c63b70a4aa7","res":{"statusCode":404},"responseTime":0.6405770001001656,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549691059,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"3e4adbbe-d415-4a03-8411-b6aa5075ec40","req":{"method":"GET","url":"/login.aspx","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48286},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549691060,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"3e4adbbe-d415-4a03-8411-b6aa5075ec40","res":{"statusCode":404},"responseTime":0.2819560000207275,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549691167,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"ec5715a4-487e-4ea7-b854-e67fc9c1f3b0","req":{"method":"GET","url":"/admin.jsp","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48298},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549691169,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"ec5715a4-487e-4ea7-b854-e67fc9c1f3b0","res":{"statusCode":404},"responseTime":1.3982570001389831,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549691872,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"4a4d7470-b12c-41eb-8d1f-d86b9689516d","req":{"method":"GET","url":"/images/logo.gif","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48302},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549691874,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"4a4d7470-b12c-41eb-8d1f-d86b9689516d","res":{"statusCode":404},"responseTime":0.8247669998090714,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549692507,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"fc8f99a1-3865-4168-bcac-3020d4705357","req":{"method":"GET","url":"/c/login","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48308},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549692508,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"fc8f99a1-3865-4168-bcac-3020d4705357","res":{"statusCode":404},"responseTime":0.8739300000015646,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549692539,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"1ef4abdc-0da8-4b70-bc28-41cff01d5065","req":{"method":"GET","url":"/IPCamDesc.xml","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48312},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549692540,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"1ef4abdc-0da8-4b70-bc28-41cff01d5065","res":{"statusCode":404},"responseTime":0.4769749999977648,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549693169,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"f3fc7aca-7473-4373-973b-3e4ee5436fe2","req":{"method":"GET","url":"/indice.aspx","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48326},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549693169,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"f3fc7aca-7473-4373-973b-3e4ee5436fe2","res":{"statusCode":404},"responseTime":0.4459879999049008,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549693170,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"f10102f2-2089-40e4-9d97-6d7d05abd789","req":{"method":"GET","url":"/officescan/console/cgi/cgiChkMasterPwd.exe","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48336},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549693170,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"f10102f2-2089-40e4-9d97-6d7d05abd789","res":{"statusCode":404},"responseTime":0.21482899994589388,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549693330,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"b5c7c71e-939e-44fb-8083-201dcbdc63cf","req":{"method":"GET","url":"/CHANGELOG.txt","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48338},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549693330,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"b5c7c71e-939e-44fb-8083-201dcbdc63cf","res":{"statusCode":404},"responseTime":0.5078050000593066,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549693388,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"60b455c5-4660-47c9-8156-afe038501cb8","req":{"method":"GET","url":"/officescan/console/html/localization.js","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48342},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549693388,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"60b455c5-4660-47c9-8156-afe038501cb8","res":{"statusCode":404},"responseTime":0.4581599999219179,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549693784,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"97691ba6-38f4-444b-9270-cc7c463713f2","req":{"method":"GET","url":"/admin/reports/status","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48344},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549693785,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"97691ba6-38f4-444b-9270-cc7c463713f2","res":{"statusCode":404},"responseTime":0.4588109999895096,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549693785,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"737fca1e-fc72-457a-9de8-413a56b25f4c","req":{"method":"GET","url":"/assets/img/favicon.ico","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48346},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549693785,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"737fca1e-fc72-457a-9de8-413a56b25f4c","res":{"statusCode":404},"responseTime":0.24884299980476499,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549693785,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"75e94d34-adc4-47f8-8739-19a5b791ad47","req":{"method":"GET","url":"/api/v1.0/environment","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":48352},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549693787,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"75e94d34-adc4-47f8-8739-19a5b791ad47","res":{"statusCode":404},"responseTime":1.2381110000424087,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549694230,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"5b9dd1eb-4b77-481a-ab0b-893d49631ff0","req":{"method":"GET","url":"/admin/reports/updates","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":57974},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549694232,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"5b9dd1eb-4b77-481a-ab0b-893d49631ff0","res":{"statusCode":404},"responseTime":1.3982770000584424,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549694234,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"5e6cbc71-e0fa-4097-ae1d-2af6a993fc52","req":{"method":"GET","url":"/kylin/","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":57986},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549694234,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"5e6cbc71-e0fa-4097-ae1d-2af6a993fc52","res":{"statusCode":404},"responseTime":0.3538839998655021,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549694236,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"24996429-a37a-420d-b0e8-f67650fd0404","req":{"method":"GET","url":"/config","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":57998},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549694237,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"24996429-a37a-420d-b0e8-f67650fd0404","res":{"statusCode":404},"responseTime":0.6930770000908524,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549694239,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"4bb630d5-2ce6-4a6c-abc0-354ed1e2eeb4","req":{"method":"GET","url":"/javascript/validation/OEM.js","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":58006},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549694240,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"4bb630d5-2ce6-4a6c-abc0-354ed1e2eeb4","res":{"statusCode":404},"responseTime":0.9768359998706728,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549694750,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"2ae8f52f-9666-4ab8-9a3c-2c8b6fee2939","req":{"method":"GET","url":"/admin.pl","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":58010},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549694751,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"2ae8f52f-9666-4ab8-9a3c-2c8b6fee2939","res":{"statusCode":404},"responseTime":0.4833090000320226,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549695234,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"680e5670-6858-49a5-aeb9-78205f06337c","req":{"method":"GET","url":"/pom.xml","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":58024},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549695235,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"680e5670-6858-49a5-aeb9-78205f06337c","res":{"statusCode":404},"responseTime":1.0389130001422018,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549695236,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"1731a7d6-6222-4bd0-8ab8-be880c5140b4","req":{"method":"GET","url":"/build.gradle","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":58036},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549695236,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"1731a7d6-6222-4bd0-8ab8-be880c5140b4","res":{"statusCode":404},"responseTime":0.2932780000846833,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549695237,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"e1ed1623-f833-42db-8a5c-1f36425c7c9c","req":{"method":"GET","url":"/themes/admin/default/build/assets/favicon-19fbef86.svg","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":58046},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549695237,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"e1ed1623-f833-42db-8a5c-1f36425c7c9c","res":{"statusCode":404},"responseTime":0.29590200004167855,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549695383,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"c7c33753-24d8-47ed-bfc4-15e2cdc5aeb3","req":{"method":"GET","url":"/css/eonweb.css","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":58052},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549695384,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"c7c33753-24d8-47ed-bfc4-15e2cdc5aeb3","res":{"statusCode":404},"responseTime":0.5912220000755042,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549695386,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"0220e994-a453-4c0a-ae5a-8d11fb0043a8","req":{"method":"GET","url":"/webportal.cgi","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":58058},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549695387,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"0220e994-a453-4c0a-ae5a-8d11fb0043a8","res":{"statusCode":404},"responseTime":0.9304160000756383,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549695762,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"cff76af1-417b-4de0-a82b-299463a0d650","req":{"method":"GET","url":"/pandora_console/","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":58060},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549695764,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"cff76af1-417b-4de0-a82b-299463a0d650","res":{"statusCode":404},"responseTime":2.6098289999645203,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549695765,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"0e259196-369f-4a6c-8795-94d7fa4e556e","req":{"method":"GET","url":"/cgi-bin/authLogin.cgi","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":58066},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549695765,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"0e259196-369f-4a6c-8795-94d7fa4e556e","res":{"statusCode":404},"responseTime":0.3021339999977499,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549697785,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"8235a7cf-a566-4994-9e9c-4327e75400d5","req":{"method":"GET","url":"/","host":"api.vunvault.com","remoteAddress":"172.234.162.56","remotePort":58078},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549697786,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"8235a7cf-a566-4994-9e9c-4327e75400d5","res":{"statusCode":404},"responseTime":0.5259899999946356,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549698284,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"9aefe1f3-3e88-44aa-9300-13c8e5f6ba57","req":{"method":"GET","url":"/","host":"138.2.154.3","remoteAddress":"172.234.162.56","remotePort":58082},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549698285,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"9aefe1f3-3e88-44aa-9300-13c8e5f6ba57","res":{"statusCode":404},"responseTime":0.8454060000367463,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549811029,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"58538397-43f5-48a0-91a0-298a2a93192c","req":{"method":"GET","url":"/","host":"138.2.154.3","remoteAddress":"87.251.64.143","remotePort":59952},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549811029,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"58538397-43f5-48a0-91a0-298a2a93192c","res":{"statusCode":404},"responseTime":0.48390899994410574,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549911521,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"d8e8bbc9-bc3f-4df4-809e-8b820195f1ea","req":{"method":"GET","url":"/api/v1/products","host":"api.vunvault.com","remoteAddress":"2a06:98c0:3600::103","remotePort":42036},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549911677,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"d8e8bbc9-bc3f-4df4-809e-8b820195f1ea","res":{"statusCode":200},"responseTime":156.44505199999548,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549912263,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"c1d9df40-e250-4d3a-ae35-94d2c621647f","req":{"method":"GET","url":"/api/v1/auth/session","host":"api.vunvault.com","remoteAddress":"74.48.250.144","remotePort":42040},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549912412,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"c1d9df40-e250-4d3a-ae35-94d2c621647f","res":{"statusCode":401},"responseTime":148.81515899999067,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549912831,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"42e7e6bd-7619-4a67-93b1-07ebc51d10e7","req":{"method":"GET","url":"/api/v1/content?page=1&pageSize=6&sort=newest","host":"api.vunvault.com","remoteAddress":"74.48.250.144","remotePort":42048},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549913026,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"42e7e6bd-7619-4a67-93b1-07ebc51d10e7","res":{"statusCode":200},"responseTime":194.6626029999461,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549913449,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"ce8719eb-d07a-4a0b-aa6c-ad37fb950daf","req":{"method":"GET","url":"/api/v1/auth/csrf","host":"api.vunvault.com","remoteAddress":"74.48.250.144","remotePort":42056},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549913597,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"ce8719eb-d07a-4a0b-aa6c-ad37fb950daf","res":{"statusCode":200},"responseTime":148.49807500001043,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549935816,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"cdd53cdd-5fee-4c9a-816e-69f06f343cb9","req":{"method":"GET","url":"/api/v1/auth/session","host":"api.vunvault.com","remoteAddress":"2a06:98c0:3600::103","remotePort":60328},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549936494,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"cdd53cdd-5fee-4c9a-816e-69f06f343cb9","res":{"statusCode":200},"responseTime":677.7056399998255,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549938678,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"5a20efaa-48f2-4416-a6a1-29d2afa63df3","req":{"method":"GET","url":"/api/v1/auth/session","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":60340},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549938679,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"bedcad8f-31f7-4814-a0df-145c46975279","req":{"method":"GET","url":"/api/v1/auth/csrf","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":60352},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549938828,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"bedcad8f-31f7-4814-a0df-145c46975279","res":{"statusCode":200},"responseTime":148.18888800009154,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549938984,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"5a20efaa-48f2-4416-a6a1-29d2afa63df3","res":{"statusCode":200},"responseTime":306.78383499989286,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549939316,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"cc05743e-1ef7-4940-a4e2-735288de7bbb","req":{"method":"GET","url":"/api/v1/admin/products","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":60362},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549939621,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"cc05743e-1ef7-4940-a4e2-735288de7bbb","res":{"statusCode":200},"responseTime":305.68020800012164,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549959459,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"9b65a8a8-8a23-4d82-b05c-e11b08de1b96","req":{"method":"GET","url":"/api/v1/products","host":"api.vunvault.com","remoteAddress":"2a06:98c0:3600::103","remotePort":45380},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549959612,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"9b65a8a8-8a23-4d82-b05c-e11b08de1b96","res":{"statusCode":200},"responseTime":152.49048000015318,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549960630,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"a6dd7d0f-ea7b-41e3-a5ae-5416b9d358fe","req":{"method":"GET","url":"/api/v1/auth/session","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":45392},"msg":"incoming request"}
+0|server  | {"level":30,"time":1798549961104,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"a6dd7d0f-ea7b-41e3-a5ae-5416b9d358fe","res":{"statusCode":200},"responseTime":474.36797799984924,"msg":"request completed"}
+0|server  | {"level":30,"time":1798549966037,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"d8518a57-f23c-4e1a-bc7c-6adbafa17415","req":{"method":"POST","url":"/api/v1/products/c441ba65-f60a-48bd-8aab-48b891d93c84/purchase","host":"api.vunvault.com","remoteAddress":"105.116.7.207","remotePort":35430},"msg":"incoming request"}
+0|server  | {"level":50,"time":1798549966813,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"d8518a57-f23c-4e1a-bc7c-6adbafa17415","err":{"type":"PostgresError","message":"relation \"invoice_counters\" does not exist","stack":"PostgresError: relation \"invoice_counters\" does not exist\n    at ErrorResponse (file:///home/vunvault/vu/node_modules/.pnpm/postgres@3.4.9/node_modules/postgres/src/connection.js:815:30)\n    at handle (file:///home/vunvault/vu/node_modules/.pnpm/postgres@3.4.9/node_modules/postgres/src/connection.js:489:6)\n    at TLSSocket.data (file:///home/vunvault/vu/node_modules/.pnpm/postgres@3.4.9/node_modules/postgres/src/connection.js:324:9)\n    at TLSSocket.emit (node:events:519:28)\n    at addChunk (node:internal/streams/readable:561:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)\n    at Readable.push (node:internal/streams/readable:392:5)\n    at TLSWrap.onStreamRead (node:internal/stream_base_commons:189:23)\n    at TLSWrap.callbackTrampoline (node:internal/async_hooks:130:17)","name":"PostgresError","severity_local":"ERROR","severity":"ERROR","code":"42P01","position":"13","file":"parse_relation.c","line":"1449","routine":"parserOpenTable"},"requestId":"d8518a57-f23c-4e1a-bc7c-6adbafa17415","msg":"unhandled error"}
+0|server  | {"level":30,"time":1798549966816,"pid":2377128,"hostname":"instance-20261201-0106","reqId":"d8518a57-f23c-4e1a-bc7c-6adbafa17415","res":{"statusCode":500},"responseTime":778.8720319999848,"msg":"request completed"}
