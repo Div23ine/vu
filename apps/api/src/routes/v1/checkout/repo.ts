@@ -95,6 +95,9 @@ export interface CheckoutRepo {
   /** Atomic single-use consumption: false when another request consumed it first. */
   consumeFxQuote(quoteId: string, at: Date): Promise<boolean>;
 
+  /** Hold a transaction-scoped lock so one idempotency key creates one provider session. */
+  lockIdempotencyKey(orgId: string, idempotencyKey: string): Promise<void>;
+
   findAttemptByIdempotencyKey(
     orgId: string,
     idempotencyKey: string,
@@ -163,6 +166,16 @@ export class SqlCheckoutRepo implements CheckoutRepo {
 
   constructor(connection: unknown) {
     this.executor = asExecutor(connection);
+  }
+
+  async lockIdempotencyKey(orgId: string, idempotencyKey: string): Promise<void> {
+    // The checkout route calls this inside withTx, so PostgreSQL releases the
+    // lock automatically at commit/rollback. Paystack has no request idempotency
+    // header, making this lock essential to prevent parallel sessions.
+    await this.executor.unsafe(
+      'select pg_advisory_xact_lock(hashtextextended($1::text, 0::bigint))',
+      [`vunvault:checkout:${orgId}:${idempotencyKey}`],
+    );
   }
 
   async getInvoice(orgId: string, invoiceId: string): Promise<CheckoutInvoiceRow | null> {
