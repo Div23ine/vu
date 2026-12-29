@@ -1002,6 +1002,7 @@ describe('POST /api/v1/billing/checkout', () => {
       amount: OUTSTANDING_USD_CENTS,
       currency: 'USD',
       channels: ['card'],
+      callback_url: 'https://www.vunvault.test/portal/billing?invoice=d1000000-0000-4000-8000-00000000aa01&payment_return=1',
     });
     expect(local.repo.attempts[0]?.id).toBe(sent.reference);
     expect(local.repo.attempts[0]?.providerReference).toBe(sent.reference);
