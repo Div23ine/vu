@@ -35,8 +35,8 @@ import { StripeCardFields, type CardFieldsComplete } from './stripe-card-fields'
  * - the amount sent to any provider is ALWAYS the server-derived USD amount
  * — the checkout body carries no amount field at all, and the local
  * currency is display-only (locked FX quote, mm:ss countdown);
- * - `idempotencyKey = crypto.randomUUID()` is generated ONCE per dialog open
- * and reused across retries, so a double-click cannot double-charge;
+ * - `idempotencyKey = crypto.randomUUID()` is generated once per attempt,
+ * reused for ambiguous/network retries, and rotated only after a definitive decline;
  * - the synchronous checkout result is never trusted for ledger state:
  * every success path polls the invoices list (3 s, 60 s budget) until the
  * row reads `paid` before showing `Payment received`.
