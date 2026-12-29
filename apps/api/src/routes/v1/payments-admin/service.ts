@@ -129,7 +129,11 @@ export class RefundService {
     }
 
     if (attempt.provider === 'stripe') {
-      const result = await this.payments.stripe.refund({
+      const stripe = this.payments.stripe;
+      if (stripe === undefined) {
+        throw new HttpError(503, 'payment_provider_unavailable', 'Stripe is not configured');
+      }
+      const result = await stripe.refund({
         paymentIntentId: attempt.providerReference,
         amountUsdCents,
         idempotencyKey,
