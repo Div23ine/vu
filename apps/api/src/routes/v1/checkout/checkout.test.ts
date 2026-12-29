@@ -851,9 +851,10 @@ describe('POST /api/v1/billing/checkout', () => {
     ).toBeUndefined();
   });
 
-  it('reports the winner when two checkouts race on one idempotency key', async () => {
-    // The pre-check misses (the winner's row is not visible yet), the insert loses
-    // on the UNIQUE key, and the retry read reports the attempt that exists.
+  it('returns the winner as a defensive fallback if a duplicate key is inserted', async () => {
+    // The production transaction lock serializes cooperating checkouts. This
+    // simulates a writer that bypasses that lock and still verifies the unique-key
+    // fallback returns the already-created attempt instead of a database error.
     const repo = harness.repo;
     const winner: PaymentAttemptRow = {
       id: ATTEMPT_A,
