@@ -89,6 +89,9 @@ function fakeSecrets(values: Partial<Record<SecretName, string>> = {}): SecretPr
       if (name === 'AUDIT_HMAC_KEY') return 'BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=';
       if (name === 'AUDIT_AES_KEY') return 'BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=';
       if (name === 'SUPABASE_SERVICE_ROLE_KEY') return 'service-role-key';
+      if (name === 'STRIPE_SECRET_KEY') return 'sk_test_stripe';
+      if (name === 'STRIPE_WEBHOOK_SECRET') return 'whsec_test_stripe';
+      if (name === 'PAYSTACK_SECRET_KEY') return 'sk_test_paystack';
       if (name === 'RESEND_API_KEY') return 're_test_key';
       if (name === 'AFRICASTALKING_USERNAME') return 'vunvault';
       if (name === 'AFRICASTALKING_API_KEY') return 'at_test_key';
