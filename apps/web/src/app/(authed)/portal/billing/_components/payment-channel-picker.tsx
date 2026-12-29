@@ -60,7 +60,7 @@ export function PaymentChannelPicker({
             type="radio"
             name="vbb-payment-channel"
             value="mpesa"
-            aria-label="M-Pesa — Pay from your phone — processed by Paystack"
+            aria-label="M-Pesa — unavailable with USD settlement"
             checked={value === 'mpesa'}
             disabled
             onChange={() => onChange('mpesa')}
@@ -79,7 +79,7 @@ export function PaymentChannelPicker({
             type="radio"
             name="vbb-payment-channel"
             value="bank_transfer"
-            aria-label="Bank transfer — Pay by transfer — processed by Paystack"
+            aria-label="Bank transfer — unavailable with USD settlement"
             checked={value === 'bank_transfer'}
             disabled
             onChange={() => onChange('bank_transfer')}
