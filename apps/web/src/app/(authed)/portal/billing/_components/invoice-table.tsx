@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Headphones, Zap } from 'lucide-react';
 import type { Invoice, InvoiceStatus } from '@vunvault/contracts';
 import { formatLongDate, formatUsd } from '@vunvault/lib';
 import { DataTable, toast, type DataTableProps } from '@vunvault/ui';
 import { usePayDialog } from '../../../../../lib/pay-dialog-store';
+import { usePaymentAttempt } from '../_hooks/use-checkout';
 import {
   downloadInvoicePdf,
   exportInvoicesCsv,
@@ -50,12 +52,21 @@ function StatusChip({ status }: { status: InvoiceStatus }) {
 export interface InvoiceTableProps {
   /** `?invoice=<id>` — opens the Pay dialog for that invoice once loaded. */
   initialPayInvoiceId: string | null;
+  /** Paystack invoice return: poll the invoice until the signed webhook marks it paid. */
+  paymentReturn?: boolean;
 }
 
-export function InvoiceTable({ initialPayInvoiceId }: InvoiceTableProps) {
+export function InvoiceTable({
+  initialPayInvoiceId,
+  paymentReturn = false,
+}: InvoiceTableProps) {
+  const router = useRouter();
   const invoicesQuery = useInvoices({ page: 1, pageSize: 10 });
   const profile = useClientProfile();
   const payDialog = usePayDialog();
+  const paymentReturnState = usePaymentAttempt(initialPayInvoiceId, paymentReturn);
+  const paymentReturnStarted = useRef(false);
+  const paymentReturnHandled = useRef(false);
   const [downloading, setDownloading] = useState<ReadonlySet<string>>(new Set());
   const generatingToasted = useRef<Set<string>>(new Set());
   const handoffDone = useRef(false);
@@ -64,14 +75,53 @@ export function InvoiceTable({ initialPayInvoiceId }: InvoiceTableProps) {
   const company = profile.data?.company.name;
 
   // Products purchase hand-off: open the Pay dialog for ?invoice=<id>.
+  // A Paystack return uses the same invoice id but must poll, not reopen checkout.
   useEffect(() => {
+    if (paymentReturn) {
+      handoffDone.current = true;
+      return;
+    }
     if (initialPayInvoiceId === null || handoffDone.current) return;
     if (invoices.length === 0) return;
     const target = invoices.find((invoice) => invoice.id === initialPayInvoiceId);
     if (target === undefined) return;
     handoffDone.current = true;
     payDialog.open(target);
-  }, [invoices, initialPayInvoiceId, payDialog]);
+  }, [invoices, initialPayInvoiceId, payDialog, paymentReturn]);
+
+  useEffect(() => {
+    if (!paymentReturn || initialPayInvoiceId === null || paymentReturnStarted.current) return;
+    paymentReturnStarted.current = true;
+    toast({
+      kind: 'info',
+      title: 'Confirming payment',
+      message: 'Waiting for Paystack to confirm your payment securely.',
+    });
+  }, [paymentReturn, initialPayInvoiceId]);
+
+  useEffect(() => {
+    if (!paymentReturn || initialPayInvoiceId === null || paymentReturnHandled.current) return;
+    if (paymentReturnState === 'paid') {
+      paymentReturnHandled.current = true;
+      void invoicesQuery.refetch();
+      toast({ kind: 'ok', title: 'Payment received', message: 'Your invoice is now paid.' });
+      router.replace('/portal/billing');
+    } else if (paymentReturnState === 'timed_out') {
+      paymentReturnHandled.current = true;
+      toast({
+        kind: 'info',
+        title: 'Payment confirmation pending',
+        message: 'The invoice has not updated yet. Check its status shortly before trying again.',
+      });
+      router.replace('/portal/billing');
+    }
+  }, [
+    paymentReturn,
+    initialPayInvoiceId,
+    paymentReturnState,
+    invoicesQuery.refetch,
+    router,
+  ]);
 
   const onDownloadPdf = useCallback(async (invoice: Invoice) => {
     setDownloading((current) => new Set(current).add(invoice.id));
