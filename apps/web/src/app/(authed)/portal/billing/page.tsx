@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 interface BillingPageProps {
-  searchParams: Promise<{ invoice?: string }>;
+  searchParams: Promise<{ invoice?: string; payment_return?: string }>;
 }
 
 export default async function BillingPage({ searchParams }: BillingPageProps) {
@@ -37,7 +37,10 @@ export default async function BillingPage({ searchParams }: BillingPageProps) {
           </div>
         </div>
       </section>
-      <InvoiceTable initialPayInvoiceId={params.invoice ?? null} />
+      <InvoiceTable
+        initialPayInvoiceId={params.invoice ?? null}
+        paymentReturn={params.payment_return === '1'}
+      />
       <PayInvoiceDialog />
     </>
   );
