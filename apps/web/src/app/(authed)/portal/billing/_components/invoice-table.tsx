@@ -72,6 +72,7 @@ export function InvoiceTable({
   const handoffDone = useRef(false);
 
   const invoices = useMemo(() => invoicesQuery.data?.data ?? [], [invoicesQuery.data]);
+  const refetchInvoices = invoicesQuery.refetch;
   const company = profile.data?.company.name;
 
   // Products purchase hand-off: open the Pay dialog for ?invoice=<id>.
@@ -103,7 +104,7 @@ export function InvoiceTable({
     if (!paymentReturn || initialPayInvoiceId === null || paymentReturnHandled.current) return;
     if (paymentReturnState === 'paid') {
       paymentReturnHandled.current = true;
-      void invoicesQuery.refetch();
+      void refetchInvoices();
       toast({ kind: 'ok', title: 'Payment received', message: 'Your invoice is now paid.' });
       router.replace('/portal/billing');
     } else if (paymentReturnState === 'timed_out') {
@@ -119,7 +120,7 @@ export function InvoiceTable({
     paymentReturn,
     initialPayInvoiceId,
     paymentReturnState,
-    invoicesQuery.refetch,
+    refetchInvoices,
     router,
   ]);
 
