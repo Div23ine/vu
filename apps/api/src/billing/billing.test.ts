@@ -133,6 +133,9 @@ describe('LedgerService.post', () => {
       ],
     });
     expect(posted).toEqual({ entryId: 'entry-1', duplicated: false });
+    const entryInsert = fake.queries.find((query) => query.sql.startsWith('insert into journal_entries'));
+    expect(entryInsert?.sql).toContain('$5, $6::uuid');
+    expect(entryInsert?.sql).not.toContain('ledger_reference');
     const lines = fake.queries.filter((query) => query.sql.startsWith('insert into ledger_lines'));
     expect(lines).toHaveLength(2);
     expect(lines[0]?.params).toEqual(['entry-1', 'acct-accounts_receivable', 'debit', 250000]);
