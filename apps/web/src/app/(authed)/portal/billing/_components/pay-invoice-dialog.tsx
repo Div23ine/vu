@@ -41,9 +41,9 @@ import { StripeCardFields, type CardFieldsComplete } from './stripe-card-fields'
  * every success path polls the invoices list (3 s, 60 s budget) until the
  * row reads `paid` before showing `Payment received`.
  *
- * Channel mapping: Card → `stripe`/`card`. M-Pesa and bank transfer are
- * shown as unavailable because those Paystack rails require local-currency
- * settlement, while invoices are settled in USD.
+ * Channel mapping: Card → `stripe`/`card`; Paystack card → `paystack`/`card`.
+ * M-Pesa and bank transfer are unavailable because those rails require local
+ * settlement currencies, while invoices are settled in USD.
  */
 
 const MPESA_WAITING = 'Check your phone and enter your M-Pesa PIN to approve the payment.';
