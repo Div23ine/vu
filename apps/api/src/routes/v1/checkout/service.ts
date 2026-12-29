@@ -404,13 +404,17 @@ export class CheckoutService {
       );
     }
 
+    const callbackUrl = new URL('/portal/billing', this.webOrigin);
+    callbackUrl.searchParams.set('invoice', invoiceId);
+    callbackUrl.searchParams.set('payment_return', '1');
+
     const initialized = await paystack.initializeTransaction({
       email: organization.email,
       amountUsdCents: usdCents,
       // The reference is the attempt id, so a webhook can be matched to the row
       // without a lookup table.
       reference: attemptId,
-      callbackUrl: `${this.webOrigin.replace(/\/+$/, '')}/portal/billing?invoice=${encodeURIComponent(invoiceId)}&payment_return=1`,
+      callbackUrl: callbackUrl.toString(),
       channels,
       metadata: { invoiceId: body.invoiceId, channel: body.channel },
     });
