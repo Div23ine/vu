@@ -261,6 +261,9 @@ function PayInvoiceInner({ invoice, onDone }: PayInvoiceFlowProps) {
           return;
         }
       }
+    } else if (channel === 'paystack_card') {
+      provider = 'paystack';
+      wireChannel = 'card';
     } else if (channel === 'mpesa') {
       provider = 'paystack';
       wireChannel = 'mpesa';
@@ -437,6 +440,7 @@ function PayInvoiceInner({ invoice, onDone }: PayInvoiceFlowProps) {
               setInlineError('');
             }}
             cardAvailable={cardAvailable}
+            paystackCardAvailable
             disabled={checkout.isPending}
           />
 
@@ -478,6 +482,12 @@ function PayInvoiceInner({ invoice, onDone }: PayInvoiceFlowProps) {
                 Card updates are temporarily unavailable.
               </p>
             )
+          ) : null}
+
+          {channel === 'paystack_card' ? (
+            <p className="vbb-modal-text">
+              You will enter your card details on Paystack’s secure hosted checkout page.
+            </p>
           ) : null}
 
           {channel === 'mpesa' ? (
