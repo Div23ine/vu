@@ -3,9 +3,10 @@ import { asExecutor } from '../audit/repo.js';
 /**
  * Per-year invoice counters.
  *
- * The number is allocated inside the caller's transaction, so an invoice that
- * rolls back never burns a number and two concurrent issues can never collide:
- * `INSERT … ON CONFLICT DO UPDATE … RETURNING last` is atomic on the row.
+ * The counter lives in the billing schema (see packages/db/sql/0032_invoice_numbers.sql).
+ * Allocate it through the schema-qualified database helper inside the caller's
+ * transaction. This avoids depending on the connection's search_path and keeps
+ * concurrent allocations atomic; a rolled-back invoice does not burn a number.
  */
 
 export const INVOICE_NUMBER_PREFIX = 'VV-INV';
@@ -21,10 +22,7 @@ export interface InvoiceNumber {
 export async function nextInvoiceNumber(tx: unknown, year: number): Promise<InvoiceNumber> {
   const executor = asExecutor(tx);
   const rows = await executor.unsafe<Array<{ last: number }>>(
-    `insert into invoice_counters (year, last)
-     values ($1, 1)
-     on conflict (year) do update set last = invoice_counters.last + 1
-     returning last`,
+    'select billing.next_invoice_counter($1) as last',
     [year],
   );
   const counter = Number(rows[0]?.last ?? 1);
