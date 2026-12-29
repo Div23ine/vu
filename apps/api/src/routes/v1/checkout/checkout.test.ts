@@ -179,6 +179,12 @@ class FakeCheckoutRepo implements CheckoutRepo {
     return true;
   }
 
+  async lockIdempotencyKey(orgId: string, idempotencyKey: string) {
+    this.writes.push('lockIdempotencyKey');
+    void orgId;
+    void idempotencyKey;
+  }
+
   async findAttemptByIdempotencyKey(orgId: string, idempotencyKey: string) {
     const invoiceIds = new Set(
       this.invoices.filter((row) => row.orgId === orgId).map((row) => row.id),
@@ -953,6 +959,7 @@ describe('POST /api/v1/billing/checkout', () => {
     });
 
     expect(response.statusCode).toBe(201);
+    expect(harness.repo.writes[0]).toBe('lockIdempotencyKey');
     const body = response.json() as {
       data: { status: string; usdCents: number; settlementCurrency: string; redirectUrl?: string };
     };
@@ -1142,7 +1149,7 @@ describe('checkout never posts to the ledger', () => {
     await postCheckout(harness, { fxQuoteId: quoteId });
 
     expect(new Set(harness.repo.writes)).toEqual(
-      new Set(['insertFxQuote', 'consumeFxQuote', 'insertPaymentAttempt']),
+      new Set(['insertFxQuote', 'lockIdempotencyKey', 'consumeFxQuote', 'insertPaymentAttempt']),
     );
     expect(harness.audits.map((audit) => audit.eventType)).toEqual([
       'FX_QUOTE_LOCKED',
