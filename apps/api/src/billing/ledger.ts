@@ -114,7 +114,7 @@ export class LedgerService {
     const entries = await executor.unsafe<Array<{ id: string }>>(
       `insert into journal_entries
          (org_id, kind, memo, occurred_at, reference_type, reference_id, idempotency_key, created_by)
-       values ($1::uuid, $2::journal_kind, $3, $4, $5::ledger_reference, $6::uuid, $7, $8::uuid)
+       values ($1::uuid, $2::journal_kind, $3, $4, $5, $6::uuid, $7, $8::uuid)
        returning id::text as id`,
       [
         input.orgId,
