@@ -140,7 +140,7 @@ function PayInvoiceInner({ invoice, onDone }: PayInvoiceFlowProps) {
   const [waiting, setWaiting] = useState<'none' | 'mpesa' | 'generic'>('none');
   const [polling, setPolling] = useState(false);
   const [succeeded, setSucceeded] = useState(false);
-  const idempotencyKey = useMemo(newIdempotencyKey, []);
+  const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey);
 
   const invalidateBilling = useCallback(() => {
     void queryClient.invalidateQueries({
@@ -295,6 +295,14 @@ function PayInvoiceInner({ invoice, onDone }: PayInvoiceFlowProps) {
         if (result.clientSecret !== undefined && stripe !== null) {
           const confirmed = await stripe.confirmCardPayment(result.clientSecret);
           if (confirmed.error !== undefined) {
+            // A definitive card/validation refusal needs a fresh PaymentIntent on
+            // retry. Keep the key on connection errors: the outcome may be unknown.
+            if (
+              confirmed.error.type === 'card_error' ||
+              confirmed.error.type === 'validation_error'
+            ) {
+              setIdempotencyKey(newIdempotencyKey());
+            }
             setInlineError(confirmed.error.message ?? FAILED_NOT_CHARGED);
             return;
           }
@@ -305,6 +313,13 @@ function PayInvoiceInner({ invoice, onDone }: PayInvoiceFlowProps) {
       if (result.status === 'created') {
         setWaiting(channel === 'mpesa' ? 'mpesa' : 'generic');
         setPolling(true);
+        return;
+      }
+      if (result.status === 'failed') {
+        // The provider has definitively refused this attempt; allow a new attempt
+        // while keeping network/unknown failures on the original idempotency key.
+        setIdempotencyKey(newIdempotencyKey());
+        setInlineError(FAILED_NOT_CHARGED);
         return;
       }
       setInlineError(FAILED_NOT_CHARGED);
