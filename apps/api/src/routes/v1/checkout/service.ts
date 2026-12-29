@@ -177,6 +177,10 @@ export class CheckoutService {
   ): Promise<CheckoutOutcome> {
     // 1. Idempotency first: a replayed key must never create a second attempt, and
     //    must never reach a provider.
+    // Serialize this key for the lifetime of the surrounding DB transaction.
+    // Without it, concurrent Paystack requests could create separate hosted sessions
+    // because Paystack does not accept Stripe-style idempotency headers.
+    await this.repo.lockIdempotencyKey(orgId, body.idempotencyKey);
     const existing = await this.repo.findAttemptByIdempotencyKey(orgId, body.idempotencyKey);
     if (existing !== null) {
       return { kind: 'replay', data: toResponseData(existing) };
@@ -299,9 +303,8 @@ export class CheckoutService {
         failureCode: input.routed.failureCode ?? null,
       });
     } catch (error) {
-      // Two concurrent checkouts with the same key: the loser reports the winner's
-      // attempt rather than a constraint violation. The provider call was already
-      // deduplicated by the idempotency key it carried.
+      // Defensive fallback for a duplicate inserted by a writer that did not
+      // acquire the transaction-scoped lock above.
       if (!isUniqueViolation(error)) throw error;
       const winner = await this.repo.findAttemptByIdempotencyKey(orgId, body.idempotencyKey);
       if (winner === null) throw error;
