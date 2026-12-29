@@ -7,8 +7,9 @@ import { PaystackClient } from './paystack.js';
 /**
  * Payment providers.
  *
- * Both clients are constructed here from secrets, so no route or service ever
- * touches a provider key. Tests inject `providers` instead and stub `fetch`.
+ * Clients are constructed here from secrets, so no route or service ever touches
+ * a provider key. Paystack is required; Stripe is an optional secondary provider.
+ * Tests inject `providers` instead and stub `fetch`.
  */
 
 export interface PaymentProviders {
@@ -45,8 +46,13 @@ const paymentsPlugin: FastifyPluginAsync<PaymentsPluginOptions> = async (app, op
 
   app.decorate('payments', {
     stripe:
-      stripeKey === undefined ? undefined : new StripeClient({ secretKey: stripeKey, webhookSecret: stripeWebhookSecret }),
-    paystack: new PaystackClient({ secretKey: paystackKey, webhookSecret: paystackWebhookSecret }),
+      stripeKey === undefined
+        ? undefined
+        : new StripeClient({ secretKey: stripeKey, webhookSecret: stripeWebhookSecret }),
+    paystack: new PaystackClient({
+      secretKey: paystackKey,
+      webhookSecret: paystackWebhookSecret,
+    }),
   });
 };
 
