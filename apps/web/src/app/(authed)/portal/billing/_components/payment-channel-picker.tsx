@@ -6,9 +6,8 @@ import '../_styles/pay-dialog.css';
 /**
  * Payment channel picker — real radios inside a native
  * `<fieldset><legend>` group, rendered as the design family's radio cards.
- * Copy is verbatim from the spec spec; the mapping to the wire contract
- * lives in the dialog (Card → `stripe`/`card`; M-Pesa → `paystack`/`mpesa`;
- * Bank transfer → `paystack`/`bank_transfer`).
+ * USD invoices currently support card payments only. The other local-currency
+ * rails are intentionally disabled until the settlement model supports them.
  *
  * Only card is available while invoices settle in USD. Local-currency rails remain
  * visible but disabled so customers understand why they cannot select them.
@@ -56,7 +55,7 @@ export function PaymentChannelPicker({
           </span>
         </label>
 
-        <label className="vbb-channel-card">
+        <label className="vbb-channel-card is-unavailable">
           <input
             type="radio"
             name="vbb-payment-channel"
