@@ -15,12 +15,14 @@ import {
 import { loadEnv, parseEnv, type Env } from './config/env.js';
 import type { DbPluginOptions } from './plugins/db.js';
 import type { ProvidersPluginOptions } from './plugins/providers.js';
+import type { PaymentsPluginOptions } from './billing/providers/index.js';
 import type { RedisPluginOptions } from './plugins/redis.js';
 import type { SecretsPluginOptions } from './plugins/secrets.js';
 import errorHandler from './plugins/error-handler.js';
 import dbPlugin, { pingDb } from './plugins/db.js';
 import openApi from './plugins/openapi.js';
 import providersPlugin from './plugins/providers.js';
+import paymentsPlugin from './billing/providers/index.js';
 import redisPlugin from './plugins/redis.js';
 import { resolveRequestId, sanitizeLoggedUrl } from './plugins/request-context.js';
 import requestContext from './plugins/request-context.js';
@@ -69,6 +71,7 @@ export interface BuildAppOptions {
   dbOptions?: DbPluginOptions;
   redisOptions?: RedisPluginOptions;
   providersOptions?: ProvidersPluginOptions;
+  paymentsOptions?: PaymentsPluginOptions;
   sentryOptions?: SentryPluginOptions;
   authOptions?: AuthPluginOptions;
   auditOptions?: AuditPluginOptions;
@@ -139,6 +142,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<App> {
     await app.register(redisPlugin, options.redisOptions ?? {});
     await app.register(queuesPlugin);
     await app.register(providersPlugin, options.providersOptions ?? {});
+    // Checkout, webhooks and payment administration all consume app.payments.
+    // Register the clients during boot, after the secret provider is available
+    // and before the v1 route tree is mounted.
+    await app.register(paymentsPlugin, options.paymentsOptions ?? {});
 
     app.readiness.set('db', async () => {
       await pingDb(app.db);
