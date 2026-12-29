@@ -952,68 +952,64 @@ describe('POST /api/v1/billing/checkout', () => {
     expect(harness.repo.attempts).toHaveLength(0);
   });
 
-  it('routes M-Pesa through Paystack as mobile_money, still in USD', async () => {
+  it('rejects Paystack M-Pesa because the invoice settles in USD', async () => {
     const response = await postCheckout(harness, {
       provider: 'paystack',
       channel: 'mpesa',
       idempotencyKey: `${IDEMPOTENCY_KEY}-mpesa`,
     });
 
-    expect(response.statusCode).toBe(201);
-    expect(harness.repo.writes[0]).toBe('lockIdempotencyKey');
-    const body = response.json() as {
-      data: { status: string; usdCents: number; settlementCurrency: string; redirectUrl?: string };
-    };
-    expect(body.data).toMatchObject({
-      status: 'created',
-      usdCents: OUTSTANDING_USD_CENTS,
-      settlementCurrency: 'USD',
-      redirectUrl: 'https://checkout.paystack.test/pay/abc123',
+    expect(response.statusCode).toBe(422);
+    expect(response.json()).toMatchObject({ error: 'channel_unavailable' });
+    expect(harness.calls).toHaveLength(0);
+    expect(harness.repo.attempts).toHaveLength(0);
+  });
+
+  it('rejects Paystack bank transfer because the invoice settles in USD', async () => {
+    const response = await postCheckout(harness, {
+      provider: 'paystack',
+      channel: 'bank_transfer',
+      idempotencyKey: `${IDEMPOTENCY_KEY}-bank`,
     });
 
-    const sent = JSON.parse(paystackInitializeCall().body) as {
+    expect(response.statusCode).toBe(422);
+    expect(response.json()).toMatchObject({ error: 'channel_unavailable' });
+    expect(harness.calls).toHaveLength(0);
+    expect(harness.repo.attempts).toHaveLength(0);
+  });
+
+  it('routes Paystack card checkout in USD', async () => {
+    const local = await makeHarness();
+    const response = await local.app.inject({
+      method: 'POST',
+      url: '/api/v1/billing/checkout',
+      payload: checkoutBody({
+        provider: 'paystack',
+        channel: 'card',
+        idempotencyKey: 'idem-paystack-card-000000',
+      }),
+    });
+
+    expect(response.statusCode).toBe(201);
+    expect(local.repo.writes[0]).toBe('lockIdempotencyKey');
+    const sent = JSON.parse(paystackInitializeCall(local).body) as {
       amount: number;
       currency: string;
       channels: string[];
       reference: string;
-      email: string;
     };
     expect(sent).toMatchObject({
       amount: OUTSTANDING_USD_CENTS,
       currency: 'USD',
-      channels: ['mobile_money'],
-      email: 'billing@acmefintech.co.ke',
-      callback_url: 'https://www.vunvault.test/checkout/callback',
+      channels: ['card'],
     });
-    // The reference is the attempt id, so a webhook needs no lookup table.
-    expect(harness.repo.attempts[0]?.id).toBe(sent.reference);
-    expect(harness.repo.attempts[0]?.providerReference).toBe(sent.reference);
+    expect(local.repo.attempts[0]?.id).toBe(sent.reference);
+    expect(local.repo.attempts[0]?.providerReference).toBe(sent.reference);
   });
 
-  it('maps the other Paystack channels', async () => {
-    const channels: Array<[string, string[]]> = [
-      ['card', ['card']],
-      ['bank_transfer', ['bank_transfer']],
-    ];
-    for (const [channel, expected] of channels) {
-      const local = await makeHarness();
-      const response = await local.app.inject({
-        method: 'POST',
-        url: '/api/v1/billing/checkout',
-        payload: checkoutBody({
-          provider: 'paystack',
-          channel,
-          idempotencyKey: `idem-${channel}-0000000000`,
-        }),
-      });
-      expect(response.statusCode, channel).toBe(201);
-      const sent = JSON.parse(paystackInitializeCall(local).body) as { channels: string[] };
-      expect(sent.channels, channel).toEqual(expected);
-    }
-  });
-
-  it('turns a provider refusal of the channel/currency pair into 422 channel_unavailable', async () => {
-    // If the merchant account cannot present USD for M-Pesa, this is where it shows.
+  it('turns a Paystack USD-currency refusal into 422 channel_unavailable', async () => {
+    // The account must have USD transactions enabled; a provider refusal is a
+    // controlled channel error, not a raw gateway exception.
     const local = await makeHarness({
       chargeFailure: {
         status: 400,
@@ -1023,7 +1019,7 @@ describe('POST /api/v1/billing/checkout', () => {
     const response = await local.app.inject({
       method: 'POST',
       url: '/api/v1/billing/checkout',
-      payload: checkoutBody({ provider: 'paystack', channel: 'mpesa' }),
+      payload: checkoutBody({ provider: 'paystack', channel: 'card' }),
     });
     expect(response.statusCode).toBe(422);
     expect(response.json()).toMatchObject({ error: 'channel_unavailable' });
