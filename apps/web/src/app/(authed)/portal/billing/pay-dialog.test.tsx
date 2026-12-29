@@ -18,8 +18,8 @@ import { PayInvoiceDialog } from './_components/pay-invoice-dialog';
  * Pay-invoice dialog tests — the spec's list: switching to KES
  * requests a quote and shows the locked amount + the USD charge sentence; the
  * countdown hitting zero disables Pay and shows `Quote expired`; the Card
- * path checks out with `stripe`/`card`; M-Pesa and bank transfer are disabled
- * for USD settlement; idempotency keys are reused across ambiguous retries and
+ * Stripe card and Paystack hosted-card paths are covered; M-Pesa and bank
+ * transfer are disabled for USD settlement; idempotency keys are reused across
  * submit attempts in one session; success polling flips to `Payment
  * received`; `409 quote_expired` refreshes the quote; and the checkout body
  * carries NO amount field.
