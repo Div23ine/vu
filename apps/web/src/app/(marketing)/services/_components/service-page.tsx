@@ -3,9 +3,10 @@ import Link from 'next/link';
 /**
  * Shared shell for the three productised service pages. Everything here is
  * prose a buyer can verify: scope, deliverables, timeline, the frameworks we
- * genuinely map to, one redacted sample finding, and the booking CTA. The
- * starter tier's checkout is not open yet, so that page shows a non-interactive
- * "Coming soon" notice instead of the checkout link.
+ * genuinely map to, one redacted sample finding, and the booking CTA. A page
+ * whose service is sold as a plan (`planCode`) links to that plan's checkout;
+ * every other page sends the buyer to the contact page instead — the service
+ * is still advertised, it just has no plan to buy online.
  */
 
 export interface ServicePageContent {
@@ -17,7 +18,8 @@ export interface ServicePageContent {
   timeline: string;
   frameworks: readonly string[];
   finding: { id: string; title: string; severity: string; body: string };
-  planCode: string;
+  /** The purchasable plan this page books into, when it has one. */
+  planCode?: string;
   cta: string;
 }
 
@@ -114,13 +116,13 @@ export function ServicePage({ content }: { content: ServicePageContent }) {
 
         <section className="rounded-2xl border border-cyan-200 bg-cyan-50 p-6 text-center">
           <h2 className="text-xl font-extrabold text-neutral-900">{content.cta}</h2>
-          {content.planCode === 'starter_scan' ? (
-            <span
-              aria-disabled="true"
-              className="mt-4 inline-block cursor-default rounded-xl bg-cyan-700 px-6 py-3 text-sm font-bold text-white"
+          {content.planCode === undefined ? (
+            <Link
+              href="/contact"
+              className="mt-4 inline-block rounded-xl bg-cyan-700 px-6 py-3 text-sm font-bold text-white transition hover:bg-cyan-800"
             >
-              Coming soon
-            </span>
+              Talk to us
+            </Link>
           ) : (
             <Link
               href={`/checkout?plan=${content.planCode}`}

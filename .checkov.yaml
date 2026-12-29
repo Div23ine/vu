@@ -13,5 +13,12 @@ skip-check:
   - CKV_SECRET_*
   # Bastion sessions are ephemeral and CIDR-restricted; no LB sits in front.
   - CKV2_OCI_*
+  # CKV_OCI_21 wants every NSG ingress rule stateless. The four ingress rules
+  # (LB→node ports, kubelet, HTTP, HTTPS) are stateful on purpose: OCI's
+  # connection tracking is the return path, so no symmetric egress rule is
+  # needed and nothing answers on a flow it did not open. Stateless ingress
+  # would require mirrored egress rules for return traffic and widen the
+  # nodes' egress surface instead of narrowing it.
+  - CKV_OCI_21
 compact: true
 quiet: true

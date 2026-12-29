@@ -6,36 +6,24 @@ import type { UsdCents } from '@vunvault/lib';
  * USD only — these amounts equal the seeded `plans` rows in the database and
  * are DISPLAY-ONLY here: the marketing sections never charge. A future
  * `GET /api/v1/plans` may replace this file; until then the codes below are
- * the join key to the seeded rows (`starter_scan`, `sacco_fintech_compliance`,
- * `enterprise_retainer`).
+ * the join key to the seeded rows (`sacco_fintech_compliance`,
+ * `enterprise_retainer`). The retired `starter_scan` plan row stays in the
+ * database as billing history, but it is no longer sold and no longer listed
+ * here.
  */
 
 export interface Plan {
-  code: 'starter_scan' | 'sacco_fintech_compliance' | 'enterprise_retainer';
+  code: 'sacco_fintech_compliance' | 'enterprise_retainer';
   name: string;
   tag?: string;
   priceUsdCents: UsdCents;
-  unit: 'scan' | 'assessment' | 'month';
+  unit: 'assessment' | 'month';
   description: string;
   features: string[];
   featured?: boolean;
 }
 
 export const PLANS: readonly Plan[] = [
-  {
-    code: 'starter_scan',
-    name: 'Small Business / Starter',
-    tag: 'Starter',
-    priceUsdCents: 29_900,
-    unit: 'scan',
-    description:
-      'Affordable starter vulnerability scans with clear, actionable executive reporting.',
-    features: [
-      'External IP & domain enumeration',
-      'Port & SSL vulnerability check',
-      'Executive summary + remediation checklist',
-    ],
-  },
   {
     code: 'sacco_fintech_compliance',
     name: 'SACCO & Fintech Compliance',

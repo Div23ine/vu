@@ -31,6 +31,6 @@ resource "cloudflare_zone_settings_override" "this" {
 # the LB" stops being a transport option at all (defence in depth behind the
 # edge Worker's x-origin-verify).
 resource "cloudflare_authenticated_origin_pulls" "this" {
-  zone_id  = data.cloudflare_zone.this.id
-  enabled  = true
+  zone_id = data.cloudflare_zone.this.id
+  enabled = true
 }

@@ -4,7 +4,6 @@ import {
   generateKeyPair,
   SignJWT,
   type JWK,
-  type KeyLike,
 } from 'jose';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { HttpError } from './http-error';
@@ -61,12 +60,12 @@ function signHs256(overrides: Record<string, unknown> = {}, secret = SECRET): Pr
     .sign(new TextEncoder().encode(secret));
 }
 
-let es256: { privateKey: KeyLike; jwks: ReturnType<typeof createLocalJWKSet>; publicJwk: JWK };
+let es256: { privateKey: CryptoKey; jwks: ReturnType<typeof createLocalJWKSet>; publicJwk: JWK };
 
 /** Sign with the project's asymmetric key — what Supabase actually issues now. */
 async function signEs256(
   overrides: Record<string, unknown> = {},
-  privateKey: KeyLike = es256.privateKey,
+  privateKey: CryptoKey = es256.privateKey,
   kid = '826fbfcb-06e2-44a2-8642-6efb39046cbf',
 ): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
@@ -86,7 +85,7 @@ beforeAll(async () => {
   publicJwk.alg = 'ES256';
   publicJwk.use = 'sig';
   es256 = {
-    privateKey: privateKey as KeyLike,
+    privateKey: privateKey as CryptoKey,
     publicJwk,
     jwks: createLocalJWKSet({ keys: [publicJwk] }),
   };
@@ -183,7 +182,7 @@ describe('verifyAccessToken — the asymmetric family (the production regression
 
   it('rejects an ES256 token signed by a key the JWKS does not publish', async () => {
     const { privateKey } = await generateKeyPair('ES256', { extractable: true });
-    await expectUnauthorized(await signEs256({}, privateKey as KeyLike, 'unknown-kid'));
+    await expectUnauthorized(await signEs256({}, privateKey as CryptoKey, 'unknown-kid'));
   });
 });
 

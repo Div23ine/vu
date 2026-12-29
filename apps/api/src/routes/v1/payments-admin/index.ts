@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { audited } from '../../../audit/audited.js';
 import { asExecutor, type SqlExecutor } from '../../../audit/repo.js';
 import { HttpError } from '../../../lib/http-error.js';
-import { LedgerService } from '../../../billing/ledger.js';
+import type { LedgerService } from '../../../billing/ledger.js';
 import type { PaymentProviders } from '../../../billing/providers/index.js';
 import { usd } from '../billing/service.js';
 import { SqlPaymentsRepo, type PaymentsRepo } from './repo.js';

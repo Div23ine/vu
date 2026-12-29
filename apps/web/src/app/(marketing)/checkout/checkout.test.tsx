@@ -5,13 +5,14 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { server } from '../../../mocks/server';
-const routeState = vi.hoisted(() => ({ plan: 'sacco_fintech_compliance' }));
+const routeState = vi.hoisted(() => ({ plan: 'sacco_fintech_compliance' as string | null }));
+const routerReplace = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', () => ({
   useSearchParams: () => ({
     get: (key: string) =>
       key === 'reference' ? 'vv-abc' : key === 'plan' ? routeState.plan : null,
   }),
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: routerReplace }),
   usePathname: () => '/checkout',
 }));
 
@@ -26,6 +27,7 @@ import CheckoutCallbackPage from './callback/page';
 
 beforeEach(() => {
   routeState.plan = 'sacco_fintech_compliance';
+  routerReplace.mockClear();
   Object.defineProperty(window, 'location', {
     writable: true,
     value: { ...window.location, assign: vi.fn(), replace: vi.fn() },
@@ -76,6 +78,14 @@ describe('CheckoutPage', () => {
     expect(screen.queryByLabelText('Email address')).toBeNull();
     expect(screen.queryByRole('button', { name: /Pay securely with Paystack/ })).toBeNull();
     expect(orders).toHaveLength(0);
+  });
+
+  it('redirects a bare /checkout to the pricing page instead of a default plan', () => {
+    routeState.plan = null;
+    render(<CheckoutPage />);
+    expect(routerReplace).toHaveBeenCalledWith('/pricing');
+    expect(screen.queryByLabelText('Email address')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Pay securely with Paystack/ })).toBeNull();
   });
 
   it('surfaces a visible error when order creation fails', async () => {

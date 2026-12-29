@@ -38,33 +38,33 @@ target "api" {
   inherits   = ["_common"]
   dockerfile = "docker/node-service.Dockerfile"
   args       = { APP = "api" }
-  tags = ["\${REGISTRY}/vv/api:\${TAG}", "\${REGISTRY}/vv/api:\${GIT_SHA}"]
+  tags = ["$${REGISTRY}/vv/api:$${TAG}", "$${REGISTRY}/vv/api:$${GIT_SHA}"]
 }
 
 target "broadcast-worker" {
   inherits   = ["_common"]
   dockerfile = "docker/node-service.Dockerfile"
   args       = { APP = "broadcast-worker" }
-  tags = ["\${REGISTRY}/vv/broadcast-worker:\${TAG}", "\${REGISTRY}/vv/broadcast-worker:\${GIT_SHA}"]
+  tags = ["$${REGISTRY}/vv/broadcast-worker:$${TAG}", "$${REGISTRY}/vv/broadcast-worker:$${GIT_SHA}"]
 }
 
 target "notify-worker" {
   inherits   = ["_common"]
   dockerfile = "docker/node-service.Dockerfile"
   args       = { APP = "notify-worker" }
-  tags = ["\${REGISTRY}/vv/notify-worker:\${TAG}", "\${REGISTRY}/vv/notify-worker:\${GIT_SHA}"]
+  tags = ["$${REGISTRY}/vv/notify-worker:$${TAG}", "$${REGISTRY}/vv/notify-worker:$${GIT_SHA}"]
 }
 
 target "uamp-worker" {
   inherits   = ["_common"]
   dockerfile = "docker/node-service.Dockerfile"
   args       = { APP = "uamp-worker" }
-  tags = ["\${REGISTRY}/vv/uamp-worker:\${TAG}", "\${REGISTRY}/vv/uamp-worker:\${GIT_SHA}"]
+  tags = ["$${REGISTRY}/vv/uamp-worker:$${TAG}", "$${REGISTRY}/vv/uamp-worker:$${GIT_SHA}"]
 }
 
 target "maintenance-worker" {
   inherits   = ["_common"]
   dockerfile = "docker/node-service.Dockerfile"
   args       = { APP = "maintenance-worker" }
-  tags = ["\${REGISTRY}/vv/maintenance-worker:\${TAG}", "\${REGISTRY}/vv/maintenance-worker:\${GIT_SHA}"]
+  tags = ["$${REGISTRY}/vv/maintenance-worker:$${TAG}", "$${REGISTRY}/vv/maintenance-worker:$${GIT_SHA}"]
 }

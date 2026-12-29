@@ -109,7 +109,7 @@ describe('Segments', () => {
       const heading = screen.getByRole('heading', { name: title });
       expect(heading.closest('a')).toHaveAttribute('href', href);
     }
-    expect(screen.getByText('Starter Scan')).toBeInTheDocument();
+    expect(screen.getByText('Penetration Testing')).toBeInTheDocument();
     expect(screen.getByText('Compliance Ready')).toBeInTheDocument();
     expect(screen.getByText('Retainer Protection')).toBeInTheDocument();
     expect(screen.getByText('Purple Team')).toBeInTheDocument();

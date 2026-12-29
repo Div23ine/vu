@@ -40,8 +40,8 @@ import { ROUTES_D } from './routes-d';
 const PRODUCT_ID = products[0]?.id ?? '';
 
 describe('ProductView', () => {
-  it('parses all six catalogue products', () => {
-    expect(products).toHaveLength(6);
+  it('parses all five catalogue products', () => {
+    expect(products).toHaveLength(5);
     for (const product of products) {
       expect(ProductView.parse(product)).toEqual(product);
     }
@@ -50,18 +50,16 @@ describe('ProductView', () => {
   it('keeps the verbatim names, prices, units and features', () => {
     expect(products.map((product) => product.slug)).toEqual([
       'reconvault-pro',
-      'vulnscope-api',
       'phishguard-kit',
       'loghound-siem-pack',
       'payloadforge',
       'compliancemapper',
     ]);
     expect(products.map((product) => product.priceUsdCents)).toEqual([
-      4900, 12_900, 7900, 19_900, 9900, 14_900,
+      4900, 7900, 19_900, 9900, 14_900,
     ]);
     expect(products.map((product) => product.unitLabel)).toEqual([
       'license',
-      'year',
       'license',
       'pack',
       'license',
@@ -74,7 +72,7 @@ describe('ProductView', () => {
     expect(products[0]?.description).toBe(
       'Continuous attack-surface enumeration engine with subdomain discovery, port fingerprinting and CVE correlation in a single CLI.',
     );
-    expect(products[3]?.features[0]).toBe('412 rules across 14 ATT&CK tactics');
+    expect(products[2]?.features[0]).toBe('412 rules across 14 ATT&CK tactics');
     expect(PRODUCT_UNIT_LABELS).toEqual(['license', 'year', 'pack']);
   });
 

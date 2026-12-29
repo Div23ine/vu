@@ -892,7 +892,7 @@ describe('a refund the provider reports', () => {
     );
     await sendStripe(first, stripeSignature(first));
     expect(harness.ledger).toHaveLength(1);
-    expect((harness.ledger[0] as LedgerEntryInput).lines?.[0].amountUsdCents).toBe(50_000);
+    expect((harness.ledger[0] as LedgerEntryInput).lines?.[0]?.amountUsdCents).toBe(50_000);
 
     // The first signed event is now reflected in the persisted ledger balance.
     harness.repo.refunds = [{ attemptId: ATTEMPT_A, amountUsdCents: 50_000 }];
@@ -903,7 +903,7 @@ describe('a refund the provider reports', () => {
     );
     await sendStripe(second, stripeSignature(second));
     expect(harness.ledger).toHaveLength(2);
-    expect((harness.ledger[1] as LedgerEntryInput).lines?.[0].amountUsdCents).toBe(50_000);
+    expect((harness.ledger[1] as LedgerEntryInput).lines?.[0]?.amountUsdCents).toBe(50_000);
     expect(harness.repo.invoiceStatus[INVOICE_A]).toBeUndefined();
   });
 
@@ -976,7 +976,7 @@ describe('a refund the provider reports', () => {
     expect(second.statusCode).toBe(200);
     expect(harness.ledger).toHaveLength(2);
     expect((harness.ledger[1] as LedgerEntryInput).idempotencyKey).toBe(`refund:${ATTEMPT_A}:2`);
-    expect((harness.ledger[1] as LedgerEntryInput).lines?.[0].amountUsdCents).toBe(25_000);
+    expect((harness.ledger[1] as LedgerEntryInput).lines?.[0]?.amountUsdCents).toBe(25_000);
 
     // Re-delivering the first provider refund event cannot post it a second time.
     const replay = await sendPaystack(body, paystackSignature(body));

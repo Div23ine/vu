@@ -1,11 +1,19 @@
 # IAM: least-privilege workload identity for the OKE-hosted API and workers.
 
+terraform {
+  required_version = ">= 1.8"
+  required_providers {
+    oci = {
+      source  = "oracle/oci"
+      version = "~> 10.1"
+    }
+  }
+}
+
 variable "compartment_ocid" { type = string }
 variable "tenancy_ocid" { type = string }
 variable "name_prefix" { type = string }
 variable "oke_cluster_id" { type = string }
-variable "vault_id" { type = string }
-variable "tls_secret_ocids" { type = map(string) }
 variable "deployer_group_name" { type = string }
 
 # --- dynamic groups -----------------------------------------------------------

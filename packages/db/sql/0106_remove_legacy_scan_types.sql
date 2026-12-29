@@ -10,9 +10,11 @@ DELETE FROM notification_preferences
 -- PostgreSQL cannot remove enum labels in place. Rebuild the enum after both
 -- dependent columns have been converted to text, then restore their type.
 ALTER TABLE notifications
-  ALTER COLUMN event TYPE text USING event::text;
+  ALTER COLUMN event TYPE text USING event::text -- allow-destructive: remove-scan-jobs
+;
 ALTER TABLE notification_preferences
-  ALTER COLUMN event TYPE text USING event::text;
+  ALTER COLUMN event TYPE text USING event::text -- allow-destructive: remove-scan-jobs
+;
 
 DROP TYPE notification_event;
 CREATE TYPE notification_event AS ENUM (
@@ -27,9 +29,11 @@ CREATE TYPE notification_event AS ENUM (
 );
 
 ALTER TABLE notifications
-  ALTER COLUMN event TYPE notification_event USING event::notification_event;
+  ALTER COLUMN event TYPE notification_event USING event::notification_event -- allow-destructive: remove-scan-jobs
+;
 ALTER TABLE notification_preferences
-  ALTER COLUMN event TYPE notification_event USING event::notification_event;
+  ALTER COLUMN event TYPE notification_event USING event::notification_event -- allow-destructive: remove-scan-jobs
+;
 
 -- These enums belonged exclusively to the removed scan queue/review workflow.
 -- finding_severity is intentionally retained: advisories and content still use it.

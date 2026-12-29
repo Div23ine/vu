@@ -2,6 +2,17 @@
 # where the API supports them, and one repository per service so a compromised
 # push token cannot rewrite a sibling's images.
 
+terraform {
+  required_version = ">= 1.8"
+
+  required_providers {
+    oci = {
+      source  = "oracle/oci"
+      version = "~> 10.1"
+    }
+  }
+}
+
 variable "compartment_ocid" { type = string }
 variable "name_prefix" { type = string }
 variable "ocir_region_key" {
@@ -24,10 +35,10 @@ locals {
 resource "oci_artifacts_repository" "this" {
   for_each = toset(local.repositories)
 
-  compartment_id = var.compartment_ocid
-  display_name   = "${var.name_prefix}-${replace(each.value, "/", "-")}"
-  is_immutable   = true  # a tag that moved is a supply-chain incident
-  is_public      = false
+  compartment_id  = var.compartment_ocid
+  display_name    = "${var.name_prefix}-${replace(each.value, "/", "-")}"
+  repository_type = "FIXED"
+  is_immutable    = true # a tag that moved is a supply-chain incident
 
   # Image scanning is enabled at the tenancy/registry level; CI (Task 102)
   # additionally runs Trivy over every build before the push.

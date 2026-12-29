@@ -13,11 +13,9 @@ import { PricingPlans } from '../pricing-plans';
  */
 
 describe('PricingPlans', () => {
-  it('renders three plan cards with the exact price strings', () => {
+  it('renders two plan cards with the exact price strings', () => {
     render(<PricingPlans />);
-    expect(PLANS).toHaveLength(3);
-    expect(screen.getByText('$299')).toBeInTheDocument();
-    expect(screen.getByText('/ scan')).toBeInTheDocument();
+    expect(PLANS).toHaveLength(2);
     expect(screen.getByText('$899')).toBeInTheDocument();
     expect(screen.getByText('/ assessment')).toBeInTheDocument();
     expect(screen.getByText('$2,499')).toBeInTheDocument();
@@ -33,7 +31,6 @@ describe('PricingPlans', () => {
   });
 
   it('produces the price strings through formatUsdWhole', () => {
-    expect(formatUsdWhole(29_900)).toBe('$299');
     expect(formatUsdWhole(89_900)).toBe('$899');
     expect(formatUsdWhole(249_900)).toBe('$2,499');
   });
@@ -48,15 +45,14 @@ describe('PricingPlans', () => {
       within(card as HTMLElement).getByRole('heading', { name: 'SACCO & Fintech Compliance' }),
     ).toBeInTheDocument();
     expect(within(card as HTMLElement).getByText('Recommended')).toBeInTheDocument();
-    // The other two carry their own tags.
-    expect(screen.getByText('Starter')).toBeInTheDocument();
+    // The other plan carries its own tag.
     expect(screen.getByText('Retainer')).toBeInTheDocument();
   });
 
   it('links every Learn More to /services#pricing and shows the section furniture', () => {
     render(<PricingPlans />);
     const ctas = screen.getAllByRole('link', { name: /Learn More/ });
-    expect(ctas).toHaveLength(3);
+    expect(ctas).toHaveLength(2);
     for (const cta of ctas) {
       expect(cta).toHaveAttribute('href', '/services#pricing');
     }

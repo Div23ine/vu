@@ -1,20 +1,21 @@
 # Cluster bootstrap: ingress-nginx, external-secrets and the OCI ClusterSecretStore on OKE.
 
 terraform {
+  required_version = ">= 1.8"
   required_providers {
     kubernetes = {
-      source  = "hashicorp/kubernetes"
-      version = "~> 2.30"
+      source                = "hashicorp/kubernetes"
+      version               = "~> 2.30"
       configuration_aliases = [kubernetes.oke]
     }
     helm = {
-      source  = "hashicorp/helm"
-      version = "~> 2.14"
+      source                = "hashicorp/helm"
+      version               = "~> 2.14"
       configuration_aliases = [helm.oke]
     }
     oci = {
       source  = "oracle/oci"
-      version = "~> 6.0"
+      version = "~> 10.1"
     }
   }
 }
@@ -30,14 +31,13 @@ variable "ocir_auth_token" {
 }
 variable "ingress_nginx_chart_version" { type = string }
 variable "external_secrets_chart_version" { type = string }
-variable "secret_ocids" { type = map(string) }
 
 # --- namespaces ----------------------------------------------------------------
 
 resource "kubernetes_namespace_v1" "vunvault" {
   provider = kubernetes.oke
   metadata {
-    name = "vunvault"
+    name   = "vunvault"
     labels = { "app.kubernetes.io/part-of" = var.name_prefix }
   }
 }
@@ -54,14 +54,14 @@ resource "kubernetes_namespace_v1" "external_secrets" {
 resource "helm_release" "ingress_nginx" {
   provider = helm.oke
 
-  name       = "ingress-nginx"
-  repository = "https://kubernetes.github.io/ingress-nginx"
-  chart      = "ingress-nginx"
-  version    = var.ingress_nginx_chart_version # pinned exact; no ranges
-  namespace  = "ingress-nginx"
+  name             = "ingress-nginx"
+  repository       = "https://kubernetes.github.io/ingress-nginx"
+  chart            = "ingress-nginx"
+  version          = var.ingress_nginx_chart_version # pinned exact; no ranges
+  namespace        = "ingress-nginx"
   create_namespace = true
-  atomic     = true
-  timeout    = 600
+  atomic           = true
+  timeout          = 600
 
   values = [yamlencode({
     controller = {
@@ -128,9 +128,9 @@ resource "kubernetes_manifest" "cluster_secret_store" {
     spec = {
       provider = {
         oracle = {
-          region   = var.region
-          vault    = var.vault_id
-          auth     = {
+          region = var.region
+          vault  = var.vault_id
+          auth = {
             workload-identity = {}
           }
         }

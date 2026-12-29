@@ -162,20 +162,20 @@ function fakeSupabase() {
 describe('notification preferences', () => {
   it('fills the planner defaults for events with no stored row', async () => {
     const repo = new FakePrefsRepo();
-    repo.toggles = [{ event: 'scan_completed', inApp: false, email: false, sms: true, push: true }];
+    repo.toggles = [{ event: 'weekly_digest', inApp: false, email: false, sms: true, push: true }];
     const service = new NotificationPreferencesService({ repo });
 
     const prefs = await service.get(USER_ID);
     expect(Object.keys(prefs.events)).toHaveLength(NOTIFICATION_EVENT_ORDER.length);
-    expect(prefs.events.scan_completed).toEqual({
+    expect(prefs.events.weekly_digest).toEqual({
       inApp: false,
       email: false,
       sms: true,
       push: true,
     });
     // Every other event gets the defaults, not `false`.
-    expect(prefs.events.weekly_digest).toEqual(DEFAULT_CHANNEL_TOGGLES);
-    expect(prefs.events.weekly_digest).toEqual({
+    expect(prefs.events.signin_new_device).toEqual(DEFAULT_CHANNEL_TOGGLES);
+    expect(prefs.events.signin_new_device).toEqual({
       inApp: true,
       email: true,
       sms: false,

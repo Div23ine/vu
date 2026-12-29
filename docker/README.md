@@ -31,6 +31,6 @@ image assumes it will run inside a hostile cluster.
 `pnpm verify:docker` runs `scripts/verify-dockerfiles.mjs` over every
 Dockerfile in the repo (rules: multi-stage, digest/ARG base images, numeric
 non-root USER, no `latest`, no remote `ADD`, no pipe-to-shell, no
-secret-shaped ARG/ENV, no privilege escalation, distroless finals, runner
+secret-shaped ARG/ENV, no privilege escalation, distroless finals
 checksums). CI fails on any violation — see `node-service.Dockerfile.test.md`
 for the manual runtime checks a human runs once per base-image bump.

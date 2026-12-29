@@ -10,24 +10,23 @@ import { ServicesPricing } from './_components/services-pricing';
  * Services page B tests .
  *
  * Per the spec's Behaviour + Tests (see the component header for the
- * resolved markup conflict): the section renders the three shared an earlier iteration
- * plans — `$299`, `$899`, `$2,499` — and every CTA carries the
- * penetration-testing category query.
+ * resolved markup conflict): the section renders the shared purchasable
+ * plans — `$899`, `$2,499` — and every CTA carries the
+ * penetration-testing category query. The retired starter scan plan left the
+ * shared constants when it was withdrawn from sale.
  */
 
 const CONTACT_HREF = '/contact?category=penetration_testing_request#contact-form';
 
 describe('ServicesPricing', () => {
-  it('shows the three shared plans with their exact price strings', () => {
+  it('shows the two purchasable plans with their exact price strings', () => {
     render(<ServicesPricing />);
-    expect(PLANS).toHaveLength(3);
-    expect(screen.getByText('$299')).toBeInTheDocument();
+    expect(PLANS).toHaveLength(2);
     expect(screen.getByText('$899')).toBeInTheDocument();
     expect(screen.getByText('$2,499')).toBeInTheDocument();
-    expect(screen.getByText('/ scan')).toBeInTheDocument();
     expect(screen.getByText('/ assessment')).toBeInTheDocument();
     expect(screen.getByText('/ month')).toBeInTheDocument();
-    expect(document.querySelectorAll('article.vv-plan')).toHaveLength(3);
+    expect(document.querySelectorAll('article.vv-plan')).toHaveLength(2);
   });
 
   it('renders the services header and footnote verbatim', () => {
@@ -56,10 +55,6 @@ describe('ServicesPricing', () => {
     expect(featured).toHaveLength(1);
     expect(featured[0]?.textContent).toContain('SACCO & Fintech Compliance');
 
-    expect(screen.getByRole('link', { name: /Start with Starter/ })).toHaveAttribute(
-      'href',
-      CONTACT_HREF,
-    );
     const requestLinks = screen.getAllByRole('link', { name: /Request Assessment/ });
     expect(requestLinks).toHaveLength(2);
     for (const link of requestLinks) {
@@ -70,7 +65,7 @@ describe('ServicesPricing', () => {
   it('every plan CTA carries the category query', () => {
     render(<ServicesPricing />);
     const ctas = document.querySelectorAll('a.vv-plan-cta');
-    expect(ctas).toHaveLength(3);
+    expect(ctas).toHaveLength(2);
     for (const cta of Array.from(ctas)) {
       expect(cta.getAttribute('href')).toBe(CONTACT_HREF);
     }

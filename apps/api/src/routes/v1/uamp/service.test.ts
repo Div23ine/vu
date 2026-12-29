@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { HttpError } from '../../../lib/http-error.js';
 import type { MonitorRow, UampRepo } from './repo.js';
 import { UampService } from './service.js';
 import { entitlementsForPlan } from './entitlements.js';

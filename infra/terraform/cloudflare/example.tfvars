@@ -12,7 +12,7 @@ r2_location_hint = "default"
 stripe_publishable_key = "" # pk_… — public by design
 
 # Provider webhook allow-lists (empty = no WAF skip):
-stripe_webhook_ips  = []
+stripe_webhook_ips   = []
 paystack_webhook_ips = []
 
 # Supplied by CI as TF_VAR_* from environment secrets, never from a file:

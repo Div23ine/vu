@@ -10,7 +10,8 @@ import { SAMPLE_REPORT_HREF } from './_components/service-page';
 /**
  * Productised service pages — each carries a scope table, deliverables,
  * timeline, the frameworks it really maps to, one redacted sample finding,
- * the watermarked sample report and the booking CTA (or the Coming soon notice).
+ * the watermarked sample report and the booking CTA: a checkout link for the
+ * page that sells a plan, a talk-to-us contact link for the pages that do not.
  */
 
 const PAGES = [
@@ -34,10 +35,9 @@ describe.each(PAGES)('%s page', (_name, Page, ctaHref) => {
       SAMPLE_REPORT_HREF,
     );
     if (ctaHref === null) {
-      // The starter tier's checkout is not open: an inert notice, not a link.
-      const notice = screen.getByText('Coming soon');
-      expect(notice.tagName).toBe('SPAN');
-      expect(notice).toHaveAttribute('aria-disabled', 'true');
+      // No plan to buy online: the page sends the buyer to the contact form
+      // instead of a checkout link.
+      expect(screen.getByRole('link', { name: 'Talk to us' })).toHaveAttribute('href', '/contact');
       expect(screen.queryByRole('link', { name: 'Book at checkout' })).toBeNull();
     } else {
       expect(screen.getByRole('link', { name: 'Book at checkout' })).toHaveAttribute(
