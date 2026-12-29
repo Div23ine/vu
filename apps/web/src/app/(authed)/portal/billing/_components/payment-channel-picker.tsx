@@ -16,13 +16,15 @@ import '../_styles/pay-dialog.css';
  * accessible text statically, which dynamic `{expression}` children defeat.
  */
 
-export type PaymentChannelChoice = 'card' | 'mpesa' | 'bank_transfer';
+export type PaymentChannelChoice = 'card' | 'paystack_card' | 'mpesa' | 'bank_transfer';
 
 export interface PaymentChannelPickerProps {
   value: PaymentChannelChoice;
   onChange: (channel: PaymentChannelChoice) => void;
   /** False when neither a saved card nor a Stripe key is available. */
   cardAvailable: boolean;
+  /** Paystack USD card checkout is server-configured with the API payment plugin. */
+  paystackCardAvailable: boolean;
   disabled?: boolean;
 }
 
@@ -30,6 +32,7 @@ export function PaymentChannelPicker({
   value,
   onChange,
   cardAvailable,
+  paystackCardAvailable,
   disabled = false,
 }: PaymentChannelPickerProps) {
   return (
@@ -51,6 +54,25 @@ export function PaymentChannelPicker({
             <span className="vbb-channel-text">
               <span className="vbb-channel-title">Card</span>
               <span className="vbb-channel-sub">Visa, Mastercard — processed by Stripe</span>
+            </span>
+          </span>
+        </label>
+
+        <label className={cn('vbb-channel-card', !paystackCardAvailable && 'is-unavailable')}>
+          <input
+            type="radio"
+            name="vbb-payment-channel"
+            value="paystack_card"
+            aria-label="Paystack card — hosted USD checkout"
+            checked={value === 'paystack_card'}
+            disabled={disabled || !paystackCardAvailable}
+            onChange={() => onChange('paystack_card')}
+          />
+          <span className="vbb-channel-body">
+            <span className="vbb-channel-dot" aria-hidden="true" />
+            <span className="vbb-channel-text">
+              <span className="vbb-channel-title">Paystack card</span>
+              <span className="vbb-channel-sub">Secure hosted checkout — USD</span>
             </span>
           </span>
         </label>
