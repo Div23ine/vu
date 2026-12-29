@@ -10,6 +10,8 @@ import '../_styles/pay-dialog.css';
  * lives in the dialog (Card → `stripe`/`card`; M-Pesa → `paystack`/`mpesa`;
  * Bank transfer → `paystack`/`bank_transfer`).
  *
+ * Only card is available while invoices settle in USD. Local-currency rails remain
+ * visible but disabled so customers understand why they cannot select them.
  * The three options are written out statically (like the an earlier iteration signup radio
  * cards): `jsx-a11y/label-has-associated-control` verifies a label's
  * accessible text statically, which dynamic `{expression}` children defeat.
@@ -61,14 +63,14 @@ export function PaymentChannelPicker({
             value="mpesa"
             aria-label="M-Pesa — Pay from your phone — processed by Paystack"
             checked={value === 'mpesa'}
-            disabled={disabled}
+            disabled
             onChange={() => onChange('mpesa')}
           />
           <span className="vbb-channel-body">
             <span className="vbb-channel-dot" aria-hidden="true" />
             <span className="vbb-channel-text">
               <span className="vbb-channel-title">M-Pesa</span>
-              <span className="vbb-channel-sub">Pay from your phone — processed by Paystack</span>
+              <span className="vbb-channel-sub">Unavailable with USD settlement</span>
             </span>
           </span>
         </label>
@@ -80,14 +82,14 @@ export function PaymentChannelPicker({
             value="bank_transfer"
             aria-label="Bank transfer — Pay by transfer — processed by Paystack"
             checked={value === 'bank_transfer'}
-            disabled={disabled}
+            disabled
             onChange={() => onChange('bank_transfer')}
           />
           <span className="vbb-channel-body">
             <span className="vbb-channel-dot" aria-hidden="true" />
             <span className="vbb-channel-text">
               <span className="vbb-channel-title">Bank transfer</span>
-              <span className="vbb-channel-sub">Pay by transfer — processed by Paystack</span>
+              <span className="vbb-channel-sub">Unavailable with USD settlement</span>
             </span>
           </span>
         </label>
