@@ -94,7 +94,7 @@ export function PaymentChannelPicker({
           </span>
         </label>
 
-        <label className="vbb-channel-card">
+        <label className="vbb-channel-card is-unavailable">
           <input
             type="radio"
             name="vbb-payment-channel"
