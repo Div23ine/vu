@@ -404,7 +404,8 @@ export class CheckoutService {
       );
     }
 
-    const callbackUrl = new URL('/portal/billing', this.webOrigin);
+    const callbackOrigin = this.webOrigin.split(',')[0]?.trim() ?? this.webOrigin;
+    const callbackUrl = new URL('/portal/billing', callbackOrigin);
     callbackUrl.searchParams.set('invoice', invoiceId);
     callbackUrl.searchParams.set('payment_return', '1');
 
