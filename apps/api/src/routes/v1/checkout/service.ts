@@ -328,6 +328,9 @@ export class CheckoutService {
     attemptId: string,
   ): Promise<RoutedCharge> {
     const stripe = this.requirePayments().stripe;
+    if (stripe === undefined) {
+      throw new HttpError(503, 'payment_provider_unavailable', 'Stripe is not configured');
+    }
     const organization = await this.repo.getOrganization(orgId);
     if (organization === null) {
       throw new HttpError(403, 'no_org', 'This account is not attached to an organisation');
