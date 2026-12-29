@@ -52,7 +52,7 @@ function StatusChip({ status }: { status: InvoiceStatus }) {
 export interface InvoiceTableProps {
   /** `?invoice=<id>` — opens the Pay dialog for that invoice once loaded. */
   initialPayInvoiceId: string | null;
-  /** Paystack invoice return: poll the invoice until the signed webhook marks it paid. */
+  /** Paystack return query: wait for the signed webhook instead of reopening checkout. */
   paymentReturn?: boolean;
 }
 
