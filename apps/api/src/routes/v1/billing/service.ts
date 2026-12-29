@@ -107,10 +107,14 @@ export class BillingService {
 
     try {
       if (body.provider === 'stripe') {
+        const stripe = this.payments.stripe;
+        if (stripe === undefined) {
+          throw new HttpError(503, 'payment_provider_unavailable', 'Stripe is not configured');
+        }
         // A Stripe customer is created once per organisation and reused.
         let customerId = organization.stripeCustomerId;
         if (customerId === null) {
-          const created = await this.payments.stripe.createCustomer({
+          const created = await stripe.createCustomer({
             email: organization.email,
             name: organization.name,
             metadata: { orgId },
@@ -119,17 +123,17 @@ export class BillingService {
           customerId = created.id;
           await this.repo.setStripeCustomerId(orgId, customerId);
         }
-        await this.payments.stripe.attachPaymentMethod(
+        await stripe.attachPaymentMethod(
           body.providerPaymentMethodToken,
           customerId,
           `attach:${idempotencyKey}`,
         );
-        await this.payments.stripe.setDefaultPaymentMethod(
+        await stripe.setDefaultPaymentMethod(
           customerId,
           body.providerPaymentMethodToken,
           `default:${idempotencyKey}`,
         );
-        details = await this.payments.stripe.retrievePaymentMethod(body.providerPaymentMethodToken);
+        details = await stripe.retrievePaymentMethod(body.providerPaymentMethodToken);
         providerPaymentMethodId = body.providerPaymentMethodToken;
       } else {
         // Paystack returns the reusable authorisation with the verified
@@ -197,7 +201,7 @@ export class BillingService {
         method.providerPaymentMethodId !== providerPaymentMethodId
       ) {
         await this.payments.stripe
-          .detachPaymentMethod(method.providerPaymentMethodId, `detach:${idempotencyKey}`)
+          ?.detachPaymentMethod(method.providerPaymentMethodId, `detach:${idempotencyKey}`)
           .catch(() => undefined);
       }
     }
