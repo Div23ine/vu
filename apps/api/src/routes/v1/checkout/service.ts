@@ -395,6 +395,15 @@ export class CheckoutService {
       );
     }
 
+    const channels = PAYSTACK_CHANNELS[body.channel];
+    if (channels === undefined) {
+      throw new HttpError(
+        422,
+        'channel_unavailable',
+        'Only card payments are currently supported for USD settlement',
+      );
+    }
+
     const initialized = await paystack.initializeTransaction({
       email: organization.email,
       amountUsdCents: usdCents,
@@ -402,7 +411,7 @@ export class CheckoutService {
       // without a lookup table.
       reference: attemptId,
       callbackUrl: `${this.webOrigin.replace(/\/+$/, '')}/checkout/callback`,
-      channels: PAYSTACK_CHANNELS[body.channel],
+      channels,
       metadata: { invoiceId: body.invoiceId, channel: body.channel },
     });
 
