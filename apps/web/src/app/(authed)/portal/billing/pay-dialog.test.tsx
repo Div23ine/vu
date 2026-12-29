@@ -388,6 +388,31 @@ describe('PayInvoiceDialog — checkout', () => {
     });
   });
 
+  it('uses a fresh idempotency key after a definitive declined attempt', async () => {
+    mockCheckout(() =>
+      HttpResponse.json({
+        data: {
+          paymentAttemptId: 'a0000000-0000-4000-8000-0000000000a3',
+          status: 'failed',
+          usdCents: 249900,
+          settlementCurrency: 'USD',
+        },
+      }),
+    );
+    const user = userEvent.setup();
+    renderDialog();
+    const dialog = await openDialog();
+    await within(dialog).findByText('Rate locked: 1 USD = 129.50 KES');
+
+    await user.click(within(dialog).getByRole('button', { name: /^Pay / }));
+    await waitFor(() => expect(checkoutCalls).toHaveLength(1));
+    await within(dialog).findByText('The payment could not be completed. You have not been charged.');
+    await user.click(within(dialog).getByRole('button', { name: /^Pay / }));
+    await waitFor(() => expect(checkoutCalls).toHaveLength(2));
+
+    expect(checkoutCalls[0]?.idempotencyKey).not.toBe(checkoutCalls[1]?.idempotencyKey);
+  });
+
   it('409 quote_expired refreshes the quote with the verbatim message', async () => {
     mockCheckout(() => HttpResponse.json({ error: 'quote_expired' }, { status: 409 }));
     const user = userEvent.setup();
