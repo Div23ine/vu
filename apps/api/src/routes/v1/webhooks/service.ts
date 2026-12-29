@@ -129,9 +129,13 @@ export class WebhookService {
     if (body === undefined || signatureHeader === undefined || signatureHeader === '') {
       throw badSignature('stripe');
     }
+    const stripe = this.payments.stripe;
+    if (stripe === undefined) {
+      throw new HttpError(503, 'payment_provider_unavailable', 'Stripe is not configured');
+    }
     let event: StripeWebhookEvent;
     try {
-      event = this.payments.stripe.verifyWebhook(body, signatureHeader, undefined, this.now());
+      event = stripe.verifyWebhook(body, signatureHeader, undefined, this.now());
     } catch (error) {
       throw badSignature('stripe', error);
     }
