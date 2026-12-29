@@ -375,7 +375,7 @@ export class CheckoutService {
     };
   }
 
-  /** Paystack: African cards, M-Pesa and bank transfer, hosted, still in USD. */
+  /** Paystack USD card checkout through its hosted payment page. */
   private async chargeWithPaystack(
     orgId: string,
     body: CheckoutBody,
@@ -406,7 +406,7 @@ export class CheckoutService {
 
     const callbackOrigin = this.webOrigin.split(',')[0]?.trim() ?? this.webOrigin;
     const callbackUrl = new URL('/portal/billing', callbackOrigin);
-    callbackUrl.searchParams.set('invoice', invoiceId);
+    callbackUrl.searchParams.set('invoice', body.invoiceId);
     callbackUrl.searchParams.set('payment_return', '1');
 
     const initialized = await paystack.initializeTransaction({
