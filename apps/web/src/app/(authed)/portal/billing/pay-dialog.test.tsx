@@ -313,6 +313,30 @@ describe('PayInvoiceDialog — checkout', () => {
     expect(createPaymentMethod).not.toHaveBeenCalled();
   });
 
+  it('routes Paystack USD card checkout through the hosted provider', async () => {
+    mockCheckout(() =>
+      HttpResponse.json({
+        data: {
+          paymentAttemptId: 'a0000000-0000-4000-8000-0000000000a4',
+          status: 'failed',
+          usdCents: SEPTEMBER.outstandingUsdCents,
+          settlementCurrency: 'USD',
+        },
+      }),
+    );
+    const user = userEvent.setup();
+    renderDialog();
+    const dialog = await openDialog();
+    await within(dialog).findByText('Rate locked: 1 USD = 129.50 KES');
+
+    await user.click(within(dialog).getByRole('radio', { name: /Paystack card/ }));
+    await user.click(within(dialog).getByRole('button', { name: /^Pay / }));
+    await waitFor(() => expect(checkoutCalls).toHaveLength(1));
+
+    expect(checkoutCalls[0]).toMatchObject({ provider: 'paystack', channel: 'card' });
+    expect(createPaymentMethod).not.toHaveBeenCalled();
+  });
+
   it('keeps local-currency channels disabled for USD-settled invoices', async () => {
     renderDialog();
     const dialog = await openDialog();
