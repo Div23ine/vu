@@ -6,11 +6,9 @@ import '../_styles/pay-dialog.css';
 /**
  * Payment channel picker — real radios inside a native
  * `<fieldset><legend>` group, rendered as the design family's radio cards.
- * USD invoices currently support card payments only. The other local-currency
- * rails are intentionally disabled until the settlement model supports them.
- *
- * Only card is available while invoices settle in USD. Local-currency rails remain
- * visible but disabled so customers understand why they cannot select them.
+ * USD invoices currently support card payments through Stripe or Paystack.
+ * Local-currency rails remain visible but disabled until the settlement model
+ * supports KES/NGN payments.
  * The three options are written out statically (like the an earlier iteration signup radio
  * cards): `jsx-a11y/label-has-associated-control` verifies a label's
  * accessible text statically, which dynamic `{expression}` children defeat.
