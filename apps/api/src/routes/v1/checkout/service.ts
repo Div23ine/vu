@@ -48,10 +48,8 @@ export const CHARGEABLE_STATUSES: readonly InvoiceStatus[] = ['pending', 'overdu
 export const QUOTE_TTL_SECONDS = FX_CACHE_TTL_SECONDS;
 
 /** Paystack's channel vocabulary differs from ours; the mapping is fixed here. */
-export const PAYSTACK_CHANNELS: Record<PaymentChannel, string[]> = {
+export const PAYSTACK_CHANNELS: Partial<Record<PaymentChannel, string[]>> = {
   card: ['card'],
-  mpesa: ['mobile_money'],
-  bank_transfer: ['bank_transfer'],
 };
 
 export type CheckoutResponseData = CheckoutResponse['data'];
@@ -224,7 +222,17 @@ export class CheckoutService {
       throw new HttpError(503, 'service_unavailable', 'Payment providers are not configured');
     }
 
-    // 4. Routing. `mpesa` + `stripe` is refused by the contract before this point.
+    // Paystack's USD rail is card-only. M-Pesa requires KES and Paystack bank
+    // transfer is a local-currency rail, so neither can settle this USD invoice.
+    if (body.channel !== 'card') {
+      throw new HttpError(
+        422,
+        'channel_unavailable',
+        'Only card payments are currently supported for USD settlement',
+      );
+    }
+
+    // 4. Routing. Non-card channels are refused above before any provider call.
     const attemptId = this.randomUuid();
     let routed: RoutedCharge;
     try {
