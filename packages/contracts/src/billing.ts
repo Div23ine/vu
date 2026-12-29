@@ -19,8 +19,9 @@ import {
  *   1. the client requests a quote for an invoice + display currency;
  *   2. the server returns a locked rate valid for 15 minutes, with `usdCents` and
  *      `localMinor`;
- *   3. checkout charges `usdCents` in USD through Stripe (international cards) or
- *      Paystack (African cards, M-Pesa, bank).
+ *   3. checkout charges `usdCents` in USD through card rails (Stripe or
+ *      Paystack). Paystack M-Pesa and bank-transfer rails require local settlement
+ *      currencies and are not available for USD invoices.
  *
  * Never accept a charge amount in a non-USD currency. No cryptocurrency.
  * Raw card data never reaches this API: the browser tokenises with the provider
