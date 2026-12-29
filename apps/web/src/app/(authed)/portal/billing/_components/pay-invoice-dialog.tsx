@@ -281,7 +281,7 @@ function PayInvoiceInner({ invoice, onDone }: PayInvoiceFlowProps) {
     try {
       const result = await checkout.mutateAsync(body);
       if (result.redirectUrl !== undefined) {
-        // Paystack hosted checkout; it returns to /portal/billing?invoice=<id>&paid=1.
+        // Paystack hosted checkout; it returns to /portal/billing?invoice=<id>&payment_return=1.
         window.location.assign(result.redirectUrl);
         return;
       }
