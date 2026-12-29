@@ -410,7 +410,7 @@ export class CheckoutService {
       // The reference is the attempt id, so a webhook can be matched to the row
       // without a lookup table.
       reference: attemptId,
-      callbackUrl: `${this.webOrigin.replace(/\/+$/, '')}/checkout/callback`,
+      callbackUrl: `${this.webOrigin.replace(/\/+$/, '')}/portal/billing?invoice=${encodeURIComponent(invoiceId)}&payment_return=1`,
       channels,
       metadata: { invoiceId: body.invoiceId, channel: body.channel },
     });
