@@ -2,6 +2,17 @@
 # where the API supports them, and one repository per service so a compromised
 # push token cannot rewrite a sibling's images.
 
+terraform {
+  required_version = ">= 1.8"
+
+  required_providers {
+    oci = {
+      source  = "oracle/oci"
+      version = "~> 10.1"
+    }
+  }
+}
+
 variable "compartment_ocid" { type = string }
 variable "name_prefix" { type = string }
 variable "ocir_region_key" {

@@ -6,11 +6,10 @@ plugin "terraform" {
   preset  = "recommended"
 }
 
-plugin "oci" {
-  enabled = true
-  source  = "github.com/oracle/terraform-provider-oci"
-  # Version pinned by CI's tflint plugin install step (Task 101).
-}
+# No provider-specific plugin: the OCI ruleset the Task 98 config named
+# (github.com/oracle/terraform-provider-oci) is the provider repository, not a
+# tflint ruleset, and no released OCI ruleset exists. The hard OCI rules live
+# in scripts/verify-terraform.mjs, which needs no toolchain.
 
 rule "terraform_naming_convention" {
   enabled = true

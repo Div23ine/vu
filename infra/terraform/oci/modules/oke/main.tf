@@ -3,6 +3,17 @@
 # workload identity enabled so pods read OCI Vault secrets with their own
 # service accounts — no cloud credentials ever reach a container.
 
+terraform {
+  required_version = ">= 1.8"
+
+  required_providers {
+    oci = {
+      source  = "oracle/oci"
+      version = "~> 10.1"
+    }
+  }
+}
+
 variable "compartment_ocid" { type = string }
 variable "name_prefix" { type = string }
 variable "vcn_id" { type = string }
@@ -93,9 +104,6 @@ data "oci_containerengine_cluster" "this" {
   cluster_id = oci_containerengine_cluster.this.id
 }
 
-data "oci_containerengine_cluster_option" "this" {
-  cluster_option_id = oci_containerengine_cluster.this.id
-}
 
 output "cluster_id" {
   value = oci_containerengine_cluster.this.id

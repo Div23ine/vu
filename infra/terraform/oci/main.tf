@@ -39,7 +39,6 @@ module "bastion" {
 
   compartment_ocid     = var.compartment_ocid
   name_prefix          = local.name_prefix
-  oke_vcn_id           = module.network_oke.vcn_id
   oke_target_subnet_id = module.network_oke.bastion_target_subnet_id
   allowed_cidrs        = var.bastion_allowed_cidrs
 }
@@ -73,13 +72,13 @@ module "iam" {
   tenancy_ocid        = var.tenancy_ocid
   name_prefix         = local.name_prefix
   oke_cluster_id      = module.oke.cluster_id
-  vault_id            = module.vault.vault_id
-  tls_secret_ocids    = module.vault.tls_secret_ocids
   deployer_group_name = var.deployer_group_name
 }
 
 module "k8s_bootstrap" {
   source = "./modules/k8s-bootstrap"
+
+  vault_id = module.vault.vault_id
   providers = {
     kubernetes.oke = kubernetes.oke
     helm.oke       = helm.oke
@@ -87,11 +86,9 @@ module "k8s_bootstrap" {
 
   name_prefix                    = local.name_prefix
   region                         = var.region
-  vault_id                       = module.vault.vault_id
   registry_url                   = module.registry.registry_url
   ocir_username                  = var.ocir_username
   ocir_auth_token                = var.ocir_auth_token
   ingress_nginx_chart_version    = var.ingress_nginx_chart_version
   external_secrets_chart_version = var.external_secrets_chart_version
-  secret_ocids                   = module.vault.secret_ocids
 }

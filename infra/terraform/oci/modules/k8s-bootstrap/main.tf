@@ -1,6 +1,7 @@
 # Cluster bootstrap: ingress-nginx, external-secrets and the OCI ClusterSecretStore on OKE.
 
 terraform {
+  required_version = ">= 1.8"
   required_providers {
     kubernetes = {
       source                = "hashicorp/kubernetes"
@@ -30,7 +31,6 @@ variable "ocir_auth_token" {
 }
 variable "ingress_nginx_chart_version" { type = string }
 variable "external_secrets_chart_version" { type = string }
-variable "secret_ocids" { type = map(string) }
 
 # --- namespaces ----------------------------------------------------------------
 

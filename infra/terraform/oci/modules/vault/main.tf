@@ -7,9 +7,11 @@
 # image, a Helm values file or this repository.
 
 terraform {
+  required_version = ">= 1.8"
   required_providers {
     oci = {
-      source = "oracle/oci"
+      source  = "oracle/oci"
+      version = "~> 10.1"
     }
   }
 }

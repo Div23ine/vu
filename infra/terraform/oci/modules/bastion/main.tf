@@ -4,9 +4,19 @@
 # jump host, no SSH into the OKE VCN, and the k3s SSH rule exists for
 # break-glass only.
 
+terraform {
+  required_version = ">= 1.8"
+
+  required_providers {
+    oci = {
+      source  = "oracle/oci"
+      version = "~> 10.1"
+    }
+  }
+}
+
 variable "compartment_ocid" { type = string }
 variable "name_prefix" { type = string }
-variable "oke_vcn_id" { type = string }
 variable "oke_target_subnet_id" { type = string }
 variable "allowed_cidrs" { type = list(string) }
 

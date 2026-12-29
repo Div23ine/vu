@@ -3,6 +3,17 @@
 # a bastion target subnet. Node egress is NAT'd; nothing here is reachable
 # from the internet except the LB's 80/443.
 
+terraform {
+  required_version = ">= 1.8"
+
+  required_providers {
+    oci = {
+      source  = "oracle/oci"
+      version = "~> 10.1"
+    }
+  }
+}
+
 variable "compartment_ocid" { type = string }
 variable "name_prefix" { type = string }
 
@@ -40,7 +51,7 @@ resource "oci_core_service_gateway" "this" {
   vcn_id         = oci_core_vcn.this.id
   display_name   = "${var.name_prefix}-sgw"
   services {
-    service_id = lookup(data.oci_core_services.this.services[0], "id")
+    service_id = data.oci_core_services.this.services[0].id
   }
 }
 
