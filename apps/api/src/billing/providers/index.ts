@@ -12,7 +12,8 @@ import { PaystackClient } from './paystack.js';
  */
 
 export interface PaymentProviders {
-  stripe: StripeClient;
+  /** Stripe is optional; Paystack is the platform's active provider. */
+  stripe?: StripeClient;
   paystack: PaystackClient;
 }
 
@@ -29,16 +30,22 @@ const paymentsPlugin: FastifyPluginAsync<PaymentsPluginOptions> = async (app, op
   }
 
   const secrets = options.secrets ?? app.secrets;
-  const [stripeKey, stripeWebhookSecret, paystackKey, paystackWebhookSecret] = await Promise.all([
-    secrets.get('STRIPE_SECRET_KEY'),
-    secrets.get('STRIPE_WEBHOOK_SECRET'),
+  // Paystack is required. Stripe is an optional secondary provider, so a missing
+  // Stripe account or webhook secret must never prevent the API from starting.
+  const [stripeKey, paystackKey, paystackWebhookSecret] = await Promise.all([
+    secrets.get('STRIPE_SECRET_KEY').catch(() => undefined),
     secrets.get('PAYSTACK_SECRET_KEY'),
     // Optional during migration from the deprecated X-Paystack-Signature header.
     secrets.get('PAYSTACK_WEBHOOK_SECRET').catch(() => undefined),
   ]);
+  const stripeWebhookSecret =
+    stripeKey === undefined
+      ? undefined
+      : await secrets.get('STRIPE_WEBHOOK_SECRET').catch(() => undefined);
 
   app.decorate('payments', {
-    stripe: new StripeClient({ secretKey: stripeKey, webhookSecret: stripeWebhookSecret }),
+    stripe:
+      stripeKey === undefined ? undefined : new StripeClient({ secretKey: stripeKey, webhookSecret: stripeWebhookSecret }),
     paystack: new PaystackClient({ secretKey: paystackKey, webhookSecret: paystackWebhookSecret }),
   });
 };
