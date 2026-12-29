@@ -250,6 +250,7 @@ describe('InvoiceIssuer.issue', () => {
     );
     expect(invoiceInsert?.params[2]).toBe('pending');
     expect(invoiceInsert?.params[7]).toBe('USD');
+    expect(invoiceInsert?.sql).not.toContain('settlement_currency');
 
     // The entry debits the receivable and credits service revenue.
     const lines = fake.queries.filter((query) => query.sql.startsWith('insert into ledger_lines'));
