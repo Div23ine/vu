@@ -306,9 +306,35 @@ export class WebhookService {
     const amount = readAmount(event.payload, provider);
     const currency = readCurrency(event.payload);
 
-    // The provider's numbers are compared, never believed.
-    if (amount !== attempt.usdCents || currency.toUpperCase() !== 'USD') {
-      const reason = amount !== attempt.usdCents ? AMOUNT_MISMATCH : CURRENCY_MISMATCH;
+    // Paystack may pass its processing fee to the customer. In that case,
+    // amount is the total charged, requested_amount is the merchant's amount,
+    // and fees is the additional provider fee. Reconcile the invoice against
+    // requested_amount while validating the total breakdown. Older payloads
+    // without fee fields retain the original exact-amount check.
+    const hasPaystackFeeBreakdown =
+      provider === 'paystack' &&
+      ('requested_amount' in event.payload || 'fees' in event.payload);
+    const requestedAmount = hasPaystackFeeBreakdown
+      ? readOptionalInteger(event.payload, 'requested_amount')
+      : amount;
+    const providerFees = hasPaystackFeeBreakdown
+      ? readOptionalInteger(event.payload, 'fees')
+      : 0;
+    const feeBreakdownValid =
+      !hasPaystackFeeBreakdown ||
+      (requestedAmount !== null &&
+        providerFees !== null &&
+        providerFees >= 0 &&
+        amount === requestedAmount + providerFees);
+    if (
+      requestedAmount !== attempt.usdCents ||
+      !feeBreakdownValid ||
+      currency.toUpperCase() !== 'USD'
+    ) {
+      const reason =
+        requestedAmount !== attempt.usdCents || !feeBreakdownValid
+          ? AMOUNT_MISMATCH
+          : CURRENCY_MISMATCH;
       await this.repo.setAttemptStatus(attempt.id, 'failed', reason);
       await this.audit.append(executor, {
         eventType: 'PAYMENT_FAILED',
@@ -612,6 +638,12 @@ export function readAmount(
       : 'amount';
   const value = payload[field];
   return typeof value === 'number' && Number.isSafeInteger(value) ? value : Number.NaN;
+}
+
+/** Read an optional integer amount from a provider payload without coercion. */
+function readOptionalInteger(payload: Record<string, unknown>, field: string): number | null {
+  const value = payload[field];
+  return typeof value === 'number' && Number.isSafeInteger(value) ? value : null;
 }
 
 /** Both providers name the field `currency`. */
