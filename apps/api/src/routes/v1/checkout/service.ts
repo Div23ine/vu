@@ -257,7 +257,7 @@ export class CheckoutService {
         throw new HttpError(
           422,
           'currency_unavailable',
-          'Paystack has not enabled USD payments for this merchant account. Contact Paystack to activate USD transactions.',
+          'Paystack has not enabled NGN payments for this merchant account. Contact Paystack to activate NGN transactions.',
         );
       }
       if (isChannelRejection(error)) {
