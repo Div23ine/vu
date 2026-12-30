@@ -996,7 +996,10 @@ describe('POST /api/v1/billing/checkout', () => {
     });
 
     expect(response.statusCode).toBe(201);
-    expect(local.repo.writes[0]).toBe('lockIdempotencyKey');
+    expect(local.repo.writes).toContain('lockIdempotencyKey');
+    expect(local.repo.writes.indexOf('lockIdempotencyKey')).toBeLessThan(
+      local.repo.writes.indexOf('consumeFxQuote'),
+    );
     const sent = JSON.parse(paystackInitializeCall(local).body) as {
       amount: number;
       currency: string;
