@@ -306,11 +306,22 @@ export class WebhookService {
     const amount = readAmount(event.payload, provider);
     const currency = readCurrency(event.payload);
 
-    // Verify the exact provider-side amount against the server-stored FX quote.
-    // The quote is only used for this temporary NGN Paystack test branch; ledger
-    // entries continue to use the invoice's USD cents. Missing quote data fails closed.
+    // Paystack can pass its processing fee to the customer. In that case amount
+    // is the total charged, requested_amount is the merchant's original amount,
+    // and fees is the additional provider fee. Reconcile the locked FX quote
+    // against requested_amount and independently verify the total breakdown.
+    // The invoice ledger remains denominated in USD and excludes provider fees.
     const isTemporaryNgnPaystack =
       provider === 'paystack' && attempt.fxQuoteCurrency === 'NGN';
+    const requestedAmount = isTemporaryNgnPaystack
+      ? readOptionalInteger(event.payload, 'requested_amount') ?? amount
+      : amount;
+    const providerFees = isTemporaryNgnPaystack
+      ? readOptionalInteger(event.payload, 'fees')
+      : 0;
+    const totalMatchesBreakdown =
+      !isTemporaryNgnPaystack ||
+      (providerFees !== null && providerFees >= 0 && amount === requestedAmount + providerFees);
     const expectedProviderAmount = isTemporaryNgnPaystack
       ? (attempt.fxQuoteLocalMinor ?? Number.NaN)
       : attempt.usdCents;
@@ -318,11 +329,14 @@ export class WebhookService {
 
     if (
       !Number.isSafeInteger(expectedProviderAmount) ||
-      amount !== expectedProviderAmount ||
+      requestedAmount !== expectedProviderAmount ||
+      !totalMatchesBreakdown ||
       currency.toUpperCase() !== expectedProviderCurrency
     ) {
       const reason =
-        amount !== expectedProviderAmount ? AMOUNT_MISMATCH : CURRENCY_MISMATCH;
+        requestedAmount !== expectedProviderAmount || !totalMatchesBreakdown
+          ? AMOUNT_MISMATCH
+          : CURRENCY_MISMATCH;
       await this.repo.setAttemptStatus(attempt.id, 'failed', reason);
       await this.audit.append(executor, {
         eventType: 'PAYMENT_FAILED',
@@ -622,7 +636,12 @@ export function readReference(
 }
 
 /** Both providers report minor units; USD cents are the only amount we accept. */
-export function readAmount(
+export function readOptionalInteger(payload: Record<string, unknown>, field: string): number | null {
+  const value = payload[field];
+  return typeof value === 'number' && Number.isSafeInteger(value) ? value : null;
+}
+
+function readAmount(
   payload: Record<string, unknown>,
   provider: 'stripe' | 'paystack',
   shape: 'charged' | 'refunded' = 'charged',
