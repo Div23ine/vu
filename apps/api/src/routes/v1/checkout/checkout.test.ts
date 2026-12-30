@@ -1029,11 +1029,11 @@ describe('POST /api/v1/billing/checkout', () => {
     expect(local.repo.attempts).toHaveLength(0);
   });
 
-  it('reports a Paystack USD-currency restriction distinctly from an unavailable channel', async () => {
+  it('reports a Paystack NGN-currency restriction distinctly from an unavailable channel', async () => {
     const local = await makeHarness({
       chargeFailure: {
         status: 400,
-        payload: { message: 'Merchant does not support currency USD' },
+        payload: { message: 'Merchant does not support currency NGN' },
       },
     });
     const quoted = await postQuote(local, { displayCurrency: 'NGN' });
@@ -1046,7 +1046,7 @@ describe('POST /api/v1/billing/checkout', () => {
     expect(response.statusCode).toBe(422);
     expect(response.json()).toMatchObject({
       error: 'currency_unavailable',
-      message: 'Paystack has not enabled USD payments for this merchant account. Contact Paystack to activate USD transactions.',
+      message: 'Paystack has not enabled NGN payments for this merchant account. Contact Paystack to activate NGN transactions.',
     });
     expect(local.repo.attempts).toHaveLength(0);
   });
