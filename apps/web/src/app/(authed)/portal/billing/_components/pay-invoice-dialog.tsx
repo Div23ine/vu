@@ -52,6 +52,8 @@ const QUOTE_EXPIRED_REFRESHED =
 const AMOUNT_CHANGED = 'The amount due changed. Please review the new amount.';
 const CHANNEL_UNAVAILABLE =
   'This payment method is not available for this invoice right now. Choose another method.';
+const CURRENCY_UNAVAILABLE =
+  'Paystack has not enabled USD payments for this merchant account. The payment was not started. Please contact Paystack to activate USD transactions.';
 const PHONE_MESSAGE = 'Enter a valid phone number.';
 const INCOMPLETE_CARD_FIELDS = 'Please complete all card fields';
 const FAILED_NOT_CHARGED = 'The payment could not be completed. You have not been charged.';
@@ -341,6 +343,10 @@ function PayInvoiceInner({ invoice, onDone }: PayInvoiceFlowProps) {
       if (isApiError(error) && error.status === 409 && error.code === 'already_paid') {
         invalidateBilling();
         onDone();
+        return;
+      }
+      if (isApiError(error) && error.status === 422 && error.code === 'currency_unavailable') {
+        setInlineError(CURRENCY_UNAVAILABLE);
         return;
       }
       if (isApiError(error) && error.status === 422 && error.code === 'channel_unavailable') {
