@@ -13,7 +13,7 @@ import type {
   PaymentProvider,
 } from '@vunvault/contracts';
 import { E164_PATTERN } from '@vunvault/contracts';
-import { cn, formatUsd, isApiError, queryKeys } from '@vunvault/lib';
+import { cn, formatLocalDisplay, formatUsd, isApiError, queryKeys } from '@vunvault/lib';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, toast } from '@vunvault/ui';
 import { usePayDialogStore } from '../../../../../lib/pay-dialog-store';
 import { getStripe, stripeKeyConfigured } from '../../../../../lib/stripe';
@@ -32,9 +32,8 @@ import { StripeCardFields, type CardFieldsComplete } from './stripe-card-fields'
  * Escape-to-close) with the billing page's `vbb-*` styling language.
  *
  * Hard rules, enforced here:
- * - the amount sent to any provider is ALWAYS the server-derived USD amount
- * — the checkout body carries no amount field at all, and the local
- * currency is display-only (locked FX quote, mm:ss countdown);
+ * - Stripe remains USD; this temporary branch sends Paystack the server-validated
+ * locked NGN quote while preserving USD invoice and ledger amounts;
  * - `idempotencyKey = crypto.randomUUID()` is generated once per attempt,
  * reused for ambiguous/network retries, and rotated only after a definitive decline;
  * - the synchronous checkout result is never trusted for ledger state:
@@ -42,8 +41,7 @@ import { StripeCardFields, type CardFieldsComplete } from './stripe-card-fields'
  * row reads `paid` before showing `Payment received`.
  *
  * Channel mapping: Card → `stripe`/`card`; Paystack card → `paystack`/`card`.
- * M-Pesa and bank transfer are unavailable because those rails require local
- * settlement currencies, while invoices are settled in USD.
+ * M-Pesa and bank transfer remain unavailable during this card-only test.
  */
 
 const MPESA_WAITING = 'Check your phone and enter your M-Pesa PIN to approve the payment.';
@@ -395,7 +393,9 @@ function PayInvoiceInner({ invoice, onDone }: PayInvoiceFlowProps) {
           <span className="vbb-eyebrow">Secure payment</span>
           <DialogTitle className="vbb-modal-title">Pay invoice {invoice.number}</DialogTitle>
           <DialogDescription className="vbb-modal-text">
-            Charged in US dollars (USD). Local currency is shown for reference only.
+            {channel === 'paystack_card'
+              ? 'Temporary NGN payment test. Your invoice remains denominated in USD.'
+              : 'Charged in US dollars (USD). Local currency is shown for reference only.'}
           </DialogDescription>
         </div>
         <button
@@ -437,6 +437,7 @@ function PayInvoiceInner({ invoice, onDone }: PayInvoiceFlowProps) {
             usdCents={chargeUsdCents}
             onExpire={() => setQuoteExpired(true)}
             disabled={checkout.isPending}
+            chargeCurrency={channel === 'paystack_card' ? 'NGN' : 'USD'}
           />
 
           <PaymentChannelPicker
@@ -444,6 +445,11 @@ function PayInvoiceInner({ invoice, onDone }: PayInvoiceFlowProps) {
             onChange={(next) => {
               setChannel(next);
               setInlineError('');
+              if (next === 'paystack_card' && currency !== 'NGN') {
+                setCurrency('NGN');
+                setQuote(null);
+                requestQuote('NGN');
+              }
             }}
             cardAvailable={cardAvailable}
             paystackCardAvailable
@@ -544,7 +550,11 @@ function PayInvoiceInner({ invoice, onDone }: PayInvoiceFlowProps) {
           {checkout.isPending || polling ? (
             <span className="vbb-btn-spinner" aria-hidden="true" />
           ) : null}
-          <span>Pay {formatUsd(chargeUsdCents)}</span>
+          <span>
+            Pay {channel === 'paystack_card' && quote?.displayCurrency === 'NGN'
+              ? formatLocalDisplay(quote.localMinor, 'NGN')
+              : formatUsd(chargeUsdCents)}
+          </span>
         </button>
       </div>
     </form>
