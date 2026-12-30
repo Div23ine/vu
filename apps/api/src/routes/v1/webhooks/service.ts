@@ -306,16 +306,39 @@ export class WebhookService {
     const amount = readAmount(event.payload, provider);
     const currency = readCurrency(event.payload);
 
-    // The provider's numbers are compared, never believed.
-    if (amount !== attempt.usdCents || currency.toUpperCase() !== 'USD') {
-      const reason = amount !== attempt.usdCents ? AMOUNT_MISMATCH : CURRENCY_MISMATCH;
+    // Verify the exact provider-side amount against the server-stored FX quote.
+    // The quote is only used for this temporary NGN Paystack test branch; ledger
+    // entries continue to use the invoice's USD cents. Missing quote data fails closed.
+    const isTemporaryNgnPaystack =
+      provider === 'paystack' && attempt.fxQuoteCurrency === 'NGN';
+    const expectedProviderAmount = isTemporaryNgnPaystack
+      ? (attempt.fxQuoteLocalMinor ?? Number.NaN)
+      : attempt.usdCents;
+    const expectedProviderCurrency = isTemporaryNgnPaystack ? 'NGN' : 'USD';
+
+    if (
+      !Number.isSafeInteger(expectedProviderAmount) ||
+      amount !== expectedProviderAmount ||
+      currency.toUpperCase() !== expectedProviderCurrency
+    ) {
+      const reason =
+        amount !== expectedProviderAmount ? AMOUNT_MISMATCH : CURRENCY_MISMATCH;
       await this.repo.setAttemptStatus(attempt.id, 'failed', reason);
       await this.audit.append(executor, {
         eventType: 'PAYMENT_FAILED',
         actor: SYSTEM_ACTOR,
         subject: attempt.id,
-        message: `${attempt.invoiceNumber} webhook reported ${amount} ${currency} against an attempt for ${attempt.usdCents} USD cents — nothing was posted`,
-        details: { provider, reason, expectedUsdCents: attempt.usdCents, reportedAmount: amount },
+        message: `${attempt.invoiceNumber} webhook reported ${amount} ${currency} against the locked ${expectedProviderAmount} ${expectedProviderCurrency} provider amount — nothing was posted`,
+        details: {
+          provider,
+          reason,
+          expectedUsdCents: attempt.usdCents,
+          expectedProviderAmount,
+          expectedProviderCurrency,
+          reportedAmount: amount,
+          reportedCurrency: currency,
+          fxQuoteCurrency: attempt.fxQuoteCurrency ?? null,
+        },
       });
       return { kind: 'amount_mismatch', attemptId: attempt.id };
     }
