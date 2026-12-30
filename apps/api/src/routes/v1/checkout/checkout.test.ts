@@ -1008,13 +1008,11 @@ describe('POST /api/v1/billing/checkout', () => {
     expect(local.repo.attempts[0]?.providerReference).toBe(sent.reference);
   });
 
-  it('turns a Paystack USD-currency refusal into 422 channel_unavailable', async () => {
-    // The account must have USD transactions enabled; a provider refusal is a
-    // controlled channel error, not a raw gateway exception.
+  it('reports a Paystack USD-currency restriction distinctly from an unavailable channel', async () => {
     const local = await makeHarness({
       chargeFailure: {
         status: 400,
-        payload: { message: 'Unsupported channel for the requested currency' },
+        payload: { message: 'Merchant does not support currency USD' },
       },
     });
     const response = await local.app.inject({
@@ -1023,7 +1021,10 @@ describe('POST /api/v1/billing/checkout', () => {
       payload: checkoutBody({ provider: 'paystack', channel: 'card' }),
     });
     expect(response.statusCode).toBe(422);
-    expect(response.json()).toMatchObject({ error: 'channel_unavailable' });
+    expect(response.json()).toMatchObject({
+      error: 'currency_unavailable',
+      message: 'Paystack has not enabled USD payments for this merchant account. Contact Paystack to activate USD transactions.',
+    });
     expect(local.repo.attempts).toHaveLength(0);
   });
 
