@@ -428,6 +428,21 @@ describe('POST /api/v1/admin/payments/:attemptId/refund', () => {
     expect(harness.repo.invoiceStatus[INVOICE_A]).toBeUndefined();
   });
 
+  it('refuses USD refunds for a temporary NGN Paystack capture', async () => {
+    const row = harness.repo.attempts[0];
+    if (row === undefined) throw new Error('attempt fixture missing');
+    row.provider = 'paystack';
+    row.providerReference = 'paystack-ngn-test-reference';
+    row.fxQuoteCurrency = 'NGN';
+    row.fxQuoteLocalMinor = 399_715_050;
+
+    const response = await refund();
+    expect(response.statusCode).toBe(422);
+    expect(response.json()).toMatchObject({ error: 'refund_unavailable_for_test_settlement' });
+    expect(harness.calls).toHaveLength(0);
+    expect(harness.ledger).toHaveLength(0);
+  });
+
   it('refuses a refund above what is left of the payment', async () => {
     harness.repo.refunds = [{ attemptId: ATTEMPT_A, amountUsdCents: 200_000 }];
     const response = await refund({ amountUsdCents: 100_000 });
