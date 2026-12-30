@@ -29,7 +29,8 @@ import {
  *      (`POST /billing/fx-quotes` with `{ invoiceId, displayCurrency }`).
  *   2. The server locks a rate for 15 minutes and returns the local amount for
  *      DISPLAY: `rateLocalPerUsd`, `usdCents`, `localMinor`, `expiresAt`.
- *   3. Checkout charges `usdCents` in USD (`POST /billing/checkout`).
+ *   3. Temporary test branch: Paystack charges the locked NGN `localMinor`; the
+ *      invoice and ledger remain USD. Stripe continues charging USD.
  *
  * A quote can never change the charged amount; it can only be consumed once. The
  * amount on the charge is read from the ledger-derived balance at checkout time,
@@ -162,11 +163,9 @@ export class CheckoutService {
   }
 
   /**
-   * Charge the outstanding balance of one invoice, in USD, through one provider.
-   *
-   * The client never supplies an amount. `usdCents` is read from the ledger-derived
-   * balance and is the only figure passed to a provider, whatever display currency
-   * the quote was taken in.
+   * Charge the outstanding balance of one invoice. The amount is server-derived.
+   * In this temporary branch only, Paystack uses the quote's NGN minor amount;
+   * invoice accounting remains in USD.
    */
   async checkout(
     orgId: string,
@@ -233,13 +232,26 @@ export class CheckoutService {
     }
 
     // 4. Routing. Non-card channels are refused above before any provider call.
+    // This test branch deliberately exercises NGN-only Paystack accounts. Require
+    // a fresh, invoice-bound NGN quote so no browser-supplied amount can be charged.
+    if (
+      body.provider === 'paystack' &&
+      (quote === null || quote.displayCurrency !== 'NGN' || quote.localMinor <= 0)
+    ) {
+      throw new HttpError(
+        422,
+        'ngn_quote_required',
+        'Select NGN and refresh the locked exchange-rate quote before using Paystack.',
+      );
+    }
+
     const attemptId = this.randomUuid();
     let routed: RoutedCharge;
     try {
       routed =
         body.provider === 'stripe'
           ? await this.chargeWithStripe(orgId, body, usdCents, attemptId)
-          : await this.chargeWithPaystack(orgId, body, usdCents, attemptId);
+          : await this.chargeWithPaystack(orgId, body, usdCents, attemptId, quote!);
     } catch (error) {
       if (isCurrencyRejection(error)) {
         throw new HttpError(
@@ -383,12 +395,13 @@ export class CheckoutService {
     };
   }
 
-  /** Paystack USD card checkout through its hosted payment page. */
+  /** Paystack NGN card checkout through its hosted payment page (temporary branch). */
   private async chargeWithPaystack(
     orgId: string,
     body: CheckoutBody,
     usdCents: number,
     attemptId: string,
+    quote: FxQuoteRow,
   ): Promise<RoutedCharge> {
     const paystack = this.requirePayments().paystack;
     const organization = await this.repo.getOrganization(orgId);
@@ -420,12 +433,14 @@ export class CheckoutService {
     const initialized = await paystack.initializeTransaction({
       email: organization.email,
       amountUsdCents: usdCents,
+      amountMinor: quote.localMinor,
+      currency: 'NGN',
       // The reference is the attempt id, so a webhook can be matched to the row
-      // without a lookup table.
+      // without a lookup table. Quote identity is stored on the attempt.
       reference: attemptId,
       callbackUrl: callbackUrl.toString(),
       channels,
-      metadata: { invoiceId: body.invoiceId, channel: body.channel },
+      metadata: { invoiceId: body.invoiceId, channel: body.channel, fxQuoteId: quote.id, invoiceUsdCents: usdCents },
     });
 
     // A hosted checkout is always "created" until Paystack calls back.
