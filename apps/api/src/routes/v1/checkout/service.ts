@@ -241,10 +241,15 @@ export class CheckoutService {
           ? await this.chargeWithStripe(orgId, body, usdCents, attemptId)
           : await this.chargeWithPaystack(orgId, body, usdCents, attemptId);
     } catch (error) {
+      if (isCurrencyRejection(error)) {
+        throw new HttpError(
+          422,
+          'currency_unavailable',
+          'Paystack has not enabled USD payments for this merchant account. Contact Paystack to activate USD transactions.',
+        );
+      }
       if (isChannelRejection(error)) {
-        // If the merchant account cannot present USD for this channel — M-Pesa is
-        // the case to watch — this is where it surfaces, as a refusal and not as a
-        // charge in some other currency.
+        // A channel refusal is distinct from a currency/settlement restriction.
         throw new HttpError(
           422,
           'channel_unavailable',
@@ -461,11 +466,18 @@ export function stripeStatusToAttemptStatus(status: string): PaymentAttemptStatu
  * card or an unreachable API. Matched on the provider's own code and message
  * because neither provider documents a stable error class for it.
  */
+const CURRENCY_REJECTION =
+  /currency.{0,40}(not supported|unsupported|not enabled|does not support)|(?:unsupported|not supported|not enabled).{0,40}currency|does not support currency/i;
 const CHANNEL_REJECTION =
-  /channel|currenc|unsupported|not supported|not available|invalid_channel|payment_method_unsupported/i;
+  /channel|invalid_channel|payment_method_unsupported|payment method.{0,30}(not available|unsupported)/i;
+
+export function isCurrencyRejection(error: unknown): boolean {
+  if (!isProviderError(error)) return false;
+  return CURRENCY_REJECTION.test(`${error.code} ${error.message}`);
+}
 
 export function isChannelRejection(error: unknown): boolean {
-  if (!isProviderError(error)) return false;
+  if (!isProviderError(error) || isCurrencyRejection(error)) return false;
   return CHANNEL_REJECTION.test(`${error.code} ${error.message}`);
 }
 
