@@ -692,6 +692,29 @@ describe('a captured payment', () => {
     );
   });
 
+  it('accepts a Paystack charge when customer-paid fees are separate from the USD invoice amount', async () => {
+    seedCaptured({ provider: 'paystack', providerReference: PAYSTACK_REFERENCE, channel: 'card' });
+    const body = paystackEvent('charge.success', {
+      reference: PAYSTACK_REFERENCE,
+      amount: USD_CENTS + 200_000,
+      requested_amount: USD_CENTS,
+      fees: 200_000,
+      currency: 'USD',
+    });
+    const response = await sendPaystack(body, paystackSignature(body));
+
+    expect(response.statusCode).toBe(200);
+    expect(harness.repo.attempts[0]?.status).toBe('succeeded');
+    expect(harness.repo.invoiceStatus[INVOICE_A]).toBe('paid');
+    expect(harness.ledger).toHaveLength(1);
+    const entry = harness.ledger[0] as LedgerEntryInput;
+    expect(entry.lines).toEqual([
+      { accountCode: 'cash_paystack_clearing', direction: 'debit', amountUsdCents: USD_CENTS },
+      { accountCode: 'accounts_receivable', direction: 'credit', amountUsdCents: USD_CENTS },
+    ]);
+    expect(harness.audits.map((audit) => audit.eventType)).toContain('PAYMENT_CAPTURED');
+  });
+
   it('leaves the invoice open when the balance is not settled', async () => {
     seedCaptured();
     harness.repo.balances[INVOICE_A] = {
