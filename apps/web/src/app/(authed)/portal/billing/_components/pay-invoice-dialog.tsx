@@ -51,7 +51,7 @@ const AMOUNT_CHANGED = 'The amount due changed. Please review the new amount.';
 const CHANNEL_UNAVAILABLE =
   'This payment method is not available for this invoice right now. Choose another method.';
 const CURRENCY_UNAVAILABLE =
-  'Paystack has not enabled USD payments for this merchant account. The payment was not started. Please contact Paystack to activate USD transactions.';
+  'Paystack has not enabled NGN payments for this merchant account. The payment was not started. Please contact Paystack to activate NGN transactions.';
 const PHONE_MESSAGE = 'Enter a valid phone number.';
 const INCOMPLETE_CARD_FIELDS = 'Please complete all card fields';
 const FAILED_NOT_CHARGED = 'The payment could not be completed. You have not been charged.';
