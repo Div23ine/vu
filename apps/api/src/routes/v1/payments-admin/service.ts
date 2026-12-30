@@ -82,6 +82,17 @@ export class RefundService {
       throw new HttpError(422, 'not_refundable', 'Only a captured payment can be refunded');
     }
 
+    // Temporary NGN test attempts have a local-currency provider capture but the
+    // existing refund ledger/provider contract is USD-only. Refuse rather than
+    // send a USD refund amount to a transaction Paystack captured in NGN.
+    if (attempt.provider === 'paystack' && attempt.fxQuoteCurrency === 'NGN') {
+      throw new HttpError(
+        422,
+        'refund_unavailable_for_test_settlement',
+        'Refunds are disabled for temporary NGN test payments. Restore the original USD payment branch before processing refunds.',
+      );
+    }
+
     const amount = body.amountUsdCents ?? attempt.usdCents;
     if (!Number.isSafeInteger(amount) || amount <= 0) {
       throw HttpError.badRequest('validation_failed', [
