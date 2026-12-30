@@ -306,53 +306,16 @@ export class WebhookService {
     const amount = readAmount(event.payload, provider);
     const currency = readCurrency(event.payload);
 
-    // Paystack can pass its processing fee to the customer. In that case amount
-    // is the total charged, requested_amount is the merchant's original amount,
-    // and fees is the additional provider fee. Reconcile the locked FX quote
-    // against requested_amount and independently verify the total breakdown.
-    // The invoice ledger remains denominated in USD and excludes provider fees.
-    const isTemporaryNgnPaystack =
-      provider === 'paystack' && attempt.fxQuoteCurrency === 'NGN';
-    const requestedAmount = isTemporaryNgnPaystack
-      ? readOptionalInteger(event.payload, 'requested_amount') ?? amount
-      : amount;
-    const providerFees = isTemporaryNgnPaystack
-      ? readOptionalInteger(event.payload, 'fees')
-      : 0;
-    const totalMatchesBreakdown =
-      !isTemporaryNgnPaystack ||
-      (providerFees !== null && providerFees >= 0 && amount === requestedAmount + providerFees);
-    const expectedProviderAmount = isTemporaryNgnPaystack
-      ? (attempt.fxQuoteLocalMinor ?? Number.NaN)
-      : attempt.usdCents;
-    const expectedProviderCurrency = isTemporaryNgnPaystack ? 'NGN' : 'USD';
-
-    if (
-      !Number.isSafeInteger(expectedProviderAmount) ||
-      requestedAmount !== expectedProviderAmount ||
-      !totalMatchesBreakdown ||
-      currency.toUpperCase() !== expectedProviderCurrency
-    ) {
-      const reason =
-        requestedAmount !== expectedProviderAmount || !totalMatchesBreakdown
-          ? AMOUNT_MISMATCH
-          : CURRENCY_MISMATCH;
+    // The provider's numbers are compared, never believed.
+    if (amount !== attempt.usdCents || currency.toUpperCase() !== 'USD') {
+      const reason = amount !== attempt.usdCents ? AMOUNT_MISMATCH : CURRENCY_MISMATCH;
       await this.repo.setAttemptStatus(attempt.id, 'failed', reason);
       await this.audit.append(executor, {
         eventType: 'PAYMENT_FAILED',
         actor: SYSTEM_ACTOR,
         subject: attempt.id,
-        message: `${attempt.invoiceNumber} webhook reported ${amount} ${currency} against the locked ${expectedProviderAmount} ${expectedProviderCurrency} provider amount — nothing was posted`,
-        details: {
-          provider,
-          reason,
-          expectedUsdCents: attempt.usdCents,
-          expectedProviderAmount,
-          expectedProviderCurrency,
-          reportedAmount: amount,
-          reportedCurrency: currency,
-          fxQuoteCurrency: attempt.fxQuoteCurrency ?? null,
-        },
+        message: `${attempt.invoiceNumber} webhook reported ${amount} ${currency} against an attempt for ${attempt.usdCents} USD cents — nothing was posted`,
+        details: { provider, reason, expectedUsdCents: attempt.usdCents, reportedAmount: amount },
       });
       return { kind: 'amount_mismatch', attemptId: attempt.id };
     }
@@ -636,12 +599,7 @@ export function readReference(
 }
 
 /** Both providers report minor units; USD cents are the only amount we accept. */
-export function readOptionalInteger(payload: Record<string, unknown>, field: string): number | null {
-  const value = payload[field];
-  return typeof value === 'number' && Number.isSafeInteger(value) ? value : null;
-}
-
-function readAmount(
+export function readAmount(
   payload: Record<string, unknown>,
   provider: 'stripe' | 'paystack',
   shape: 'charged' | 'refunded' = 'charged',

@@ -23,9 +23,6 @@ export interface WebhookAttemptRow {
   status: string;
   usdCents: number;
   settlementCurrency: string;
-  /** Locked quote data used to verify temporary NGN Paystack test payments. */
-  fxQuoteCurrency?: string | null;
-  fxQuoteLocalMinor?: number | null;
   failureCode: string | null;
 }
 
@@ -83,13 +80,9 @@ const ATTEMPT_SELECT = `select pa.id::text as id, pa.txn_code, pa.invoice_id::te
        i.org_id::text as org_id,
        pa.provider::text as provider, pa.channel::text as channel, pa.provider_reference,
        pa.status::text as status, pa.usd_cents::text as usd_cents,
-       pa.settlement_currency::text as settlement_currency,
-       q.display_currency::text as fx_quote_currency,
-       q.local_minor::text as fx_quote_local_minor,
-       pa.failure_code
+       pa.settlement_currency::text as settlement_currency, pa.failure_code
   from payment_attempts pa
-  join invoices i on i.id = pa.invoice_id
-  left join fx_quotes q on q.id = pa.fx_quote_id`;
+  join invoices i on i.id = pa.invoice_id`;
 
 interface SqlAttemptRow {
   id: string;
@@ -104,8 +97,6 @@ interface SqlAttemptRow {
   status: string;
   usd_cents: string | number;
   settlement_currency: string;
-  fx_quote_currency: string | null;
-  fx_quote_local_minor: string | number | null;
   failure_code: string | null;
 }
 
@@ -314,8 +305,6 @@ function mapAttempt(row: SqlAttemptRow): WebhookAttemptRow {
     status: row.status,
     usdCents: Number(row.usd_cents),
     settlementCurrency: row.settlement_currency,
-    fxQuoteCurrency: row.fx_quote_currency,
-    fxQuoteLocalMinor: row.fx_quote_local_minor === null ? null : Number(row.fx_quote_local_minor),
     failureCode: row.failure_code,
   };
 }

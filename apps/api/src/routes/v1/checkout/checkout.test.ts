@@ -978,78 +978,52 @@ describe('POST /api/v1/billing/checkout', () => {
     expect(harness.repo.attempts).toHaveLength(0);
   });
 
-  it('routes Paystack card checkout in NGN using the locked invoice quote', async () => {
+  it('routes Paystack card checkout in USD', async () => {
     const local = await makeHarness();
-    const quoted = await postQuote(local, { displayCurrency: 'NGN' });
-    const quote = (quoted.json() as { data: { id: string; localMinor: number } }).data;
-    expect(quote.localMinor).toBe(399_715_050);
-
     const response = await local.app.inject({
       method: 'POST',
       url: '/api/v1/billing/checkout',
       payload: checkoutBody({
         provider: 'paystack',
         channel: 'card',
-        fxQuoteId: quote.id,
-        idempotencyKey: 'idem-paystack-card-ngn-0000',
+        idempotencyKey: 'idem-paystack-card-000000',
       }),
     });
 
     expect(response.statusCode).toBe(201);
-    expect(local.repo.writes).toContain('lockIdempotencyKey');
-    expect(local.repo.writes.indexOf('lockIdempotencyKey')).toBeLessThan(
-      local.repo.writes.indexOf('consumeFxQuote'),
-    );
+    expect(local.repo.writes[0]).toBe('lockIdempotencyKey');
     const sent = JSON.parse(paystackInitializeCall(local).body) as {
       amount: number;
       currency: string;
       channels: string[];
       reference: string;
-      metadata: { fxQuoteId: string; invoiceUsdCents: number };
     };
     expect(sent).toMatchObject({
-      amount: 399_715_050,
-      currency: 'NGN',
+      amount: OUTSTANDING_USD_CENTS,
+      currency: 'USD',
       channels: ['card'],
-      metadata: { fxQuoteId: quote.id, invoiceUsdCents: OUTSTANDING_USD_CENTS },
       callback_url: 'https://www.vunvault.test/portal/billing?invoice=d1000000-0000-4000-8000-00000000aa01&payment_return=1',
     });
     expect(local.repo.attempts[0]?.id).toBe(sent.reference);
     expect(local.repo.attempts[0]?.providerReference).toBe(sent.reference);
-    expect(local.repo.attempts[0]?.usdCents).toBe(OUTSTANDING_USD_CENTS);
   });
 
-  it('refuses Paystack checkout without a locked NGN quote', async () => {
-    const local = await makeHarness();
+  it('reports a Paystack USD-currency restriction distinctly from an unavailable channel', async () => {
+    const local = await makeHarness({
+      chargeFailure: {
+        status: 400,
+        payload: { message: 'Merchant does not support currency USD' },
+      },
+    });
     const response = await local.app.inject({
       method: 'POST',
       url: '/api/v1/billing/checkout',
       payload: checkoutBody({ provider: 'paystack', channel: 'card' }),
     });
     expect(response.statusCode).toBe(422);
-    expect(response.json()).toMatchObject({ error: 'ngn_quote_required' });
-    expect(local.calls).toHaveLength(0);
-    expect(local.repo.attempts).toHaveLength(0);
-  });
-
-  it('reports a Paystack NGN-currency restriction distinctly from an unavailable channel', async () => {
-    const local = await makeHarness({
-      chargeFailure: {
-        status: 400,
-        payload: { message: 'Merchant does not support currency NGN' },
-      },
-    });
-    const quoted = await postQuote(local, { displayCurrency: 'NGN' });
-    const quote = (quoted.json() as { data: { id: string } }).data;
-    const response = await local.app.inject({
-      method: 'POST',
-      url: '/api/v1/billing/checkout',
-      payload: checkoutBody({ provider: 'paystack', channel: 'card', fxQuoteId: quote.id }),
-    });
-    expect(response.statusCode).toBe(422);
     expect(response.json()).toMatchObject({
       error: 'currency_unavailable',
-      message: 'Paystack has not enabled NGN payments for this merchant account. Contact Paystack to activate NGN transactions.',
+      message: 'Paystack has not enabled USD payments for this merchant account. Contact Paystack to activate USD transactions.',
     });
     expect(local.repo.attempts).toHaveLength(0);
   });

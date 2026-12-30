@@ -21,7 +21,7 @@ export interface PaymentChannelPickerProps {
   onChange: (channel: PaymentChannelChoice) => void;
   /** False when neither a saved card nor a Stripe key is available. */
   cardAvailable: boolean;
-  /** Paystack hosted-card checkout uses the locked NGN quote in this temporary test branch. */
+  /** Paystack USD card checkout is server-configured with the API payment plugin. */
   paystackCardAvailable: boolean;
   disabled?: boolean;
 }
@@ -61,7 +61,7 @@ export function PaymentChannelPicker({
             type="radio"
             name="vbb-payment-channel"
             value="paystack_card"
-            aria-label="Paystack card — hosted NGN checkout (temporary test)"
+            aria-label="Paystack card — hosted USD checkout"
             checked={value === 'paystack_card'}
             disabled={disabled || !paystackCardAvailable}
             onChange={() => onChange('paystack_card')}
@@ -70,7 +70,7 @@ export function PaymentChannelPicker({
             <span className="vbb-channel-dot" aria-hidden="true" />
             <span className="vbb-channel-text">
               <span className="vbb-channel-title">Paystack card</span>
-              <span className="vbb-channel-sub">Secure hosted checkout — NGN (temporary test)</span>
+              <span className="vbb-channel-sub">Secure hosted checkout — USD</span>
             </span>
           </span>
         </label>

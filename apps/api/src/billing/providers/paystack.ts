@@ -61,9 +61,6 @@ export class PaystackClient {
   async initializeTransaction(input: {
     email: string;
     amountUsdCents: number;
-    /** Temporary local-currency settlement for the isolated NGN payment test. */
-    amountMinor?: number;
-    currency?: string;
     reference: string;
     callbackUrl: string;
     channels?: string[];
@@ -73,10 +70,9 @@ export class PaystackClient {
       data: { authorization_url: string; access_code: string; reference: string };
     }>('/transaction/initialize', {
       email: input.email,
-      // The caller may override the USD default only with a server-validated
-      // locked FX quote; never accept an amount or currency from the browser.
-      amount: input.amountMinor ?? input.amountUsdCents,
-      currency: input.currency ?? PAYSTACK_CURRENCY,
+      // Minor units of the settlement currency: cents for USD.
+      amount: input.amountUsdCents,
+      currency: PAYSTACK_CURRENCY,
       reference: input.reference,
       callback_url: input.callbackUrl,
       channels: input.channels ?? ['card'],

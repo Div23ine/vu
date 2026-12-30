@@ -9,9 +9,8 @@ import '../_styles/pay-dialog.css';
 /**
  * Display-currency select + locked FX quote panel .
  *
- * The original flow uses display-only quotes. The temporary Paystack test uses
- * the locked NGN quote as its provider charge; the server validates it and keeps
- * the invoice ledger in USD. The panel
+ * The quote is display-only: the charge is ALWAYS the server-derived USD
+ * amount (hard rule — the UI never computes or sends an amount). The panel
  * shows the locked local amount, the locked rate and a mm:ss countdown; at
  * zero it flips to `Quote expired` + `Refresh quote` and the Pay button is
  * disabled by the dialog. The charge sentence renders for every currency.
@@ -64,8 +63,6 @@ export interface FxQuotePanelProps {
   /** Fired once per quote when the countdown reaches zero. */
   onExpire?: () => void;
   disabled?: boolean;
-  /** Temporary test-only NGN Paystack settlement. */
-  chargeCurrency?: 'USD' | 'NGN';
 }
 
 export function FxQuotePanel({
@@ -77,7 +74,6 @@ export function FxQuotePanel({
   usdCents,
   onExpire,
   disabled = false,
-  chargeCurrency = 'USD',
 }: FxQuotePanelProps) {
   const [now, setNow] = useState(() => Date.now());
   const expiryReported = useRef<string | null>(null);
@@ -112,7 +108,7 @@ export function FxQuotePanel({
           id="vbb-display-currency"
           className="vbb-select"
           value={currency}
-          disabled={disabled || chargeCurrency === 'NGN'}
+          disabled={disabled}
           onChange={(event) => onCurrencyChange(event.target.value as DisplayCurrency)}
         >
           {DISPLAY_CURRENCY_OPTIONS.map(({ code, label }) => (
@@ -167,9 +163,8 @@ export function FxQuotePanel({
       ) : null}
 
       <p className="vbb-charge-note">
-        {chargeCurrency === 'NGN' && quote !== null
-          ? `Temporary test: Paystack will charge ${formatLocalDisplay(quote.localMinor, 'NGN')} in NGN. Your invoice and Vunvault ledger remain in USD.`
-          : `You will be charged ${formatUsd(usdCents)} in USD. The local amount is an estimate based on the locked rate; your bank may apply its own conversion.`}
+        You will be charged {formatUsd(usdCents)} in USD. The local amount is an estimate based on
+        the locked rate; your bank may apply its own conversion.
       </p>
     </div>
   );
