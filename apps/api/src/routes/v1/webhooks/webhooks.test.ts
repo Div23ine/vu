@@ -718,6 +718,29 @@ describe('a captured payment', () => {
     expect(harness.audits.map((audit) => audit.eventType)).toContain('PAYMENT_CAPTURED');
   });
 
+  it('accepts a Paystack NGN capture when the requested amount matches the quote and fees are passed on separately', async () => {
+    seedCaptured({
+      provider: 'paystack',
+      providerReference: PAYSTACK_REFERENCE,
+      channel: 'card',
+      fxQuoteCurrency: 'NGN',
+      fxQuoteLocalMinor: 399_715_050,
+    });
+    const body = paystackEvent('charge.success', {
+      reference: PAYSTACK_REFERENCE,
+      amount: 399_915_050,
+      requested_amount: 399_715_050,
+      fees: 200_000,
+      currency: 'NGN',
+    });
+    const response = await sendPaystack(body, paystackSignature(body));
+
+    expect(response.statusCode).toBe(200);
+    expect(harness.repo.attempts[0]?.status).toBe('succeeded');
+    expect(harness.ledger).toHaveLength(1);
+    expect(harness.audits.map((audit) => audit.eventType)).toContain('PAYMENT_CAPTURED');
+  });
+
   it('rejects a temporary NGN Paystack capture with an amount that differs from its locked quote', async () => {
     seedCaptured({
       provider: 'paystack',
