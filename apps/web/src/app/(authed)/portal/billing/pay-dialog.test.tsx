@@ -313,7 +313,7 @@ describe('PayInvoiceDialog — checkout', () => {
     expect(createPaymentMethod).not.toHaveBeenCalled();
   });
 
-  it('routes Paystack USD card checkout through the hosted provider', async () => {
+  it('routes Paystack card checkout using a locked NGN quote and hosted provider', async () => {
     mockCheckout(() =>
       HttpResponse.json({
         data: {
@@ -330,10 +330,16 @@ describe('PayInvoiceDialog — checkout', () => {
     await within(dialog).findByText('Rate locked: 1 USD = 129.50 KES');
 
     await user.click(within(dialog).getByRole('radio', { name: /Paystack card/ }));
+    await within(dialog).findByText('Rate locked: 1 USD = 1650.00 NGN');
     await user.click(within(dialog).getByRole('button', { name: /^Pay / }));
     await waitFor(() => expect(checkoutCalls).toHaveLength(1));
 
-    expect(checkoutCalls[0]).toMatchObject({ provider: 'paystack', channel: 'card' });
+    expect(checkoutCalls[0]).toMatchObject({
+      provider: 'paystack',
+      channel: 'card',
+      fxQuoteId: 'f0000000-0000-4000-8000-0000000000f1',
+    });
+    expect(fxRequests).toContainEqual({ invoiceId: SEPTEMBER.id, displayCurrency: 'NGN' });
     expect(createPaymentMethod).not.toHaveBeenCalled();
   });
 
