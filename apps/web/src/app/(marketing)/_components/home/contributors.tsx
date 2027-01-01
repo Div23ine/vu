@@ -4,13 +4,9 @@
 import '../../_styles/home-end.css';
 
 /**
- * Contributors section — "The people behind the defense".
- *
- * Six photo cards in team order. The avatars are photographs served from
- * `public/images/contributors/` (square crops, circular frame via the
- * design's `.contributor-avatar` rules). Names, roles and photos are
- * edited in the `CONTRIBUTORS` array below; the `/about` team roster
- * (`about/_data/about-data.ts`) mirrors this list and adds the bios.
+ * Contributors section. Names, roles and photos are edited in the
+ * CONTRIBUTORS array below; the /about team roster mirrors this list
+ * and includes the longer skill and experience descriptions.
  */
 
 export interface Contributor {
@@ -73,15 +69,17 @@ export function Contributors() {
           <div className="flex items-center gap-2">
             <span className="h-[2px] w-6 bg-cyan-600 rounded-full" />
             <span className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-700">
-              CONTRIBUTORS
+              OUR PEOPLE
             </span>
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-neutral-900 tracking-tight leading-[1.15]">
-            The people behind the defense
+            Different skills. One team.
           </h2>
           <p className="text-neutral-500 text-base sm:text-lg leading-relaxed max-w-2xl">
-            Ethical hackers, security engineers and threat researchers building VUNVAULT’s
-            detection, automation and education stack.
+            VUNVAULT is built by a collaborative online team. Our contributors bring together
+            cybersecurity analysis, VAPT, threat research, security operations, offensive
+            security, project coordination and marketing. We bring the relevant skills
+            together around the work each client needs.
           </p>
         </header>
 
