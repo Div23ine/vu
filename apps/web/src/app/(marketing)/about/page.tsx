@@ -7,18 +7,15 @@ import { AboutTeam } from './_components/team';
 import { AboutTelemetry } from './_components/telemetry';
 
 /**
- * `/about` — hero → mission → pillars → team → telemetry →
- * get started. `<AboutTeam />` and `<AboutTelemetry />` are null stubs until
- * an earlier iteration overwrites them; the route already renders them in their final
- * positions. The marketing layout supplies header/footer (footer variant
- * `company` is derived from the pathname — an earlier iteration).
+ * `/about` — company introduction, mission, pillars, verified team,
+ * engagement deliverables and contact invitation.
  */
 
 export const metadata: Metadata = {
   alternates: { canonical: '/about' },
   description:
-    'Who VUNVAULT is, how the team works, and the research and detection stack behind every engagement.',
-  title: { absolute: 'About VUNVAULT — Africa-Rooted. Worldwide Defense.' },
+    'Meet VUNVAULT, an online cybersecurity company built by a distributed multidisciplinary team, with a Nairobi operational base planned for Q1 2027.',
+  title: { absolute: 'About VUNVAULT — A Distributed Cybersecurity Team' },
 };
 
 export default function AboutPage() {
