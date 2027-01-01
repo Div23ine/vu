@@ -18,8 +18,11 @@ describe('ZeroDayWidget', () => {
       expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
     }
 
+    expect(screen.getByRole('heading', { name: 'Built with your team' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Security is ongoing' })).toBeInTheDocument();
+    expect(screen.getByText(/cannot guarantee that every risk has been found/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/Exact methods, coverage and deliverables depend on the written scope/i),
+      screen.getByText(/Exact methods, coverage, deliverables and any retest depend on the written scope/i),
     ).toBeInTheDocument();
   });
 
