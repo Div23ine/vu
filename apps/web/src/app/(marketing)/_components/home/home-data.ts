@@ -16,9 +16,9 @@ export interface TickerItem {
 }
 
 export const HERO_METRICS: readonly HeroMetric[] = [
-  { label: 'Scope', value: 'Agreed before testing' },
+  { label: 'Scope', value: 'Defined first' },
   { label: 'Findings', value: 'Evidence-led' },
-  { label: 'Reporting', value: 'Clear next steps' },
+  { label: 'Reports', value: 'Actionable' },
 ];
 
 /**
