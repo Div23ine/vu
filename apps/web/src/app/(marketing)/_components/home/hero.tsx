@@ -3,11 +3,8 @@ import { NetworkMap } from './network-map';
 import '../../_styles/hero.css';
 
 /**
- * Home hero — headline, CTA and the animated Live Attack Surface
- * panel. Server component: every animated piece is CSS-only (pulse, dash,
- * scanline, ping), driven from `hero.css`, with the global reduced-motion
- * block as the fallback. The `Get Started` CTA targets the `#get-started`
- * anchor that follows the assembled home sections .
+ * Homepage hero. The network graphic is an illustrative topology, not a
+ * live view of a customer's infrastructure or VUNVAULT monitoring system.
  */
 export function Hero() {
   return (
@@ -16,15 +13,15 @@ export function Hero() {
         <div className="text-center max-w-4xl mx-auto space-y-6">
           <span className="hero-eyebrow">Africa-rooted · Worldwide defense</span>
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-extrabold text-neutral-900 tracking-tight leading-[1.1]">
-            We Find The Cracks Before They Do
+            Find the weaknesses before attackers do.
           </h1>
-          <p className="text-lg sm:text-xl text-neutral-500 font-normal max-w-2xl mx-auto leading-relaxed">
-            Advanced vulnerability management through intelligent automation and proactive defense
-            strategies.
+          <p className="text-lg sm:text-xl text-neutral-600 font-normal max-w-2xl mx-auto leading-relaxed">
+            Human-led security testing for web applications, APIs and business-critical workflows.
+            Get evidence-backed findings, clear risk priorities and practical remediation guidance.
           </p>
           <div className="flex items-center justify-center pt-4">
             <a href="#get-started" className="btn-get-started">
-              Get Started
+              Discuss your security needs
             </a>
           </div>
         </div>
@@ -37,14 +34,14 @@ export function Hero() {
               <div className="hero-visual-head">
                 <div>
                   <div className="hero-visual-eyebrow">VUNVAULT</div>
-                  <h2 className="hero-visual-title">Live Attack Surface</h2>
+                  <h2 className="hero-visual-title">Example Attack-Surface Map</h2>
                 </div>
                 <div className="glass-pill hero-status">
                   <span className="hero-status-dot" aria-hidden="true">
                     <span />
                     <span />
                   </span>
-                  <span>SYSTEM STATUS: SECURE</span>
+                  <span>ILLUSTRATIVE VIEW</span>
                 </div>
               </div>
 
@@ -61,6 +58,9 @@ export function Hero() {
                   </div>
                 ))}
               </div>
+              <p className="px-4 pb-3 text-center text-[10px] text-neutral-400">
+                Concept illustration only — this is not a live customer network or monitoring feed.
+              </p>
             </div>
           </div>
         </div>
