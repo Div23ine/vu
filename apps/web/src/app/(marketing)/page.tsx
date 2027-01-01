@@ -35,9 +35,9 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   // `absolute` opts out of the root layout's `%s — VUNVAULT` template, exactly
   // as the spec specifies.
-  title: { absolute: 'VUNVAULT — We Find The Cracks Before They Do' },
+  title: { absolute: 'VUNVAULT — Practical Cybersecurity, Clearly Explained' },
   description:
-    'Advanced vulnerability management through intelligent automation and proactive defense strategies.',
+    'Human-led security testing for web applications, APIs and business-critical workflows, with evidence-backed findings and practical remediation guidance.',
 };
 
 export default function HomePage() {
@@ -63,8 +63,7 @@ export default function HomePage() {
               Proactive Security Ecosystem
             </h2>
             <p className="text-neutral-500 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
-              Comprehensive tools designed to map, analyze, and secure your infrastructure
-              seamlessly.
+              Clear, human-led security work that helps your team understand exposure, prioritise fixes and verify progress.
             </p>
           </div>
 
@@ -113,8 +112,7 @@ export default function HomePage() {
                     Network Mapping
                   </h3>
                   <p className="text-neutral-500 text-sm leading-relaxed">
-                    Visualize your entire attack surface. Automatically discover exposed assets and
-                    unmapped connections.
+                    Review the assets included in an agreed assessment scope and understand their relationships.
                   </p>
                 </div>
                 <div className="my-6 rounded-2xl bg-neutral-950/90 p-4 border border-neutral-800 shadow-inner relative overflow-hidden min-h-[260px] flex items-center justify-center">
@@ -132,7 +130,7 @@ export default function HomePage() {
                     href="/services"
                     className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-900 hover:text-neutral-600 transition-colors group cursor-pointer"
                   >
-                    <span>Explore mapping</span>
+                    <span>Explore assessment</span>
                     <ArrowRight
                       size={15}
                       aria-hidden="true"
