@@ -14,7 +14,7 @@ describe('Hero', () => {
         name: 'Find the weaknesses before attackers do.',
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Africa-rooted · Worldwide defense')).toBeInTheDocument();
+    expect(screen.getByText('Online team · Worldwide security')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Discuss your security needs' }),
     ).toHaveAttribute('href', '#get-started');
