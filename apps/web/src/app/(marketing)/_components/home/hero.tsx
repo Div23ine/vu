@@ -11,7 +11,7 @@ export function Hero() {
     <section className="relative pt-12 pb-16 md:pt-20 md:pb-24 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-4xl mx-auto space-y-6">
-          <span className="hero-eyebrow">Africa-rooted · Worldwide defense</span>
+          <span className="hero-eyebrow">Online team · Worldwide security</span>
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-extrabold text-neutral-900 tracking-tight leading-[1.1]">
             Find the weaknesses before attackers do.
           </h1>
