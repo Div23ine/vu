@@ -1,7 +1,3 @@
-'use client';
-
-import { useReveal } from '../../about/_components/about-hero';
-import { cn } from '@vunvault/lib';
 import { FileCheck2, SearchCheck, ShieldCheck } from 'lucide-react';
 import '../../_styles/zero-day-widget.css';
 
@@ -36,7 +32,7 @@ const STEPS = [
  */
 export function ZeroDayWidget() {
   return (
-    <section className="glass-card rounded-3xl p-6 sm:p-8 border border-neutral-200/90 shadow-sm">
+    <div className="glass-card rounded-3xl p-6 sm:p-8 border border-neutral-200/90 shadow-sm">
       <div className="max-w-3xl space-y-3">
         <span className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-700">
           How an engagement works
@@ -65,6 +61,6 @@ export function ZeroDayWidget() {
       <p className="mt-5 text-xs text-neutral-500">
         Exact methods, coverage and deliverables depend on the written scope and selected service.
       </p>
-    </section>
+    </div>
   );
 }
