@@ -1,9 +1,8 @@
 /**
- * Home-page constants .
+ * Public homepage content.
  *
- * The public site has no stats endpoint yet — the hero metrics and the CVE
- * ticker are the design's values, kept verbatim until a public API feeds
- * them.
+ * Do not publish operational metrics, client counts, detection totals or
+ * response-time claims here unless they are backed by a maintained source.
  */
 
 export interface HeroMetric {
@@ -12,38 +11,23 @@ export interface HeroMetric {
 }
 
 export interface TickerItem {
-  cve: string;
+  label: string;
   text: string;
-  severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
 }
 
-// TODO(backend-contract): public stats endpoint
 export const HERO_METRICS: readonly HeroMetric[] = [
-  { label: 'Nodes Monitored', value: '1,284' },
-  { label: 'Threats Blocked', value: '12,904' },
-  { label: 'Mean Patch Time', value: '1.2s' },
+  { label: 'Scope', value: 'Agreed before testing' },
+  { label: 'Findings', value: 'Evidence-led' },
+  { label: 'Reporting', value: 'Clear next steps' },
 ];
 
-// TODO(backend-contract): public stats endpoint
+/**
+ * These are service focus areas, not live CVE alerts or claims of detected
+ * vulnerabilities. Replace with a sourced threat feed only when one exists.
+ */
 export const TICKER_ITEMS: readonly TickerItem[] = [
-  {
-    cve: 'CVE-2025-18820',
-    text: '– SQL injection in unsanitized search parameter',
-    severity: 'MEDIUM',
-  },
-  {
-    cve: 'CVE-2026-9122',
-    text: '– Critical Remote Code Execution in API Ingress',
-    severity: 'CRITICAL',
-  },
-  {
-    cve: 'CVE-2026-4401',
-    text: '– Directory Traversal in Unauthenticated RMM Agent',
-    severity: 'HIGH',
-  },
-  {
-    cve: 'CVE-2026-1104',
-    text: '– Zero-Day Memory Exfiltration Attempt Intercepted',
-    severity: 'HIGH',
-  },
+  { label: 'WEB APPLICATIONS', text: 'Authentication, access control and application logic' },
+  { label: 'API SECURITY', text: 'Authorisation, data exposure and transaction workflows' },
+  { label: 'CLOUD & NETWORK', text: 'Exposed services and configuration risks' },
+  { label: 'REMEDIATION', text: 'Prioritised findings and verification guidance' },
 ];
