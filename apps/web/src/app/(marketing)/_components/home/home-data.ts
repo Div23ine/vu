@@ -1,9 +1,8 @@
 /**
- * Home-page constants .
+ * Home-page constants.
  *
- * The public site has no stats endpoint yet — the hero metrics and the CVE
- * ticker are the design's values, kept verbatim until a public API feeds
- * them.
+ * Keep homepage capability labels descriptive rather than publishing
+ * operational metrics until a verified public stats source exists.
  */
 
 export interface HeroMetric {
@@ -17,11 +16,10 @@ export interface TickerItem {
   severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
 }
 
-// TODO(backend-contract): public stats endpoint
-export const HERO_METRICS: readonly HeroMetric[] = [
-  { label: 'Nodes Monitored', value: '1,284' },
-  { label: 'Threats Blocked', value: '12,904' },
-  { label: 'Mean Patch Time', value: '1.2s' },
+export const HERO_CAPABILITIES: readonly HeroMetric[] = [
+  { label: 'APPLICATION SECURITY', value: 'Web & mobile' },
+  { label: 'API SECURITY', value: 'Access & workflows' },
+  { label: 'INFRASTRUCTURE', value: 'Cloud & networks' },
 ];
 
 // TODO(backend-contract): public stats endpoint
