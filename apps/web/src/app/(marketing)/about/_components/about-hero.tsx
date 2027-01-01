@@ -1,7 +1,9 @@
 'use client';
 
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { MessageCircle } from 'lucide-react';
+import { cn } from '@vunvault/lib';
 import '../_styles/about.css';
 
 /**
@@ -9,6 +11,47 @@ import '../_styles/about.css';
  * The team is distributed today; Nairobi is a planned operational base,
  * not a currently established headquarters.
  */
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Progressive scroll reveal; content stays visible without JavaScript or motion support. */
+export function useReveal<T extends HTMLElement>(): {
+  ref: React.RefObject<T | null>;
+  className: string;
+} {
+  const ref = useRef<T>(null);
+  const [armed, setArmed] = useState(false);
+  const [shown, setShown] = useState(false);
+
+  useIsomorphicLayoutEffect(() => {
+    const node = ref.current;
+    if (node === null || typeof IntersectionObserver === 'undefined' || prefersReducedMotion()) {
+      return;
+    }
+
+    setArmed(true);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setShown(true);
+            observer.disconnect();
+          }
+        }
+      },
+      { threshold: 0.15 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return { ref, className: !armed ? '' : shown ? 'vv-reveal is-in' : 'vv-reveal' };
+}
+
 const COMPANY_FACTS = [
   { value: 'Online', label: 'Distributed operating model' },
   { value: 'Multidisciplinary', label: 'A team with varied skills' },
@@ -17,6 +60,7 @@ const COMPANY_FACTS = [
 ] as const;
 
 export function AboutHero() {
+  const reveal = useReveal<HTMLDivElement>();
   return (
     <section className="vv-hero">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 vv-hero-inner">
@@ -44,7 +88,7 @@ export function AboutHero() {
           </div>
         </div>
 
-        <div className="vv-stat-strip">
+        <div ref={reveal.ref} className={cn('vv-stat-strip', reveal.className)}>
           {COMPANY_FACTS.map((fact) => (
             <div key={fact.label} className="vv-stat">
               <span className="vv-stat-value">{fact.value}</span>
