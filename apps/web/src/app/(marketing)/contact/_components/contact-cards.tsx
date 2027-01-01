@@ -2,17 +2,14 @@ import { Building2, Download, Mail, MessageCircle, Rss, ShieldAlert } from 'luci
 import '../_styles/contact.css';
 
 /**
- * Contact side cards — the `#direct-channels` column: email and WhatsApp
- * channels, the whistleblower/PGP card, Follow & Engage and operational info.
- * The PGP file link points at `/vunvault-pgp.asc` — a static asset the
- * OPERATOR adds under `public/`.
+ * Contact side cards. VUNVAULT currently operates as a distributed online
+ * team; Nairobi is a planned operational base for Q1 2027.
  */
 
 const OPERATIONAL_INFO = [
-  { label: 'Based in', value: 'Nairobi, Kenya' },
-  { label: 'Coverage', value: 'Africa & worldwide' },
-  { label: 'Support hours', value: 'Mon–Fri · 08:00–18:00 EAT' },
-  { label: 'Incident response', value: '24 / 7 escalation line' },
+  { label: 'Operating model', value: 'Online, distributed team' },
+  { label: 'Nairobi base', value: 'Planned for Q1 2027' },
+  { label: 'Customer reach', value: 'Worldwide' },
 ] as const;
 
 export function ContactCards() {
@@ -29,8 +26,8 @@ export function ContactCards() {
           <span className="vv-channel-label">Email Support</span>
           <span className="vv-channel-value">support@vunvault.com</span>
           <span className="vv-channel-text">
-            General enquiries, scoping calls and assessment scheduling. Typical first response
-            within one business day.
+            General enquiries, scoping calls and assessment scheduling. We will confirm availability
+            and response expectations when you contact us.
           </span>
         </span>
       </a>
@@ -48,8 +45,7 @@ export function ContactCards() {
           <span className="vv-channel-label">WhatsApp</span>
           <span className="vv-channel-value">+254 705 998 032</span>
           <span className="vv-channel-text">
-            Urgent incident response and active-breach escalation, monitored during Nairobi business
-            hours.
+            Contact the team for general enquiries and to discuss a potential security assessment.
           </span>
         </span>
       </a>
@@ -96,7 +92,7 @@ export function ContactCards() {
           <div className="min-w-0">
             <span className="vv-channel-label">Follow &amp; Engage</span>
             <p className="vv-channel-text">
-              Threat briefings, zero-day commentary and open-source tooling.
+              Threat briefings, security commentary and open-source tooling.
             </p>
           </div>
         </div>
