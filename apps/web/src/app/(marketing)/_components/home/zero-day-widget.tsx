@@ -58,8 +58,24 @@ export function ZeroDayWidget() {
           </article>
         ))}
       </div>
-      <p className="mt-5 text-xs text-neutral-500">
-        Exact methods, coverage and deliverables depend on the written scope and selected service.
+      <div className="mt-6 grid gap-4 border-t border-neutral-200 pt-5 sm:grid-cols-2">
+        <div>
+          <h4 className="text-sm font-bold text-neutral-900">Built with your team</h4>
+          <p className="mt-1 text-sm leading-relaxed text-neutral-600">
+            Your team helps identify critical assets, user journeys, business constraints and
+            acceptable test windows. We test assumptions against evidence, not guesswork.
+          </p>
+        </div>
+        <div>
+          <h4 className="text-sm font-bold text-neutral-900">Security is ongoing</h4>
+          <p className="mt-1 text-sm leading-relaxed text-neutral-600">
+            An assessment reduces uncertainty; it cannot guarantee that every risk has been found
+            or that systems will remain secure. Keep your controls, monitoring and patching in place.
+          </p>
+        </div>
+      </div>
+      <p className="mt-4 text-xs text-neutral-500">
+        Exact methods, coverage, deliverables and any retest depend on the written scope and selected service.
       </p>
     </div>
   );
