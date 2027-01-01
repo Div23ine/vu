@@ -34,7 +34,7 @@ export function AttackSurface() {
           </h2>
           <p className="text-neutral-500 text-base sm:text-lg leading-relaxed">
             With your authorisation, we identify the in-scope domains, applications, APIs and exposed
-            services that matter to your assessment. The result is a prioritised view your team can act on.
+            services that matter to your assessment. A missed access-control or transaction-flow weakness can affect customer data or service availability; testing helps your team understand the exposure and decide what to address. The result is a prioritised view your team can act on.
           </p>
         </div>
         <div className="pt-4 space-y-0">
