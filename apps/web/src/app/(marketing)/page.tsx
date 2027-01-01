@@ -60,7 +60,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-14 md:mb-18 space-y-3">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-neutral-900 tracking-tight">
-              Proactive Security Ecosystem
+              Security work built around your risk
             </h2>
             <p className="text-neutral-500 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
               Clear, human-led security work that helps your team understand exposure, prioritise fixes and verify progress.
@@ -109,7 +109,7 @@ export default function HomePage() {
                     <Network size={22} aria-hidden="true" />
                   </div>
                   <h3 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
-                    Network Mapping
+                    Attack-surface context
                   </h3>
                   <p className="text-neutral-500 text-sm leading-relaxed">
                     Review the assets included in an agreed assessment scope and understand their relationships.
@@ -120,9 +120,9 @@ export default function HomePage() {
                   <Network size={56} aria-hidden="true" className="text-neutral-600" />
                   <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between text-[10px] text-neutral-400 bg-neutral-900/90 px-2.5 py-1 rounded border border-neutral-800">
                     <span>
-                      Selected Node: <strong className="text-cyan-400">Core-K8s</strong>
+                      <span>Example node: <strong className="text-cyan-400">Application</strong></span>
                     </span>
-                    <span className="text-emerald-400">Auto-Discovered</span>
+                    <span className="text-neutral-400">Illustrative only</span>
                   </div>
                 </div>
                 <div>
