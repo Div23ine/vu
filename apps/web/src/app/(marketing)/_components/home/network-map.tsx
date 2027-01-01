@@ -1,17 +1,13 @@
 /**
- * The hero's Live Attack Surface illustration .
+ * The homepage's illustrative attack-surface network graphic.
  *
- * ARTWORK, not UI chrome: per the spec's illustration exception, the
- * literal fill/stroke colours below stay exactly as in the design and are
- * confined to this file. Six monitored nodes (cyan = edge/identity tier,
- * emerald = data tier) over dashed patrol links, with the pulse/dash/scan
- * animations driven from `hero.css` — the component itself is static markup,
- * so it renders on the server.
+ * This is static artwork, not a live map of a customer's infrastructure.
+ * The pulse/dash/scan animations are decorative and are driven by hero.css.
  */
 export function NetworkMap() {
   return (
     <svg
-      aria-label="Live map of protected network nodes"
+      aria-label="Illustrative diagram showing connected application, identity, edge and data infrastructure components"
       className="hero-network"
       role="img"
       viewBox="0 0 900 420"
