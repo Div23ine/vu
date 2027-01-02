@@ -158,7 +158,7 @@ export const FOOTER_BOTTOM_LINKS: readonly { label: string; href: string }[] = [
   { label: 'Services', href: '/services' },
 ];
 
-export const FOOTER_COPYRIGHT = '© 2026 VUNVAULT. All rights reserved.';
+export const FOOTER_COPYRIGHT = '© 2027 VUNVAULT. All rights reserved.';
 
 /** Route prefix → variant, used when the layout renders `<SiteFooter />` bare. */
 export function variantForPathname(pathname: string): FooterVariant {
