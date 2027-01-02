@@ -42,7 +42,7 @@ export const SITE_TAGLINE = 'Find the weaknesses before attackers do.';
 export const SITE_DESCRIPTION =
   'VUNVAULT is an online cybersecurity company with a distributed, multidisciplinary team providing human-led security testing, vulnerability assessment, application and API security reviews, and compliance-related assessments.';
 
-/** Primary language, BCP-47: content is English, the company is Kenyan. */
+/** Primary language, BCP-47: English-language content with Kenya-focused service context. */
 export const SITE_LOCALE = 'en_KE';
 
 /** Confirmed public company facts. A planned base is not a current address. */
