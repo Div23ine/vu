@@ -34,7 +34,7 @@ const COPY: Record<string, { deliverables: string[]; timeline: string; cta: stri
       'Incident triage and escalation arrangements agreed in the retainer scope',
       'Quarterly board-ready risk reporting',
     ],
-    timeline: 'Onboarding schedule and monitoring coverage are confirmed in the written retainer scope.',
+    timeline: 'Confirm onboarding and monitoring coverage in the written retainer scope.',
     cta: 'Continue to Checkout',
   },
 };
