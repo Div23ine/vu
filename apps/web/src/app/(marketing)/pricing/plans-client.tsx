@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { PlanSummary } from '@vunvault/contracts';
 import { track } from '../../../lib/analytics';
 import { CURRENCY_OPTIONS, type CurrencyOption } from '../../../lib/currency';
+import { PLANS_FOOTNOTE } from '../_components/pricing-data';
 
 /**
  * Pricing tiers + currency toggle (client island).
@@ -25,17 +26,17 @@ const COPY: Record<string, { deliverables: string[]; timeline: string; cta: stri
       'Remediation roadmap with owners and deadlines',
     ],
     timeline: 'Two to three weeks, depending on evidence availability.',
-    cta: 'Book the Compliance Assessment',
+    cta: 'Continue to Checkout',
   },
   enterprise_retainer: {
     deliverables: [
       'Named assessor team with a standing monthly scope',
       'Continuous attack-surface monitoring and regression testing',
-      'Priority incident triage during business hours',
+      'Incident triage and escalation arrangements agreed in the retainer scope',
       'Quarterly board-ready risk reporting',
     ],
-    timeline: 'Onboarding in week one; monitoring runs from day eight.',
-    cta: 'Start the Retainer Conversation',
+    timeline: 'Confirm onboarding and monitoring coverage in the written retainer scope.',
+    cta: 'Continue to Checkout',
   },
 };
 
@@ -110,7 +111,7 @@ export function PlansClient({ plans, rates, initialCurrency }: PlansClientProps)
         </p>
       )}
 
-      <div className="mt-10 grid gap-6 md:grid-cols-3">
+      <div className="mx-auto mt-10 grid w-full max-w-5xl gap-6 sm:grid-cols-2">
         {plans.map((plan) => {
           const copy = COPY[plan.code] ?? { deliverables: [], timeline: '', cta: 'Book' };
           const shown = usable ? formatLocal(plan.usdCents, currency, rate) : null;
@@ -153,6 +154,9 @@ export function PlansClient({ plans, rates, initialCurrency }: PlansClientProps)
           );
         })}
       </div>
+      <p className="mx-auto mt-6 max-w-3xl text-center text-xs leading-relaxed text-neutral-500">
+        {PLANS_FOOTNOTE}
+      </p>
     </>
   );
 }

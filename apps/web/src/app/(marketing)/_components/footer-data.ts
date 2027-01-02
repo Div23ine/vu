@@ -48,7 +48,7 @@ const DESTINATIONS: Readonly<Record<string, string>> = {
   Support: '/contact',
   'Core Team': '/about#contributors',
   'Mission & Vision': '/about#mission',
-  'Live Telemetry': '/about#telemetry',
+  'Engagement Deliverables': '/about#telemetry',
   'Free Tools': '/products#free-tools',
   'Free OSINT Tools': '/products#free-tools',
   'Free Resources': '/products#free-tools',
@@ -100,7 +100,7 @@ const COMPANY_COLUMNS: readonly FooterColumn[] = [
     'Security Training',
     'Products',
   ]),
-  column('Resources', ['Blog', 'News', 'Live Telemetry', 'Pricing & Plans']),
+  column('Resources', ['Blog', 'News', 'Engagement Deliverables', 'Pricing & Plans']),
   column('Legal', [
     'Privacy Policy',
     'Terms of Service',
@@ -158,7 +158,7 @@ export const FOOTER_BOTTOM_LINKS: readonly { label: string; href: string }[] = [
   { label: 'Services', href: '/services' },
 ];
 
-export const FOOTER_COPYRIGHT = '© 2026 VUNVAULT. All rights reserved.';
+export const FOOTER_COPYRIGHT = '© 2027 VUNVAULT. All rights reserved.';
 
 /** Route prefix → variant, used when the layout renders `<SiteFooter />` bare. */
 export function variantForPathname(pathname: string): FooterVariant {

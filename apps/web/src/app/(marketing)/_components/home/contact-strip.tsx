@@ -2,15 +2,8 @@ import { Github, Linkedin, Mail, MapPin, MessageCircle, Twitter } from 'lucide-r
 import '../../_styles/home-end.css';
 
 /**
- * Contact & Partnerships strip .
- *
- * Destinations verbatim from the design: WhatsApp deep link, the mailto
- * (displayed address `info@vunvault.com`, href `mailto:support@vunvault.com`
- * — exactly as the design markup has it) and the Nairobi line. Socials:
- * the X link is the one the home markup records; GitHub and LinkedIn use the
- * company URLs the spec records on the About page . The
- * design's fourth icon-only sibling has no recorded destination anywhere
- * in the spec and is therefore omitted rather than invented.
+ * Contact & Partnerships strip. The company operates online with a distributed
+ * team; its Nairobi operational base is planned for Q1 2027.
  */
 
 const SOCIALS = [
@@ -91,10 +84,10 @@ export function ContactStrip() {
             </div>
             <div className="space-y-0.5">
               <div className="text-[11px] font-bold uppercase tracking-widest text-neutral-400">
-                BASED IN
+                OPERATING MODEL
               </div>
               <div className="text-base sm:text-lg font-bold text-neutral-900 leading-snug">
-                Nairobi, Kenya — serving clients across Africa and worldwide.
+                Online, distributed team · Nairobi operational base planned for Q1 2027.
               </div>
             </div>
           </div>

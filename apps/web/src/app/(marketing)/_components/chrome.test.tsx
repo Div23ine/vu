@@ -39,13 +39,14 @@ beforeEach(() => {
 });
 
 describe('SiteHeader', () => {
-  it('renders the six primary nav links with the verbatim labels', () => {
+  it('renders the seven primary nav links with the verbatim labels', () => {
     renderInProviders(<SiteHeader />);
     const primary = screen.getByRole('navigation', { name: 'Primary' });
     const links = within(primary).getAllByRole('link');
     expect(links.map((link) => link.textContent)).toEqual([
       'About Us',
       'Services',
+      'Pricing',
       'Blog',
       'Products',
       'Contact',
@@ -54,6 +55,7 @@ describe('SiteHeader', () => {
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/about',
       '/services',
+      '/pricing',
       '/blog',
       '/products',
       '/contact',
@@ -114,7 +116,7 @@ describe('MobileMenu', () => {
       within(drawer)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['About Us', 'Services', 'Blog', 'Products', 'Contact', 'Login']);
+    ).toEqual(['About Us', 'Services', 'Pricing', 'Blog', 'Products', 'Contact', 'Login']);
   });
 
   it('toggles aria-expanded with the drawer state, and Escape closes it', async () => {
@@ -154,7 +156,7 @@ describe('SiteFooter', () => {
       for (const heading of headings) {
         expect(screen.getByRole('heading', { level: 4, name: heading })).toBeInTheDocument();
       }
-      expect(screen.getByText('© 2026 VUNVAULT. All rights reserved.')).toBeInTheDocument();
+      expect(screen.getByText('© 2027 VUNVAULT. All rights reserved')).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Top' })).toHaveAttribute('href', '/');
       expect(screen.getByRole('button', { name: 'Scroll to top' })).toBeInTheDocument();
     });

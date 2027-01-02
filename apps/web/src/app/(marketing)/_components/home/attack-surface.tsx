@@ -1,21 +1,20 @@
 /**
- * Attack Surface Mapping section — the three-step numbered list
- * under the hero. Server component, static copy (verbatim from the
- * design).
+ * Attack Surface Mapping section. Describes a scoped assessment workflow;
+ * it does not imply continuous or unauthorised discovery.
  */
 
 const STEPS = [
   {
     number: '01',
-    text: 'Domains, subdomains and exposed services are enumerated and scored by exposure.',
+    text: 'Agree the domains, applications, APIs and services that are in scope.',
   },
   {
     number: '02',
-    text: 'Each node is cross-referenced against known CVEs and misconfiguration patterns.',
+    text: 'Assess the agreed targets for relevant weaknesses, misconfigurations and access-control gaps.',
   },
   {
     number: '03',
-    text: 'You receive a prioritized map — not a 40-page PDF nobody reads.',
+    text: 'Receive validated findings, business context and a prioritised remediation plan.',
   },
 ] as const;
 
@@ -31,11 +30,11 @@ export function AttackSurface() {
         </div>
         <div className="space-y-4 max-w-3xl">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-neutral-900 tracking-tight leading-[1.15]">
-            Every login page, API and subdomain is a door. We map them all.
+            Know what is exposed. Understand what matters.
           </h2>
           <p className="text-neutral-500 text-base sm:text-lg leading-relaxed">
-            Before a single test runs, we build a live picture of your exposed assets — the same
-            view an attacker builds during reconnaissance.
+            With your authorisation, we identify the in-scope domains, applications, APIs and exposed
+            services that matter to your assessment. A missed access-control or transaction-flow weakness can affect customer data or service availability; testing helps your team understand the exposure and decide what to address. The result is a prioritised view your team can act on.
           </p>
         </div>
         <div className="pt-4 space-y-0">

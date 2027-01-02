@@ -136,11 +136,9 @@ describe('organization / website JSON-LD', () => {
     expect(org['url']).toBe(siteUrl('/'));
     expect(org['description']).toBe(SITE_DESCRIPTION);
     expect(org['email']).toBe(ORGANISATION_FACTS.email);
-    expect(org['address']).toMatchObject({
-      '@type': 'PostalAddress',
-      addressLocality: ORGANISATION_FACTS.addressLocality,
-      addressCountry: ORGANISATION_FACTS.addressCountry,
-    });
+    expect(org).not.toHaveProperty('address');
+    expect(ORGANISATION_FACTS.operatingModel).toBe('Online, distributed team');
+    expect(ORGANISATION_FACTS.plannedOperationalBase).toContain('Q1 2027');
   });
 
   it('points logo at the rendered raster, not the SVG', () => {
@@ -167,6 +165,7 @@ describe('organization / website JSON-LD', () => {
     expect(types).toContain('press');
     const support = points.find((point) => point['contactType'] === 'customer support');
     expect(support?.['email']).toBe(ORGANISATION_FACTS.email);
+    expect(support).not.toHaveProperty('hoursAvailable');
   });
 
   it('links the website node back to the organization node', () => {

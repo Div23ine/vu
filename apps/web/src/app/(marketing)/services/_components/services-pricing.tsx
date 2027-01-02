@@ -35,8 +35,8 @@ export function ServicesPricing() {
           <span className="vv-kicker">Plans &amp; Pricing</span>
           <h2 className="vv-section-title">Transparent scope. Transparent pricing.</h2>
           <p className="vv-section-lede">
-            Every tier below lists exactly what is tested, what you receive and how long it takes.
-            No hidden line items, no vague &quot;from&quot; pricing.
+            Compare the published inclusions and billing unit for each plan. Detailed targets,
+            deliverables and timing are confirmed in the written scope before you commit.
           </p>
         </div>
 

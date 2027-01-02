@@ -8,8 +8,8 @@ export const metadata: Metadata = {
     'How VUNVAULT collects, uses and protects personal data under the GDPR, the Australian Privacy Principles, the Kenya Data Protection Act and related laws.',
 };
 
-const UPDATED = '17 October 2026';
-const VERSION = '2.0';
+const UPDATED = '2 January 2027';
+const VERSION = '2.1';
 
 export default function PrivacyPolicyPage() {
   return (
@@ -31,9 +31,11 @@ export default function PrivacyPolicyPage() {
     >
       <LegalSection id="controller" title="1. Who is responsible for your data">
         <p>
-          The data controller is <strong>VUNVAULT</strong>, a cybersecurity firm headquartered in
-          Nairobi, Kenya. You can reach us at <code>info@vunvault.com</code>; for anything
-          privacy-related, including exercising your rights, write to{' '}
+          The data controller is <strong>VUNVAULT</strong>, an online cybersecurity company with a
+          distributed team. A Nairobi, Kenya operational base is planned for Q1 2027; it is not
+          presented as an existing office or headquarters. You can reach us at{' '}
+          <code>info@vunvault.com</code>; for anything privacy-related, including exercising your
+          rights, write to{' '}
           <code>privacy@vunvault.com</code> or use the contact form with the category “General
           Support”. We answer within the statutory window that applies to you — one month under the
           GDPR, 30 days under the Australian Privacy Principles, 21 days under the Kenya Data
@@ -263,8 +265,8 @@ export default function PrivacyPolicyPage() {
       </LegalSection>
 
       <p className="vv-legal-note">
-        Questions about anything above? <code>privacy@vunvault.com</code> reaches a human on the
-        compliance team, usually within one business day.
+        For privacy questions or rights requests, email <code>privacy@vunvault.com</code>. Response
+        times follow the statutory deadlines that apply to your request.
       </p>
     </LegalDoc>
   );

@@ -4,34 +4,14 @@ import { PlansResponseSchema, FxRatesResponseSchema } from '@vunvault/contracts'
 import { env } from '../../../env';
 import { CURRENCY_OPTIONS, type CurrencyOption } from '../../../lib/currency';
 import { PlansClient } from './plans-client';
+import { HOME_QA } from '../_components/qa-data';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/pricing' },
   title: 'Pricing',
   description:
-    'Starter assessments, SACCO and fintech compliance assessments and enterprise retainers. Transparent USD pricing with local-currency equivalents.',
+    'Compare VUNVAULT’s current security assessment and monthly retainer plans, with USD settlement and local-currency display equivalents.',
 };
-
-const UPDATED = '18 October 2026';
-
-const FAQ: readonly { q: string; a: string }[] = [
-  {
-    q: 'What is included in every engagement?',
-    a: 'A written scope and rules of engagement before any testing, manual validation of every automated finding, a prioritised remediation plan, and a closing call with the assessor who did the work — not a salesperson.',
-  },
-  {
-    q: 'What do you need from us?',
-    a: 'A technical contact, written authorisation for the scoped systems, and test-environment credentials where authenticated testing is in scope. Nothing leaves your estate without a signed scope.',
-  },
-  {
-    q: 'How long does it take?',
-    a: 'Starter assessments run about two weeks door-to-door. Compliance assessments take two to three weeks depending on evidence availability. Retainers begin monitoring in their first week.',
-  },
-  {
-    q: 'What happens after payment?',
-    a: 'You receive a receipt immediately, and an engagement coordinator emails you within one business day with a scoping questionnaire and two proposed kickoff slots. Work starts only after you sign the scope.',
-  },
-];
 
 /**
  * The retired scan plan's row stays in the `plans` table (past invoices and
@@ -107,8 +87,9 @@ export default async function PricingPage() {
             Security pricing without a sales call
           </h1>
           <p className="text-neutral-500 text-base sm:text-lg leading-relaxed">
-            Two ways to buy VUNVAULT, priced in USD and shown in your currency at the public rate.
-            Pay by card; a human follows up within one business day.
+            Compare the current assessment and retainer options. Prices are set in USD, with local-
+            currency display equivalents where rates are available. Review the included scope and
+            payment methods before confirming at checkout.
           </p>
         </header>
 
@@ -128,7 +109,7 @@ export default async function PricingPage() {
             Questions buyers actually ask
           </h2>
           <dl className="mt-6 space-y-6">
-            {FAQ.map((entry) => (
+            {HOME_QA.map((entry) => (
               <div key={entry.q}>
                 <dt className="text-sm font-bold text-neutral-900">{entry.q}</dt>
                 <dd className="mt-1 text-sm leading-relaxed text-neutral-600">{entry.a}</dd>
@@ -136,7 +117,6 @@ export default async function PricingPage() {
             ))}
           </dl>
         </section>
-        <p className="mt-10 text-xs text-neutral-400">Prices reviewed {UPDATED}.</p>
       </div>
     </section>
   );

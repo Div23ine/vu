@@ -35,9 +35,9 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   // `absolute` opts out of the root layout's `%s — VUNVAULT` template, exactly
   // as the spec specifies.
-  title: { absolute: 'VUNVAULT — We Find The Cracks Before They Do' },
+  title: { absolute: 'VUNVAULT — Practical Cybersecurity, Clearly Explained' },
   description:
-    'Advanced vulnerability management through intelligent automation and proactive defense strategies.',
+    'Human-led security testing for web applications, APIs and business-critical workflows, with evidence-backed findings and practical remediation guidance.',
 };
 
 export default function HomePage() {
@@ -60,11 +60,10 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-14 md:mb-18 space-y-3">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-neutral-900 tracking-tight">
-              Proactive Security Ecosystem
+              Security work built around your risk
             </h2>
             <p className="text-neutral-500 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
-              Comprehensive tools designed to map, analyze, and secure your infrastructure
-              seamlessly.
+              Clear, human-led security work that helps your team understand exposure, prioritise fixes and verify progress.
             </p>
           </div>
 
@@ -110,11 +109,10 @@ export default function HomePage() {
                     <Network size={22} aria-hidden="true" />
                   </div>
                   <h3 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
-                    Network Mapping
+                    Attack-surface context
                   </h3>
                   <p className="text-neutral-500 text-sm leading-relaxed">
-                    Visualize your entire attack surface. Automatically discover exposed assets and
-                    unmapped connections.
+                    Review the assets included in an agreed assessment scope and understand their relationships.
                   </p>
                 </div>
                 <div className="my-6 rounded-2xl bg-neutral-950/90 p-4 border border-neutral-800 shadow-inner relative overflow-hidden min-h-[260px] flex items-center justify-center">
@@ -122,9 +120,9 @@ export default function HomePage() {
                   <Network size={56} aria-hidden="true" className="text-neutral-600" />
                   <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between text-[10px] text-neutral-400 bg-neutral-900/90 px-2.5 py-1 rounded border border-neutral-800">
                     <span>
-                      Selected Node: <strong className="text-cyan-400">Core-K8s</strong>
+                      <span>Example node: <strong className="text-cyan-400">Application</strong></span>
                     </span>
-                    <span className="text-emerald-400">Auto-Discovered</span>
+                    <span className="text-neutral-400">Illustrative only</span>
                   </div>
                 </div>
                 <div>
@@ -132,7 +130,7 @@ export default function HomePage() {
                     href="/services"
                     className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-900 hover:text-neutral-600 transition-colors group cursor-pointer"
                   >
-                    <span>Explore mapping</span>
+                    <span>Explore assessment</span>
                     <ArrowRight
                       size={15}
                       aria-hidden="true"

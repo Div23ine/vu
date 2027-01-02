@@ -12,14 +12,9 @@ import { useReveal } from './about-hero';
 import '../_styles/about.css';
 
 /**
- * Contributors & Core Team — the live roster.
- *
- * Six photo cards, the same people, order and photographs as the home page's
- * contributors section. The design's initials tiles are gone; the
- * credential chips, bio, skill chips and meta line are optional and render
- * only once the data exists for a member. No `/team/*` anchor is rendered —
- * those routes do not exist — and the social buttons point at the company
- * profiles recorded in the markup.
+ * Contributors & Core Team — the people and skill areas recorded in the team data.
+ * VUNVAULT works as an online, collaborative company; this roster describes
+ * the different contributors whose skills come together across its work.
  */
 
 const BADGE_CLASS: Record<TeamBadge['variant'], string> = {
@@ -72,7 +67,6 @@ function TeamCard({ member }: { member: TeamMember }) {
       )}
 
       <div className="vv-team-foot">
-        {/* Empty label keeps the socials right-aligned until meta exists. */}
         <span className="vv-team-meta" aria-hidden="true">
           {member.meta ?? ''}
         </span>
@@ -106,11 +100,14 @@ export function AboutTeam() {
     <section className="vv-section" id="contributors">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="max-w-3xl space-y-4">
-          <span className="vv-eyebrow">Contributors &amp; Core Team</span>
-          <h2 className="vv-h2">The people behind the defense.</h2>
+          <span className="vv-eyebrow">Our people &amp; skills</span>
+          <h2 className="vv-h2">Different skills. One collaborative team.</h2>
           <p className="vv-body max-w-2xl">
-            Every engagement is staffed by the people below — not subcontracted, not anonymised
-            behind a logo.
+            VUNVAULT is built by people who work together online and bring different strengths
+            to the company. Our contributors span cybersecurity analysis, vulnerability
+            assessment and penetration testing, threat research, security operations,
+            offensive security, project coordination and marketing. The people involved in
+            each engagement depend on its scope and the expertise it requires.
           </p>
         </div>
 

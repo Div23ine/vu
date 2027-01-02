@@ -54,13 +54,13 @@ function render(): string {
 
   lines.push(
     `Also written ${SITE_ALTERNATE_NAMES.map((name) => `"${name}"`).join(', ')}. ` +
-      `Based in ${ORGANISATION_FACTS.addressLocality}, ${ORGANISATION_FACTS.addressCountryName}.`,
+      `Operating model: ${ORGANISATION_FACTS.operatingModel}. ` +
+      `Planned operational base: ${ORGANISATION_FACTS.plannedOperationalBase}.`,
   );
   lines.push('');
   lines.push(
-    `- Support: ${ORGANISATION_FACTS.email} (Mon–Fri 08:00–18:00 EAT)\n` +
+    `- Support: ${ORGANISATION_FACTS.email}\n` +
       `- Press: ${ORGANISATION_FACTS.pressEmail}\n` +
-      `- Incident escalation: ${ORGANISATION_FACTS.incidentResponse}\n` +
       `- Reporting a vulnerability in VUNVAULT: ${siteUrl('/responsible-disclosure')}`,
   );
   lines.push('');
