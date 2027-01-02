@@ -25,17 +25,17 @@ const COPY: Record<string, { deliverables: string[]; timeline: string; cta: stri
       'Remediation roadmap with owners and deadlines',
     ],
     timeline: 'Two to three weeks, depending on evidence availability.',
-    cta: 'Book the Compliance Assessment',
+    cta: 'Continue to Checkout',
   },
   enterprise_retainer: {
     deliverables: [
       'Named assessor team with a standing monthly scope',
       'Continuous attack-surface monitoring and regression testing',
-      'Priority incident triage during business hours',
+      'Incident triage and escalation arrangements agreed in the retainer scope',
       'Quarterly board-ready risk reporting',
     ],
-    timeline: 'Onboarding in week one; monitoring runs from day eight.',
-    cta: 'Start the Retainer Conversation',
+    timeline: 'Onboarding schedule and monitoring coverage are confirmed in the written retainer scope.',
+    cta: 'Continue to Checkout',
   },
 };
 
