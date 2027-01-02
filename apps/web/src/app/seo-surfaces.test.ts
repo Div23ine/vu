@@ -211,7 +211,8 @@ describe('llms.txt', () => {
     expect(text.startsWith(`# ${SITE_NAME}\n`)).toBe(true);
     expect(text).toContain(`> ${SITE_DESCRIPTION}`);
     expect(text).toContain(ORGANISATION_FACTS.email);
-    expect(text).toContain(ORGANISATION_FACTS.addressLocality);
+    expect(text).toContain(ORGANISATION_FACTS.operatingModel);
+    expect(text).toContain(ORGANISATION_FACTS.plannedOperationalBase);
   });
 
   it('lists one absolute link per indexable route, under its group heading', async () => {
