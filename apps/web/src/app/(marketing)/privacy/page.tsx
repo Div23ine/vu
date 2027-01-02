@@ -8,8 +8,8 @@ export const metadata: Metadata = {
     'How VUNVAULT collects, uses and protects personal data under the GDPR, the Australian Privacy Principles, the Kenya Data Protection Act and related laws.',
 };
 
-const UPDATED = '17 October 2026';
-const VERSION = '2.0';
+const UPDATED = '2 January 2027';
+const VERSION = '2.1';
 
 export default function PrivacyPolicyPage() {
   return (
@@ -264,8 +264,8 @@ export default function PrivacyPolicyPage() {
       </LegalSection>
 
       <p className="vv-legal-note">
-        Questions about anything above? <code>privacy@vunvault.com</code> reaches a human on the
-        compliance team, usually within one business day.
+        For privacy questions or rights requests, email <code>privacy@vunvault.com</code>. Response
+        times follow the statutory deadlines that apply to your request.
       </p>
     </LegalDoc>
   );
