@@ -351,10 +351,10 @@ function nodeId(fragment: string): string {
 /**
  * `Organization` — the entity answer to "what is vunvault".
  *
- * No `logo` (only an SVG exists; schema.org requires raster ≥112×112) and no
- * `sameAs` (no social profiles are published anywhere in this repository, and an
- * invented profile URL would damage entity disambiguation rather than help it).
- * Both are in the runbook's "add these next" list.
+ * The organisation logo points to the repository's raster asset in
+ * `BRAND_ASSETS.logoSquare`. `sameAs` is omitted because no verified public
+ * social profiles are published in this repository; an invented profile URL
+ * would damage entity disambiguation rather than help it.
  */
 export function organisationJsonLd(): Record<string, unknown> {
   return {
