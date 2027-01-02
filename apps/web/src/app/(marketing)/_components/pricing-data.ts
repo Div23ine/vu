@@ -31,7 +31,7 @@ export const PLANS: readonly Plan[] = [
     priceUsdCents: 89_900,
     unit: 'assessment',
     description:
-      'Regulation-aware testing for financial institutions, M-Pesa gateways and Central Bank readiness.',
+      'Regulation-aware security assessment for financial institutions, M-Pesa gateways and audit preparation.',
     features: [
       'Full external & API gateway assessment',
       'Central Bank regulatory audit mapping',
@@ -45,7 +45,7 @@ export const PLANS: readonly Plan[] = [
     tag: 'Monthly retainer',
     priceUsdCents: 249_900,
     unit: 'month',
-    description: 'Full-scope retainer testing, continuous red teaming and board-ready reporting.',
+    description: 'Ongoing attack-surface monitoring, scheduled testing and board-ready reporting.',
     features: [
       '24/7 attack surface monitoring',
       'Quarterly penetration testing',
