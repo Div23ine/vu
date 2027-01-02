@@ -86,8 +86,8 @@ export function SiteFooter({ variant }: SiteFooterProps) {
                   dark ? 'bg-white/10 text-white/80' : 'text-neutral-600 bg-neutral-200/60',
                 )}
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                System Operational
+                <span className="w-2 h-2 rounded-full bg-cyan-600" />
+                Online · Distributed team
               </span>
             </div>
           </div>
