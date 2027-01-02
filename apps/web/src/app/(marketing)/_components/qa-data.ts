@@ -18,7 +18,7 @@ export interface QaEntry {
 export const ZURA_KB: readonly QaEntry[] = [
   {
     q: 'What is included in an engagement?',
-    a: 'The work starts with an agreed scope and written authorisation. Depending on the service, the engagement can include manual testing, validated findings with supporting evidence, risk prioritisation, practical remediation guidance and a report. Retesting is included where it is stated on the relevant service page or in your written scope.',
+    a: 'Every published plan includes a named engagement lead, encrypted report delivery and a post-remediation re-test window. The agreed work begins with written scope and authorisation; testing, findings, risk priorities and remediation deliverables depend on the plan and are confirmed before the engagement starts.',
     keywords: ['included', 'include', 'engagement', 'scope', 'deliverable'],
     home: true,
   },
