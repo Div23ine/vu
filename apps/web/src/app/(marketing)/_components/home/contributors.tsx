@@ -4,9 +4,8 @@
 import '../../_styles/home-end.css';
 
 /**
- * Contributors section. Names, roles and photos are edited in the
- * CONTRIBUTORS array below; the /about team roster mirrors this list
- * and includes the longer skill and experience descriptions.
+ * Contributors section. Names, roles and photos are mirrored from the
+ * verified About page roster. Keep the two public presentations in sync.
  */
 
 export interface Contributor {
@@ -17,12 +16,12 @@ export interface Contributor {
 
 export const CONTRIBUTORS: readonly Contributor[] = [
   {
-    name: 'Esther',
+    name: 'Esther Haule',
     role: 'Cybersecurity and Digital Operations',
     photo: '/images/contributors/contributor-01.jpg',
   },
   {
-    name: 'Bukenoya Natasha',
+    name: 'Bukeonya Natasha',
     role: 'Cybersecurity Analyst',
     photo: '/images/contributors/contributor-02.jpg',
   },
@@ -42,7 +41,7 @@ export const CONTRIBUTORS: readonly Contributor[] = [
     photo: '/images/contributors/contributor-05.jpg',
   },
   {
-    name: 'Thuku Maina',
+    name: 'Thugu Maina',
     role: 'Marketing Strategist and Social Media Manager',
     photo: '/images/contributors/contributor-06.jpg',
   },
