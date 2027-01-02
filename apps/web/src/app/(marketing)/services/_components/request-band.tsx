@@ -20,9 +20,9 @@ export function RequestBand() {
             Request an assessment under mutual NDA
           </h2>
           <p className="text-neutral-500 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-            Send us your target scope, compliance deadline and preferred timeline. We reply with a
-            written scope, rules-of-engagement draft and a fixed quote — usually within one business
-            day.
+            Share your target systems, objectives, compliance deadline and preferred timeline. The
+            team will review the request and discuss scope, availability and a proposed quote before
+            any testing begins.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
             <a
@@ -41,7 +41,7 @@ export function RequestBand() {
             </a>
           </div>
           <p className="pt-2 text-[11px] font-bold uppercase tracking-[0.16em] text-neutral-400">
-            NDA on request · Scope before invoice · No data retained
+            Mutual NDA · Written scope before testing · Data handling agreed
           </p>
         </div>
       </div>
