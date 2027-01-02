@@ -33,8 +33,9 @@ export default function PrivacyPolicyPage() {
         <p>
           The data controller is <strong>VUNVAULT</strong>, an online cybersecurity company with a
           distributed team. A Nairobi, Kenya operational base is planned for Q1 2027; it is not
-          presented as an existing office or headquarters. You can reach us at <code>info@vunvault.com</code>; for anything
-          privacy-related, including exercising your rights, write to{' '}
+          presented as an existing office or headquarters. You can reach us at{' '}
+          <code>info@vunvault.com</code>; for anything privacy-related, including exercising your
+          rights, write to{' '}
           <code>privacy@vunvault.com</code> or use the contact form with the category “General
           Support”. We answer within the statutory window that applies to you — one month under the
           GDPR, 30 days under the Australian Privacy Principles, 21 days under the Kenya Data
