@@ -48,7 +48,7 @@ const DESTINATIONS: Readonly<Record<string, string>> = {
   Support: '/contact',
   'Core Team': '/about#contributors',
   'Mission & Vision': '/about#mission',
-  'Live Telemetry': '/about#telemetry',
+  'Engagement Deliverables': '/about#telemetry',
   'Free Tools': '/products#free-tools',
   'Free OSINT Tools': '/products#free-tools',
   'Free Resources': '/products#free-tools',
@@ -100,7 +100,7 @@ const COMPANY_COLUMNS: readonly FooterColumn[] = [
     'Security Training',
     'Products',
   ]),
-  column('Resources', ['Blog', 'News', 'Live Telemetry', 'Pricing & Plans']),
+  column('Resources', ['Blog', 'News', 'Engagement Deliverables', 'Pricing & Plans']),
   column('Legal', [
     'Privacy Policy',
     'Terms of Service',
