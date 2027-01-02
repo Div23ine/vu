@@ -63,9 +63,9 @@ export function ContactCards() {
           </div>
         </div>
         <p className="vv-channel-text">
-          Report a data breach, insider threat or systemic control failure. Encrypt your message
-          with our public PGP key before sending, and we will never disclose your identity without
-          explicit consent or a lawful order.
+          Report a data breach, insider threat or systemic control failure. If your message contains
+          sensitive material, encrypt it with our public PGP key. Please review the Privacy Policy
+          for how disclosure messages are handled and when information may need to be disclosed by law.
         </p>
         <div className="vv-pgp">
           <div>
