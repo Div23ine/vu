@@ -31,11 +31,12 @@ export const PLANS: readonly Plan[] = [
     priceUsdCents: 89_900,
     unit: 'assessment',
     description:
-      'Regulation-aware security assessment for financial institutions, M-Pesa gateways and audit preparation.',
+      'Regulation-aware security assessment for SACCOs and fintech organisations.',
     features: [
-      'Full external & API gateway assessment',
-      'Central Bank regulatory audit mapping',
-      'Mobile app & M-Pesa security check',
+      'CBK / SASRA control mapping against your live configuration',
+      'Kenya DPA 2019 data-protection gap assessment',
+      'Evidence pack your auditor can ingest directly',
+      'Remediation roadmap with owners and deadlines',
     ],
     featured: true,
   },
@@ -45,11 +46,12 @@ export const PLANS: readonly Plan[] = [
     tag: 'Monthly retainer',
     priceUsdCents: 249_900,
     unit: 'month',
-    description: 'Ongoing attack-surface monitoring, scheduled testing and board-ready reporting.',
+    description: 'Ongoing monitoring, scheduled testing and risk reporting for enterprise environments.',
     features: [
-      '24/7 attack surface monitoring',
-      'Quarterly penetration testing',
-      'Dedicated security architect',
+      'Named assessor team with a standing monthly scope',
+      'Continuous attack-surface monitoring and regression testing',
+      'Priority incident triage during business hours',
+      'Quarterly board-ready risk reporting',
     ],
   },
 ];
