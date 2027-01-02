@@ -66,7 +66,7 @@ export const ZURA_KB: readonly QaEntry[] = [
   },
   {
     q: 'What does the IT / Enterprise Retainer include?',
-    a: 'The published retainer lists 24/7 attack-surface monitoring, quarterly penetration testing and a dedicated security architect. The exact assets, coverage, escalation arrangements and deliverables must be confirmed in the written retainer scope before purchase.',
+    a: 'The published retainer lists continuous attack-surface monitoring and regression testing, a named assessor team, incident triage and quarterly risk reporting. The exact assets, monitoring coverage, escalation arrangements and deliverables are confirmed in the written retainer scope before purchase.',
     keywords: ['retainer', 'enterprise', 'continuous', 'monitoring', 'red team', 'monthly'],
     home: true,
   },
