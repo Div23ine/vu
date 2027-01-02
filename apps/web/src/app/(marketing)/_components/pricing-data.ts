@@ -50,7 +50,7 @@ export const PLANS: readonly Plan[] = [
     features: [
       'Named assessor team with a standing monthly scope',
       'Continuous attack-surface monitoring and regression testing',
-      'Priority incident triage during business hours',
+      'Incident triage and escalation arrangements agreed in the retainer scope',
       'Quarterly board-ready risk reporting',
     ],
   },
