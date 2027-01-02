@@ -18,18 +18,28 @@ describe('matchKnowledge', () => {
   it('routes buyer questions to the right entries', () => {
     expect(answerFor('How much does it cost?')).toBe('Where can I see the prices?');
     expect(answerFor('which currency will I be charged in?')).toBe(
-      'Which currency am I charged in?',
+      'Which currency are VUNVAULT prices in?',
     );
     expect(answerFor('how do I pay?')).toBe('How do I pay?');
-    expect(answerFor('what happens after payment?')).toBe('What happens after payment?');
-    expect(answerFor('how long does an engagement take?')).toBe(
-      'How long does an engagement take?',
+    expect(answerFor('what happens after payment?')).toBe(
+      'What happens after I contact or pay VUNVAULT?',
     );
-    expect(answerFor('what does the starter assessment deliver?')).toBe(
-      'What does the Starter assessment deliver?',
+    expect(answerFor('how long does an engagement take?')).toBe(
+      'How long does an assessment take?',
+    );
+    expect(answerFor('what plans are available right now?')).toBe(
+      'Which security plans are currently available?',
+    );
+    expect(answerFor('what does the SACCO compliance assessment include?')).toBe(
+      'What does the SACCO & Fintech Compliance assessment cover?',
+    );
+    expect(answerFor('what does the enterprise retainer include?')).toBe(
+      'What does the IT / Enterprise Retainer include?',
+    );
+    expect(answerFor('can you guarantee my system is secure?')).toBe(
+      'Can VUNVAULT guarantee that my systems will be secure?',
     );
     expect(answerFor('how do I create an account?')).toBe('How do I create an account?');
-    expect(answerFor('Can I switch plans later?')).toBe('Can I switch plans later?');
     expect(answerFor('how do I contact the team?')).toBe('How do I contact the team?');
     expect(answerFor('what is vunvault?')).toBe('What is VUNVAULT?');
   });
