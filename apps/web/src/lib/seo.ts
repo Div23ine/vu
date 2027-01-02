@@ -11,13 +11,11 @@
  *
  * Design rules this file encodes:
  *
- * - **Never invent a fact.** The organisation data below (location, support and
- *   press addresses, support hours) is copied from what the site already
- *   publishes on `/contact` and in the footer. There is deliberately no `logo`
- *   and no `sameAs`: the repository ships only `public/brand/logo.svg`, and
- *   schema.org's `logo` requires a raster image of at least 112×112, while
- *   `sameAs` needs real profile URLs that do not exist yet. Both are listed in
- *   `docs/seo-runbook.md` as things to add once the assets do.
+ * - **Never invent a fact.** The organisation data below contains only the
+ *   published support and press addresses plus the confirmed online operating
+ *   model and planned Nairobi base. No physical address or support hours are
+ *   asserted. The repository publishes a raster logo asset; `sameAs` is omitted
+ *   until verified public profiles are available.
  * - **Canonical URLs are absolute.** `metadataBase` is set in the root layout,
  *   but canonicals are built through `siteUrl()` so the value is explicit and
  *   testable rather than dependent on resolution order.
@@ -38,28 +36,21 @@ export const SITE_NAME = 'VUNVAULT';
  */
 export const SITE_ALTERNATE_NAMES = ['VunVault', 'Vunvault', 'VUN VAULT'] as const;
 
-export const SITE_TAGLINE = 'We Find The Cracks Before They Do';
+export const SITE_TAGLINE = 'Find the weaknesses before attackers do.';
 
 /** Root-layout `description`; also the WebSite and Organisation description. */
 export const SITE_DESCRIPTION =
-  'Africa-rooted, worldwide penetration testing, vulnerability assessments and cybersecurity education.';
+  'VUNVAULT is an online cybersecurity company with a distributed, multidisciplinary team providing human-led security testing, vulnerability assessment, application and API security reviews, and compliance-related assessments.';
 
 /** Primary language, BCP-47: content is English, the company is Kenyan. */
 export const SITE_LOCALE = 'en_KE';
 
-/** Facts copied verbatim from `/contact` and the footer. Do not invent more. */
+/** Confirmed public company facts. A planned base is not a current address. */
 export const ORGANISATION_FACTS = {
   email: 'support@vunvault.com',
   pressEmail: 'press@vunvault.com',
-  addressLocality: 'Nairobi',
-  /** ISO 3166-1 alpha-2, which is what schema.org's `addressCountry` wants. */
-  addressCountry: 'KE',
-  /** The prose form, for `llms.txt` — "Nairobi, KE" reads like a typo. */
-  addressCountryName: 'Kenya',
-  /** From the contact card: "Mon–Fri · 08:00–18:00 EAT". */
-  supportHours: 'Mo-Fr 08:00-18:00',
-  /** From the contact card: "24 / 7 escalation line". */
-  incidentResponse: '24/7 escalation line',
+  operatingModel: 'Online, distributed team',
+  plannedOperationalBase: 'Nairobi, Kenya — planned for Q1 2027',
 } as const;
 
 /**
@@ -170,7 +161,7 @@ export const INDEXABLE_ROUTES: readonly SeoRoute[] = [
     path: '/',
     title: 'VUNVAULT — We Find The Cracks Before They Do',
     summary:
-      'Offensive security and vulnerability management: scoped penetration testing, compliance assessment, continuous attack-surface monitoring and training, delivered from Nairobi to clients worldwide.',
+      'Human-led penetration testing, vulnerability assessment and application/API security services delivered by a distributed online team to organisations worldwide.',
     changeFrequency: 'weekly',
     priority: 1,
     group: 'Company',
@@ -224,7 +215,7 @@ export const INDEXABLE_ROUTES: readonly SeoRoute[] = [
     path: '/pricing',
     title: 'Pricing',
     summary:
-      'Starter assessments, SACCO and fintech compliance assessments and enterprise retainers. Transparent USD pricing with local-currency equivalents.',
+      'Two current options: a one-off SACCO and fintech compliance assessment and a monthly IT / Enterprise Retainer, with USD pricing and local-currency display equivalents.',
     changeFrequency: 'weekly',
     priority: 0.8,
     group: 'Products & pricing',
@@ -233,16 +224,16 @@ export const INDEXABLE_ROUTES: readonly SeoRoute[] = [
     path: '/blog',
     title: 'Blog & Advisories',
     summary:
-      'Published research, vulnerability advisories and security news from the VUNVAULT team, with CVE tracking and zero-day telemetry.',
+      'Published articles, research, vulnerability advisories and security commentary from the VUNVAULT team.',
     changeFrequency: 'daily',
     priority: 0.8,
     group: 'Company',
   },
   {
     path: '/about',
-    title: 'About VUNVAULT — Africa-Rooted. Worldwide Defense.',
+    title: 'About VUNVAULT — A Distributed Cybersecurity Team',
     summary:
-      'Who VUNVAULT is, how the team works, the research and detection stack behind the engagements, and live telemetry from the zero-day tracking feed.',
+      'VUNVAULT’s online operating model, multidisciplinary team, mission, skills and engagement approach; a Nairobi operational base is planned for Q1 2027.',
     changeFrequency: 'monthly',
     priority: 0.6,
     group: 'Company',
@@ -251,7 +242,7 @@ export const INDEXABLE_ROUTES: readonly SeoRoute[] = [
     path: '/contact',
     title: 'Contact VUNVAULT',
     summary:
-      'Reach the team for scoping calls, assessment scheduling, press or security disclosures. Based in Nairobi, Kenya; support Mon–Fri 08:00–18:00 EAT.',
+      'Reach VUNVAULT’s distributed team for assessment enquiries, scoping discussions, press or responsible security disclosures. A Nairobi operational base is planned for Q1 2027.',
     changeFrequency: 'yearly',
     priority: 0.6,
     group: 'Company',
@@ -377,11 +368,6 @@ export function organisationJsonLd(): Record<string, unknown> {
     slogan: SITE_TAGLINE,
     description: SITE_DESCRIPTION,
     email: ORGANISATION_FACTS.email,
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: ORGANISATION_FACTS.addressLocality,
-      addressCountry: ORGANISATION_FACTS.addressCountry,
-    },
     contactPoint: [
       {
         '@type': 'ContactPoint',
@@ -389,12 +375,6 @@ export function organisationJsonLd(): Record<string, unknown> {
         email: ORGANISATION_FACTS.email,
         areaServed: 'Worldwide',
         availableLanguage: ['English'],
-        hoursAvailable: {
-          '@type': 'OpeningHoursSpecification',
-          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-          opens: '08:00',
-          closes: '18:00',
-        },
       },
       {
         '@type': 'ContactPoint',
