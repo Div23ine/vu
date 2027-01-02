@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { PlanSummary } from '@vunvault/contracts';
 import { track } from '../../../lib/analytics';
 import { CURRENCY_OPTIONS, type CurrencyOption } from '../../../lib/currency';
+import { PLANS_FOOTNOTE } from '../_components/pricing-data';
 
 /**
  * Pricing tiers + currency toggle (client island).
@@ -153,6 +154,9 @@ export function PlansClient({ plans, rates, initialCurrency }: PlansClientProps)
           );
         })}
       </div>
+      <p className="mx-auto mt-6 max-w-3xl text-center text-xs leading-relaxed text-neutral-500">
+        {PLANS_FOOTNOTE}
+      </p>
     </>
   );
 }
