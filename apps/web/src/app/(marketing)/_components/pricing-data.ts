@@ -1,7 +1,7 @@
 import type { UsdCents } from '@vunvault/lib';
 
 /**
- * Plans & Pricing constants .
+ * Plans & Pricing constants.
  *
  * USD only — these amounts equal the seeded `plans` rows in the database and
  * are DISPLAY-ONLY here: the marketing sections never charge. A future
@@ -27,7 +27,7 @@ export const PLANS: readonly Plan[] = [
   {
     code: 'sacco_fintech_compliance',
     name: 'SACCO & Fintech Compliance',
-    tag: 'Recommended',
+    tag: 'One-off assessment',
     priceUsdCents: 89_900,
     unit: 'assessment',
     description:
@@ -42,7 +42,7 @@ export const PLANS: readonly Plan[] = [
   {
     code: 'enterprise_retainer',
     name: 'IT / Enterprise Retainer',
-    tag: 'Retainer',
+    tag: 'Monthly retainer',
     priceUsdCents: 249_900,
     unit: 'month',
     description: 'Full-scope retainer testing, continuous red teaming and board-ready reporting.',
