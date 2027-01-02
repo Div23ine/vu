@@ -13,8 +13,6 @@ export const metadata: Metadata = {
     'Compare VUNVAULT’s current security assessment and monthly retainer plans, with USD settlement and local-currency display equivalents.',
 };
 
-
-
 /**
  * The retired scan plan's row stays in the `plans` table (past invoices and
  * revenue data reference it), so `/api/v1/plans` still lists it. The storefront
