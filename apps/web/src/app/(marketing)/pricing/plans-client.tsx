@@ -110,7 +110,7 @@ export function PlansClient({ plans, rates, initialCurrency }: PlansClientProps)
         </p>
       )}
 
-      <div className="mt-10 grid gap-6 md:grid-cols-3">
+      <div className="mx-auto mt-10 grid w-full max-w-5xl gap-6 sm:grid-cols-2">
         {plans.map((plan) => {
           const copy = COPY[plan.code] ?? { deliverables: [], timeline: '', cta: 'Book' };
           const shown = usable ? formatLocal(plan.usdCents, currency, rate) : null;
