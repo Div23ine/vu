@@ -156,7 +156,7 @@ describe('SiteFooter', () => {
       for (const heading of headings) {
         expect(screen.getByRole('heading', { level: 4, name: heading })).toBeInTheDocument();
       }
-      expect(screen.getByText('© 2026 VUNVAULT. All rights reserved.')).toBeInTheDocument();
+      expect(screen.getByText('© 2027 VUNVAULT. All rights reserved')).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Top' })).toHaveAttribute('href', '/');
       expect(screen.getByRole('button', { name: 'Scroll to top' })).toBeInTheDocument();
     });
